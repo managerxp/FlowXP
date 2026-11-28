@@ -32,6 +32,15 @@ export const addCustom = (cart: Cart, name: string, pricePaise: number, quantity
     product: { product_id: id, name: name.trim() || 'Item', sku: null, barcodes: [], unit: null, selling_price: pricePaise / 100, mrp: null, tax_rate: taxRate, track_inventory: false, current_stock: null, category_name: null, is_available: true, modifier_group_ids: [], custom: true } }]
 });
 
+/** The bill with the shop's packaging charge on it, for the preview: taxed like the largest line, as the server does. The sale itself sends only `packaging: true`. */
+export const withPackaging = (cart: Cart, paise: number): Cart => {
+  if (!(paise > 0) || !cart.lines.length) return cart;
+  const main = cart.lines.reduce((a, b) => (linePricePaise(b) * b.quantity > linePricePaise(a) * a.quantity ? b : a));
+  const added = addCustom(cart, 'Packaging charge', paise, 1, main.product.tax_rate, 0);
+  const line = added.lines[added.lines.length - 1]!;
+  return { lines: [...added.lines.slice(0, -1), { ...line, product: { ...line.product, price_includes_tax: main.product.price_includes_tax } }] };
+};
+
 /** Set a line's quantity; zero or less removes it. */
 export const setQuantity = (cart: Cart, key: string, quantity: number): Cart => ({
   lines: quantity > 0 ? cart.lines.map((l) => (l.key === key ? { ...l, quantity } : l)) : cart.lines.filter((l) => l.key !== key)
@@ -68,13 +77,14 @@ export const totals = (cart: Cart, offers: Map<string, number> = new Map(), gst?
 
 /** What POST /invoices takes: ids, quantities and chosen option ids only. The server prices every line itself. */
 /** `payNowPaise`: undefined = the whole bill; 0 = nothing now (the bill is left unpaid, the customer's credit); else what is taken now and the rest is owed. */
-export const saleBody = (cart: Cart, payment: { method: string; reference?: string; payNowPaise?: number | null; /** several methods on one bill: the last part (amountPaise null) takes the rest */ parts?: { method: string; amountPaise: number | null }[] }, { kitchen = false, customerId, levies, gst, printDetails, sendWhatsapp = true, redeem = null }: { /** loyalty points spent on this bill */ redeem?: { points: number; membershipId?: number | null } | null; kitchen?: boolean; customerId?: number | null; /** false = this bill is not sent to the customer on WhatsApp (plans with messaging) */ sendWhatsapp?: boolean; levies?: Levies; gst?: GstView; /** consignee / dispatch details for the GST tax invoice (hardware shops); see lib/taxInvoice.ts */ printDetails?: Record<string, string> | null } = {}) => ({
+export const saleBody = (cart: Cart, payment: { method: string; reference?: string; payNowPaise?: number | null; /** several methods on one bill: the last part (amountPaise null) takes the rest */ parts?: { method: string; amountPaise: number | null }[] }, { kitchen = false, customerId, levies, gst, printDetails, sendWhatsapp = true, redeem = null, packaging = false }: { /** the shop's packaging charge goes on this bill */ packaging?: boolean; /** loyalty points spent on this bill */ redeem?: { points: number; membershipId?: number | null } | null; kitchen?: boolean; customerId?: number | null; /** false = this bill is not sent to the customer on WhatsApp (plans with messaging) */ sendWhatsapp?: boolean; levies?: Levies; gst?: GstView; /** consignee / dispatch details for the GST tax invoice (hardware shops); see lib/taxInvoice.ts */ printDetails?: Record<string, string> | null } = {}) => ({
   items: cart.lines.map((l) => (l.product.custom
     ? { description: l.product.name, quantity: l.quantity, unit_price: l.product.selling_price, tax_rate: l.product.tax_rate }
     : { product_id: l.product.product_id, quantity: l.quantity, ...(l.modifierIds.length ? { modifier_ids: l.modifierIds } : {}) })),
   ...(payment.parts?.length ? { payments: payment.parts.map((p) => ({ method: p.method, amount: p.amountPaise == null ? 'REST' : p.amountPaise / 100 })) }  : {}),
   ...(payment.parts?.length || payment.payNowPaise === 0 ? {} : { payment: { method: payment.method, amount: payment.payNowPaise ? payment.payNowPaise / 100 : 'FULL', ...(payment.reference ? { reference_number: payment.reference } : {}) } }),
   apply_promotions: true,
+  ...(packaging ? { packaging: true } : {}),
   ...(customerId ? { customer_id: customerId } : {}),
   ...(kitchen ? { send_to_kitchen: true } : {}),
   ...(sendWhatsapp ? {} : { send_whatsapp: false }),

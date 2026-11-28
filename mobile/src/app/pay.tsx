@@ -9,7 +9,7 @@ import { kvGet, kvSet, useScope } from '../lib/local.ts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, NetworkError, newKey } from '../lib/api.ts';
 import { useLoad } from '../lib/useLoad.ts';
-import { orderTotals, type Order } from '../lib/orders.ts';
+import { orderTotals, withOrderPackaging, type Order } from '../lib/orders.ts';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
 import { hasFeature } from '../lib/access.ts';
 import { METHOD_ORDER, cartSummary, cashSuggestions, isMethod, orderSummary, payPlan, splitPlan, type PayHow, type SplitPart } from '../lib/billing.ts';
@@ -17,7 +17,7 @@ import { refreshCounts, syncAll } from '../lib/sync.ts';
 import { takeSale } from '../lib/till.ts';
 import { clearSale, keyForSale, useSale } from '../lib/sale.ts';
 import { markDone } from '../lib/learn.tsx';
-import { KITCHEN_TYPES, saleBody, totals, upiLink } from '../lib/cart.ts';
+import { KITCHEN_TYPES, saleBody, totals, upiLink, withPackaging } from '../lib/cart.ts';
 import { qty, rupees, toPaise } from '../lib/money.ts';
 import { t } from '../lib/i18n.ts';
 import { gstView, type Levies } from '../lib/gst.ts';
@@ -44,13 +44,19 @@ export default function Pay() {
   // a hardware shop's GST tax invoice: consignee, delivery and dispatch details taken with the bill (the website's "Tax invoice details")
   const [details, setDetails] = useState<Record<string, string>>({});
   const [detailsOpen, setDetailsOpen] = useState(false);
-  const sum = totals(cart, offers.byKey, gst, levies);
   // billing a table's order instead of the till's bill: the order is on the server and the server prices it
   const { order: orderId } = useLocalSearchParams<{ order?: string }>();
   const taxDetails = (business?.business_type === 'AUTO_PARTS' || business?.business_type === 'MECHANIC') && !orderId;
   const order = useLoad<Order>(`order:${session.businessId}:${session.branchId}:${orderId}`, () => api.get<Order>(`/orders/${orderId}`), Boolean(orderId));
   const orderKey = useRef(newKey());   // one key for billing this order: a retry after a dropped signal returns the same invoice
-  const ot = order.data ? orderTotals(order.data) : null;
+  // the shop's packaging charge: starts as the setting says (never by itself on a dine-in table), and the cashier can change it
+  const packAmount = business?.packaging_charge ?? 0;
+  const [packChoice, setPackChoice] = useState<boolean | null>(null);
+  const packOn = packAmount > 0 && (packChoice ?? (business?.packaging_auto !== false && order.data?.order_type !== 'DINE_IN'));
+  const billCart = packOn ? withPackaging(cart, toPaise(packAmount)) : cart;
+  const billedOrder = order.data ? (packOn ? withOrderPackaging(order.data, packAmount) : order.data) : null;
+  const sum = totals(billCart, offers.byKey, gst, levies);
+  const ot = billedOrder ? orderTotals(billedOrder) : null;
   // what the customer pays now: a table's order is priced by the server; at the till the bill less any TDS the customer holds back (the server records that as paid)
   const baseTotal = orderId ? (ot?.totalPaise ?? 0) : sum.totalPaise - sum.tdsPaise;
   // the customer's loyalty points: shown once a customer is on the bill, and what they use comes off the amount
@@ -83,7 +89,7 @@ export default function Pay() {
   const billOrder = async () => {
     setBusy(true); setError('');
     try {
-      const invoice = await api.post<{ invoice_id: number }>(`/orders/${orderId}/bill`, { ...(redeemBody ? { redeem_points: redeemBody.points, ...(redeemBody.membershipId ? { spend_membership_id: redeemBody.membershipId } : {}) } : {}), ...(split ? { payments: split.parts.map((p) => ({ method: p.method, amount: p.amountPaise == null ? 'REST' : p.amountPaise / 100 })) } : plan.payNowPaise === 0 ? {} : { payment: { method, amount: plan.payNowPaise ? plan.payNowPaise / 100 : 'FULL', ...(reference.trim() ? { reference_number: reference.trim() } : {}) } }), apply_promotions: true }, { idempotencyKey: orderKey.current });
+      const invoice = await api.post<{ invoice_id: number }>(`/orders/${orderId}/bill`, { ...(packOn ? { packaging: true } : {}), ...(redeemBody ? { redeem_points: redeemBody.points, ...(redeemBody.membershipId ? { spend_membership_id: redeemBody.membershipId } : {}) } : {}), ...(split ? { payments: split.parts.map((p) => ({ method: p.method, amount: p.amountPaise == null ? 'REST' : p.amountPaise / 100 })) } : plan.payNowPaise === 0 ? {} : { payment: { method, amount: plan.payNowPaise ? plan.payNowPaise / 100 : 'FULL', ...(reference.trim() ? { reference_number: reference.trim() } : {}) } }), apply_promotions: true }, { idempotencyKey: orderKey.current });
       router.replace({ pathname: '/receipt', params: { fresh: '1', id: String(invoice.invoice_id), change: change > 0 ? String(change) : '' } });
     } catch (e) {
       setError(e instanceof NetworkError ? 'No internet. The order is still open and nothing was billed. Tap again when the internet is back. It will not be billed twice.' : e instanceof ApiError ? e.message : 'Could not make the bill');
@@ -99,7 +105,7 @@ export default function Pay() {
     try {
       // the same key for every attempt at THIS sale: if the first one reached the server before the signal dropped, a retry returns that invoice.
       // With no signal the sale is kept on the phone and sent later, with that same key.
-      const taken = await takeSale({ api, outbox: scope.outbox, cart, method, reference: reference.trim() || undefined, key: keyForSale(), kitchen: toKitchen, customerId: customer?.id ?? null, payNowPaise: plan.payNowPaise, parts: split?.parts, gst, levies, printDetails: taxDetails ? detailsBody(details) : null, sendWhatsapp: sendWa, redeem: redeemBody });
+      const taken = await takeSale({ api, outbox: scope.outbox, cart, method, reference: reference.trim() || undefined, key: keyForSale(), kitchen: toKitchen, customerId: customer?.id ?? null, payNowPaise: plan.payNowPaise, parts: split?.parts, gst, levies, printDetails: taxDetails ? detailsBody(details) : null, sendWhatsapp: sendWa, redeem: redeemBody, packagingPaise: packOn ? toPaise(packAmount) : 0 });
       if (taken.kind === 'full') { setError('Too many bills are waiting on this phone. Connect to the internet so they can be sent, then make this bill again.'); return; }
       clearSale(); markDone('first_bill');
       if (taken.kind === 'queued') {
@@ -181,6 +187,7 @@ export default function Pay() {
           {levyOptions.map(([k, label]) => <Button key={k} title={label} kind="quiet" selected={Boolean(levies[k])} onPress={() => setLevies((o) => ({ ...o, [k]: !o[k] }))} />)}
         </View>
       ) : null}
+      {packAmount > 0 ? <Button title={`${t('Packaging charge')} ${rupees(toPaise(packAmount))}`} kind="quiet" selected={packOn} onPress={() => setPackChoice(!packOn)} disabled={busy} /> : null}
       {pointsInfo.data ? <PointsBox points={pointsInfo.data} totalPaise={baseTotal} value={redeem} onChange={setRedeem} /> : null}
       {hasFeature(business, 'messaging') && hasCustomer ? <Button title={t('Send the bill on WhatsApp')} kind="quiet" selected={sendWa} onPress={() => setSendWa(!sendWa)} disabled={busy} /> : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -247,7 +254,7 @@ export default function Pay() {
       <Button title={confirmTitle} onPress={confirm} busy={busy} disabled={lineCount === 0 || (Boolean(orderId) && !order.data)} />
     </>
   );
-  const summary = orderId ? (order.data ? orderSummary(order.data) : null) : cartSummary(cart, offers.byKey, gst, levies);
+  const summary = orderId ? (billedOrder ? orderSummary(billedOrder) : null) : cartSummary(billCart, offers.byKey, gst, levies);
 
   /* The bill on one side, the way to pay on the other, so a tablet shows both at once. A phone shows the amount, then the way to pay. */
   const Summary = summary ? (

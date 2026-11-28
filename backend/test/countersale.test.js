@@ -77,3 +77,22 @@ test('a counter sale goes to the kitchen and is billed once', { skip }, async ()
   const pen = await shop.product('Pen', 1000);
   assert.equal((await shop.call(invoices.create, { body: { send_to_kitchen: true, items: [{ product_id: pen, quantity: 1 }] } })).code, 400);
 });
+
+test('the packaging charge is a line of its own, added only when the till says so, taxed like the biggest item', { skip }, async () => {
+  const cafe = await makeBusiness('parcel', 'CAFE');
+  await pool.query(`UPDATE businesses SET gst_enabled = TRUE, packaging_charge_paise = 1000 WHERE business_id = $1`, [cafe.biz]);
+  const meal = await cafe.product('Meal', 20000);
+  await pool.query(`UPDATE products SET tax_rate = 5 WHERE product_id = $1`, [meal]);
+  const sell = async (extra) => (await cafe.call(invoices.create, { body: { send_to_kitchen: true, items: [{ product_id: meal, quantity: 1 }], ...extra } })).body.data;
+
+  assert.equal((await sell({})).total, 210);
+  const packed = await sell({ packaging: true });
+  assert.equal(packed.total, 220.5);   // 10 + 5%
+  const lines = (await pool.query(`SELECT description, tax_rate FROM invoice_items WHERE invoice_id = $1 ORDER BY 1`, [packed.invoice_id])).rows;
+  assert.deepEqual(lines.map((l) => [l.description, Number(l.tax_rate)]), [['Meal', 5], ['Packaging charge', 5]]);
+  // the kitchen is not asked to cook it
+  assert.equal(Number((await pool.query(`SELECT COUNT(*) FROM order_items WHERE order_id = $1`, [packed.order.order_id])).rows[0].count), 1);
+
+  await pool.query(`UPDATE businesses SET packaging_charge_paise = 0 WHERE business_id = $1`, [cafe.biz]);
+  assert.equal((await sell({ packaging: true })).total, 210, 'no charge set, nothing added');
+});

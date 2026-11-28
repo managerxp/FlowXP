@@ -32,6 +32,7 @@ import { getDisplay } from '../../lib/display.js';
 import ModifierPicker, { needsChoices, useModifierGroups } from '../../components/ModifierPicker.jsx';
 import { FIELDS as TALLY_FIELDS } from './TallyInvoice.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { packagingAdds, packagingStartsOn } from '../../lib/packaging.js';
 import { usePname } from '../../i18n/productName.js';
 import { Alert, Button, Input, Modal, Select, humanize, useToast, useDialog } from '../../components/ui.jsx';
 import { LoyaltyCard, MobileLookup, PointsPanel, RewardHint } from '../../components/LoyaltyCard.jsx';
@@ -529,6 +530,10 @@ const BillingPage = () => {
   const shown = useMemo(() => (retail ? (products || []) : (products || [])
     .filter((p) => (!category || (category === POPULAR ? shelves.popular.includes(p.product_id) : category === OFFERS ? Boolean(p.offer_label) : p.category_name === category)) && (!q || matches(p, q)))), [products, category, q, retail, shelves]);
   const billLines = orderMode ? orderLines : cart;
+  // the shop's packaging charge on this bill: null = as the setting says, true / false = the cashier's own choice
+  const [packChoice, setPackChoice] = useState(null);
+  const packAmount = Number(business?.packaging_charge) || 0;
+  const packOn = packAmount > 0 && (packChoice ?? packagingStartsOn(business, orderMode ? order?.order_type : null));
   cartRef.current = cart;
   // keep one bill line selected (the last added) so + / − / Delete always have a target
   useEffect(() => {
@@ -612,6 +617,8 @@ const BillingPage = () => {
       subtotal += gross - (l.inclusive ? lineTax : 0);
       tax += lineTax;
     }
+    const pack = packagingAdds(packOn ? packAmount : 0, billLines.map((l) => ({ value: lineTotal(l), tax_rate: l.tax_rate, inclusive: l.inclusive })), gstEnabled);
+    subtotal += pack.subtotal; tax += pack.tax;
     const discount = Number(invoiceDiscount || 0);
     const before = Math.max(0, subtotal + tax - discount);
     const coupon = couponInfo ? Math.min(couponInfo.discount, before) : 0;
@@ -624,7 +631,7 @@ const BillingPage = () => {
     const claim = claims.find((c) => String(c.redemption_id) === String(claimId));
     const claimOff = claim ? Math.min(Number(claim.value_paise) / 100, Math.max(0, before - coupon - pointsOff - rewardOff - exchangeOff)) : 0;
     return { subtotal, tax, discount, coupon, pointsOff, rewardOff, claimOff, offers, exchangeOff, before, total: Math.max(0, before - coupon - pointsOff - rewardOff - exchangeOff - claimOff), gstEnabled };
-  }, [billLines, invoiceDiscount, couponInfo, pointsInfo, redeem, business?.gst_enabled, card, promo, exchange, claims, claimId]);
+  }, [billLines, invoiceDiscount, couponInfo, pointsInfo, redeem, business?.gst_enabled, card, promo, exchange, claims, claimId, packOn, packAmount]);
 
   /* The profit on this bill, for people who may see costs and chose to show it on this device: what the lines sell for (before tax, after
      offers and the bill discount) less what the items cost. Only counted when every line's cost is known; otherwise it says so. */
@@ -642,7 +649,7 @@ const BillingPage = () => {
   }, [billLines, products, totals, can]);
 
   // A checked coupon was checked against a particular bill; changing the bill means checking again.
-  useEffect(() => { setCouponInfo(null); setCouponError(''); }, [billLines, invoiceDiscount, customerId]);
+  useEffect(() => { setCouponInfo(null); setCouponError(''); }, [billLines, invoiceDiscount, customerId, packOn]);
 
   const applyCoupon = async () => {
     setCouponError('');
@@ -701,7 +708,7 @@ const BillingPage = () => {
     setCart([]); setCustomerId(''); setCustomerName(''); setCard(null); setPointsInfo(null); setRedeem(''); setCustomerOpen(false); setInvoiceDiscount(''); setCouponCode(''); setCouponInfo(null); setCouponError('');
     setNotes(''); setDispatch({}); setLevies({}); setExtrasOpen(false); setReceived(''); setCardRef(''); setMethod('CASH'); setConfirmation(null); setPrinted(false); setChange(0); setError(''); setQuery('');
     setSplit(false); setParts([]); setHoldOpen(false); setHoldLabel(''); setCollecting(null);
-    setSendWa(true); setOrderId(null); setOrder(null); setExchange(null); setPromo({});
+    setSendWa(true); setOrderId(null); setOrder(null); setExchange(null); setPromo({}); setPackChoice(null);
     setTimeout(() => searchRef.current?.focus(), 0);
   };
 
@@ -728,6 +735,7 @@ const BillingPage = () => {
         : { payment: payLater || upiQr ? undefined : { method, amount: amount ?? 'FULL', ...cardSlip(method, cardRef) } };
       const extras = {
         send_whatsapp: sendWa ? undefined : false,
+        packaging: packOn ? true : undefined,
         discount: Number(invoiceDiscount) || undefined,
         coupon_code: couponCode.trim() || undefined,
         redeem_points: Number(redeem) > 0 ? Number(redeem) : undefined,
@@ -1221,6 +1229,12 @@ const BillingPage = () => {
             )}
           </div>
 
+          {packAmount > 0 && billLines.length > 0 && (
+            <label className="mb-2 flex min-h-8 cursor-pointer items-center gap-2 text-small text-ink-900 pointer-coarse:min-h-11">
+              <input type="checkbox" checked={packOn} onChange={(e) => setPackChoice(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand-500)]" />
+              <span className="flex-1">{tr('Packaging charge')}</span><span className="tabular">{formatCurrency(packAmount)}</span>
+            </label>
+          )}
           <dl className="tabular space-y-0.5 text-caption">
             <div className="flex justify-between text-ink-500"><dt>{tr('Subtotal')}</dt><dd>{formatCurrency(totals.subtotal)}</dd></div>
             {totals.gstEnabled && <div className="flex justify-between text-ink-500"><dt>{tr('GST (estimate)')}</dt><dd>{formatCurrency(totals.tax)}</dd></div>}

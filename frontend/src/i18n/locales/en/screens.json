@@ -5528,5 +5528,16 @@
   "Shown on the page, e.g. 10% off when you book online": "Shown on the page, e.g. 10% off when you book online",
   "Print loyalty on receipts (stamp QR and card line)": "Print loyalty on receipts (stamp QR and card line)",
   "To pay with GST, before discounts": "To pay with GST, before discounts",
-  "Check-in and payment open on the day of the appointment. If the client is here now, reschedule it to today.": "Check-in and payment open on the day of the appointment. If the client is here now, reschedule it to today."
+  "Check-in and payment open on the day of the appointment. If the client is here now, reschedule it to today.": "Check-in and payment open on the day of the appointment. If the client is here now, reschedule it to today.",
+  "Packaging charge": "Packaging charge",
+  "Packaging charge saved": "Packaging charge saved",
+  "Packaging charge switched off": "Packaging charge switched off",
+  "Set it once. It is printed on the bill as “Packaging charge”, and its GST is the same as the biggest item on that bill.": "Set it once. It is printed on the bill as “Packaging charge”, and its GST is the same as the biggest item on that bill.",
+  "No charge": "No charge",
+  "Other ₹": "Other ₹",
+  "Another packaging amount in rupees": "Another packaging amount in rupees",
+  "Added to bills by itself": "Added to bills by itself",
+  "The cashier adds it when needed": "The cashier adds it when needed",
+  "Add ₹{{amount}} to bills by itself": "Add ₹{{amount}} to bills by itself",
+  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill."
 }

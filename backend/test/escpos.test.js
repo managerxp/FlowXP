@@ -9,7 +9,7 @@ import { setupTestDb } from './helpers/db.js';
 
 const { pool, skip, cleanup } = await setupTestDb();
 const { runMigrations } = await import('../src/config/migrate.js');
-const { ascii, receiptBytes, kotSlips, testPage, drawerBytes, validLogoBits, RUPEE } = await import('../src/modules/escpos.js');
+const { ascii, prebillBytes, receiptBytes, kotSlips, testPage, drawerBytes, validLogoBits, RUPEE } = await import('../src/modules/escpos.js');
 const { createAgent, send } = await import('../../print-agent/agent.js');
 const invoices = await import('../src/controllers/invoices.controller.js');
 const orders = await import('../src/controllers/orders.controller.js');
@@ -384,4 +384,9 @@ test('a bill with a loyalty claim link prints its QR and the line under it; one 
   assert.ok(withLink.includes(Buffer.from('https://flowxp.test/card/bill/abcdef0123456789'))); assert.ok(textOf(withLink).includes('Scan for your loyalty stamp'));
   const without = receiptBytes({ business: business1, settings: {}, invoice: paid });
   assert.ok(!textOf(without).includes('Scan for your loyalty stamp'));
+});
+
+test('on 58 mm paper an item name is not broken in the middle of a word', () => {
+  const out = prebillBytes({ business: { name: 'Cafe' }, order: { order_number: 'T1', order_type: 'TAKEAWAY', created_at: '2026-11-28T10:00:00Z', items: [{ description: 'Butter Croissant', quantity: 1, unit_price: 110 }, { description: 'Packaging charge', quantity: 1, unit_price: 10 }] } }, { cols: 32 });
+  for (const row of [/Butter +1 +110.00 +110.00\nCroissant\n/, /Packaging +1 +10.00 +10.00\ncharge\n/]) assert.match(textOf(out), row);
 });

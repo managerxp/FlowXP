@@ -357,6 +357,43 @@ const RoundOffSetting = ({ initial }) => {
   );
 };
 
+/* One set packaging charge (parcel, carry bag, box). Picked once; the till then offers it on each bill. */
+const PACKAGING_PICKS = [0, 5, 10, 15, 20];
+const PackagingSetting = ({ initial, initialAuto }) => {
+  const tr = useT();
+  const toast = useToast();
+  const { refresh } = useAuth();
+  const [amount, setAmount] = useState(Number(initial) || 0);
+  const [other, setOther] = useState(PACKAGING_PICKS.includes(Number(initial) || 0) ? '' : String(initial));
+  const [auto, setAuto] = useState(initialAuto !== false);
+  const save = async (body, done) => {
+    try { await api('/businesses/current', { method: 'PATCH', body }); await refresh(); toast.success(done); return true; }
+    catch (caught) { toast.error?.(caught.message); return false; }
+  };
+  const pick = async (value) => {
+    if (await save({ packaging_charge: value }, value > 0 ? tr('Packaging charge saved') : tr('Packaging charge switched off'))) setAmount(value);
+  };
+  return (
+    <Card className="mt-6">
+      <h2 className="text-base font-bold text-ink-900">{tr('Packaging charge')}</h2>
+      <p className="mt-1 text-xs text-ink-500">{tr('Set it once. It is printed on the bill as “Packaging charge”, and its GST is the same as the biggest item on that bill.')}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={tr('Packaging charge')}>
+        {PACKAGING_PICKS.map((v) => <Button key={v} type="button" size="sm" variant={amount === v ? 'primary' : 'secondary'} aria-pressed={amount === v} onClick={() => { setOther(''); pick(v); }}>{v ? `₹${v}` : tr('No charge')}</Button>)}
+        <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (other !== '') pick(Number(other)); }}>
+          <Input type="number" min="0" max="10000" step="0.5" inputMode="decimal" className="!w-28 !py-1.5" placeholder={tr('Other ₹')} aria-label={tr('Another packaging amount in rupees')} value={other} onChange={(e) => setOther(e.target.value)} />
+          <Button type="submit" size="sm" variant="secondary" disabled={other === ''}>{tr('Save')}</Button>
+        </form>
+      </div>
+      {amount > 0 && (
+        <label className="mt-3 flex items-start gap-2 text-sm text-ink-700">
+          <input type="checkbox" checked={auto} onChange={async (e) => { const on = e.target.checked; setAuto(on); if (!(await save({ packaging_auto: on }, on ? tr('Added to bills by itself') : tr('The cashier adds it when needed')))) setAuto(!on); }} className="mt-0.5 h-4 w-4 accent-[var(--color-brand-500)]" />
+          <span>{tr('Add ₹{{amount}} to bills by itself', { amount })}<span className="block text-xs text-ink-500">{tr('Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.')}</span></span>
+        </label>
+      )}
+    </Card>
+  );
+};
+
 /* Display language only: a person's own choice (all their devices) and the default their staff start with. Never touches money, tax, dates on bills or any other setting. */
 const LanguageSetting = ({ businessDefault }) => {
   const { t } = useTranslation('settings');
@@ -462,6 +499,7 @@ const BusinessSettings = () => {
       </Card>
       <MechanicModeSettings />
       <RoundOffSetting initial={form.round_off_enabled} />
+      <PackagingSetting initial={form.packaging_charge} initialAuto={form.packaging_auto} />
       <LanguageSetting businessDefault={form.default_language} />
       <PrintersSettings />
       <ReceiptSettings initial={form.receipt_settings} biz={form} />

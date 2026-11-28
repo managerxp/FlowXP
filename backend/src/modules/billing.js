@@ -186,7 +186,7 @@ export const createInvoiceInTransaction = async (client, tenant, userId, input) 
   if (!items.length) throw new BillingError(400, 'Add at least one item');
 
   const business = (await client.query(
-    `SELECT gst_enabled, state, currency, timezone, round_off_enabled, gst_settings FROM businesses WHERE business_id = $1`,
+    `SELECT gst_enabled, state, currency, timezone, round_off_enabled, gst_settings, packaging_charge_paise FROM businesses WHERE business_id = $1`,
     [tenant.businessId]
   )).rows[0];
 
@@ -357,6 +357,18 @@ export const createInvoiceInTransaction = async (client, tenant, userId, input) 
         }), line.cessRate));
       }
     }
+  }
+
+  /* Packaging: the shop's one set charge, a line of its own, added only when the till says so. It is taxed like the largest line on the bill
+     (GST treats packing as part of the main supply), with the tax inside it when that line's price has the tax inside. */
+  const packagingPaise = input.packaging === true ? Number(business.packaging_charge_paise) || 0 : 0;
+  if (packagingPaise > 0) {
+    const main = lines.reduce((a, b) => (b.line_total_paise > a.line_total_paise ? b : a));
+    lines.push({
+      product_id: null, categoryId: null, description: 'Packaging charge', quantity: 1, unitPricePaise: packagingPaise, discountPaise: 0, taxRate: main.taxRate, cessRate: 0,
+      inclusive: main.inclusive, taxKind: main.taxKind, taxName: main.taxName, trackInventory: false, modifiers: [], consumption: [], unitName: null, stockFactor: 1, fallbackCostPaise: 0,
+      ...withCess(computeLineTax({ quantity: 1, unitPricePaise: packagingPaise, discountPaise: 0, taxRatePercent: main.taxRate, gstEnabled: taxOn, interState, inclusive: main.inclusive }), 0)
+    });
   }
 
   /* Ingredient stock this sale uses, locked in id order so two tills billing

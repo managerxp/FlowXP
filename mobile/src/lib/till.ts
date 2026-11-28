@@ -7,7 +7,7 @@
  * behind the cashier's back. Only "could not reach the server" queues.
  */
 import { ApiError, NetworkError, type Api } from './api.ts';
-import { lineName, linePricePaise, saleBody, totals, type Cart } from './cart.ts';
+import { lineName, linePricePaise, saleBody, totals, withPackaging, type Cart } from './cart.ts';
 import type { GstView, Levies } from './gst.ts';
 import { isBillNumber, type Entry, type Outbox, type Preview } from './outbox.ts';
 
@@ -29,16 +29,16 @@ export const previewOf = (cart: Cart, method: string, paidPaise?: number | null,
 export const dayOf = (ms: number): string => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 export const takeSale = async (
-  { api, outbox, cart, method, reference, key, kitchen = false, customerId = null, payNowPaise, parts, tryMs = 8000, gst, levies, printDetails, sendWhatsapp = true, redeem = null }:
-  { api: Api; outbox: Outbox; cart: Cart; method: string; reference?: string; key: string; kitchen?: boolean; customerId?: number | null; payNowPaise?: number | null; parts?: { method: string; amountPaise: number | null }[]; tryMs?: number; gst?: GstView; levies?: Levies; printDetails?: Record<string, string> | null; sendWhatsapp?: boolean; redeem?: { points: number; membershipId?: number | null } | null }
+  { api, outbox, cart, method, reference, key, kitchen = false, customerId = null, payNowPaise, parts, tryMs = 8000, gst, levies, printDetails, sendWhatsapp = true, redeem = null, packagingPaise = 0 }:
+  { api: Api; outbox: Outbox; cart: Cart; method: string; reference?: string; key: string; kitchen?: boolean; customerId?: number | null; payNowPaise?: number | null; parts?: { method: string; amountPaise: number | null }[]; tryMs?: number; gst?: GstView; levies?: Levies; printDetails?: Record<string, string> | null; sendWhatsapp?: boolean; redeem?: { points: number; membershipId?: number | null } | null; /** the shop's packaging charge on this bill; 0 = none */ packagingPaise?: number }
 ): Promise<Taken> => {
-  const body = saleBody(cart, { method, reference, payNowPaise, parts }, { kitchen, customerId, gst, levies, printDetails, sendWhatsapp, redeem });
+  const body = saleBody(cart, { method, reference, payNowPaise, parts }, { kitchen, customerId, gst, levies, printDetails, sendWhatsapp, redeem, packaging: packagingPaise > 0 });
   try {
     const invoice = await api.post<{ invoice_id: number; order?: { order_number: string } }>('/invoices', body, { idempotencyKey: key, timeoutMs: tryMs });
     return { kind: 'billed', invoiceId: invoice.invoice_id, token: invoice.order?.order_number ?? null };
   } catch (e) {
     if (!unreachable(e)) throw e;
-    const entry = await outbox.add({ id: key, body, preview: previewOf(cart, method, payNowPaise, gst, levies) });
+    const entry = await outbox.add({ id: key, body, preview: previewOf(withPackaging(cart, packagingPaise), method, payNowPaise, gst, levies) });
     return entry ? { kind: 'queued', entry } : { kind: 'full' };
   }
 };

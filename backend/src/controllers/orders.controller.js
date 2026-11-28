@@ -734,6 +734,7 @@ export const bill = async (req, res) => {
         // a tax_rate column here if ad hoc taxed items on an order turn out
         // to matter.
       })),
+      packaging: body.packaging === true,
       discount: body.discount,
       discountPolicy: discountPolicy(req, body.approval, { lines: false }),   // a typed-in discount above the cap needs a manager's PIN
       couponCode: body.coupon_code,

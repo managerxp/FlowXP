@@ -160,6 +160,8 @@ export const getCurrent = async (req, res) => {
         gstin: b.gstin,
         gst_enabled: b.gst_enabled,
         upi_vpa: b.upi_vpa,
+        packaging_charge: Number(b.packaging_charge_paise || 0) / 100,
+        packaging_auto: b.packaging_auto !== false,
         currency: b.currency,
         timezone: b.timezone,
         financial_year_start_month: b.financial_year_start_month,
@@ -225,6 +227,7 @@ const EDITABLE = {
   debit_note_prefix:          checkPrefix('Debit note prefix'),
   po_prefix:                  checkPrefix('Purchase order prefix'),
   upi_vpa:                    checkUpiVpa,
+  packaging_auto:             (v) => (typeof v === 'boolean' ? null : 'Choose on or off for adding packaging by itself'),
   google_review_link:         (v) => (!v || (String(v).trim().length <= 300 && /^https:\/\//.test(String(v).trim()))
     ? null : 'Paste the https:// link from "Share" on your Google Business listing')
 };
@@ -301,6 +304,13 @@ export const updateCurrent = async (req, res) => {
     if (error) return res.status(400).json({ success: false, message: error });
     values.push(JSON.stringify(settings));
     updates.push(`gst_settings = gst_settings || $${values.length}::jsonb`);   // merged, so saving one option never resets the others
+  }
+
+  if ('packaging_charge' in body) {   // typed in rupees, kept in paise
+    const rupees = body.packaging_charge === '' || body.packaging_charge === null ? NaN : Number(body.packaging_charge);
+    if (!Number.isFinite(rupees) || rupees < 0 || rupees > 10000) return res.status(400).json({ success: false, message: 'The packaging charge must be from 0 to 10000 rupees' });
+    values.push(Math.round(rupees * 100));
+    updates.push(`packaging_charge_paise = $${values.length}`);
   }
 
   for (const [field, validator] of Object.entries(EDITABLE)) {

@@ -5528,5 +5528,16 @@
   "Shown on the page, e.g. 10% off when you book online": "പേജിൽ കാണിക്കും, ഉദാ. ഓൺലൈനായി ബുക്ക് ചെയ്താൽ 10% കിഴിവ്",
   "Print loyalty on receipts (stamp QR and card line)": "രസീതിൽ ലോയൽറ്റി പ്രിന്റ് ചെയ്യുക (സ്റ്റാമ്പ് QR, കാർഡ് വരി)",
   "To pay with GST, before discounts": "GST സഹിതം അടയ്ക്കേണ്ടത്, കിഴിവിന് മുമ്പ്",
-  "Check-in and payment open on the day of the appointment. If the client is here now, reschedule it to today.": "അപ്പോയിന്റ്മെന്റ് ദിവസമാണ് ചെക്ക്-ഇന്നും പേയ്മെന്റും തുറക്കുക. ഉപഭോക്താവ് ഇപ്പോൾ എത്തിയിട്ടുണ്ടെങ്കിൽ, അത് ഇന്നത്തേക്ക് മാറ്റുക."
+  "Check-in and payment open on the day of the appointment. If the client is here now, reschedule it to today.": "അപ്പോയിന്റ്മെന്റ് ദിവസമാണ് ചെക്ക്-ഇന്നും പേയ്മെന്റും തുറക്കുക. ഉപഭോക്താവ് ഇപ്പോൾ എത്തിയിട്ടുണ്ടെങ്കിൽ, അത് ഇന്നത്തേക്ക് മാറ്റുക.",
+  "Packaging charge": "പാക്കേജിംഗ് ചാർജ്",
+  "Packaging charge saved": "പാക്കേജിംഗ് ചാർജ് സേവ് ചെയ്തു",
+  "Packaging charge switched off": "പാക്കേജിംഗ് ചാർജ് ഓഫ് ചെയ്തു",
+  "Set it once. It is printed on the bill as “Packaging charge”, and its GST is the same as the biggest item on that bill.": "ഒരിക്കൽ സെറ്റ് ചെയ്താൽ മതി. ബില്ലിൽ ഇത് “Packaging charge” എന്ന് അച്ചടിക്കും, ഇതിന്റെ GST ആ ബില്ലിലെ ഏറ്റവും വലിയ ഇനത്തിന്റേത് തന്നെയാണ്.",
+  "No charge": "ചാർജ് ഇല്ല",
+  "Other ₹": "മറ്റ് ₹",
+  "Another packaging amount in rupees": "രൂപയിൽ മറ്റൊരു പാക്കേജിംഗ് തുക",
+  "Added to bills by itself": "ബില്ലുകളിൽ തനിയെ ചേർക്കും",
+  "The cashier adds it when needed": "ആവശ്യമുള്ളപ്പോൾ കാഷ്യർ ചേർക്കും",
+  "Add ₹{{amount}} to bills by itself": "ബില്ലുകളിൽ ₹{{amount}} തനിയെ ചേർക്കുക",
+  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "കൗണ്ടർ, ടേക്ക്‌എവേ, ഡെലിവറി ബില്ലുകളിൽ ആദ്യമേ ടിക്ക് ചെയ്തിരിക്കും, ഡൈൻ-ഇൻ ടേബിളിൽ ടിക്ക് ഉണ്ടാവില്ല. കാഷ്യർക്ക് ഏത് ബില്ലിലും ഇത് മാറ്റാം."
 }

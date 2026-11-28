@@ -49,6 +49,14 @@ export const orderTotals = (o: Order): OrderTotals => {
   return { lines: live.length, items, subtotalPaise: subtotal, taxPaise: tax, totalPaise: subtotal + tax, notSent, ready };
 };
 
+/** The order with the shop's packaging charge on it, for the preview before billing: taxed like the largest line, as the server does. */
+export const withOrderPackaging = (o: Order, amount: number): Order => {
+  const live = liveItems(o);
+  if (!(amount > 0) || !live.length) return o;
+  const main = live.reduce((a, b) => (b.unit_price * b.quantity > a.unit_price * a.quantity ? b : a));
+  return { ...o, items: [...o.items, { order_item_id: -1, product_id: null, description: 'Packaging charge', modifiers: [], quantity: 1, unit_price: amount, line_total: amount, tax_rate: main.tax_rate, kitchen_notes: null, status: 'SERVED', billed: false }] };
+};
+
 export const itemName = (i: OrderItem) => (i.modifiers.length ? `${i.description} (${i.modifiers.map((m) => m.name).join(', ')})` : i.description);
 
 /** The lines as a waiter reads them out: the same dish, choices, note and kitchen state said once with the quantities added. Order of first appearance. */

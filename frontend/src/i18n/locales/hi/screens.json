@@ -5528,5 +5528,16 @@
   "Shown on the page, e.g. 10% off when you book online": "पेज पर दिखता है, जैसे ऑनलाइन बुक करने पर 10% छूट",
   "Print loyalty on receipts (stamp QR and card line)": "रसीद पर लॉयल्टी छापें (स्टैम्प QR और कार्ड की पंक्ति)",
   "To pay with GST, before discounts": "GST सहित देय राशि, छूट से पहले",
-  "Check-in and payment open on the day of the appointment. If the client is here now, reschedule it to today.": "चेक-इन और भुगतान अपॉइंटमेंट के दिन खुलते हैं। अगर ग्राहक अभी यहाँ है, तो इसे आज पर बदलें।"
+  "Check-in and payment open on the day of the appointment. If the client is here now, reschedule it to today.": "चेक-इन और भुगतान अपॉइंटमेंट के दिन खुलते हैं। अगर ग्राहक अभी यहाँ है, तो इसे आज पर बदलें।",
+  "Packaging charge": "पैकेजिंग शुल्क",
+  "Packaging charge saved": "पैकेजिंग शुल्क सेव हो गया",
+  "Packaging charge switched off": "पैकेजिंग शुल्क बंद कर दिया गया",
+  "Set it once. It is printed on the bill as “Packaging charge”, and its GST is the same as the biggest item on that bill.": "इसे एक बार सेट करें। यह बिल पर “Packaging charge” के रूप में छपता है, और इसका GST उस बिल की सबसे बड़ी वस्तु जैसा होता है।",
+  "No charge": "कोई शुल्क नहीं",
+  "Other ₹": "अन्य ₹",
+  "Another packaging amount in rupees": "रुपये में कोई और पैकेजिंग राशि",
+  "Added to bills by itself": "बिल में अपने आप जुड़ेगा",
+  "The cashier adds it when needed": "ज़रूरत होने पर कैशियर इसे जोड़ेगा",
+  "Add ₹{{amount}} to bills by itself": "बिल में ₹{{amount}} अपने आप जोड़ें",
+  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "काउंटर, टेकअवे और डिलीवरी बिल पर पहले से टिक रहता है, और डाइन-इन टेबल पर बिना टिक। कैशियर किसी भी बिल पर इसे बदल सकता है।"
 }

@@ -5528,5 +5528,16 @@
   "Shown on the page, e.g. 10% off when you book online": "பக்கத்தில் காட்டப்படும், எ.கா. ஆன்லைனில் முன்பதிவு செய்தால் 10% தள்ளுபடி",
   "Print loyalty on receipts (stamp QR and card line)": "ரசீதில் லாயல்டியை அச்சிடு (ஸ்டாம்ப் QR, கார்டு வரி)",
   "To pay with GST, before discounts": "GST உடன் செலுத்த வேண்டியது, தள்ளுபடிக்கு முன்",
-  "Check-in and payment open on the day of the appointment. If the client is here now, reschedule it to today.": "செக்-இன் மற்றும் கட்டணம் சந்திப்பு நாளில் திறக்கும். வாடிக்கையாளர் இப்போதே வந்திருந்தால், அதை இன்றைக்கு மாற்றவும்."
+  "Check-in and payment open on the day of the appointment. If the client is here now, reschedule it to today.": "செக்-இன் மற்றும் கட்டணம் சந்திப்பு நாளில் திறக்கும். வாடிக்கையாளர் இப்போதே வந்திருந்தால், அதை இன்றைக்கு மாற்றவும்.",
+  "Packaging charge": "பேக்கேஜிங் கட்டணம்",
+  "Packaging charge saved": "பேக்கேஜிங் கட்டணம் சேமிக்கப்பட்டது",
+  "Packaging charge switched off": "பேக்கேஜிங் கட்டணம் நிறுத்தப்பட்டது",
+  "Set it once. It is printed on the bill as “Packaging charge”, and its GST is the same as the biggest item on that bill.": "ஒருமுறை அமைத்தால் போதும். பில்லில் இது “Packaging charge” என அச்சிடப்படும்; இதன் GST அந்த பில்லின் மிகப்பெரிய பொருளுக்கு உள்ளதே.",
+  "No charge": "கட்டணம் இல்லை",
+  "Other ₹": "வேறு ₹",
+  "Another packaging amount in rupees": "ரூபாயில் வேறு பேக்கேஜிங் தொகை",
+  "Added to bills by itself": "பில்களில் தானாகவே சேர்க்கப்படும்",
+  "The cashier adds it when needed": "தேவைப்படும்போது காசாளர் சேர்ப்பார்",
+  "Add ₹{{amount}} to bills by itself": "பில்களில் ₹{{amount}} தானாகச் சேர்க்கவும்",
+  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "கவுண்டர், டேக்அவே, டெலிவரி பில்களில் முன்பே டிக் இருக்கும்; டைன்-இன் மேசைக்கு இருக்காது. காசாளர் எந்த பில்லிலும் இதை மாற்றலாம்."
 }

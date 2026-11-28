@@ -11,6 +11,7 @@
  * Billing takes the payment in the same step, paid in full by the chosen
  * method unless "Pay later" is picked, so no tab is closed as unpaid by accident.
  */
+import { packagingAdds, packagingStartsOn } from '../lib/packaging.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Bike, CheckCircle2, ChefHat, ClipboardList, Clock, Combine, Minus, MoveRight, Plus, Printer, Scissors, Search, ShoppingBag, Trash2, UtensilsCrossed, X } from 'lucide-react';
@@ -408,12 +409,13 @@ const OrderPanel = ({ orderId, onChanged, onBack }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const openedFor = useRef(null);   // the order the menu opened for by itself, once
   const searchRef = useRef(null);
+  const [packChoice, setPackChoice] = useState(null);   // packaging on this bill: null = as the setting says
 
   const load = () => api(`/orders/${orderId}`).then((o) => {
     setOrder(o);
     if (openedFor.current !== o.order_id) { openedFor.current = o.order_id; if (o.items.length === 0 && !['BILLED', 'CANCELLED', 'MERGED'].includes(o.status)) setMenuOpen(true); }
   }).catch((e) => setError(e.message));
-  useEffect(() => { setOrder(null); setDone(null); setError(''); setQuery(''); setCouponCode(''); setRedeem(''); setMethod('CASH'); setReceived(''); load(); }, [orderId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setOrder(null); setDone(null); setError(''); setQuery(''); setCouponCode(''); setRedeem(''); setMethod('CASH'); setReceived(''); setPackChoice(null); load(); }, [orderId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { api('/tables/waiters').then(setWaiters).catch(() => {}); api('/products?kind=DISH').then(setProducts).catch(() => {}); }, []);
   useEffect(() => { if (multiBrand) api('/brands').then(setBrands).catch(() => {}); }, [multiBrand]);
   useEffect(() => { if (deliveryFleet) api('/orders/riders').then(setRiders).catch(() => {}); }, [deliveryFleet]);
@@ -477,8 +479,11 @@ const OrderPanel = ({ orderId, onChanged, onBack }) => {
   const rewardLine = card?.reward_ready ? open.find((i) => i.product_id === card.reward_product_id) : null;
   const rewardOff = rewardLine ? withTax(rewardLine, Math.min(rewardLine.quantity, card.reward_quantity || 1) * rewardLine.unit_price) : 0;
   const itemCount = open.reduce((n, i) => n + Number(i.quantity), 0);
-  const subtotal = open.reduce((sum, i) => sum + Number(i.line_total), 0);
-  const gst = open.reduce((sum, i) => sum + withTax(i, i.line_total), 0) - subtotal;
+  const packAmount = Number(business?.packaging_charge) || 0;
+  const packOn = packAmount > 0 && open.length > 0 && (packChoice ?? packagingStartsOn(business, order?.order_type));
+  const pack = packagingAdds(packOn ? packAmount : 0, open.map((i) => ({ value: Number(i.line_total), tax_rate: i.tax_rate })), gstOn);
+  const subtotal = open.reduce((sum, i) => sum + Number(i.line_total), 0) + pack.subtotal;
+  const gst = open.reduce((sum, i) => sum + withTax(i, i.line_total), 0) + pack.subtotal + pack.tax - subtotal;
   const total = Math.max(0, Math.round((subtotal + gst - rewardOff) * 100) / 100);
   const payLater = method === 'LATER';   // neither takes money at the table
   // a lounge player's prepaid balance pays first; whatever it does not cover goes the way the buttons below say
@@ -496,6 +501,7 @@ const OrderPanel = ({ orderId, onChanged, onBack }) => {
       const invoice = await api(`/orders/${orderId}/bill`, {
         method: 'POST', idempotencyKey: billKey.get(),
         body: {
+          packaging: packOn ? true : undefined,
           coupon_code: couponCode.trim() || undefined,
           redeem_points: Number(redeem) > 0 ? Number(redeem) : undefined,
           ...(walletPart > 0

@@ -64,7 +64,18 @@ class Job {
     return this.line((l.length > room ? l.slice(0, Math.max(0, room)) : l).padEnd(this.cols - r.length) + r);
   }
   /** An item-table row: optional left text, then Qty, Rate and Amount right-aligned in fixed columns (wider on 80 mm paper). */
-  tableWidths() { const w = this.cols >= 48 ? [7, 9, 10] : [7, 8, 9]; return { w, leftW: this.cols - w[0] - w[1] - w[2] }; }
+  tableWidths() { const w = this.colW ?? (this.cols >= 48 ? [7, 9, 10] : [7, 8, 9]); return { w, leftW: this.cols - w[0] - w[1] - w[2] }; }
+  /** Size Qty / Rate / Amount to the figures on THIS bill (as the phone does), so the item's name gets all the room left over. `cells`: [[qty, rate, amount], ...] */
+  fitColumns(cells) { this.colW = ['Qty', 'Rate', 'Amount'].map((head, i) => Math.max(head.length, ...cells.map((c) => String(c[i]).length)) + (this.cols >= 48 ? 3 : 1)); return this; }
+  /** One item: its numbers on the name's first row, the rest of a long name underneath. Only when huge figures leave no room does the name take rows of its own. */
+  item(name, qty, rate, amount) {
+    const { leftW } = this.tableWidths();
+    if (leftW < 8) { this.wrap(name); return this.table('', qty, rate, amount); }
+    const [first = '', ...rest] = this.wrapLines(name, leftW);
+    this.table(first, qty, rate, amount);
+    for (const r of rest) this.line(r);
+    return this;
+  }
   table(left, qty, rate, amount) {
     const { w, leftW } = this.tableWidths();
     const fit = (s, n) => ascii(s).slice(0, n).padStart(n);
@@ -152,18 +163,16 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
   // Item table: Qty, Rate and Amount in columns. The amount is before tax when the tax lines are shown (so the rows add up to the Subtotal) and with tax when they are hidden (so they add up to the Total).
   const showTax = settings.show_tax_lines !== false;
   const qtyText = (i) => { const q = String(Number(Number(i.quantity).toFixed(3))); return q; };
+  const amountOf = (i) => (showTax ? Number(i.line_total) - Number(i.tax_amount || 0) - Number(i.cess || 0) : Number(i.line_total));
+  const cellsOf = (i) => [`${qtyText(i)}${i.unit && String(i.unit).length <= 3 ? ` ${i.unit}` : ''}`, money(i.unit_price), money(amountOf(i))];
+  j.fitColumns(invoice.items.map(cellsOf));
   j.bold(true).table('Item', 'Qty', 'Rate', 'Amount').bold(false);
   j.rule();
   let totalQty = 0; let lineSaved = 0;
   for (const i of invoice.items) {
-    const amount = showTax ? Number(i.line_total) - Number(i.tax_amount || 0) - Number(i.cess || 0) : Number(i.line_total);
     totalQty += Number(i.quantity) || 0; lineSaved += Number(i.discount) || 0;
-    // The name wraps inside the left column, so it never runs under Qty / Rate / Amount; the numbers sit on its last row.
-    const nameRows = j.wrapLines(i.description, j.tableWidths().leftW);
-    const last = nameRows.pop() ?? '';
-    for (const r of nameRows) j.line(r);
-    if (i.hsn && settings.show_hsn === true) { if (last) j.line(last); j.line(`  HSN ${i.hsn}`); }
-    j.table(i.hsn && settings.show_hsn === true ? '' : last, `${qtyText(i)}${i.unit && String(i.unit).length <= 3 ? ` ${i.unit}` : ''}`, money(i.unit_price), money(amount));
+    j.item(i.description, ...cellsOf(i));
+    if (i.hsn && settings.show_hsn === true) j.line(`  HSN ${i.hsn}`);
     if (Number(i.discount) > 0) j.pair('  Discount', `-${money(i.discount)}`);
   }
   j.rule();
@@ -275,15 +284,15 @@ export const prebillBytes = ({ business, settings = {}, order, gstOn = false }, 
   j.pair(`Order ${order.order_number}`, where);
   j.line(stamp(order.created_at, business.timezone || undefined));
   if (order.customer_name) j.wrap(`Guest: ${order.customer_name}`);
+  const cellsOf = (i) => [String(Number(Number(i.quantity).toFixed(3))), money(i.unit_price), money(Number(i.quantity) * Number(i.unit_price))];
+  j.fitColumns(order.items.map(cellsOf));
   j.rule().bold(true).table('Item', 'Qty', 'Rate', 'Amount').bold(false).rule();
   let subtotal = 0; let gst = 0; let qtyTotal = 0;
   for (const i of order.items) {
     const amount = Number(i.quantity) * Number(i.unit_price);
     subtotal += amount; qtyTotal += Number(i.quantity);
     if (gstOn) gst += amount * (Number(i.tax_rate || 0) / 100);
-    const rows = j.wrapLines(i.description, j.tableWidths().leftW); const last = rows.pop() ?? '';
-    for (const r of rows) j.line(r);
-    j.table(last, String(Number(Number(i.quantity).toFixed(3))), money(i.unit_price), money(amount));
+    j.item(i.description, ...cellsOf(i));
   }
   j.rule().pair(`Items: ${order.items.length}`, `Total Qty: ${String(Number(qtyTotal.toFixed(3)))}`);
   if (gstOn && gst > 0) { j.pair('Subtotal', money(subtotal)); j.pair('GST', money(gst)); }

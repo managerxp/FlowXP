@@ -143,6 +143,7 @@ export const create = async (req, res) => {
       orderId: counterOrder?.order_id,
       customerId: body.customer_id,
       items: body.items,
+      packaging: body.packaging === true,
       discount: body.discount,
       discountPolicy: discountPolicy(req, body.approval),   // a typed-in discount above the cap needs a manager's PIN
       notes: body.notes,
