@@ -8,6 +8,9 @@ import { upiLink } from './cart.ts';
 import type { Summary } from './billing.ts';
 
 /** The UPI payment link for this amount. Its text is what the printer turns into the QR code. */
+/** The words printed above a receipt's code, so the customer knows what scanning it does. */
+export const qrTitleFor = (owed: boolean): string => (owed ? 'SCAN TO PAY THE BALANCE' : 'LOYALTY SCANNER: SCAN FOR STAMP');
+
 export const upiPayLink = (vpa: string, businessName: string, totalPaise: number, note = 'Bill'): string => upiLink(vpa, businessName || 'FlowXP', totalPaise, note);
 
 /** The bill so far, with what to pay and how. `title` is the table or order it belongs to. */

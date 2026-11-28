@@ -19,12 +19,12 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const WIDTH_PX: Record<Paper, number> = { '58': 164, '80': 227 };
 const FONT_PX: Record<Paper, number> = { '58': WIDTH_PX['58'] / (COLUMNS['58'] * 0.6), '80': WIDTH_PX['80'] / (COLUMNS['80'] * 0.6) };
 
-export const receiptHtml = (text: string, paper: Paper, qr?: string): { html: string; width: number } => ({
+export const receiptHtml = (text: string, paper: Paper, qr?: string, qrTitle?: string, below?: string): { html: string; width: number } => ({
   width: WIDTH_PX[paper],
   html: `<html><head><meta name="viewport" content="width=device-width, initial-scale=1"/><style>
     @page { margin: 0 } body { margin: 0; padding: 4px 0; width: ${WIDTH_PX[paper]}px }
     pre { margin: 0; font-family: monospace; font-size: ${FONT_PX[paper]}px; line-height: 1.25; white-space: pre; color: #000 }
-  </style></head><body><pre>${esc(text)}</pre>${qr ? `<div style="text-align:center;padding:6px 0">${qrSvg(qr, WIDTH_PX[paper] - 24)}</div>` : ''}</body></html>`
+  </style></head><body><pre>${esc(text)}</pre>${qr ? `<div style="text-align:center;padding:6px 0">${qrTitle ? `<div style="font:bold ${FONT_PX[paper] + 1}px monospace;padding-bottom:4px">${esc(qrTitle)}</div>` : ''}${qrSvg(qr, WIDTH_PX[paper] - 24)}</div>` : ''}${below ? `<pre>${esc(below)}</pre>` : ''}</body></html>`
 });
 
 /** What happened: 'printer' = handed to the thermal printer (through RawBT); 'screen' = the phone's print screen; 'fallback' = the thermal printer could not be used, so the print screen was used instead. */
@@ -42,7 +42,7 @@ export const printReceipt = async (text: string, paper: Paper, options: EscposOp
     tried = true;
     try { await (await import('./printerLink.ts')).printReceiptDirect(text, withPrefs); return 'printer'; } catch {
       /* a sale just charged prints by itself with no print screen to fall back to: keep the receipt to print again from Printers; otherwise the print screen below takes it */
-      if (options.noDialog) await (await import('./printerLink.ts')).keepFailed({ kind: 'receipt', text, paper, ...(options.qr ? { qr: options.qr } : {}) }).catch(() => {});
+      if (options.noDialog) await (await import('./printerLink.ts')).keepFailed({ kind: 'receipt', text, paper, ...(options.qr ? { qr: options.qr, qrTitle: options.qrTitle, below: options.below } : {}) }).catch(() => {});
     }
   }
   if (mode === 'rawbt') {
@@ -51,7 +51,7 @@ export const printReceipt = async (text: string, paper: Paper, options: EscposOp
   }
   if (options.noDialog && tried) throw new Error('Could not reach the printer.');
   const Print = await import('expo-print');
-  const { html, width } = receiptHtml(text, paper, options.qr);
+  const { html, width } = receiptHtml(text, paper, options.qr, options.qrTitle, options.below);
   await Print.printAsync({ html, width });
   return tried ? 'fallback' : 'screen';
 };

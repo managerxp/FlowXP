@@ -41,7 +41,7 @@ const business1 = { name: 'Spice Hub', gstin: '29ABCDE1234F1Z5', gst_enabled: tr
 test('a receipt has the shop, the lines, the totals, the payments and a cut', () => {
   const out = receiptBytes({ business: business1, settings: { footer: 'Thank you!' }, invoice: invoice() }, { cols: 32 });
   const text = textOf(out);
-  for (const want of ['Spice Hub', 'MG Road', 'GSTIN: 29ABCDE1234F1Z5', 'Bill INV-0042', 'Table T4', 'Biller: Sneha', 'Naan', 'CGST', 'Round off', 'TOTAL', '875.00', 'Paid by Cash', 'BALANCE DUE', 'Thank you!', 'Points earned: 40']) {
+  for (const want of ['Spice Hub', 'MG Road', 'GSTIN: 29ABCDE1234F1Z5', 'Bill INV-0042', 'Table T4', 'Biller: Sneha', 'Naan', 'CGST', 'Round off', 'TOTAL', '875.00', 'Paid by Cash', 'BALANCE DUE', 'YOUR LOYALTY POINTS', 'Earned on this bill: 40', 'Thank you!']) {
     assert.ok(text.includes(want), `missing ${want}`);
   }
   assert.deepEqual([...out.subarray(0, 2)], [0x1b, 0x40]);                       // starts with a reset
@@ -55,7 +55,7 @@ test('a logo made of dots is printed first as a picture, only when it is valid a
   assert.ok(!validLogoBits({ ...logo, h: 3 }) && !validLogoBits({ ...logo, w: 12 }) && !validLogoBits({ ...logo, w: 392 }) && !validLogoBits(null));
   const withLogo = receiptBytes({ business: business1, settings: { logo_bits: logo }, invoice: invoice() }, { cols: 32 });
   const at = withLogo.indexOf(Buffer.from([0x1d, 0x76, 0x30, 0x00, 2, 0, 2, 0, 0xff, 0x00, 0x0f, 0xf0]));
-  assert.ok(at >= 2 && at < 8, 'the picture comes right after the reset and the centring');
+  assert.ok(at >= 2 && at < 12, 'the picture comes right after the reset, the lead-in and the centring');
   assert.ok(!has(receiptBytes({ business: business1, settings: { logo_bits: logo, show_logo: false }, invoice: invoice() }, { cols: 32 }), 0x1d, 0x76, 0x30));
   assert.ok(!has(receiptBytes({ business: business1, settings: { logo_bits: { ...logo, h: 9 } }, invoice: invoice() }, { cols: 32 }), 0x1d, 0x76, 0x30));
 });
@@ -104,7 +104,7 @@ test('no line is longer than the paper, and long names wrap', () => {
     assert.equal(textOf(out).split(textOf(Buffer.from(RUPEE))).length, 2, 'one rupee sign on the bill');
     const total = textOf(out).split('\n').find((l) => /TOTAL +\x1b\*|TOTAL .*\x1b\*!/.test(l)).replace(textOf(Buffer.from(RUPEE)), '₹');
     assert.equal(total.slice(total.indexOf('TOTAL')).length, cols);
-    assert.ok(!textOf(out).startsWith('\x1b@\n'), 'no blank line added at the top: the printer already leaves paper above its head');
+    assert.ok(textOf(out).startsWith('\x1b@\x1bJ\x10'), 'a 2 mm lead-in, not a whole blank line');
     assert.ok(textOf(out).includes('Chicken'));
   }
   const narrow = textOf(receiptBytes({ business: business1, settings: {}, invoice: invoice() }, { cols: 32 }));
@@ -309,7 +309,7 @@ test('a UPI payment being taken prints a QR for exactly that amount, even when t
   const part = qrOf(receiptBytes({ business: business1, settings: { show_upi_qr: false }, invoice: invoice() }, { upi: 100 }));
   assert.match(part, /am=100\.00/, 'a part payment: the QR is for what is being collected');
   assert.match(part, /pa=spice%40upi/);
-  assert.match(textOf(receiptBytes({ business: business1, settings: {}, invoice: invoice() }, { upi: 100 })), /Scan to pay 100\.00 by UPI/);
+  assert.match(textOf(receiptBytes({ business: business1, settings: {}, invoice: invoice() }, { upi: 100 })), /SCAN TO PAY 100\.00 BY UPI/);
   // more than is owed is cut down to what is owed; nothing owed means no QR at all
   assert.match(qrOf(receiptBytes({ business: business1, settings: {}, invoice: invoice() }, { upi: 9999 })), /am=375\.00/);
   assert.equal(qrOf(receiptBytes({ business: business1, settings: {}, invoice: invoice({ balance_due: 0 }) }, { upi: 100 })), null);

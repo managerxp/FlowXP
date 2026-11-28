@@ -15,6 +15,7 @@ export type Invoice = { status?: string;
   outlet?: { name: string; address?: string | null; phone?: string | null; gstin?: string | null; city?: string | null } | null;
   seller?: { gstin?: string | null; address?: string | null; city?: string | null; phone?: string | null };
   items: InvoiceLine[]; payments: { method: string; amount: number }[];
+  points_earned?: number; /** the client's loyalty points as they stand now */ points_balance?: number | null; points_worth?: number | null; points_min_redeem?: number | null;
   /** the bill's own QR for "scan the bill, get your loyalty stamp" (only when a card has it on and no customer is on the bill yet) */ loyalty_claim_url?: string | null;
 };
 
@@ -68,7 +69,20 @@ const wordWrap = (text: string, width: number): string[] => {
   return rows;
 };
 
-export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH): string[] => {
+/** The client's loyalty points, set apart: how many, and what they take off a bill. Empty when there is nothing to show.
+    On a bill printed with a QR it goes below the code, so it is passed to the printer by itself. */
+export const loyaltyBox = (inv: Invoice, width = WIDTH): string[] => {
+  const earned = inv.points_earned ?? 0; const have = inv.points_balance ?? 0;
+  if (!(earned > 0 || have > 0)) return [];
+  const lines = ['YOUR LOYALTY POINTS'];
+  if (earned > 0) lines.push(`Earned on this bill: ${earned}`);
+  if (inv.points_balance != null) lines.push(`You have ${have} points`);
+  if (have > 0 && (inv.points_worth ?? 0) > 0) lines.push(have >= (inv.points_min_redeem ?? 0) ? `Worth ${bare(toPaise(inv.points_worth!))} off a bill` : `Use them from ${inv.points_min_redeem} points`);
+  const centred = lines.flatMap((l) => wordWrap(l, width)).map((l) => ' '.repeat(Math.max(0, Math.floor((width - l.length) / 2))) + l);
+  return ['='.repeat(width), ...centred, '='.repeat(width)];
+};
+
+export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH, withPoints = true): string[] => {
   const out: string[] = [];
   const row = (l: string, r: string) => two(l, r, width);
   out.push(businessName);
@@ -126,13 +140,13 @@ export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH):
   out.push(...paidRows(inv.payments, inv.balance_due, width));
   if (inv.balance_due > 0) out.push(row('Balance due', money(inv.balance_due)));
   out.push('-'.repeat(width));
-  if (inv.loyalty_claim_url && !(inv.balance_due > 0)) { out.push(...wordWrap('Scan the code at the end for your loyalty stamp', width)); out.push('-'.repeat(width)); }
+  if (withPoints) out.push(...loyaltyBox(inv, width));
   if (inv.receipt?.show_terms === true && inv.receipt.terms) { out.push(...wordWrap(`Terms: ${inv.receipt.terms}`, width)); out.push('-'.repeat(width)); }
   out.push(...footerRows(inv.receipt?.footer ?? 'Thank you', width, inv.receipt?.show_powered_by !== false));
   return out;
 };
 
-export const receiptText = (inv: Invoice, businessName: string, width = WIDTH): string => receiptLines(inv, businessName, width).join('\n');
+export const receiptText = (inv: Invoice, businessName: string, width = WIDTH, withPoints = true): string => receiptLines(inv, businessName, width, withPoints).join('\n');
 
 /** The receipt for a sale still waiting to reach FlowXP: what the till worked out, and plainly NOT the final bill. */
 /** "Paid by Cash". The amount is only repeated when it says something the total does not: a split, or a bill partly paid. */

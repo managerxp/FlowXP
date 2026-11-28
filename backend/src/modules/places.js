@@ -23,7 +23,12 @@ export const searchPlaces = async (query, { lat, lon } = {}) => {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(8000)
   });
-  if (!res.ok) throw new Error(`Places ${res.status}`);
+  if (!res.ok) {
+    // Google says why (API not enabled, billing off, key restriction): that goes in the log, with the key blanked in case it is ever echoed
+    const err = (await res.json().catch(() => null))?.error;
+    const why = [err?.message, ...(err?.details || []).map((d) => d.reason)].filter(Boolean).join(' ');
+    throw new Error(`Places ${res.status} ${why.replaceAll(config.googlePlacesKey, '[key]')}`.trim());
+  }
   const data = await res.json();
   return (data.places || []).map((p) => ({
     place_id: p.id,

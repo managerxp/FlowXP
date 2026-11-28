@@ -74,7 +74,7 @@ export default function Printers() {
   const again = async (j: FailedJob) => {
     setError(''); setNote(''); setBusy(j.id);
     try {
-      if (j.kind === 'receipt') { const prefs = await readPrefs(); await printReceiptDirect(j.text ?? '', { cut: prefs.cut, copies: prefs.copies, extraLines: prefs.extraLines, drawer: false, ...(j.qr ? { qr: j.qr } : {}) }); }
+      if (j.kind === 'receipt') { const prefs = await readPrefs(); await printReceiptDirect(j.text ?? '', { cut: prefs.cut, copies: prefs.copies, extraLines: prefs.extraLines, drawer: false, ...(j.qr ? { qr: j.qr, qrTitle: j.qrTitle, below: j.below } : {}) }); }
       else if (j.kind === 'kot') await printKitchenDirect(api, j.ref ?? 0, false);
       else await printBillDirect(api, j.ref ?? 0, false);
       setFailed(await dropFailed(j.id)); setNote(t('Printed.'));

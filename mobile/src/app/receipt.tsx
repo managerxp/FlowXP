@@ -17,10 +17,10 @@ import { usesTaxInvoice, type TaxInvoice } from '../lib/taxInvoice.ts';
 import { COLUMNS } from '../lib/escpos.ts';
 import { t } from '../lib/i18n.ts';
 import { useSyncState } from '../lib/sync.ts';
-import { pendingReceiptText, receiptText, tokenText, type Invoice } from '../lib/receipt.ts';
+import { loyaltyBox, pendingReceiptText, receiptText, tokenText, type Invoice } from '../lib/receipt.ts';
 import type { Entry } from '../lib/outbox.ts';
 import { rupees, toPaise } from '../lib/money.ts';
-import { upiPayLink } from '../lib/upiBill.ts';
+import { qrTitleFor, upiPayLink } from '../lib/upiBill.ts';
 import { Page } from '../lib/responsive.tsx';
 import { Button, ErrorText, Soft, Title, color, s } from '../lib/ui.tsx';
 
@@ -63,6 +63,9 @@ export default function Receipt() {
   const half = { flexGrow: 1, flexBasis: '45%' as const };   // the other choices sit two to a row, each the same size
   const token = invoice ? tokenText(invoice, name) : null;   // the daily token slip, printed after the bill
   const text = invoice ? receiptText(invoice, name, COLUMNS[paper]) : pending ? pendingReceiptText(pending, name, COLUMNS[paper], session.user?.name) : '';
+  // printed with a code, the points go below it, so they leave the text and travel by themselves
+  const printText = invoice && qrLink ? receiptText(invoice, name, COLUMNS[paper], false) : text;
+  const qrOptions = qrLink ? { qr: qrLink, qrTitle: qrTitleFor(owed > 0), below: invoice ? loyaltyBox(invoice, COLUMNS[paper]).join('\n') : '' } : {};
   const waiting = !invoice && pending && pending.state !== 'sent';
   // A sale just charged prints by itself when a thermal printer is saved on this phone: no button, no phone print screen. "Receipt printed" and OK is all the till sees.
   const [printedNote, setPrintedNote] = useState(false);
@@ -86,7 +89,7 @@ export default function Receipt() {
     void (async () => {
       const mode = await (await import('../lib/thermal.ts')).readMode();
       if (mode === 'system') return;   // no thermal printer set up: the Print button is still there
-      try { await printReceipt(text, paper, { noDialog: true, ...(qrLink ? { qr: qrLink } : {}) }); if (token) await printReceipt(token, paper, { noDialog: true, big: true }); setPrintedNote(true); }
+      try { await printReceipt(printText, paper, { noDialog: true, ...qrOptions }); if (token) await printReceipt(token, paper, { noDialog: true, big: true }); setPrintedNote(true); }
       catch { setPrintError(t('Could not reach the printer. Tap Print the bill to try again.')); }
     })();
   }, [fresh, paperReady, text, invoice, pending]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -146,7 +149,7 @@ export default function Receipt() {
         {printedNote ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok, fontWeight: '700', textAlign: 'center' }}>{t('Receipt printed')}</Text> : null}
         <ErrorText>{printError || shareError}</ErrorText>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          {text ? <Button title="Print the bill" kind="quiet" style={{ flex: 1 }} onPress={() => { setPrintError(''); void kvGet('paper').then((p) => printReceipt(text, p === '80' ? '80' : '58', qrLink ? { qr: qrLink } : {})).then((how) => { if (how === 'fallback') setPrintError(t("Could not reach the printer, so the bill went to the phone's print screen instead.")); else if (token) return printReceipt(token, paper, { noDialog: true, big: true }).then(() => undefined); }).catch((e: Error) => setPrintError(e.message)); }} /> : null}
+          {text ? <Button title="Print the bill" kind="quiet" style={{ flex: 1 }} onPress={() => { setPrintError(''); void kvGet('paper').then((p) => printReceipt(printText, p === '80' ? '80' : '58', qrOptions)).then((how) => { if (how === 'fallback') setPrintError(t("Could not reach the printer, so the bill went to the phone's print screen instead.")); else if (token) return printReceipt(token, paper, { noDialog: true, big: true }).then(() => undefined); }).catch((e: Error) => setPrintError(e.message)); }} /> : null}
           {invoice ? <Button title="WhatsApp" kind="quiet" style={{ flex: 1 }} onPress={() => { setShareError(''); shareBillOnWhatsApp(api, invoice.invoice_id).catch((e: Error) => setShareError(e.message)); }} /> : null}
         </View>
         <Button title={printedNote ? t('OK') : invoice?.table_name ? 'Back to the tables' : 'Next customer: new bill'} onPress={() => router.replace(invoice?.table_name ? '/tables' : '/sell')} />

@@ -10,6 +10,7 @@
  * for a sale where the stock update failed, or lose stock for an invoice that
  * was never actually created.
  */
+import { spendCard } from '../modules/loyaltyEngine.js';
 import { offlineSeriesFor } from '../modules/offlineNumbers.js';
 import { OFFLINE_SQL, REVIEW_SQL } from '../utils/offlineNote.js';
 import { onInvoiceCancelled } from '../modules/salon/hooks.js';
@@ -331,6 +332,12 @@ export const get = async (req, res) => {
   const customerBalance = rows[0].customer_id
     ? Number((await pool.query(`SELECT COALESCE(SUM(balance_due_paise), 0) AS due FROM invoices WHERE business_id = $1 AND customer_id = $2 AND status = 'ISSUED'`, [req.tenant.businessId, rows[0].customer_id])).rows[0].due)
     : 0;
+  // the client's loyalty points as they stand now, for the box on the receipt (null: no client, or no points ever).
+  // A card whose points can pay a bill also says what they are worth, from the same lookup the till uses to spend them.
+  const spend = rows[0].customer_id ? await spendCard(pool, req.tenant.businessId, rows[0].customer_id) : null;
+  const pointsBalance = spend ? spend.balance : rows[0].customer_id
+    ? (await pool.query(`SELECT SUM(points)::int AS balance FROM points_ledger WHERE business_id = $1 AND customer_id = $2 AND voided_at IS NULL`, [req.tenant.businessId, rows[0].customer_id])).rows[0].balance
+    : null;
   const creditNotes = (await pool.query(`SELECT cn_id, cn_number, cn_date, total_paise, reason FROM credit_notes WHERE invoice_id = $1 ORDER BY cn_id`, [req.params.id])).rows;
 
   res.json({
@@ -340,6 +347,9 @@ export const get = async (req, res) => {
       credit_notes: creditNotes.map((c) => ({ cn_id: c.cn_id, cn_number: c.cn_number, date: c.cn_date, total: toRupees(c.total_paise), reason: c.reason })),
       created_at: rows[0].created_at,
       customer_balance: toRupees(customerBalance),
+      points_balance: pointsBalance,
+      points_worth: spend ? spend.balance_value : null,
+      points_min_redeem: spend ? spend.min_redeem_points : null,
       cashier: rows[0].cashier_name, order_number: rows[0].order_number, table_name: rows[0].table_name, token,
       // the delivery platform's own order id (e.g. Zomato's #6350), so a receipt can be matched back to their app
       platform: rows[0].platform, platform_order_number: rows[0].external_order_number,

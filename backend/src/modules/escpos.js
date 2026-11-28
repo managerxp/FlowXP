@@ -74,6 +74,8 @@ class Job {
   half(fn) { const full = this.cols; this.cols = Math.floor(full / 2); try { fn(this); } finally { this.cols = full; } return this; }
   rule(ch = '-') { return this.line(ch.repeat(this.cols)); }
   feed(n = 1) { return this.raw(ESC, 0x64, n); }
+  /** About 2 mm of paper (ESC J, in dots) before the first line: without it a small printer can cut off the tops of the first letters while its motor starts. */
+  leadIn() { return this.raw(ESC, 0x4a, 16); }
   /** A black-and-white picture (GS v 0): see validLogoBits for the shape. */
   raster({ w, h, data }) {
     const wb = w / 8;
@@ -131,6 +133,7 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
   const gstin = outlet?.gstin || business.gstin;
   const address = [outlet?.address || business.address, outlet?.city || business.city].filter(Boolean).join(', ');
 
+  j.leadIn();
   if (settings.show_logo !== false && validLogoBits(settings.logo_bits)) j.align('center').raster(settings.logo_bits).line();
   j.align('center').bold(true).wrap(business.name).bold(false);
   if (outlet?.name) j.bold(true).line(outlet.name).bold(false);
@@ -197,12 +200,19 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
     const amount = collecting ?? invoice.balance_due;
     const upi = `upi://pay?pa=${encodeURIComponent(business.upi_vpa)}&pn=${encodeURIComponent(business.name)}&am=${money(amount)}&cu=INR&tn=${encodeURIComponent(invoice.invoice_number)}`;
     // centred, a blank line either side of the QR, and the centring is sent again before the caption (some printers drop it after printing a QR)
-    j.align('center').feed(1).qr(upi, 6).feed(1).align('center').line(collecting != null ? `Scan to pay ${money(amount)} by UPI` : 'Scan to pay the balance').feed(1).align('left');
+    j.align('center').feed(1).bold(true).line(collecting != null ? `SCAN TO PAY ${money(amount)} BY UPI` : 'SCAN TO PAY THE BALANCE').bold(false).qr(upi, 6).feed(1).align('left');
   }
   // "scan the bill, get your stamp": the bill's own QR (only present when a card has it on and the bill has no customer yet)
-  if (invoice.loyalty_claim_url) j.align('center').feed(1).qr(invoice.loyalty_claim_url, 6).feed(1).align('center').line('Scan for your loyalty stamp').feed(1).align('left');
+  if (invoice.loyalty_claim_url) j.rule('=').align('center').bold(true).line('LOYALTY SCANNER').bold(false).line('Scan for your loyalty stamp').qr(invoice.loyalty_claim_url, 6).feed(1).align('left');
+  // the client's loyalty points, below the code and set apart: how many, and what they take off a bill
+  if (invoice.points_earned > 0 || invoice.points_balance > 0) {
+    j.rule('=').align('center').bold(true).line('YOUR LOYALTY POINTS').bold(false);
+    if (invoice.points_earned > 0) j.line(`Earned on this bill: ${invoice.points_earned}`);
+    if (invoice.points_balance != null) j.bold(true).line(`You have ${invoice.points_balance} points`).bold(false);
+    if (invoice.points_balance > 0 && invoice.points_worth > 0) j.wrap(invoice.points_balance >= (invoice.points_min_redeem || 0) ? `Worth ${money(invoice.points_worth)} off a bill` : `Use them from ${invoice.points_min_redeem} points`);
+    j.align('left').rule('=');
+  }
   if (settings.show_loyalty !== false && invoice.loyalty_message) j.rule().align('center').wrap(`* ${invoice.loyalty_message}`).align('left');
-  if (invoice.points_earned > 0) j.align('center').line(`Points earned: ${invoice.points_earned}`).align('left');
   if (settings.show_terms === true && settings.terms) j.rule().wrap(`Terms: ${settings.terms}`);
   const footer = invoice.receipt?.footer ?? settings.footer;   // the same closing words as the screen and the phone (their default when the shop wrote none)
   if (footer) j.rule().align('center').wrap(footer).align('left');
@@ -252,7 +262,7 @@ export const testPage = ({ cols = 48, drawer = false } = {}) => {
  */
 export const prebillBytes = ({ business, settings = {}, order, gstOn = false }, { cols = 48, cut = true } = {}) => {
   const j = new Job(cols);
-  j.align('center').bold(true).wrap(business.name).bold(false);
+  j.leadIn().align('center').bold(true).wrap(business.name).bold(false);
   const address = [business.address, business.city].filter(Boolean).join(', ');
   if (address) j.wrap(address);
   if (business.phone) j.line(`Ph: ${business.phone}`);

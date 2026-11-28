@@ -164,10 +164,18 @@ export const ReceiptPage = () => {
         {invoice.refunded > 0 && <Row left="Refunded" right={`-${invoice.refunded.toFixed(2)}`} />}
         {unpaid && <Row left="BALANCE DUE" right={invoice.balance_due.toFixed(2)} bold />}
         {qr && (
-          <div className="mt-2 text-center"><img src={qr} alt="UPI payment QR" className="mx-auto h-28 w-28" /><p>{upiAmount ? `Scan to pay ${upiAmount.toFixed(2)} by UPI` : 'Scan to pay the balance'}</p></div>
+          <div className="mt-2 text-center"><p className="text-sm font-bold uppercase">{upiAmount ? `Scan to pay ${upiAmount.toFixed(2)} by UPI` : 'Scan to pay the balance'}</p><img src={qr} alt="UPI payment QR" className="mx-auto h-28 w-28" /></div>
         )}
         {claimQr && (
-          <div className="mt-2 text-center"><img src={claimQr} alt="Loyalty stamp QR" className="mx-auto h-28 w-28" /><p>Scan for your loyalty stamp</p></div>
+          <div className="mt-2 border-t-2 border-black pt-1 text-center"><p className="text-sm font-bold">LOYALTY SCANNER</p><p>Scan for your loyalty stamp</p><img src={claimQr} alt="Loyalty stamp QR" className="mx-auto h-28 w-28" /></div>
+        )}
+        {(invoice.points_earned > 0 || invoice.points_balance > 0) && (
+          <div className="mt-2 border-y-2 border-black py-1 text-center">
+            <p className="font-bold">YOUR LOYALTY POINTS</p>
+            {invoice.points_earned > 0 && <p>Earned on this bill: {invoice.points_earned}</p>}
+            {invoice.points_balance != null && <p className="text-sm font-bold">You have {invoice.points_balance} points</p>}
+            {invoice.points_balance > 0 && invoice.points_worth > 0 && <p>{invoice.points_balance >= (invoice.points_min_redeem || 0) ? `Worth ${Number(invoice.points_worth).toFixed(2)} off a bill` : `Use them from ${invoice.points_min_redeem} points`}</p>}
+          </div>
         )}
         {s.show_loyalty && invoice.loyalty_message && <><Rule /><p className="text-center">★ {invoice.loyalty_message}</p></>}
         {s.show_terms === true && s.terms && <><Rule /><p className="whitespace-pre-line">Terms: {s.terms}</p></>}

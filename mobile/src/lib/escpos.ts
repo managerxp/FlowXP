@@ -88,8 +88,8 @@ const tighten = (source: string, out: string): string => {
   extra = Math.min(extra, gap[0].length - 1);
   return out.slice(0, gap.index) + out.slice(gap.index! + extra);
 };
-export type EscposOptions = { cut?: boolean; drawer?: boolean; qr?: string; extraLines?: number; copies?: number; logo?: LogoBits | null; /** double-size text, for a token slip */ big?: boolean };
-export const escposBytes = (text: string, paper: Paper, { cut = true, drawer = false, qr, extraLines = 3, copies = 1, logo, big = false }: EscposOptions = {}): Uint8Array => {
+export type EscposOptions = { cut?: boolean; drawer?: boolean; qr?: string; /** bold words centred above the code */ qrTitle?: string; /** lines printed under the code */ below?: string; extraLines?: number; copies?: number; logo?: LogoBits | null; /** double-size text, for a token slip */ big?: boolean };
+export const escposBytes = (text: string, paper: Paper, { cut = true, drawer = false, qr, qrTitle, below, extraLines = 3, copies = 1, logo, big = false }: EscposOptions = {}): Uint8Array => {
   const feed = Math.max(0, Math.min(10, Math.round(extraLines)));
   const one = (withDrawer: boolean): number[] => {
     const bytes: number[] = [ESC, 0x40];                 // initialise
@@ -102,7 +102,12 @@ export const escposBytes = (text: string, paper: Paper, { cut = true, drawer = f
       for (const line of fitLine(raw, big ? Math.floor(COLUMNS[paper] / 2) : COLUMNS[paper])) { for (const ch of line) { if (ch === '₹') bytes.push(...RUPEE); else bytes.push(ch.charCodeAt(0)); } bytes.push(LF); }
     }
     if (big) bytes.push(GS, 0x21, 0x00);
-    if (qr) bytes.push(LF, ...qrBytes(qr, paper));
+    if (qr) {
+      bytes.push(LF);
+      if (qrTitle) { bytes.push(ESC, 0x61, 0x01, ESC, 0x45, 0x01); for (const l of fitLine(printable(qrTitle), COLUMNS[paper])) { for (const ch of l) bytes.push(ch.charCodeAt(0)); bytes.push(LF); } bytes.push(ESC, 0x45, 0x00); }
+      bytes.push(...qrBytes(qr, paper));
+    }
+    if (below) for (const source of below.split('\n')) for (const line of fitLine(printable(source), COLUMNS[paper])) { for (const ch of line) bytes.push(ch.charCodeAt(0)); bytes.push(LF); }
     for (let i = 0; i < feed; i++) bytes.push(LF);
     if (cut) bytes.push(GS, 0x56, 0x01);                 // partial cut (printers without a cutter ignore it)
     return bytes;

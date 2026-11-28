@@ -99,7 +99,7 @@ test('the bill printed for UPI shows what to pay, and says what the code is for'
   assert.ok(lines.every((l) => l.length <= 32 || !l.includes('  ')), 'lines fit the paper');
 });
 
-import { receiptText, type Invoice } from '../src/lib/receipt.ts';
+import { loyaltyBox, receiptText, type Invoice } from '../src/lib/receipt.ts';
 
 test('copies repeat the receipt, extra lines and cut follow the settings, and the drawer opens once', () => {
   const one = escposBytes('x', '58', { drawer: true });
@@ -116,4 +116,17 @@ test('an 80 mm receipt is laid out 48 characters wide, a 58 mm one 32', () => {
   const widest = (w: number) => Math.max(...receiptText(inv, 'Shop', w).split('\n').map((l) => l.length));
   assert.equal(widest(32), 32);
   assert.equal(widest(48), 48);
+});
+
+test('loyalty points are set apart on the bill, and the code has a heading above it', () => {
+  const inv: Invoice = { invoice_id: 9, invoice_number: 'INV-9', invoice_date: '2026-11-28', subtotal: 100, discount: 0, tax: 0, round_off: 0, total: 100, amount_paid: 100, balance_due: 0, items: [], payments: [], points_earned: 10, points_balance: 250, points_worth: 125, points_min_redeem: 100 };
+  const text = receiptText(inv, 'Shop');
+  assert.match(text, /=+\n +YOUR LOYALTY POINTS\n +Earned on this bill: 10\n +You have 250 points\n +Worth 125\.00 off a bill\n=+/);
+  assert.match(receiptText({ ...inv, points_balance: 40 }, 'Shop'), /Use them from 100 points/);
+  assert.ok(!receiptText(inv, 'Shop', 32, false).includes('LOYALTY'), 'left out of the text when it prints below the code');
+  const under = String.fromCharCode(...escposBytes('x', '58', { qr: 'upi://pay?pa=a%40ybl', below: loyaltyBox(inv).join('\n') }));
+  assert.ok(under.indexOf('YOUR LOYALTY') > under.indexOf('upi://'), 'the points come after the code');
+  assert.ok(!receiptText({ ...inv, points_earned: 0, points_balance: null }, 'Shop').includes('LOYALTY'), 'no points, no box');
+  const out = String.fromCharCode(...escposBytes('x', '58', { qr: 'upi://pay?pa=a%40ybl', qrTitle: 'SCAN TO PAY THE BALANCE' }));
+  assert.ok(out.indexOf('SCAN TO PAY') > 0 && out.indexOf('SCAN TO PAY') < out.indexOf('upi://'), 'the heading comes before the code');
 });

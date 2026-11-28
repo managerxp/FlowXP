@@ -5,7 +5,7 @@ import type { Paper } from './print.ts';
 export type FailedKind = 'receipt' | 'kot' | 'bill';
 export type FailedJob = {
   id: string; kind: FailedKind; at: number;
-  text?: string; paper?: Paper; qr?: string;   // a receipt is kept as the text that was laid out
+  text?: string; paper?: Paper; qr?: string; qrTitle?: string; below?: string;   // a receipt is kept as the text that was laid out
   ref?: number;                                 // a kitchen ticket or a bill is made again by the server from this order or ticket number
 };
 export const MAX_FAILED = 10;
@@ -18,7 +18,7 @@ export const cleanJobs = (raw: unknown, now: number): FailedJob[] => {
   const ok = (raw as Record<string, unknown>[]).filter((r) => r && typeof r.id === 'string' && KINDS.includes(r.kind as FailedKind) && typeof r.at === 'number' && now - r.at < KEEP_MS
     && (r.kind === 'receipt' ? typeof r.text === 'string' && (r.paper === '58' || r.paper === '80') : Number.isInteger(r.ref))) as unknown as FailedJob[];
   return ok.sort((a, b) => b.at - a.at).slice(0, MAX_FAILED).map((j) => (j.kind === 'receipt'
-    ? { id: j.id, kind: j.kind, at: j.at, text: j.text, paper: j.paper, ...(typeof j.qr === 'string' ? { qr: j.qr } : {}) }
+    ? { id: j.id, kind: j.kind, at: j.at, text: j.text, paper: j.paper, ...(typeof j.qr === 'string' ? { qr: j.qr } : {}), ...(typeof j.qrTitle === 'string' ? { qrTitle: j.qrTitle } : {}), ...(typeof j.below === 'string' ? { below: j.below } : {}) }
     : { id: j.id, kind: j.kind, at: j.at, ref: j.ref }));
 };
 /** Keep a failed print. The same order's ticket or bill is kept once, not once per try. */
