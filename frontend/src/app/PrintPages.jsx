@@ -108,11 +108,11 @@ export const ReceiptPage = () => {
   const taxRows = [['CGST', invoice.cgst], [invoice.tax_name || stateTaxName(outlet?.state || biz.state), invoice.sgst], ['IGST', invoice.igst]].filter(([, v]) => v > 0);
   const handDiscount = invoice.discount - invoice.coupon_discount;
   const showTax = s.show_tax_lines !== false;
-  // the packaging charge is not one of the goods: it is left out of the list and the counts, and printed small under the Subtotal
+  // the packaging charge is not one of the goods: it is left out of the list and the counts, and printed under the Subtotal like a tax line
   const amountOf = (i) => (s.show_tax_lines !== false ? i.line_total - (i.tax_amount || 0) - (i.cess || 0) : i.line_total);
   const goods = invoice.items.filter((i) => i.description !== 'Packaging charge');
   const packing = invoice.items.filter((i) => i.description === 'Packaging charge').reduce((n, i) => n + amountOf(i), 0);
-  const packingRow = packing > 0 && <div className="text-[0.85em]"><Row left="Packaging charge" right={packing.toFixed(2)} /></div>;
+  const packingRow = packing > 0 && <Row left="Packaging charge" right={packing.toFixed(2)} />;
   const totalQty = goods.reduce((n, i) => n + i.quantity, 0);
   const saved = invoice.items.reduce((n, i) => n + (i.discount || 0), 0) + invoice.discount;
 

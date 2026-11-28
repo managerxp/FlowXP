@@ -108,7 +108,7 @@ export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH, 
   // Item / Qty / Rate / Amount, as on the website's receipt: the name wraps inside its own column and the numbers sit on its last row.
   // The amount is before tax while the tax lines are shown (rows add up to the Subtotal), and with tax when they are hidden (rows add up to the Total).
   const showTax = inv.receipt?.show_tax_lines !== false;
-  // the packaging charge is not one of the goods: it is left out of the list and the counts, and printed small under the Subtotal
+  // the packaging charge is not one of the goods: it is left out of the list and the counts, and printed under the Subtotal like a tax line
   const amountOf = (l: InvoiceLine) => (showTax ? l.line_total - (l.tax_amount || 0) - (l.cess || 0) : l.line_total);
   const goods = inv.items.filter((l) => l.description !== PACKAGING);
   const packing = inv.items.filter((l) => l.description === PACKAGING).reduce((n, l) => n + toPaise(amountOf(l)), 0) / 100;

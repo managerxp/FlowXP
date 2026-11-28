@@ -136,13 +136,13 @@ test('a word too long for the name column takes the full width instead of being 
   assert.ok(receiptText(inv, 'Shop').split(String.fromCharCode(10)).includes('Hair Conditioner'));
 });
 
-test('the packaging charge prints small under the Subtotal and is not counted as an item', () => {
+test('the packaging charge prints under the Subtotal like a tax line and is not counted as an item', () => {
   const line = (description: string, price: number) => ({ description, quantity: 1, unit_price: price, discount: 0, line_total: price * 1.05, tax_amount: price * 0.05, tax_rate: 5 });
   const inv: Invoice = { invoice_id: 2, invoice_number: 'INV-2', invoice_date: '2026-11-28', subtotal: 120, discount: 0, tax: 6, round_off: 0, total: 126, amount_paid: 126, balance_due: 0, payments: [], items: [line('Butter Croissant', 110), line('Packaging charge', 10)] };
   const text = receiptText(inv, 'Cafe');
   assert.match(text, /Items: 1 +Total Qty: 1/);
   assert.match(text, /Subtotal +110[.]00.Packaging charge +10[.]00./s);
   const bytes = String.fromCharCode(...escposBytes(text, '58'));
-  const small = String.fromCharCode(0x1b, 0x4d, 1);
-  assert.ok(bytes.includes(small + 'Packaging charge'.padEnd(37) + '10.00'));
+  assert.ok(!bytes.includes(String.fromCharCode(0x1b, 0x4d, 1) + 'Packaging charge'), 'not in the small font');
+  assert.match(bytes, /Packaging charge +10[.]00/);
 });

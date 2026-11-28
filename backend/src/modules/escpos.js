@@ -65,8 +65,6 @@ class Job {
   }
   /** An item-table row: optional left text, then Qty, Rate and Amount right-aligned in fixed columns (wider on 80 mm paper). */
   tableWidths() { const w = this.colW ?? (this.cols >= 48 ? [7, 9, 10] : [7, 8, 9]); return { w, leftW: this.cols - w[0] - w[1] - w[2] }; }
-  /** A "left ... right" row in the printer's small letters (font B fits a third more of them on a line). */
-  smallPair(left, right) { const full = this.cols; this.raw(ESC, 0x4d, 1); this.cols = Math.floor((full * 4) / 3); this.pair(left, right); this.cols = full; return this.raw(ESC, 0x4d, 0); }
   /** Size Qty / Rate / Amount to the figures on THIS bill (as the phone does), so the item's name gets all the room left over. `cells`: [[qty, rate, amount], ...] */
   fitColumns(cells) { this.colW = ['Qty', 'Rate', 'Amount'].map((head, i) => Math.max(head.length, ...cells.map((c) => String(c[i]).length)) + (this.cols >= 48 ? 3 : 1)); return this; }
   /** One item: its numbers on the name's first row, the rest of a long name underneath. Only when huge figures leave no room does the name take rows of its own. */
@@ -171,7 +169,7 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
   const qtyText = (i) => { const q = String(Number(Number(i.quantity).toFixed(3))); return q; };
   const amountOf = (i) => (showTax ? Number(i.line_total) - Number(i.tax_amount || 0) - Number(i.cess || 0) : Number(i.line_total));
   const cellsOf = (i) => [`${qtyText(i)}${i.unit && String(i.unit).length <= 3 ? ` ${i.unit}` : ''}`, money(i.unit_price), money(amountOf(i))];
-  // the packaging charge is not one of the goods: it is left out of the list and the counts, and printed small under the Subtotal
+  // the packaging charge is not one of the goods: it is left out of the list and the counts, and printed under the Subtotal like a tax line
   const goods = invoice.items.filter((i) => i.description !== PACKAGING);
   const packing = invoice.items.filter((i) => i.description === PACKAGING).reduce((n, i) => n + amountOf(i), 0);
   j.fitColumns(goods.map(cellsOf));
@@ -190,10 +188,10 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
   // "Show the tax lines" off: no Subtotal and no CGST / SGST (UTGST) / IGST rows. The item amounts already include the tax, so they add up to the total.
   if (showTax) {
     j.pair('Subtotal', money(Number(invoice.subtotal) - packing));
-    if (packing > 0) j.smallPair(PACKAGING, money(packing));
+    if (packing > 0) j.pair(PACKAGING, money(packing));
     for (const [label, v] of [['CGST', invoice.cgst], [taxName(outlet?.state || business.state), invoice.sgst], ['IGST', invoice.igst]]) if (v > 0) j.pair(label, money(v));
   }
-  if (!showTax && packing > 0) j.smallPair(PACKAGING, money(packing));
+  if (!showTax && packing > 0) j.pair(PACKAGING, money(packing));
   const hand = invoice.discount - invoice.coupon_discount;
   if (hand > 0) j.pair('Discount', `-${money(hand)}`);
   if (invoice.coupon_discount > 0) j.pair(`Coupon ${invoice.coupon_code}`, `-${money(invoice.coupon_discount)}`);

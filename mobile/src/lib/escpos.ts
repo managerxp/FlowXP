@@ -28,9 +28,8 @@ export const printable = (text: string): string => {
 };
 
 /** A line longer than the paper is cut at a space where it can be, rather than letting the printer wrap mid-word. */
-/** The name the server gives the shop's packaging charge: receipts print it small, under the Subtotal. */
+/** The name the server gives the shop's packaging charge: receipts print it under the Subtotal, not as an item. */
 export const PACKAGING = 'Packaging charge';
-const SMALL_COLUMNS = { '58': 42, '80': 64 } as const;   // font B
 
 export const fitLine = (line: string, columns: number): string[] => {
   if (line.length <= columns) return [line];
@@ -102,11 +101,6 @@ export const escposBytes = (text: string, paper: Paper, { cut = true, drawer = f
     if (validLogo(logo)) { const wb = logo.w / 8; bytes.push(ESC, 0x61, 0x01, GS, 0x76, 0x30, 0x00, wb & 255, wb >> 8, logo.h & 255, logo.h >> 8, ...fromBase64(logo.data), LF, ESC, 0x61, 0x00); }   // the logo, centred, first
     if (big) bytes.push(GS, 0x21, 0x11);                 // double width and height: a line then holds half the columns
     for (const source of text.split('\n')) {
-      if (!big && source.startsWith(`${PACKAGING} `)) {   // in the printer's small letters, spread over the wider line they give
-        const right = printable(source.slice(PACKAGING.length).trim());
-        bytes.push(ESC, 0x4d, 0x01); for (const ch of PACKAGING.padEnd(SMALL_COLUMNS[paper] - right.length) + right) bytes.push(ch.charCodeAt(0)); bytes.push(LF, ESC, 0x4d, 0x00);
-        continue;
-      }
       const raw = tighten(source, printable(source));
       for (const line of fitLine(raw, big ? Math.floor(COLUMNS[paper] / 2) : COLUMNS[paper])) { for (const ch of line) { if (ch === '₹') bytes.push(...RUPEE); else bytes.push(ch.charCodeAt(0)); } bytes.push(LF); }
     }
