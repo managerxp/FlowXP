@@ -89,7 +89,7 @@ test('a part-paid sale waiting on the phone shows what was paid and what is stil
   const whole = pendingReceiptLines(entry(), 'Shop').join('\n');
   assert.ok(!/BALANCE DUE/.test(whole), 'paid in full: no balance');
   const part = pendingReceiptLines(entry(5000), 'Shop').join('\n');
-  assert.match(part, /Paid by Cash +₹50[.]00/); assert.match(part, /BALANCE DUE\s+₹/);
+  assert.match(part, /Paid by Cash +50[.]00/); assert.match(part, /BALANCE DUE\s+\d/);
   const later = pendingReceiptLines(entry(0), 'Shop').join('\n');
   assert.ok(!/CASH\s+₹/.test(later), 'nothing paid: no payment line'); assert.match(later, /BALANCE DUE/);
 });
@@ -97,7 +97,7 @@ test('a part-paid sale waiting on the phone shows what was paid and what is stil
 test('the bill printed for a part UPI payment shows the part, the rest, and the QR line for the part', () => {
   const summary = { rows: [{ name: 'Latte', qty: 1, paise: 26250 }], items: 1, subtotalPaise: 26250, offersPaise: 0, taxPaise: 0, totalPaise: 26250 };
   const text = payRequestLines({ businessName: 'Shop', summary, totalPaise: 26250, payNowPaise: 10000 }).join('\n');
-  assert.match(text, /TOTAL\s+₹262\.50/); assert.match(text, /TO PAY NOW\s+₹100\.00/); assert.match(text, /BALANCE LATER\s+₹162\.50/); assert.match(text, /Scan to pay ₹100\.00 by UPI/);
+  assert.match(text, /TOTAL\s+262\.50/); assert.match(text, /TO PAY NOW\s+₹100\.00/); assert.match(text, /BALANCE LATER\s+162\.50/); assert.match(text, /Scan to pay 100\.00 by UPI/);
   const full = payRequestLines({ businessName: 'Shop', summary, totalPaise: 26250, payNowPaise: null }).join('\n');
-  assert.ok(!/BALANCE LATER/.test(full)); assert.match(full, /Scan to pay ₹262\.50 by UPI/);
+  assert.ok(!/BALANCE LATER/.test(full)); assert.match(full, /Scan to pay 262\.50 by UPI/);
 });

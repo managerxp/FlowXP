@@ -101,7 +101,7 @@ test('the receipt is built from the server\'s invoice: lines, GST, round-off, pa
     payments: [{ method: 'CASH', amount: 200 }]
   };
   const text = receiptText(inv, 'Shop');
-  for (const want of ['Shop', 'MG Road', '12 MG Road, Bengaluru', 'GSTIN 29ABCDE1234F1Z5', 'INV-0042', '2026-10-07', 'Biller: Ravi', 'Parle-G', 'Biscuit', 'Item', 'Qty', 'Rate', 'Amount', '10.00', '120.00', 'Items: 2', 'Total Qty: 3.5', 'You saved Rs 10.00', 'Discount', '-₹10.00', 'GST', '₹9.50', 'Round off', 'TOTAL', '₹200.00', 'Paid by Cash', 'Thank you']) assert.ok(text.includes(want), `missing ${want}`);
+  for (const want of ['Shop', 'MG Road', '12 MG Road, Bengaluru', 'GSTIN 29ABCDE1234F1Z5', 'INV-0042', '2026-10-07', 'Biller: Ravi', 'Parle-G', 'Biscuit', 'Item', 'Qty', 'Rate', 'Amount', '10.00', '120.00', 'Items: 2', 'Total Qty: 3.5', 'You saved 10.00', 'Discount', '-10.00', 'GST', '9.50', 'Round off', 'TOTAL', '₹200.00', 'Paid by Cash', 'Thank you']) assert.ok(text.includes(want), `missing ${want}`);
   assert.ok(!text.includes('Asha'), 'the customer name is left off the slip');
   assert.equal(text.includes('Balance due'), false);
   for (const line of text.split('\n')) if (!line.includes('Tata Tea')) assert.ok(line.length <= 32, `too wide: ${line}`);
@@ -122,11 +122,13 @@ test('the phone receipt matches the website: Qty/Rate/Amount table, UTGST, savin
     assert.ok(lines.some((l) => /\s2 pc\s+699\.00\s+1348\.00$/.test(l)), 'qty, rate and the amount before tax (1,398 less the 50 discount)');
     assert.ok(lines.some((l) => /^\s+Discount\s+-50\.00$/.test(l)));
     assert.ok(lines.some((l) => l.startsWith('UTGST')) && !lines.some((l) => l.startsWith('SGST')));
-    assert.ok(lines.includes('You saved Rs 50.00'));
+    assert.ok(lines.includes('You saved 50.00'));
+    assert.equal(lines.join('\n').match(/₹/g)?.length, 1, 'only the total carries the rupee sign');
+    assert.ok(lines.some((l) => /^TOTAL +₹2,964\.88$/.test(l)));
   }
   // switch off: no Subtotal / tax rows, and the item amount includes the tax (adds up to the total)
   const off = receiptText({ ...inv, receipt: { show_tax_lines: false } }, 'Shop', 48);
-  assert.ok(!/Subtotal|CGST|UTGST|GST/.test(off.replace('Rs', '')) && /1510\.00/.test(off));
+  assert.ok(!/Subtotal|CGST|UTGST|GST/.test(off) && /1510\.00/.test(off));
 });
 
 test('a price that includes GST: the customer pays the price, the GST is taken out of it, and it mixes with prices that add GST', () => {

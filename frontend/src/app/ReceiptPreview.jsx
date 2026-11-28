@@ -33,7 +33,7 @@ const ReceiptPreview = ({ s, biz }) => {
           </div>
           <Rule />
           <Row left="Bill INV-0042" right="20 Nov 2026" />
-          <p>Served by Asha</p>
+          <p>Biller: Asha</p>
           <Rule />
           <div className={`grid ${ROWS} font-bold`}><span>Item</span><span className="text-right">Qty</span><span className="text-right">Rate</span><span className="text-right">Amount</span></div>
           <Rule />

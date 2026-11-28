@@ -28,7 +28,7 @@ const PrintStyles = ({ width }) => (
       html, body { background: #fff !important; }
       main { padding: 0 !important; background: #fff !important; }
       .no-print { display: none !important; }
-      .paper { box-shadow: none !important; border: 0 !important; margin: 0 !important; width: 100% !important; padding: 0 !important; }
+      .paper { box-shadow: none !important; border: 0 !important; margin: 0 !important; width: 100% !important; padding: 8mm 0 0 !important; }   /* a gap before the first line, as on the phone */
       .slip { break-after: page; page-break-after: always; }
       .slip:last-child { break-after: auto; page-break-after: auto; }
     }
@@ -79,7 +79,7 @@ export const ReceiptPage = () => {
     Promise.all([api(`/invoices/${id}`), api('/businesses/current')])
       .then(([i, b]) => {
         setInvoice(i); setBiz(b); setWidth((w) => w ?? b.receipt_settings.paper_width);
-        // a salon's receipt also says who did each service and shows any gift card sold
+        // a salon's receipt also shows any gift card sold
         if (b.business_type === 'SALON') api(`/salon/invoices/${id}/lines`).then(setSalon).catch(() => {});
       })
       .catch((e) => setError(e.message));
@@ -123,14 +123,13 @@ export const ReceiptPage = () => {
           {address && <p>{address}</p>}
           {s.header_text && <p>{s.header_text}</p>}
           {s.show_phone !== false && (outlet?.phone || biz.phone) && <p>Ph: {outlet?.phone || biz.phone}</p>}
-          {s.show_gstin && biz.gst_enabled && gstin && <p>GSTIN: {gstin}</p>}
+          {invoice.receipt?.show_gstin && gstin && <p>GSTIN: {gstin}</p>}
         </div>
         <Rule />
         <Row left={`Bill ${invoice.invoice_number}`} right={invoice.invoice_date} />
         <Row left={invoice.created_at ? stamp(invoice.created_at) : ''} right={invoice.table_name ? `Table ${invoice.table_name}` : ''} />
         {invoice.platform_order_number && <Row left={`${humanize(invoice.platform)} order`} right={invoice.platform_order_number} />}
-        {invoice.cashier && <p>Served by {invoice.cashier}</p>}
-        {invoice.customer_name && <p>Guest: {invoice.customer_name}{invoice.customer_phone ? ` (${invoice.customer_phone})` : ''}</p>}
+        {invoice.cashier && <p>Biller: {invoice.cashier}</p>}
         {invoice.status === 'CANCELLED' && <p className="mt-1 text-center text-sm font-bold">*** CANCELLED ***</p>}
         <Rule />
         {/* Item / Qty / Rate / Amount, the same table as the thermal printer's receipt */}
@@ -139,7 +138,6 @@ export const ReceiptPage = () => {
         {invoice.items.map((i) => (
           <div key={i.item_id} className={`mt-1 grid ${ROWS}`}>
             <span className="break-words">{i.description}
-              {salon?.lines.find((l) => l.item_id === i.item_id)?.staff_name && <span className="block text-[0.9em]">{`by ${salon.lines.find((l) => l.item_id === i.item_id).staff_name}`}</span>}
               {s.show_hsn === true && i.hsn && <span className="block text-[0.9em]">HSN {i.hsn}</span>}
               {i.discount > 0 && <span className="block text-[0.9em]">Discount -{i.discount.toFixed(2)}</span>}</span>
             <span className="text-right">{i.quantity}{i.unit && i.unit.length <= 3 ? ` ${i.unit}` : ''}</span>
@@ -161,12 +159,12 @@ export const ReceiptPage = () => {
         <Rule />
         <div className="text-sm"><Row left="TOTAL" right={formatCurrency(invoice.total)} bold /></div>
         {s.show_amount_words === true && <p className="mt-1">{rupeesInWords(invoice.total)}</p>}
-        {saved > 0 && <p className="mt-1">You saved Rs {saved.toFixed(2)}</p>}
+        {saved > 0 && <p className="mt-1">You saved {saved.toFixed(2)}</p>}
         {invoice.payments.map((p) => <Row key={p.payment_id} left={`Paid by ${humanize(p.method)}`} right={invoice.payments.length === 1 && !(invoice.balance_due > 0) && !(invoice.refunded > 0) ? '' : p.amount.toFixed(2)} />)}
         {invoice.refunded > 0 && <Row left="Refunded" right={`-${invoice.refunded.toFixed(2)}`} />}
         {unpaid && <Row left="BALANCE DUE" right={invoice.balance_due.toFixed(2)} bold />}
         {qr && (
-          <div className="mt-2 text-center"><img src={qr} alt="UPI payment QR" className="mx-auto h-28 w-28" /><p>{upiAmount ? `Scan to pay ₹${upiAmount.toFixed(2)} by UPI` : 'Scan to pay the balance'}</p></div>
+          <div className="mt-2 text-center"><img src={qr} alt="UPI payment QR" className="mx-auto h-28 w-28" /><p>{upiAmount ? `Scan to pay ${upiAmount.toFixed(2)} by UPI` : 'Scan to pay the balance'}</p></div>
         )}
         {claimQr && (
           <div className="mt-2 text-center"><img src={claimQr} alt="Loyalty stamp QR" className="mx-auto h-28 w-28" /><p>Scan for your loyalty stamp</p></div>

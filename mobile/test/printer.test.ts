@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COLUMNS, escposBytes, fitLine, printable, toBase64 } from '../src/lib/escpos.ts';
+import { COLUMNS, RUPEE, escposBytes, fitLine, printable, toBase64 } from '../src/lib/escpos.ts';
 import { cleanUpi, upiLabel, upiProblem } from '../src/lib/upi.ts';
 
 test('the rupee sign and accents become what a thermal printer can print', () => {
-  assert.equal(printable('Total ₹1,250.00'), 'Total Rs.1,250.00');
+  assert.equal(printable('Total ₹1,250.00'), 'Total ₹1,250.00', 'the rupee sign stays');
+  const bytes = [...escposBytes('₹5', '58', { cut: false, extraLines: 0 })];
+  assert.deepEqual(bytes.slice(4), [...RUPEE, 0x35, 0x0a], 'and is printed as a picture inside the line, then the amount');
+  assert.deepEqual(RUPEE.slice(0, 5), [0x1b, 0x2a, 33, 12, 0]); assert.equal(RUPEE.length, 5 + 12 * 3);
   assert.equal(printable('Café – 2 × Latte'), 'Cafe - 2 x Latte');
   assert.ok(!/[^ -~]/.test(printable('कॉफ़ी')), 'other scripts do not come out as rubbish bytes');
   assert.ok(!/[^\x20-\x7e\n]/.test(printable('Tea ☕ “ok” …')), 'nothing outside plain printable characters is left');
@@ -92,7 +95,7 @@ test('the bill printed for UPI shows what to pay, and says what the code is for'
   const lines = payRequestLines({ businessName: 'Brew & Bloom', title: 'T4', customer: 'Asha', summary, totalPaise: 42000 });
   const text = lines.join('\n');
   assert.equal(lines[0], 'Brew & Bloom'); assert.match(text, /T4/); assert.match(text, /Asha/);
-  assert.match(text, /TO PAY\s+₹420/); assert.match(text, /Offer\s+-₹30/); assert.match(text, /Scan to pay ₹420(\.00)? by UPI/);
+  assert.match(text, /TO PAY\s+₹420/); assert.match(text, /Offer\s+-30/); assert.match(text, /Scan to pay 420(\.00)? by UPI/);
   assert.ok(lines.every((l) => l.length <= 32 || !l.includes('  ')), 'lines fit the paper');
 });
 

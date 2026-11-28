@@ -9,7 +9,7 @@ export const rupeesInWords = (amount: number): string => { const paise = Math.ro
 export type InvoiceLine = { description: string; quantity: number; unit_price: number; discount: number; tax_rate: number; line_total: number; tax_amount?: number; cess?: number; unit?: string | null; hsn?: string | null };
 export type Invoice = { status?: string;
   invoice_id: number; invoice_number: string; invoice_date: string; created_at?: string | null; customer_name?: string | null; customer_phone?: string | null; customer_gstin?: string | null; eway_bill_no?: string | null; cashier?: string | null;
-  /** the website's receipt: tax split by name (UTGST in a union territory) and the Show-the-tax-lines switch */ cgst?: number; sgst?: number; igst?: number; tax_name?: string; receipt?: { print_token?: boolean; footer?: string; show_tax_lines?: boolean; show_upi_qr?: boolean; show_hsn?: boolean; header_text?: string; show_phone?: boolean; show_total_qty?: boolean; show_amount_words?: boolean; show_powered_by?: boolean; show_terms?: boolean; terms?: string };
+  /** the website's receipt: tax split by name (UTGST in a union territory) and the Show-the-tax-lines switch */ cgst?: number; sgst?: number; igst?: number; tax_name?: string; receipt?: { show_gstin?: boolean; print_token?: boolean; footer?: string; show_tax_lines?: boolean; show_upi_qr?: boolean; show_hsn?: boolean; header_text?: string; show_phone?: boolean; show_total_qty?: boolean; show_amount_words?: boolean; show_powered_by?: boolean; show_terms?: boolean; terms?: string };
   subtotal: number; discount: number; tax: number; /** GST options (website: GST options): cess and TCS are inside the total, TDS is held back by the customer */ cess?: number; tcs?: number; tds?: number; reverse_charge?: boolean; bill_of_supply?: boolean; round_off: number; total: number; amount_paid: number; balance_due: number;
   order_number?: string | null; table_name?: string | null; /** today's counter token (an order with no table), when the business prints one */ token?: number | null;
   outlet?: { name: string; address?: string | null; phone?: string | null; gstin?: string | null; city?: string | null } | null;
@@ -21,7 +21,9 @@ export type Invoice = { status?: string;
 /** Characters per line of a 58 mm receipt; an 80 mm one is 48 (COLUMNS in escpos.ts). Every layout function takes the width so the text fills the paper it is printed on. */
 export const WIDTH = 32;
 export const two = (left: string, right: string, width = WIDTH) => (left.length + right.length + 1 > width ? `${left}\n${' '.repeat(Math.max(1, width - right.length))}${right}` : `${left}${' '.repeat(width - left.length - right.length)}${right}`);
-const money = (r: number) => rupees(toPaise(r));
+/* On a printed bill only the final total carries the rupee sign; every other amount is the bare number. */
+const bare = (paise: number) => rupees(paise).replace('₹', '');
+const money = (r: number) => bare(toPaise(r));
 
 const plain = (r: number) => (Math.round(r * 100) / 100).toFixed(2);
 type Cells = [qty: string, rate: string, amount: string];
@@ -78,7 +80,7 @@ export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH):
   const phone = inv.outlet?.phone || inv.seller?.phone;
   if (phone && inv.receipt?.show_phone !== false) out.push(`Ph: ${phone}`);
   const gstin = inv.outlet?.gstin || inv.seller?.gstin;
-  if (gstin) out.push(`GSTIN ${gstin}`);
+  if (gstin && inv.receipt?.show_gstin !== false) out.push(`GSTIN ${gstin}`);
   // the shop's own details sit in the middle of the paper, each wrapped to it
   out.splice(0, out.length, ...out.flatMap((l) => wordWrap(l, width)).map((l) => ' '.repeat(Math.floor((width - l.length) / 2)) + l));
   out.push('-'.repeat(width));
@@ -116,9 +118,9 @@ export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH):
   if (inv.cess) out.push(row('Cess', money(inv.cess)));
   if (inv.tcs) out.push(row('TCS', money(inv.tcs)));
   if (inv.round_off) out.push(row('Round off', money(inv.round_off)));
-  out.push(row('TOTAL', money(inv.total)));
+  out.push(row('TOTAL', rupees(toPaise(inv.total))));
   if (inv.receipt?.show_amount_words === true) out.push(...wordWrap(rupeesInWords(inv.total), width));
-  if (lineSaved + inv.discount > 0) out.push(`You saved Rs ${plain(lineSaved + inv.discount)}`);
+  if (lineSaved + inv.discount > 0) out.push(`You saved ${plain(lineSaved + inv.discount)}`);
   if (inv.tds) out.push(row('TDS held back', money(inv.tds)));
   if (inv.reverse_charge) out.push('Tax payable on reverse charge');
   out.push(...paidRows(inv.payments, inv.balance_due, width));
@@ -160,15 +162,15 @@ export const pendingReceiptLines = (e: { local_no: string; taken_at: number; pre
   }
   out.push('-'.repeat(width));
   out.push(row(`Items: ${e.preview.lines.length}`, `Total Qty: ${qty(totalQty)}`));
-  out.push(row('Subtotal', rupees(e.preview.subtotalPaise)));
-  out.push(row(`GST${about}`, rupees(e.preview.taxPaise)));
-  if (e.preview.cessPaise) out.push(row(`Cess${about}`, rupees(e.preview.cessPaise)));
-  if (e.preview.tcsPaise) out.push(row(`TCS${about}`, rupees(e.preview.tcsPaise)));
+  out.push(row('Subtotal', bare(e.preview.subtotalPaise)));
+  out.push(row(`GST${about}`, bare(e.preview.taxPaise)));
+  if (e.preview.cessPaise) out.push(row(`Cess${about}`, bare(e.preview.cessPaise)));
+  if (e.preview.tcsPaise) out.push(row(`TCS${about}`, bare(e.preview.tcsPaise)));
   out.push(row(`TOTAL${about}`, rupees(e.preview.totalPaise)));
-  if (e.preview.tdsPaise) out.push(row(`TDS held back${about}`, rupees(e.preview.tdsPaise)));
+  if (e.preview.tdsPaise) out.push(row(`TDS held back${about}`, bare(e.preview.tdsPaise)));
   const paid = e.preview.paidPaise ?? e.preview.totalPaise - (e.preview.tdsPaise ?? 0);   // not recorded = the whole bill
   if (paid > 0) out.push(...paidRows([{ method: e.preview.method, amount: Math.min(paid, e.preview.totalPaise) / 100 }], (e.preview.totalPaise - paid) / 100, width));
-  if (paid < e.preview.totalPaise) out.push(row('BALANCE DUE', rupees(e.preview.totalPaise - paid)));
+  if (paid < e.preview.totalPaise) out.push(row('BALANCE DUE', bare(e.preview.totalPaise - paid)));
   out.push('-'.repeat(width));
   out.push(...footerRows('', width));
   return out;

@@ -288,7 +288,7 @@ export const get = async (req, res) => {
     `SELECT i.*, c.name AS customer_name, c.phone AS customer_phone, c.gstin AS customer_gstin, c.address AS customer_address, c.state AS customer_state, c.email AS customer_email, b.state AS business_state,
             br.name AS outlet_name, br.address AS outlet_address, br.phone AS outlet_phone, br.gstin AS outlet_gstin, br.city AS outlet_city,
             u.name AS cashier_name, o.order_number, o.order_id AS ord_id, o.table_id AS ord_table, o.branch_id AS ord_branch, o.created_at AS ord_at, b.timezone AS biz_tz, o.platform, o.external_order_number, t.name AS table_name,
-            b.receipt_settings AS business_receipt, b.gstin AS business_gstin, b.address AS business_address, b.city AS business_city, b.phone AS business_phone
+            b.receipt_settings AS business_receipt, b.gst_enabled AS business_gst_on, b.gstin AS business_gstin, b.address AS business_address, b.city AS business_city, b.phone AS business_phone
      FROM invoices i JOIN businesses b ON b.business_id = i.business_id
      LEFT JOIN customers c ON c.customer_id = i.customer_id
      LEFT JOIN branches br ON br.branch_id = i.branch_id LEFT JOIN users u ON u.user_id = i.created_by
@@ -357,6 +357,8 @@ export const get = async (req, res) => {
       tax_name: taxName(rows[0].business_state),
       receipt: {
         show_upi_qr: rows[0].business_receipt?.show_upi_qr !== false,
+        // the owner's switch; a bill that charged GST (or a Bill of Supply) keeps the GSTIN even if GST is switched off later
+        show_gstin: rows[0].business_receipt?.show_gstin !== false && Boolean(rows[0].business_gst_on || rows[0].bill_of_supply || Number(rows[0].cgst_paise) + Number(rows[0].sgst_paise) + Number(rows[0].igst_paise) > 0),
         show_tax_lines: rows[0].business_receipt?.show_tax_lines !== false, show_hsn: rows[0].business_receipt?.show_hsn === true,
         // the extra receipt options (Business settings > Receipts), so the phone prints the same bill as the website and the thermal printer
         header_text: rows[0].business_receipt?.header_text || '', show_phone: rows[0].business_receipt?.show_phone !== false, show_total_qty: rows[0].business_receipt?.show_total_qty !== false,

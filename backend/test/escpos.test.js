@@ -9,7 +9,7 @@ import { setupTestDb } from './helpers/db.js';
 
 const { pool, skip, cleanup } = await setupTestDb();
 const { runMigrations } = await import('../src/config/migrate.js');
-const { ascii, receiptBytes, kotSlips, testPage, drawerBytes, validLogoBits } = await import('../src/modules/escpos.js');
+const { ascii, receiptBytes, kotSlips, testPage, drawerBytes, validLogoBits, RUPEE } = await import('../src/modules/escpos.js');
 const { createAgent, send } = await import('../../print-agent/agent.js');
 const invoices = await import('../src/controllers/invoices.controller.js');
 const orders = await import('../src/controllers/orders.controller.js');
@@ -25,7 +25,7 @@ const textOf = (buf) => buf.toString('latin1');
 /* ── the builders ───────────────────────────────────────────────────────── */
 
 test('text is reduced to what a printer can show', () => {
-  assert.equal(ascii('₹ 1,200 × 2 — café “ok”'), 'Rs  1,200 x 2 - cafe "ok"');
+  assert.equal(ascii('₹ 1,200 × 2 — café “ok”'), '₹ 1,200 x 2 - cafe "ok"');
   assert.equal(ascii('日本'), '??');
 });
 
@@ -41,7 +41,7 @@ const business1 = { name: 'Spice Hub', gstin: '29ABCDE1234F1Z5', gst_enabled: tr
 test('a receipt has the shop, the lines, the totals, the payments and a cut', () => {
   const out = receiptBytes({ business: business1, settings: { footer: 'Thank you!' }, invoice: invoice() }, { cols: 32 });
   const text = textOf(out);
-  for (const want of ['Spice Hub', 'MG Road', 'GSTIN: 29ABCDE1234F1Z5', 'Bill INV-0042', 'Table T4', 'Served by Sneha', 'Naan', 'CGST', 'Round off', 'TOTAL', '875.00', 'Paid by Cash', 'BALANCE DUE', 'Thank you!', 'Points earned: 40']) {
+  for (const want of ['Spice Hub', 'MG Road', 'GSTIN: 29ABCDE1234F1Z5', 'Bill INV-0042', 'Table T4', 'Biller: Sneha', 'Naan', 'CGST', 'Round off', 'TOTAL', '875.00', 'Paid by Cash', 'BALANCE DUE', 'Thank you!', 'Points earned: 40']) {
     assert.ok(text.includes(want), `missing ${want}`);
   }
   assert.deepEqual([...out.subarray(0, 2)], [0x1b, 0x40]);                       // starts with a reset
@@ -84,7 +84,7 @@ test('items are in Qty / Rate / Amount columns, a line discount is shown, and th
     assert.ok(lines.some((l) => /Discount\s+-50\.00$/.test(l)), 'the line discount');
     assert.ok(lines.some((l) => /0\.75 kg\s+1000\.00\s+750\.00$/.test(l)), 'a decimal quantity with its unit');
     assert.ok(lines.some((l) => /Items: 2\s+Total Qty: 2\.75$/.test(l)), 'item count and total quantity');
-    assert.ok(lines.some((l) => /You saved Rs 50\.00$/.test(l)), 'the savings line');
+    assert.ok(lines.some((l) => /You saved 50\.00$/.test(l)), 'the savings line');
     assert.ok(lines.every((l) => l.length <= cols + 12));
   }
   // tax lines off: the amounts include the tax, so they add up to the total
@@ -100,8 +100,11 @@ test('no line is longer than the paper, and long names wrap', () => {
     // strip the QR block (binary), then check the printable lines
     const lines = textOf(out).split('\n').map((l) => l.replace(/[^\x20-\x7e]/g, ''));
     assert.ok(lines.every((l) => l.length <= cols + 12), `a line is too long at ${cols} columns`);   // + the few command bytes that print as text
-    const total = lines.find((l) => l.includes('TOTAL'));
-    assert.ok(total.replace(/[^A-Za-z0-9. ]/g, '').length <= cols / 2 + 4, 'the double-width TOTAL line fits in half the columns');
+    // only the total carries the rupee sign: one picture, inside the TOTAL line, which still fills exactly the paper's width
+    assert.equal(textOf(out).split(textOf(Buffer.from(RUPEE))).length, 2, 'one rupee sign on the bill');
+    const total = textOf(out).split('\n').find((l) => /TOTAL +\x1b\*|TOTAL .*\x1b\*!/.test(l)).replace(textOf(Buffer.from(RUPEE)), '₹');
+    assert.equal(total.slice(total.indexOf('TOTAL')).length, cols);
+    assert.ok(textOf(out).startsWith('\x1b@\n\n'), 'a gap before the first line');
     assert.ok(textOf(out).includes('Chicken'));
   }
   const narrow = textOf(receiptBytes({ business: business1, settings: {}, invoice: invoice() }, { cols: 32 }));
@@ -176,7 +179,7 @@ test('a bill comes back as printer bytes built from the same data as the screen'
   const out = decode(res);
   const t = textOf(out);
   assert.ok(t.includes(inv.invoice_number));
-  assert.ok(t.includes('Thali Rs'));                                       // the rupee sign became "Rs"
+  assert.ok(t.includes('Thali ') && !t.includes('Thali Rs') && has(out, ...RUPEE));   // a ₹ is printed as the sign, never "Rs"
   assert.ok(t.includes('BALANCE DUE'));
   assert.equal(res.body.data.bytes, out.length);
   assert.ok(!has(out, 0x1b, 0x70));
@@ -201,7 +204,7 @@ test('a kitchen ticket comes back as one job per station', { skip }, async () =>
   assert.equal(res.code, 200, JSON.stringify(res.body));
   assert.equal(res.body.data.slips.length, 1);
   const t = textOf(Buffer.from(res.body.data.slips[0].data, 'base64'));
-  assert.ok(t.includes('TABLE T1') && t.includes('1 x Thali Rs') && t.includes('NOTE: less spicy'));
+  assert.ok(t.includes('TABLE T1') && t.includes('1 x Thali ') && t.includes('NOTE: less spicy'));
   assert.equal((await B.call(escpos.kot, { params: { id: kotId }, query: {} })).code, 404);
 });
 
@@ -306,7 +309,7 @@ test('a UPI payment being taken prints a QR for exactly that amount, even when t
   const part = qrOf(receiptBytes({ business: business1, settings: { show_upi_qr: false }, invoice: invoice() }, { upi: 100 }));
   assert.match(part, /am=100\.00/, 'a part payment: the QR is for what is being collected');
   assert.match(part, /pa=spice%40upi/);
-  assert.match(textOf(receiptBytes({ business: business1, settings: {}, invoice: invoice() }, { upi: 100 })), /Scan to pay Rs\.100\.00 by UPI/);
+  assert.match(textOf(receiptBytes({ business: business1, settings: {}, invoice: invoice() }, { upi: 100 })), /Scan to pay 100\.00 by UPI/);
   // more than is owed is cut down to what is owed; nothing owed means no QR at all
   assert.match(qrOf(receiptBytes({ business: business1, settings: {}, invoice: invoice() }, { upi: 9999 })), /am=375\.00/);
   assert.equal(qrOf(receiptBytes({ business: business1, settings: {}, invoice: invoice({ balance_due: 0 }) }, { upi: 100 })), null);

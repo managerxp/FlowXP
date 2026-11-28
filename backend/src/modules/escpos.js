@@ -4,7 +4,7 @@
  * which is what makes printing silent (no browser dialog) and lets the same job pop the cash drawer.
  *
  * Text is plain ASCII: printers differ in code pages, and a wrong one prints garbage, so accents are
- * stripped and the rupee sign is written "Rs". A logo would need bitmap conversion and is left to the
+ * stripped; the rupee sign is printed as a small picture inside the line. A logo would need bitmap conversion and is left to the
  * browser receipt.
  */
 
@@ -15,11 +15,16 @@ const ESC = 0x1b; const GS = 0x1d; const LF = 0x0a;
 
 /** Strip what a printer's default code page can't show. */
 export const ascii = (value) => String(value ?? '')
-  .replace(/₹/g, 'Rs ')
   .normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/[‘’]/g, '\'').replace(/[“”]/g, '"').replace(/[–—‑−]/g, '-').replace(/×/g, 'x').replace(/•/g, '*').replace(/★/g, '*')
   .replace(/[·∙⋅|]/g, '-').replace(/…/g, '...').replace(/[  ]/g, ' ').replace(/½/g, '1/2').replace(/°/g, 'deg')   // the middle dot in "Belt · Brown · Free Size" used to print as "?"
-  .replace(/[^\x20-\x7e\n]/g, '?');
+  .replace(/[^\x20-\x7e\n₹]/g, '?');   // ₹ stays: Job.text prints it as a picture
+
+/* The rupee sign as a 12 x 24 dot picture, exactly one character wide: printers have no ₹ among their letters, so it goes inside the line as a small picture (ESC * m=33: 24 dots tall, 3 bytes a column, top dot in the top bit). */
+const RUPEE_ART = ['', '', '', '', '.##########.', '.##########.', '.....##.....', '......##....', '.##########.', '.##########.', '......##....', '.....##.....', '.######.....', '.#####......', '...##.......', '....##......', '.....##.....', '......##....', '.......##...', '........##..'];
+export const RUPEE = [ESC, 0x2a, 33, 12, 0, ...Array.from({ length: 12 }, (_, x) => [0, 8, 16].map((top) => Array.from({ length: 8 }, (_, bit) => (RUPEE_ART[top + bit]?.[x] === '#' ? 0x80 >> bit : 0)).reduce((a, b) => a | b, 0))).flat()];
+/** Blank lines before anything is printed, as on the phone. */
+export const TOP_LINES = 2;
 
 export const COLS = { 58: 32, 80: 48 };
 
@@ -39,7 +44,8 @@ class Job {
   align(where) { return this.raw(ESC, 0x61, { left: 0, center: 1, right: 2 }[where] ?? 0); }
   bold(on) { return this.raw(ESC, 0x45, on ? 1 : 0); }
   big(on) { return this.raw(GS, 0x21, on ? 0x11 : 0x00); }
-  text(s = '') { for (const b of Buffer.from(ascii(s), 'latin1')) this.out.push(b); return this; }
+  text(s = '') { for (const ch of ascii(s)) { if (ch === '₹') this.out.push(...RUPEE); else this.out.push(ch.charCodeAt(0)); } return this; }
+  top() { return this.raw(...Array(TOP_LINES).fill(LF)); }
   line(s = '') { return this.text(s).raw(LF); }
   /** Text with line breaks keeps them: each line is wrapped on its own, so a footer of three lines prints as three lines. */
   wrap(s, indent = 0) { const pad = ' '.repeat(indent); for (const para of String(s ?? '').split(/\r?\n/)) { const rows = this.wrapLines(para, this.cols - indent); if (!rows.length) this.line(); for (const l of rows) this.line(pad + l); } return this; }
@@ -118,7 +124,7 @@ export const receiptBytes = ({ business, settings = {}, invoice }, opts = {}) =>
 /** The slip the guest keeps while the order is made: the day's token number, big. It starts again at 1 each morning. */
 export const tokenSlip = ({ business, invoice }, { cols = 48 } = {}) => {
   const j = new Job(cols);
-  j.align('center').bold(true).line(business.name).bold(false).line('TOKEN').big(true).half(() => j.line(String(invoice.token))).big(false);
+  j.top().align('center').bold(true).line(business.name).bold(false).line('TOKEN').big(true).half(() => j.line(String(invoice.token))).big(false);
   j.line(`Order ${invoice.order_number}`).line(stamp(invoice.created_at, business.timezone || undefined));
   return j.feed(1).cut().bytes();
 };
@@ -129,19 +135,19 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
   const gstin = outlet?.gstin || business.gstin;
   const address = [outlet?.address || business.address, outlet?.city || business.city].filter(Boolean).join(', ');
 
+  j.top();
   if (settings.show_logo !== false && validLogoBits(settings.logo_bits)) j.align('center').raster(settings.logo_bits).line();
   j.align('center').bold(true).big(true).half(() => j.wrap(business.name)).big(false).bold(false);
   if (outlet?.name) j.bold(true).line(outlet.name).bold(false);
   if (address) j.wrap(address);
   if (settings.header_text) j.wrap(settings.header_text);
   if (settings.show_phone !== false && (outlet?.phone || business.phone)) j.line(`Ph: ${outlet?.phone || business.phone}`);
-  if (settings.show_gstin !== false && business.gst_enabled && gstin) j.line(`GSTIN: ${gstin}`);
+  if (invoice.receipt?.show_gstin ?? (settings.show_gstin !== false && business.gst_enabled)) { if (gstin) j.line(`GSTIN: ${gstin}`); }
   j.align('left').rule();
 
   j.pair(`Bill ${invoice.invoice_number}`, String(invoice.invoice_date ?? '').slice(0, 10));
   j.pair(stamp(invoice.created_at, business.timezone || undefined), invoice.table_name ? `Table ${invoice.table_name}` : '');
-  if (invoice.cashier) j.line(`Served by ${invoice.cashier}`);
-  if (invoice.customer_name) j.wrap(`Guest: ${invoice.customer_name}`);
+  if (invoice.cashier) j.wrap(`Biller: ${invoice.cashier}`);   // the customer's name is left off the slip, as on the phone
   if (invoice.status === 'CANCELLED') j.align('center').bold(true).line('*** CANCELLED ***').bold(false).align('left');
   j.rule();
 
@@ -177,11 +183,11 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
   if (invoice.points_discount > 0) j.pair(`Points used (${invoice.points_redeemed})`, `-${money(invoice.points_discount)}`);
   if (invoice.round_off) j.pair('Round off', `${invoice.round_off > 0 ? '+' : '-'}${money(Math.abs(invoice.round_off))}`);
   j.rule();
-  j.bold(true).big(true).half(() => j.pair('TOTAL', money(invoice.total))).big(false).bold(false);
+  j.bold(true).pair('TOTAL', `₹${money(invoice.total)}`).bold(false);
   if (settings.show_amount_words === true) j.wrap(rupeesInWords(invoice.total));
   // everything the customer was given off, in one line: discounts on the lines (promos and free loyalty items are in these) plus the bill's own discount (which already holds the coupon and points)
   const saved = lineSaved + Number(invoice.discount || 0);
-  if (saved > 0) j.align('center').bold(true).line(`You saved Rs ${money(saved)}`).bold(false).align('left');
+  if (saved > 0) j.align('center').bold(true).line(`You saved ${money(saved)}`).bold(false).align('left');
   // "Paid by Cash": the amount is repeated only for a split or a part-paid bill
   const payments = invoice.payments || [];
   const paidBy = (m) => `Paid by ${m === 'UPI' ? m : String(m).charAt(0) + String(m).slice(1).toLowerCase().replace(/_/g, ' ')}`;
@@ -196,14 +202,15 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
     const amount = collecting ?? invoice.balance_due;
     const upi = `upi://pay?pa=${encodeURIComponent(business.upi_vpa)}&pn=${encodeURIComponent(business.name)}&am=${money(amount)}&cu=INR&tn=${encodeURIComponent(invoice.invoice_number)}`;
     // centred, a blank line either side of the QR, and the centring is sent again before the caption (some printers drop it after printing a QR)
-    j.align('center').feed(1).qr(upi, 6).feed(1).align('center').line(collecting != null ? `Scan to pay Rs.${money(amount)} by UPI` : 'Scan to pay the balance').feed(1).align('left');
+    j.align('center').feed(1).qr(upi, 6).feed(1).align('center').line(collecting != null ? `Scan to pay ${money(amount)} by UPI` : 'Scan to pay the balance').feed(1).align('left');
   }
   // "scan the bill, get your stamp": the bill's own QR (only present when a card has it on and the bill has no customer yet)
   if (invoice.loyalty_claim_url) j.align('center').feed(1).qr(invoice.loyalty_claim_url, 6).feed(1).align('center').line('Scan for your loyalty stamp').feed(1).align('left');
   if (settings.show_loyalty !== false && invoice.loyalty_message) j.rule().align('center').wrap(`* ${invoice.loyalty_message}`).align('left');
   if (invoice.points_earned > 0) j.align('center').line(`Points earned: ${invoice.points_earned}`).align('left');
   if (settings.show_terms === true && settings.terms) j.rule().wrap(`Terms: ${settings.terms}`);
-  if (settings.footer) j.rule().align('center').wrap(settings.footer).align('left');
+  const footer = invoice.receipt?.footer ?? settings.footer;   // the same closing words as the screen and the phone (their default when the shop wrote none)
+  if (footer) j.rule().align('center').wrap(footer).align('left');
   if (settings.show_powered_by !== false) j.powered();
 
   if (drawer) j.drawer();
@@ -217,7 +224,7 @@ export const kotSlips = (kot, { cols = 48, drawer = false, tz } = {}) => {
   const where = kot.order_type === 'DINE_IN' ? (kot.table_name ? `TABLE ${kot.table_name}` : 'DINE-IN') : kot.platform ? `${kot.platform} DELIVERY` : kot.order_type;
   return kot.stations.map((slip) => {
     const j = new Job(cols);
-    j.align('center').bold(true).big(true).half(() => j.wrap(kot.kot_number)).big(false).line(where);
+    j.top().align('center').bold(true).big(true).half(() => j.wrap(kot.kot_number)).big(false).line(where);
     if (kot.cancelled) j.big(true).line('** CANCELLED **').big(false).bold(true).line('DO NOT MAKE').bold(false);
     else if (kot.priority === 'RUSH') j.big(true).line('** RUSH **').big(false);
     j.bold(false).line(`${kot.order_number}${kot.outlet ? ` - ${kot.outlet}` : ''}`).line(stamp(kot.created_at, tz || undefined)).align('left');
@@ -237,8 +244,8 @@ export const kotSlips = (kot, { cols = 48, drawer = false, tz } = {}) => {
 /** A short page that proves the printer, the connection and (optionally) the drawer work. */
 export const testPage = ({ cols = 48, drawer = false } = {}) => {
   const j = new Job(cols);
-  j.align('center').bold(true).big(true).line('FlowXP').big(false).bold(false).line('Print test').rule().align('left');
-  j.line('Rs 1,234.50   x   + - = / ( )').line('If you can read this, printing works.').line(`Paper: ${cols} columns`);
+  j.top().align('center').bold(true).big(true).line('FlowXP').big(false).bold(false).line('Print test').rule().align('left');
+  j.line('₹1,234.50   x   + - = / ( )').line('If you can read this, printing works.').line(`Paper: ${cols} columns`);
   if (drawer) j.line('The cash drawer should open now.').drawer();
   return j.feed(1).cut().bytes();
 };
@@ -250,7 +257,7 @@ export const testPage = ({ cols = 48, drawer = false } = {}) => {
  */
 export const prebillBytes = ({ business, settings = {}, order, gstOn = false }, { cols = 48, cut = true } = {}) => {
   const j = new Job(cols);
-  j.align('center').bold(true).big(true).half(() => j.wrap(business.name)).big(false).bold(false);
+  j.top().align('center').bold(true).big(true).half(() => j.wrap(business.name)).big(false).bold(false);
   const address = [business.address, business.city].filter(Boolean).join(', ');
   if (address) j.wrap(address);
   if (business.phone) j.line(`Ph: ${business.phone}`);
@@ -278,7 +285,7 @@ export const prebillBytes = ({ business, settings = {}, order, gstOn = false }, 
   // the amount the guest has to pay comes once, at the very end of the bill
   j.align('center').line('Pay at the counter. Thank you!');
   if (settings.show_powered_by !== false) j.powered();
-  j.align('left').rule().bold(true).big(true).half(() => j.pair('TO PAY', `Rs.${money(Math.round(subtotal + gst))}`)).big(false).bold(false);
+  j.align('left').rule().bold(true).pair('TO PAY', `₹${money(Math.round(subtotal + gst))}`).bold(false);
   const blank = Number.isInteger(settings.extra_lines) ? settings.extra_lines : 3;
   return (cut && settings.auto_cut !== false ? j.cut(blank) : j.feed(Math.max(blank, 2))).bytes();
 };

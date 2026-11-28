@@ -3,7 +3,7 @@
  * same text the screen shows, so printing needs no connection. (The server can also make these, GET /invoices/:id/escpos, for the website's print agent.)
  *
  * Thermal printers print a code page, not Unicode: the rupee sign and accents are not in the basic set, so they are swapped for what can be printed ("Rs.", plain
- * letters) rather than coming out as rubbish.
+ * letters) rather than coming out as rubbish. The rupee sign is the exception: it is printed as a small picture.
  */
 import type { Paper } from './print.ts';
 
@@ -12,7 +12,11 @@ const ESC = 0x1b; const GS = 0x1d; const LF = 0x0a;
 /** Characters per line the receipt text is laid out for. */
 export const COLUMNS: Record<Paper, number> = { '58': 32, '80': 48 };
 
-const SWAPS: [RegExp, string][] = [[/₹/g, 'Rs.'], [/[–—]/g, '-'], [/[‘’]/g, "'"], [/[“”]/g, '"'], [/…/g, '...'], [/[·•]/g, '-'], [/×/g, 'x']];
+/* The rupee sign as a 12 x 24 dot picture, exactly one character wide: printers have no ₹ among their letters, so it goes inside the line as a small picture (ESC * m=33: 24 dots tall, 3 bytes a column, top dot in the top bit). */
+const RUPEE_ART = ['', '', '', '', '.##########.', '.##########.', '.....##.....', '......##....', '.##########.', '.##########.', '......##....', '.....##.....', '.######.....', '.#####......', '...##.......', '....##......', '.....##.....', '......##....', '.......##...', '........##..'];
+export const RUPEE: number[] = [ESC, 0x2a, 33, 12, 0, ...Array.from({ length: 12 }, (_, x) => [0, 8, 16].map((top) => Array.from({ length: 8 }, (_, bit) => (RUPEE_ART[top + bit]?.[x] === '#' ? 0x80 >> bit : 0)).reduce((a, b) => a | b, 0))).flat()];
+
+const SWAPS: [RegExp, string][] = [[/[–—]/g, '-'], [/[‘’]/g, "'"], [/[“”]/g, '"'], [/…/g, '...'], [/[·•]/g, '-'], [/×/g, 'x']];
 const PLAIN = /[̀-ͯ]/g;
 
 /** Printable text for a thermal printer: letters stay letters (accents dropped), symbols become words, anything else becomes "?". */
@@ -20,7 +24,7 @@ export const printable = (text: string): string => {
   let out = text;
   for (const [from, to] of SWAPS) out = out.replace(from, to);
   out = out.normalize('NFD').replace(PLAIN, '');
-  return out.replace(/[^\x20-\x7e\n\r\t]/g, '?').replace(/\r/g, '');
+  return out.replace(/[^\x20-\x7e\n\r\t₹]/g, '?').replace(/\r/g, '');   // ₹ stays: it is printed as a picture
 };
 
 /** A line longer than the paper is cut at a space where it can be, rather than letting the printer wrap mid-word. */
@@ -74,7 +78,7 @@ const fromBase64 = (s: string): number[] => {
   }
   return out;
 };
-/* A line was laid out to the paper's width with the rupee sign as one character; the printer gets "Rs.", three. The extra is taken out of the widest gap,
+/* A line was laid out to the paper's width; a swapped symbol can be longer than what it replaces ("…" becomes "..."). The extra is taken out of the widest gap,
    so a "label ...... amount" row still fits on one line instead of the amount falling onto the next. */
 const tighten = (source: string, out: string): string => {
   let extra = out.length - source.length;
@@ -95,7 +99,7 @@ export const escposBytes = (text: string, paper: Paper, { cut = true, drawer = f
     if (big) bytes.push(GS, 0x21, 0x11);                 // double width and height: a line then holds half the columns
     for (const source of text.split('\n')) {
       const raw = tighten(source, printable(source));
-      for (const line of fitLine(raw, big ? Math.floor(COLUMNS[paper] / 2) : COLUMNS[paper])) { for (const ch of line) bytes.push(ch.charCodeAt(0)); bytes.push(LF); }
+      for (const line of fitLine(raw, big ? Math.floor(COLUMNS[paper] / 2) : COLUMNS[paper])) { for (const ch of line) { if (ch === '₹') bytes.push(...RUPEE); else bytes.push(ch.charCodeAt(0)); } bytes.push(LF); }
     }
     if (big) bytes.push(GS, 0x21, 0x00);
     if (qr) bytes.push(LF, ...qrBytes(qr, paper));
