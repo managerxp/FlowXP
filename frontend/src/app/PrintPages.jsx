@@ -28,7 +28,7 @@ const PrintStyles = ({ width }) => (
       html, body { background: #fff !important; }
       main { padding: 0 !important; background: #fff !important; }
       .no-print { display: none !important; }
-      .paper { box-shadow: none !important; border: 0 !important; margin: 0 !important; width: 100% !important; padding: 8mm 0 0 !important; }   /* a gap before the first line, as on the phone */
+      .paper { box-shadow: none !important; border: 0 !important; margin: 0 !important; width: 100% !important; padding: 0 !important; }
       .slip { break-after: page; page-break-after: always; }
       .slip:last-child { break-after: auto; page-break-after: auto; }
     }

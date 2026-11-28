@@ -13,7 +13,7 @@ test('a logo is checked: whole bytes per row, at most 384 x 200, exactly the byt
 
 test('a thermal receipt starts with the logo as a centred picture, then the text', () => {
   const out = escposBytes('Hello', '58', { logo, cut: false, extraLines: 0 });
-  assert.equal(find(out, [0x1b, 0x40, 0x0a, 0x0a, 0x1b, 0x61, 0x01, 0x1d, 0x76, 0x30, 0x00, 2, 0, 2, 0, 0xff, 0x00, 0x0f, 0xf0, 0x0a, 0x1b, 0x61, 0x00]), 0);
+  assert.equal(find(out, [0x1b, 0x40, 0x0a, 0x1b, 0x61, 0x01, 0x1d, 0x76, 0x30, 0x00, 2, 0, 2, 0, 0xff, 0x00, 0x0f, 0xf0, 0x0a, 0x1b, 0x61, 0x00]), 0);
   assert.ok(find(out, [...Buffer.from('Hello')]) > 20);
   assert.equal(find(escposBytes('Hello', '58', { logo: { ...logo, h: 9 } }), [0x1d, 0x76, 0x30]), -1);   // a bad logo is simply not printed
   assert.equal(find(escposBytes('Hello', '58', { logo: null }), [0x1d, 0x76, 0x30]), -1);

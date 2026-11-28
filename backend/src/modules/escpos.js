@@ -23,9 +23,6 @@ export const ascii = (value) => String(value ?? '')
 /* The rupee sign as a 12 x 24 dot picture, exactly one character wide: printers have no ₹ among their letters, so it goes inside the line as a small picture (ESC * m=33: 24 dots tall, 3 bytes a column, top dot in the top bit). */
 const RUPEE_ART = ['', '', '', '', '.##########.', '.##########.', '.....##.....', '......##....', '.##########.', '.##########.', '......##....', '.....##.....', '.######.....', '.#####......', '...##.......', '....##......', '.....##.....', '......##....', '.......##...', '........##..'];
 export const RUPEE = [ESC, 0x2a, 33, 12, 0, ...Array.from({ length: 12 }, (_, x) => [0, 8, 16].map((top) => Array.from({ length: 8 }, (_, bit) => (RUPEE_ART[top + bit]?.[x] === '#' ? 0x80 >> bit : 0)).reduce((a, b) => a | b, 0))).flat()];
-/** Blank lines before anything is printed, as on the phone. */
-export const TOP_LINES = 2;
-
 export const COLS = { 58: 32, 80: 48 };
 
 /** A logo already turned into black and white dots by the browser: { w, h, data } where data is base64 of h rows of w/8 bytes, left dot in the top bit, 1 = black.
@@ -44,9 +41,7 @@ class Job {
   align(where) { return this.raw(ESC, 0x61, { left: 0, center: 1, right: 2 }[where] ?? 0); }
   bold(on) { return this.raw(ESC, 0x45, on ? 1 : 0); }
   big(on) { return this.raw(GS, 0x21, on ? 0x11 : 0x00); }
-  tall(on) { return this.raw(GS, 0x21, on ? 0x01 : 0x00); }   // double height, normal width: the shop's name
   text(s = '') { for (const ch of ascii(s)) { if (ch === '₹') this.out.push(...RUPEE); else this.out.push(ch.charCodeAt(0)); } return this; }
-  top() { return this.raw(...Array(TOP_LINES).fill(LF)); }
   line(s = '') { return this.text(s).raw(LF); }
   /** Text with line breaks keeps them: each line is wrapped on its own, so a footer of three lines prints as three lines. */
   wrap(s, indent = 0) { const pad = ' '.repeat(indent); for (const para of String(s ?? '').split(/\r?\n/)) { const rows = this.wrapLines(para, this.cols - indent); if (!rows.length) this.line(); for (const l of rows) this.line(pad + l); } return this; }
@@ -125,7 +120,7 @@ export const receiptBytes = ({ business, settings = {}, invoice }, opts = {}) =>
 /** The slip the guest keeps while the order is made: the day's token number, big. It starts again at 1 each morning. */
 export const tokenSlip = ({ business, invoice }, { cols = 48 } = {}) => {
   const j = new Job(cols);
-  j.top().align('center').bold(true).line(business.name).bold(false).line('TOKEN').big(true).half(() => j.line(String(invoice.token))).big(false);
+  j.align('center').bold(true).line(business.name).bold(false).line('TOKEN').big(true).half(() => j.line(String(invoice.token))).big(false);
   j.line(`Order ${invoice.order_number}`).line(stamp(invoice.created_at, business.timezone || undefined));
   return j.feed(1).cut().bytes();
 };
@@ -136,9 +131,8 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
   const gstin = outlet?.gstin || business.gstin;
   const address = [outlet?.address || business.address, outlet?.city || business.city].filter(Boolean).join(', ');
 
-  j.top();
   if (settings.show_logo !== false && validLogoBits(settings.logo_bits)) j.align('center').raster(settings.logo_bits).line();
-  j.align('center').bold(true).tall(true).wrap(business.name).tall(false).bold(false);
+  j.align('center').bold(true).wrap(business.name).bold(false);
   if (outlet?.name) j.bold(true).line(outlet.name).bold(false);
   if (address) j.wrap(address);
   if (settings.header_text) j.wrap(settings.header_text);
@@ -225,7 +219,7 @@ export const kotSlips = (kot, { cols = 48, drawer = false, tz } = {}) => {
   const where = kot.order_type === 'DINE_IN' ? (kot.table_name ? `TABLE ${kot.table_name}` : 'DINE-IN') : kot.platform ? `${kot.platform} DELIVERY` : kot.order_type;
   return kot.stations.map((slip) => {
     const j = new Job(cols);
-    j.top().align('center').bold(true).big(true).half(() => j.wrap(kot.kot_number)).big(false).line(where);
+    j.align('center').bold(true).big(true).half(() => j.wrap(kot.kot_number)).big(false).line(where);
     if (kot.cancelled) j.big(true).line('** CANCELLED **').big(false).bold(true).line('DO NOT MAKE').bold(false);
     else if (kot.priority === 'RUSH') j.big(true).line('** RUSH **').big(false);
     j.bold(false).line(`${kot.order_number}${kot.outlet ? ` - ${kot.outlet}` : ''}`).line(stamp(kot.created_at, tz || undefined)).align('left');
@@ -245,7 +239,7 @@ export const kotSlips = (kot, { cols = 48, drawer = false, tz } = {}) => {
 /** A short page that proves the printer, the connection and (optionally) the drawer work. */
 export const testPage = ({ cols = 48, drawer = false } = {}) => {
   const j = new Job(cols);
-  j.top().align('center').bold(true).big(true).line('FlowXP').big(false).bold(false).line('Print test').rule().align('left');
+  j.align('center').bold(true).big(true).line('FlowXP').big(false).bold(false).line('Print test').rule().align('left');
   j.line('₹1,234.50   x   + - = / ( )').line('If you can read this, printing works.').line(`Paper: ${cols} columns`);
   if (drawer) j.line('The cash drawer should open now.').drawer();
   return j.feed(1).cut().bytes();
@@ -258,7 +252,7 @@ export const testPage = ({ cols = 48, drawer = false } = {}) => {
  */
 export const prebillBytes = ({ business, settings = {}, order, gstOn = false }, { cols = 48, cut = true } = {}) => {
   const j = new Job(cols);
-  j.top().align('center').bold(true).tall(true).wrap(business.name).tall(false).bold(false);
+  j.align('center').bold(true).wrap(business.name).bold(false);
   const address = [business.address, business.city].filter(Boolean).join(', ');
   if (address) j.wrap(address);
   if (business.phone) j.line(`Ph: ${business.phone}`);

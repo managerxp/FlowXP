@@ -104,7 +104,7 @@ test('no line is longer than the paper, and long names wrap', () => {
     assert.equal(textOf(out).split(textOf(Buffer.from(RUPEE))).length, 2, 'one rupee sign on the bill');
     const total = textOf(out).split('\n').find((l) => /TOTAL +\x1b\*|TOTAL .*\x1b\*!/.test(l)).replace(textOf(Buffer.from(RUPEE)), '₹');
     assert.equal(total.slice(total.indexOf('TOTAL')).length, cols);
-    assert.ok(textOf(out).startsWith('\x1b@\n\n'), 'a gap before the first line');
+    assert.ok(!textOf(out).startsWith('\x1b@\n'), 'no blank line added at the top: the printer already leaves paper above its head');
     assert.ok(textOf(out).includes('Chicken'));
   }
   const narrow = textOf(receiptBytes({ business: business1, settings: {}, invoice: invoice() }, { cols: 32 }));

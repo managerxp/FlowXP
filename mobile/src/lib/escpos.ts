@@ -58,7 +58,7 @@ export const qrBytes = (data: string, paper: Paper): number[] => {
 };
 
 /** Blank lines before anything is printed, so the receipt does not start at the very edge of the paper. */
-export const TOP_LINES = 2;
+export const TOP_LINES = 1;
 
 /** Initialise, a small top gap, the lines, an optional QR code, `extraLines` blank lines to feed the paper past the tear bar, and a partial cut. `drawer` also opens a cash drawer wired to the printer (once, however many copies). `copies` prints the whole receipt that many times. */
 /** The business logo as black and white dots, made by the website when the logo was uploaded: h rows of w/8 bytes, base64, left dot in the top bit, 1 = black. */
