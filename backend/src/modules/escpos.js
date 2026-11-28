@@ -44,6 +44,7 @@ class Job {
   align(where) { return this.raw(ESC, 0x61, { left: 0, center: 1, right: 2 }[where] ?? 0); }
   bold(on) { return this.raw(ESC, 0x45, on ? 1 : 0); }
   big(on) { return this.raw(GS, 0x21, on ? 0x11 : 0x00); }
+  tall(on) { return this.raw(GS, 0x21, on ? 0x01 : 0x00); }   // double height, normal width: the shop's name
   text(s = '') { for (const ch of ascii(s)) { if (ch === '₹') this.out.push(...RUPEE); else this.out.push(ch.charCodeAt(0)); } return this; }
   top() { return this.raw(...Array(TOP_LINES).fill(LF)); }
   line(s = '') { return this.text(s).raw(LF); }
@@ -137,7 +138,7 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
 
   j.top();
   if (settings.show_logo !== false && validLogoBits(settings.logo_bits)) j.align('center').raster(settings.logo_bits).line();
-  j.align('center').bold(true).big(true).half(() => j.wrap(business.name)).big(false).bold(false);
+  j.align('center').bold(true).tall(true).wrap(business.name).tall(false).bold(false);
   if (outlet?.name) j.bold(true).line(outlet.name).bold(false);
   if (address) j.wrap(address);
   if (settings.header_text) j.wrap(settings.header_text);
@@ -257,7 +258,7 @@ export const testPage = ({ cols = 48, drawer = false } = {}) => {
  */
 export const prebillBytes = ({ business, settings = {}, order, gstOn = false }, { cols = 48, cut = true } = {}) => {
   const j = new Job(cols);
-  j.top().align('center').bold(true).big(true).half(() => j.wrap(business.name)).big(false).bold(false);
+  j.top().align('center').bold(true).tall(true).wrap(business.name).tall(false).bold(false);
   const address = [business.address, business.city].filter(Boolean).join(', ');
   if (address) j.wrap(address);
   if (business.phone) j.line(`Ph: ${business.phone}`);
