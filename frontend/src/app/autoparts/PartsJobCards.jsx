@@ -12,6 +12,7 @@ import { PointsPanel } from '../../components/LoyaltyCard.jsx';
 import { WorkshopToday } from './PartsHome.jsx';
 import Suggest from './Suggest.jsx';
 import { printJobCard } from './printJobCard.js';
+import { autoReceipt, printReceipt } from '../../lib/printing.js';
 
 const STATUS = {
   OPEN: [T('Waiting'), 'neutral'], CHECKING: [T('Checking'), 'brand'], IN_PROGRESS: [T('Being worked on'), 'brand'], WAITING_PARTS: [T('Waiting for parts'), 'warning'], READY: [T('Ready'), 'success'], BILLED: [T('Billed'), 'neutral'], CANCELLED: [T('Cancelled'), 'danger']
@@ -143,6 +144,7 @@ const JobDetail = ({ id, onClose, onChanged }) => {
     const amount = pay.amount === '' ? 'FULL' : Number(pay.amount);
     try {
       const out = await api(`/autoparts/jobcards/${id}/bill`, { method: 'POST', body: { payment: pay.method === 'CREDIT' ? undefined : { amount, method: pay.method }, ...(Number(redeem) > 0 && pointsInfo?.membership_id ? { redeem_points: Number(redeem), spend_membership_id: pointsInfo.membership_id } : {}) } });
+      if (autoReceipt()) printReceipt(out.invoice.invoice_id, { cash: pay.method === 'CASH' });
       onChanged(); navigate(`/app/billing/invoices/${out.invoice.invoice_id}`);
     } catch (e) { setError(e.message); }
   }, null);

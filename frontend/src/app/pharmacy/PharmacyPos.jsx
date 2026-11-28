@@ -5,7 +5,7 @@
  * "Charge" is exactly what charging will do.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Minus, Plus, X } from 'lucide-react';
+import { Minus, Plus, Printer, X } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useIdempotencyKey } from '../../lib/idempotency.js';
 import { withApproval } from '../../lib/approval.js';
@@ -13,6 +13,7 @@ import { PAYMENT_METHODS, money, useDebounced } from '../../lib/pharmacy.js';
 import { Alert, Button, PageHeader, Select, useToast, useDialog } from '../../components/ui.jsx';
 import { BatchSelect, CustomerPicker, NumberField, ProductPicker } from './parts.jsx';
 import { useT } from '../../i18n/useT.js';
+import { autoReceipt, printReceipt } from '../../lib/printing.js';
 import { PointsPanel } from '../../components/LoyaltyCard.jsx';
 
 let seq = 0;
@@ -128,6 +129,7 @@ const PharmacyPos = () => {
       const result = await withApproval(dialog, (approval) => api('/pharmacy/pos/invoices', { method: 'POST', body: approval ? { ...body, approval } : body, idempotencyKey: idem.get() }), idem.settle);
       idem.settle(null);
       setDone(result);
+      if (autoReceipt()) printReceipt(result.invoice.invoice_id, { cash: body.payments.some((p) => p.method === 'CASH') });
     } catch (e) { idem.settle(e); toast.error(e.message); } finally { setSaving(false); }
   };
 
@@ -136,7 +138,10 @@ const PharmacyPos = () => {
       <div className="mx-auto max-w-md py-16 text-center">
         <p className="text-h3 font-semibold text-ink-900">{done.invoice.invoice_number}</p>
         <p className="mt-2 text-lead text-ink-500">{tr('{{money}} charged.', { money: money(done.invoice.total) })}</p>
-        <Button className="mt-6" onClick={reset}>{tr('New sale')}</Button>
+        <div className="mt-6 flex justify-center gap-2">
+          <Button variant="secondary" onClick={() => printReceipt(done.invoice.invoice_id)}><Printer aria-hidden="true" className="h-4 w-4" />{tr('Print receipt')}</Button>
+          <Button onClick={reset}>{tr('New sale')}</Button>
+        </div>
       </div>
     );
   }

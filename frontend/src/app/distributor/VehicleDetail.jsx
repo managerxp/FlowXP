@@ -15,6 +15,7 @@ import { NumberField, Panel, Toggle, useAction } from '../wholesale/parts.jsx';
 import { CustomerPicker, ProductPicker } from '../wholesale/parts.jsx';
 import { VehicleForm } from './Vehicles.jsx';
 import { useT } from '../../i18n/useT.js';
+import { autoReceipt, printReceipt } from '../../lib/printing.js';
 
 /** Lines of product + unit + quantity. `onPick` fetches the product so its units can be chosen. */
 const LinesEditor = ({ lines, setLines, stockOf }) => {
@@ -78,7 +79,7 @@ const SellModal = ({ van, stock, onClose, onDone }) => {
     const payment = full ? { amount: 'FULL', method, ...(method !== 'CASH' ? { reference_number: 'van' } : {}) } : Number(paid) > 0 ? { amount: Number(paid), method, ...(method !== 'CASH' ? { reference_number: 'van' } : {}) } : undefined;
     try {
       const r = await run(() => api(`/distributor/vehicles/${van.vehicle_id}/sell`, { method: 'POST', body: { customer_id: customer.customer_id, lines: bodyLines(lines), ...(payment ? { payment } : {}) }, idempotencyKey: key.get() }), null);
-      if (r) { toast.success(tr('Invoice {{invoice_number}} · {{money}}', { invoice_number: r.invoice_number, money: money(r.invoice_total) })); onDone(r); }
+      if (r) { if (autoReceipt()) printReceipt(r.invoice_id, { cash: payment?.method === 'CASH' }); toast.success(tr('Invoice {{invoice_number}} · {{money}}', { invoice_number: r.invoice_number, money: money(r.invoice_total) })); onDone(r); }
     } finally { key.settle(); }
   };
   return (
