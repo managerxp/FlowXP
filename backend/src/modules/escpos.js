@@ -65,12 +65,15 @@ class Job {
   }
   /** An item-table row: optional left text, then Qty, Rate and Amount right-aligned in fixed columns (wider on 80 mm paper). */
   tableWidths() { const w = this.colW ?? (this.cols >= 48 ? [7, 9, 10] : [7, 8, 9]); return { w, leftW: this.cols - w[0] - w[1] - w[2] }; }
+  /** A "left ... right" row in the printer's small letters (font B fits a third more of them on a line). */
+  smallPair(left, right) { const full = this.cols; this.raw(ESC, 0x4d, 1); this.cols = Math.floor((full * 4) / 3); this.pair(left, right); this.cols = full; return this.raw(ESC, 0x4d, 0); }
   /** Size Qty / Rate / Amount to the figures on THIS bill (as the phone does), so the item's name gets all the room left over. `cells`: [[qty, rate, amount], ...] */
   fitColumns(cells) { this.colW = ['Qty', 'Rate', 'Amount'].map((head, i) => Math.max(head.length, ...cells.map((c) => String(c[i]).length)) + (this.cols >= 48 ? 3 : 1)); return this; }
   /** One item: its numbers on the name's first row, the rest of a long name underneath. Only when huge figures leave no room does the name take rows of its own. */
   item(name, qty, rate, amount) {
     const { leftW } = this.tableWidths();
-    if (leftW < 8) { this.wrap(name); return this.table('', qty, rate, amount); }
+    // a word that does not fit the name column is never cut in half: the name then takes the full width, with the numbers under it
+    if (leftW < 8 || ascii(name).split(/\s+/).some((w) => w.length > leftW)) { this.wrap(name); return this.table('', qty, rate, amount); }
     const [first = '', ...rest] = this.wrapLines(name, leftW);
     this.table(first, qty, rate, amount);
     for (const r of rest) this.line(r);
@@ -108,6 +111,9 @@ class Job {
   drawer() { return this.raw(ESC, 0x70, 0x00, 0x19, 0xfa); }   // pulse pin 2 for 50 ms
   bytes() { return Buffer.from(this.out); }
 }
+
+/** The name billing.js gives the shop's packaging charge line. */
+const PACKAGING = 'Packaging charge';
 
 /** Just the cash-drawer kick. */
 export const drawerBytes = () => new Job(32).drawer().bytes();
@@ -165,24 +171,29 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
   const qtyText = (i) => { const q = String(Number(Number(i.quantity).toFixed(3))); return q; };
   const amountOf = (i) => (showTax ? Number(i.line_total) - Number(i.tax_amount || 0) - Number(i.cess || 0) : Number(i.line_total));
   const cellsOf = (i) => [`${qtyText(i)}${i.unit && String(i.unit).length <= 3 ? ` ${i.unit}` : ''}`, money(i.unit_price), money(amountOf(i))];
-  j.fitColumns(invoice.items.map(cellsOf));
+  // the packaging charge is not one of the goods: it is left out of the list and the counts, and printed small under the Subtotal
+  const goods = invoice.items.filter((i) => i.description !== PACKAGING);
+  const packing = invoice.items.filter((i) => i.description === PACKAGING).reduce((n, i) => n + amountOf(i), 0);
+  j.fitColumns(goods.map(cellsOf));
   j.bold(true).table('Item', 'Qty', 'Rate', 'Amount').bold(false);
   j.rule();
   let totalQty = 0; let lineSaved = 0;
-  for (const i of invoice.items) {
+  for (const i of goods) {
     totalQty += Number(i.quantity) || 0; lineSaved += Number(i.discount) || 0;
     j.item(i.description, ...cellsOf(i));
     if (i.hsn && settings.show_hsn === true) j.line(`  HSN ${i.hsn}`);
     if (Number(i.discount) > 0) j.pair('  Discount', `-${money(i.discount)}`);
   }
   j.rule();
-  j.pair(`Items: ${invoice.items.length}`, settings.show_total_qty === false ? '' : `Total Qty: ${String(Number(totalQty.toFixed(3)))}`);
+  j.pair(`Items: ${goods.length}`, settings.show_total_qty === false ? '' : `Total Qty: ${String(Number(totalQty.toFixed(3)))}`);
 
   // "Show the tax lines" off: no Subtotal and no CGST / SGST (UTGST) / IGST rows. The item amounts already include the tax, so they add up to the total.
   if (showTax) {
-    j.pair('Subtotal', money(invoice.subtotal));
+    j.pair('Subtotal', money(Number(invoice.subtotal) - packing));
+    if (packing > 0) j.smallPair(PACKAGING, money(packing));
     for (const [label, v] of [['CGST', invoice.cgst], [taxName(outlet?.state || business.state), invoice.sgst], ['IGST', invoice.igst]]) if (v > 0) j.pair(label, money(v));
   }
+  if (!showTax && packing > 0) j.smallPair(PACKAGING, money(packing));
   const hand = invoice.discount - invoice.coupon_discount;
   if (hand > 0) j.pair('Discount', `-${money(hand)}`);
   if (invoice.coupon_discount > 0) j.pair(`Coupon ${invoice.coupon_code}`, `-${money(invoice.coupon_discount)}`);

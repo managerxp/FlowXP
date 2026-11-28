@@ -108,7 +108,12 @@ export const ReceiptPage = () => {
   const taxRows = [['CGST', invoice.cgst], [invoice.tax_name || stateTaxName(outlet?.state || biz.state), invoice.sgst], ['IGST', invoice.igst]].filter(([, v]) => v > 0);
   const handDiscount = invoice.discount - invoice.coupon_discount;
   const showTax = s.show_tax_lines !== false;
-  const totalQty = invoice.items.reduce((n, i) => n + i.quantity, 0);
+  // the packaging charge is not one of the goods: it is left out of the list and the counts, and printed small under the Subtotal
+  const amountOf = (i) => (s.show_tax_lines !== false ? i.line_total - (i.tax_amount || 0) - (i.cess || 0) : i.line_total);
+  const goods = invoice.items.filter((i) => i.description !== 'Packaging charge');
+  const packing = invoice.items.filter((i) => i.description === 'Packaging charge').reduce((n, i) => n + amountOf(i), 0);
+  const packingRow = packing > 0 && <div className="text-[0.85em]"><Row left="Packaging charge" right={packing.toFixed(2)} /></div>;
+  const totalQty = goods.reduce((n, i) => n + i.quantity, 0);
   const saved = invoice.items.reduce((n, i) => n + (i.discount || 0), 0) + invoice.discount;
 
   return (
@@ -135,7 +140,7 @@ export const ReceiptPage = () => {
         {/* Item / Qty / Rate / Amount, the same table as the thermal printer's receipt */}
         <div className={`grid ${ROWS} font-bold`}><span>Item</span><span className="text-right">Qty</span><span className="text-right">Rate</span><span className="text-right">Amount</span></div>
         <Rule />
-        {invoice.items.map((i) => (
+        {goods.map((i) => (
           <div key={i.item_id} className={`mt-1 grid ${ROWS}`}>
             <span className="break-words">{i.description}
               {s.show_hsn === true && i.hsn && <span className="block text-[0.9em]">HSN {i.hsn}</span>}
@@ -146,11 +151,13 @@ export const ReceiptPage = () => {
           </div>
         ))}
         <Rule />
-        <Row left={`Items: ${invoice.items.length}`} right={s.show_total_qty === false ? '' : `Total Qty: ${totalQty}`} />
+        <Row left={`Items: ${goods.length}`} right={s.show_total_qty === false ? '' : `Total Qty: ${totalQty}`} />
         {salon?.gift_cards.map((g) => <p key={g.code} className="mt-1 font-bold">Gift card {g.code} · {g.amount.toFixed(2)}</p>)}
         <Rule />
-        {s.show_tax_lines !== false && <><Row left="Subtotal" right={invoice.subtotal.toFixed(2)} />
+        {s.show_tax_lines !== false && <><Row left="Subtotal" right={(invoice.subtotal - packing).toFixed(2)} />
+          {packingRow}
           {taxRows.map(([label, v]) => <Row key={label} left={label} right={v.toFixed(2)} />)}</>}
+        {s.show_tax_lines === false && packingRow}
         {handDiscount > 0 && <Row left="Discount" right={`-${handDiscount.toFixed(2)}`} />}
         {invoice.coupon_discount > 0 && <Row left={`Coupon ${invoice.coupon_code}`} right={`-${invoice.coupon_discount.toFixed(2)}`} />}
         {invoice.loyalty_discount > 0 && <Row left="Loyalty reward" right={`-${invoice.loyalty_discount.toFixed(2)}`} />}

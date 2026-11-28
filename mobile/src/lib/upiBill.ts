@@ -1,5 +1,6 @@
 /* A bill to print before the customer has paid by UPI, with a QR code for exactly what they owe. They scan the printed code, their UPI app opens with the shop's UPI ID and the
    amount already filled in, and they only confirm. The code is not shown on the phone's screen: it is on the paper. */
+import { PACKAGING } from './escpos.ts';
 import { qty, rupeesExact as rupees } from './money.ts';
 /* As on the bill: only the amount to pay carries the rupee sign. */
 const bare = (paise: number) => rupees(paise).replace('₹', '');
@@ -23,9 +24,11 @@ export const payRequestLines = (a: { businessName: string; title?: string | null
   if (a.title) out.push(a.title);
   if (a.customer) out.push(a.customer);
   out.push('-'.repeat(WIDTH_));
-  for (const r of a.summary.rows) { out.push(r.name); out.push(two(`  ${qty(r.qty)}`, bare(r.paise))); }
+  const packing = a.summary.rows.filter((r) => r.name === PACKAGING).reduce((n, r) => n + r.paise, 0);
+  for (const r of a.summary.rows.filter((x) => x.name !== PACKAGING)) { out.push(r.name); out.push(two(`  ${qty(r.qty)}`, bare(r.paise))); }
   out.push('-'.repeat(WIDTH_));
-  out.push(two('Subtotal', bare(a.summary.subtotalPaise)));
+  out.push(two('Subtotal', bare(a.summary.subtotalPaise - packing)));
+  if (packing > 0) out.push(two(PACKAGING, bare(packing)));
   if (a.summary.offersPaise > 0) out.push(two('Offer', `-${bare(a.summary.offersPaise)}`));
   if (a.summary.taxPaise > 0) out.push(two('GST', bare(a.summary.taxPaise)));
   if (now < a.totalPaise) { out.push(two('TOTAL', bare(a.totalPaise))); out.push(two('BALANCE LATER', bare(a.totalPaise - now))); out.push(two('TO PAY NOW', rupees(now))); }

@@ -1,4 +1,5 @@
 /* A receipt as plain text from the server's own invoice (GET /invoices/:id), for the screen and for sharing. Printing comes later. */
+import { PACKAGING } from './escpos.ts';
 import { rupeesExact as rupees, toPaise, qty } from './money.ts';
 import { isBillNumber, type Preview } from './outbox.ts';
 import { wholeInWords } from './taxInvoice.ts';
@@ -35,9 +36,9 @@ const itemTable = (width: number, all: Cells[]) => {
   const numbers = (c: Cells) => c.map((v, i) => v.padStart(w[i]!)).join('');
   return {
     head: 'Item'.padEnd(Math.max(leftW, 0)) + numbers(['Qty', 'Rate', 'Amount']),
-    /** The numbers sit on the item's first line; a long name carries on underneath, inside its own column. Only when huge figures leave no room does the name take lines of its own. */
+    /** The numbers sit on the item's first line; a long name carries on underneath, inside its own column. When huge figures leave no room, or a word does not fit the column, the name takes full lines of its own, so no word is cut in half. */
     rows: (name: string, c: Cells): string[] => {
-      if (leftW < 8) return [...wordWrap(name, width), ' '.repeat(Math.max(leftW, 0)) + numbers(c)];
+      if (leftW < 8 || name.split(/\s+/).some((word) => word.length > leftW)) return [...wordWrap(name, width), ' '.repeat(Math.max(leftW, 0)) + numbers(c)];
       const [first = '', ...rest] = wordWrap(name, leftW);
       return [first.padEnd(leftW) + numbers(c), ...rest];
     }
@@ -107,27 +108,33 @@ export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH, 
   // Item / Qty / Rate / Amount, as on the website's receipt: the name wraps inside its own column and the numbers sit on its last row.
   // The amount is before tax while the tax lines are shown (rows add up to the Subtotal), and with tax when they are hidden (rows add up to the Total).
   const showTax = inv.receipt?.show_tax_lines !== false;
-  const numbersOf = inv.items.map((l): Cells => [`${qty(l.quantity)}${l.unit && l.unit.length <= 3 ? ` ${l.unit}` : ''}`, plain(l.unit_price), plain(showTax ? l.line_total - (l.tax_amount || 0) - (l.cess || 0) : l.line_total)]);
+  // the packaging charge is not one of the goods: it is left out of the list and the counts, and printed small under the Subtotal
+  const amountOf = (l: InvoiceLine) => (showTax ? l.line_total - (l.tax_amount || 0) - (l.cess || 0) : l.line_total);
+  const goods = inv.items.filter((l) => l.description !== PACKAGING);
+  const packing = inv.items.filter((l) => l.description === PACKAGING).reduce((n, l) => n + toPaise(amountOf(l)), 0) / 100;
+  const numbersOf = goods.map((l): Cells => [`${qty(l.quantity)}${l.unit && l.unit.length <= 3 ? ` ${l.unit}` : ''}`, plain(l.unit_price), plain(amountOf(l))]);
   const table = itemTable(width, numbersOf);
   out.push(table.head);
   out.push('-'.repeat(width));
   let totalQty = 0; let lineSaved = 0;
-  for (const [i, l] of inv.items.entries()) {
+  for (const [i, l] of goods.entries()) {
     totalQty += l.quantity; lineSaved += l.discount || 0;
     out.push(...table.rows(l.description, numbersOf[i]!));
     if (inv.receipt?.show_hsn === true && l.hsn) out.push(`  HSN ${l.hsn}`);
     if (l.discount > 0) out.push(row('  Discount', `-${plain(l.discount)}`));
   }
   out.push('-'.repeat(width));
-  out.push(row(`Items: ${inv.items.length}`, inv.receipt?.show_total_qty === false ? '' : `Total Qty: ${qty(totalQty)}`));
+  out.push(row(`Items: ${goods.length}`, inv.receipt?.show_total_qty === false ? '' : `Total Qty: ${qty(totalQty)}`));
   const split: [string, number | undefined][] = [['CGST', inv.cgst], [inv.tax_name || 'SGST', inv.sgst], ['IGST', inv.igst]];
   if (showTax) {
-    out.push(row('Subtotal', money(inv.subtotal)));
+    out.push(row('Subtotal', money((toPaise(inv.subtotal) - toPaise(packing)) / 100)));
+    if (packing > 0) out.push(row(PACKAGING, money(packing)));
     if (!inv.bill_of_supply) {
       if (split.some(([, v]) => (v ?? 0) > 0)) for (const [label, v] of split) { if ((v ?? 0) > 0) out.push(row(label, money(v as number))); }
       else out.push(row('GST', money(inv.tax)));   // a bill that came without the split
     }
   }
+  if (!showTax && packing > 0) out.push(row(PACKAGING, money(packing)));
   if (inv.discount > 0) out.push(row('Discount', `-${money(inv.discount)}`));
   if (inv.cess) out.push(row('Cess', money(inv.cess)));
   if (inv.tcs) out.push(row('TCS', money(inv.tcs)));
@@ -165,18 +172,21 @@ export const pendingReceiptLines = (e: { local_no: string; taken_at: number; pre
   if (biller) out.push(...wordWrap(`Biller: ${biller}`, width));
   out.push('-'.repeat(width));
   // the same Item / Qty / Rate / Amount table as the real bill (amounts before tax, as worked out on this phone)
-  const numbersOf = e.preview.lines.map((l): Cells => [qty(l.quantity), plain(l.unitPricePaise / 100), plain(Math.round(l.unitPricePaise * l.quantity) / 100)]);
+  const goods = e.preview.lines.filter((l) => l.name !== PACKAGING);
+  const packing = e.preview.lines.filter((l) => l.name === PACKAGING).reduce((n, l) => n + Math.round(l.unitPricePaise * l.quantity), 0);
+  const numbersOf = goods.map((l): Cells => [qty(l.quantity), plain(l.unitPricePaise / 100), plain(Math.round(l.unitPricePaise * l.quantity) / 100)]);
   const table = itemTable(width, numbersOf);
   out.push(table.head);
   out.push('-'.repeat(width));
   let totalQty = 0;
-  for (const [i, l] of e.preview.lines.entries()) {
+  for (const [i, l] of goods.entries()) {
     totalQty += l.quantity;
     out.push(...table.rows(l.name, numbersOf[i]!));
   }
   out.push('-'.repeat(width));
-  out.push(row(`Items: ${e.preview.lines.length}`, `Total Qty: ${qty(totalQty)}`));
-  out.push(row('Subtotal', bare(e.preview.subtotalPaise)));
+  out.push(row(`Items: ${goods.length}`, `Total Qty: ${qty(totalQty)}`));
+  out.push(row('Subtotal', bare(e.preview.subtotalPaise - packing)));
+  if (packing > 0) out.push(row(PACKAGING, bare(packing)));
   out.push(row(`GST${about}`, bare(e.preview.taxPaise)));
   if (e.preview.cessPaise) out.push(row(`Cess${about}`, bare(e.preview.cessPaise)));
   if (e.preview.tcsPaise) out.push(row(`TCS${about}`, bare(e.preview.tcsPaise)));
