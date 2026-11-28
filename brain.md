@@ -1741,3 +1741,4 @@ Flow: the receipt carries the bill's own QR (`/card/bill/<share_token>`). After 
 - 2026-11-28: flowxp_upi_payment has a second button, Rate Us (/r/<token>, same as flowxp_bill), so it must be created in Meta with both buttons. The hand-sent bill message (billShare) adds "Rate us on Google: <link>" when the shop saved a review link.
 - 2026-11-28: backend/scripts/whatsapp-send-test.mjs <mobile> [all|KIND] sends salon templates with sample values to one number using that machine's WhatsApp settings (no DB writes). Not yet run against Meta.
 - 2026-11-28: VPS crash fixed: FlowBook's pg pool had no error listener, so PostgreSQL ending an idle connection (57P01) was an uncaught exception that stopped the whole server. createPool now logs it (flowbook/api/test/pool.test.ts).
+- 2026-11-28: phone Bluetooth printing starts with TOP_LINES = 2 blank lines (mobile/src/lib/escpos.ts); not yet checked on the printer.

@@ -53,7 +53,10 @@ export const qrBytes = (data: string, paper: Paper): number[] => {
   ];
 };
 
-/** Initialise, the lines, an optional QR code, `extraLines` blank lines to feed the paper past the tear bar, and a partial cut. `drawer` also opens a cash drawer wired to the printer (once, however many copies). `copies` prints the whole receipt that many times. */
+/** Blank lines before anything is printed, so the receipt does not start at the very edge of the paper. */
+export const TOP_LINES = 2;
+
+/** Initialise, a small top gap, the lines, an optional QR code, `extraLines` blank lines to feed the paper past the tear bar, and a partial cut. `drawer` also opens a cash drawer wired to the printer (once, however many copies). `copies` prints the whole receipt that many times. */
 /** The business logo as black and white dots, made by the website when the logo was uploaded: h rows of w/8 bytes, base64, left dot in the top bit, 1 = black. */
 export type LogoBits = { w: number; h: number; data: string };
 /** Whether a logo is something a printer can be sent: a whole number of bytes per row, at most 384 x 200 dots, exactly the bytes it says. */
@@ -87,6 +90,7 @@ export const escposBytes = (text: string, paper: Paper, { cut = true, drawer = f
   const one = (withDrawer: boolean): number[] => {
     const bytes: number[] = [ESC, 0x40];                 // initialise
     if (withDrawer) bytes.push(ESC, 0x70, 0x00, 0x19, 0xfa);   // pulse pin 2
+    for (let i = 0; i < TOP_LINES; i++) bytes.push(LF);
     if (validLogo(logo)) { const wb = logo.w / 8; bytes.push(ESC, 0x61, 0x01, GS, 0x76, 0x30, 0x00, wb & 255, wb >> 8, logo.h & 255, logo.h >> 8, ...fromBase64(logo.data), LF, ESC, 0x61, 0x00); }   // the logo, centred, first
     if (big) bytes.push(GS, 0x21, 0x11);                 // double width and height: a line then holds half the columns
     for (const source of text.split('\n')) {

@@ -19,7 +19,7 @@ test('a long line is cut at a space, never in the middle of a word when it can b
 test('the receipt becomes: initialise, the lines, feed, cut', () => {
   const b = escposBytes('Hello\nTotal Rs.10', '58');
   assert.deepEqual([...b.slice(0, 2)], [0x1b, 0x40]);
-  assert.equal(String.fromCharCode(...b.slice(2, 8)), 'Hello\n');
+  assert.equal(String.fromCharCode(...b.slice(2, 10)), '\n\nHello\n', 'a top gap, then the text');
   assert.deepEqual([...b.slice(-3)], [0x1d, 0x56, 0x01], 'ends with a partial cut');
   assert.equal(escposBytes('x', '58', { cut: false }).at(-1), 0x0a, 'no cut when not wanted');
   assert.deepEqual([...escposBytes('x', '58', { drawer: true }).slice(2, 7)], [0x1b, 0x70, 0x00, 0x19, 0xfa], 'the drawer pulse comes first when asked for');
@@ -28,8 +28,8 @@ test('the receipt becomes: initialise, the lines, feed, cut', () => {
 test('the paper decides the width', () => {
   assert.equal(COLUMNS['58'], 32); assert.equal(COLUMNS['80'], 48);
   const long = 'a'.repeat(40);
-  assert.equal(escposBytes(long, '58').filter((x) => x === 0x0a).length, 2 + 3, '40 characters need two lines on 58 mm (plus the feed)');
-  assert.equal(escposBytes(long, '80').filter((x) => x === 0x0a).length, 1 + 3, 'and one on 80 mm');
+  assert.equal(escposBytes(long, '58').filter((x) => x === 0x0a).length, 2 + 2 + 3, '40 characters need two lines on 58 mm (plus the top gap and the feed)');
+  assert.equal(escposBytes(long, '80').filter((x) => x === 0x0a).length, 2 + 1 + 3, 'and one on 80 mm');
 });
 
 test('base64 of bytes matches the standard encoding', () => {
@@ -104,7 +104,7 @@ test('copies repeat the receipt, extra lines and cut follow the settings, and th
   assert.equal([...two].filter((b, i, a) => b === 0x1b && a[i + 1] === 0x70).length, 1, 'one drawer pulse for two copies');
   assert.equal(two.length, one.length + escposBytes('x', '58').length, 'the second copy is a whole receipt');
   assert.equal(escposBytes('x', '58', { extraLines: 0, cut: false }).at(-1), 0x0a);
-  assert.equal(escposBytes('x', '58', { extraLines: 8 }).filter((b) => b === 0x0a).length, 1 + 8, 'the text line plus eight blank lines');
+  assert.equal(escposBytes('x', '58', { extraLines: 8 }).filter((b) => b === 0x0a).length, 2 + 1 + 8, 'the top gap, the text line, eight blank lines');
   assert.equal(escposBytes('x', '58', { copies: 99 }).length, escposBytes('x', '58', { copies: 5 }).length, 'at most five copies');
 });
 
