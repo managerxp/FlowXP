@@ -147,6 +147,7 @@ function ShopHome() {
   const quick: { icon: IconName; label: string; go: () => void; main?: boolean }[] = [
     ...(canBill ? [{ icon: 'add' as IconName, label: 'New bill', go: () => router.push('/sell'), main: true }] : []),
     ...(canBill && !food ? [{ icon: 'scan-outline' as IconName, label: 'Scan', go: () => router.push('/scan') }] : []),
+    ...(!pharmacy && !food && allowed(business, 'products') ? [{ icon: 'cube-outline' as IconName, label: 'Add product', go: () => router.push('/product/new') }] : []),
     ...(canBill ? [{ icon: 'receipt-outline' as IconName, label: 'Bills', go: () => router.navigate('/sales') }] : []),
     ...(food && canBill ? [{ icon: 'grid-outline' as IconName, label: business?.business_type === 'CLOUD_KITCHEN' ? 'Take an order' : 'Open a table', go: () => router.navigate('/tables') }] : []),
     ...(food && allowed(business, 'billing', 'kitchen') ? [{ icon: 'restaurant-outline' as IconName, label: 'Kitchen screen', go: () => router.push('/kitchen') }] : []),

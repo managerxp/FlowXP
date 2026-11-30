@@ -21,7 +21,7 @@ import { t } from '../lib/i18n.ts';
 /* Scan one item after another; the camera stays open until Done. The same code twice in a row within a moment is one scan. */
 export default function Scan() {
   const scope = useScope();
-  const { capture } = useLocalSearchParams<{ capture?: string }>();
+  const { capture, then } = useLocalSearchParams<{ capture?: string; then?: string }>();
   const [permission, ask] = useCameraPermissions();
   const [message, setMessage] = useState(() => t('Point the camera at the barcode'));
   const last = useRef({ code: '', at: 0 });
@@ -102,7 +102,7 @@ export default function Scan() {
       ) : (
         <View style={{ padding: 16, gap: 10, backgroundColor: color.card }}>
           <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: color.ink }}>{message}</Text>
-          <Button title="Done" onPress={() => goBack()} />
+          <Button title="Done" onPress={() => { if (then === 'sell') router.dismissTo('/sell'); else goBack(); }} />
         </View>
       )}
     </View>

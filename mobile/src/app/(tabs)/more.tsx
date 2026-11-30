@@ -25,7 +25,8 @@ import { hasBooks } from '../../lib/flowbook.ts';
 import { useSyncState } from '../../lib/sync.ts';
 import { appVersion } from '../../lib/crash.ts';
 import { SyncBadge } from '../../lib/SyncBadge.tsx';
-import { Page, Rows } from '../../lib/responsive.tsx';
+import { Page, Rows, useWide } from '../../lib/responsive.tsx';
+import { hasScanBar } from '../../lib/scanBar.ts';
 import { Empty, Group as Card, Initials, Line, SectionTitle, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
 import { t } from '../../lib/i18n.ts';
 
@@ -51,6 +52,7 @@ export default function More() {
   const gaming = GAMING_TYPES.includes(type);
   const gym = GYM_TYPES.includes(type);
   const salon = type === 'SALON';
+  const wide = useWide();
   const pharmacy = type === 'PHARMACY';
   const clothing = type === 'CLOTHING';
   const can = (...k: string[]) => allowed(business, ...k);
@@ -169,7 +171,7 @@ export default function More() {
       { left: 'Vans', sub: 'The register of vans, drivers and routes', icon: 'car-outline', go: '/dist-vans', show: distributor && can('vehicles') }
     ] },
     { title: 'Stock', icon: 'cube-outline', items: [
-      { left: 'Products', sub: 'The menu: prices, stock, add an item', icon: 'cube-outline', go: '/products', main: true, show: food || salon },
+      { left: 'Products', sub: food || salon ? 'The menu: prices, stock, add an item' : 'Prices, stock and new items', icon: 'cube-outline', go: '/products', main: true, show: food || salon || (hasScanBar(business) && !wide) },
       { left: 'Stock', sub: 'What is running low, and fix a count', icon: 'layers-outline', go: '/stock', main: true, show: can('inventory') },
       { left: 'Stock counts', sub: 'Scan the shelf and see what differs', icon: 'clipboard-outline', go: '/stock-counts', show: retail && can('inventory') },
       { left: 'Use-by dates', sub: 'What is expiring, and what has expired', icon: 'time-outline', go: '/expiry', show: retail },

@@ -1,5 +1,5 @@
-import type { ColorValue } from 'react-native';
-import { Tabs } from 'expo-router';
+import { Pressable, Text, View, type ColorValue } from 'react-native';
+import { Tabs, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '../../lib/icons.tsx';
 import { useWide } from '../../lib/responsive.tsx';
@@ -10,6 +10,7 @@ import { KITCHEN_TYPES } from '../../lib/cart.ts';
 import { GYM_TYPES } from '../../lib/gym.ts';
 import { workshopOn } from '../../lib/workshopExtras.ts';
 import { Rail, type RailProps } from '../../lib/Rail.tsx';
+import { hasScanBar } from '../../lib/scanBar.ts';
 import { color } from '../../lib/ui.tsx';
 import { t } from '../../lib/i18n.ts';
 
@@ -18,6 +19,16 @@ const tab = (title: string, icon: IconName, iconOn: IconName) => ({
   title: t(title),
   tabBarIcon: ({ focused, color: c, size }: { focused: boolean; color: ColorValue; size: number }) => <Ionicons name={focused ? iconOn : icon} size={size} color={c} />
 });
+
+/* The big Scan button in the middle of a shop's bar: one tap opens the camera, and Done lands on the bill. */
+const ScanButton = () => (
+  <Pressable accessibilityRole="button" accessibilityLabel={t('Scan')} onPress={() => router.push({ pathname: '/scan', params: { then: 'sell' } })} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 2, opacity: pressed ? 0.75 : 1 })}>
+    <View style={{ width: 58, height: 58, marginTop: -24, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: color.action, borderWidth: 4, borderColor: color.card, boxShadow: '0 6px 16px rgba(17, 23, 47, 0.22)' }}>
+      <Ionicons name="scan-outline" size={26} color={color.onAction} />
+    </View>
+    <Text style={{ fontSize: 11.5, fontWeight: '700', color: color.brand }}>{t('Scan')}</Text>
+  </Pressable>
+);
 
 /* The main places, always one tap away: a bar along the bottom on a phone, a rail down the left on a tablet or a phone turned sideways. */
 export default function TabsLayout() {
@@ -40,7 +51,10 @@ export default function TabsLayout() {
   // a mechanic garage bills from its job cards and keeps its money on the bar: no counter till, no product list
   const mechanic = business?.business_type === 'MECHANIC';
   const gymOnly = ['home', 'jobs', 'money', 'sell', 'tables', 'appointments', 'salon-clients', 'sales', 'products', 'more'];
-  const hidden = gym ? gymOnly : [
+  // a shop on the standard till, on a phone held upright: Scan sits in the middle (Home, Sell, Scan, Bills, More) and Products moves into More
+  const scanBar = !wide && !noSell && hasScanBar(business);
+  const hidden = gym ? [...gymOnly, 'scanner'] : [
+    ...(scanBar ? ['products'] : ['scanner']),
     'members', 'dashboard', 'gymreports', 'gymhub',
     ...(garage ? [] : ['jobs']),   // the side rail reads this list, not each tab's href: without it a café on a tablet saw Jobs
     ...(mechanic ? ['sell'] : []), ...(mechanic && allowed(business, 'payments', 'expenses') ? [] : ['money']),
@@ -72,6 +86,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="tables" options={{ ...tab(diningRoom ? 'Tables' : 'Orders', 'grid-outline', 'grid'), href: food && !noSell ? undefined : null }} />
       <Tabs.Screen name="appointments" options={{ ...tab('Appointments', 'calendar-outline', 'calendar'), tabBarLabelStyle: { fontSize: 11, fontWeight: '600' }, href: hidden.includes('appointments') ? null : undefined }} />
       <Tabs.Screen name="salon-clients" options={{ ...tab('Clients', 'heart-outline', 'heart'), href: hidden.includes('salon-clients') ? null : undefined }} />
+      <Tabs.Screen name="scanner" options={scanBar ? { tabBarButton: () => <ScanButton /> } : { href: null }} />
       <Tabs.Screen name="sales" options={{ ...tab('Bills', 'receipt-outline', 'receipt'), tabBarBadge: waiting > 0 ? waiting : undefined, href: noSell ? null : undefined }} />
       <Tabs.Screen name="products" options={{ ...tab('Products', 'cube-outline', 'cube'), href: hidden.includes('products') ? null : undefined }} />
       <Tabs.Screen name="more" options={{ ...tab('More', 'menu-outline', 'menu'), href: gym ? null : undefined }} />
