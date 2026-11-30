@@ -139,7 +139,7 @@ export const listRewards = wrap(async (req, res) => {
 });
 
 export const createReward = wrap(async (req, res) => {
-  const programmeId = Number(req.body?.programme_id);
+  const programmeId = Number(req.body?.programme_id) || 0;   // none sent: "not found", not a database error
   await engine.getProgramme(pool, bid(req), programmeId);
   const f = { ...engine.rewardFields(req.body || {}), programme_id: programmeId };
   const row = (await pool.query(`INSERT INTO loyalty_rewards (business_id, ${RCOLS.join(', ')}) VALUES ($1, ${RCOLS.map((_, i) => `$${i + 2}`).join(', ')}) RETURNING *`, [bid(req), ...RCOLS.map((c) => f[c])])).rows[0];

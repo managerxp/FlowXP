@@ -4,6 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { dayFromNow } from './helpers/dates.js';
 import { setupTestDb } from './helpers/db.js';
 import { purchaseTotal } from '../src/modules/gstOptions.js';
 
@@ -80,7 +81,7 @@ test('a purchase order can be marked, changed and received on reverse charge', {
 });
 
 test('GSTR-3B shows reverse charge purchases, claims their credit, and asks for the cash', { skip }, async () => {
-  const month = new Date().toISOString().slice(0, 7);
+  const month = dayFromNow(0).slice(0, 7);   // India's month, as the purchases are dated: UTC's lags for the first hours of the 1st
   const r = (await call(gst.gstr3b, { query: { period: month } })).body.data;
   // two reverse-charge purchases: 10,000 + 20,000 taxable, 1,800 + 3,600 tax; one ordinary purchase from a supplier with no GSTIN (no credit)
   assert.equal(r.reverse_charge_inward.taxable, 30000); assert.equal(r.reverse_charge_inward.cgst + r.reverse_charge_inward.sgst, 5400);

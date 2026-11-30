@@ -326,13 +326,14 @@ const listProducts = async (req, res) => {
     where.push(`(p.name ILIKE $${fuzzy} OR p.sku ILIKE $${fuzzy} OR p.barcode = $${exact})`);
   }
   const scopeBranch = req.tenant.scopeBranchId;
+  const filters = values.length;   // the count only takes the outlet's number when it filters on stock
   const stockExpr = scopeBranch != null
     ? (values.push(scopeBranch), `COALESCE((SELECT quantity FROM branch_stock bs WHERE bs.product_id = p.product_id AND bs.branch_id = $${values.length}), 0)`)
     : `COALESCE((SELECT SUM(quantity) FROM branch_stock bs WHERE bs.product_id = p.product_id), 0)`;
   const low = req.query.low_stock === '1' || req.query.low_stock === 'true';
   const base = `FROM products p LEFT JOIN categories c ON c.category_id = p.category_id LEFT JOIN salon_item_details d ON d.product_id = p.product_id
                 LEFT JOIN suppliers s ON s.supplier_id = p.supplier_id WHERE ${where.join(' AND ')}${low ? ` AND p.track_inventory AND ${stockExpr} <= p.min_stock` : ''}`;
-  const count = Number((await pool.query(`SELECT COUNT(*) AS n ${base}`, values)).rows[0].n);
+  const count = Number((await pool.query(`SELECT COUNT(*) AS n ${base}`, low ? values : values.slice(0, filters))).rows[0].n);
   values.push(pg.limit, pg.offset);
   const { rows } = await pool.query(
     `SELECT p.product_id, p.name, p.sku, p.barcode, p.unit, p.kind, p.category_id, c.name AS category_name, p.supplier_id, s.name AS supplier_name,

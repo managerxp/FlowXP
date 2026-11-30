@@ -133,6 +133,8 @@ app.use((error, _req, res, _next) => {
   if (error?.name === 'InputError') return res.status(400).json({ success: false, message: error.message });
   // text the database cannot hold (a stray byte, an unsupported character) is the caller's input too
   if (['22021', '22P05'].includes(error?.code)) return res.status(400).json({ success: false, message: 'One of the values contains a character that cannot be saved' });
+  // a word where a number belongs (a mistyped address, an empty field): the caller's mistake, found by the database
+  if (error?.code === '22P02') return res.status(400).json({ success: false, message: 'One of the values is not in the right form' });
   console.error('[server] unhandled:', error);
   res.status(500).json({ success: false, message: 'Something went wrong' });
 });
