@@ -91,7 +91,7 @@ export default function Scan() {
         <ScanFrame />
       </View>
       {unknown && adding ? (
-        <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={found.name} looking={found.looking} gstOn={Boolean(me?.gst_enabled)} error={error} busy={busy} submitLabel={t('Add and put on the bill')} onSubmit={(category) => { void create(category); }} onCancel={close} />
+        <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={found.name} photo={found.photo} looking={found.looking} gstOn={Boolean(me?.gst_enabled)} error={error} busy={busy} submitLabel={t('Add and put on the bill')} onSubmit={(category) => { void create(category); }} onCancel={close} />
       ) : unknown ? (
         <View accessibilityLiveRegion="polite" style={{ padding: 16, gap: 10, backgroundColor: color.card }}>
           <Text style={{ fontSize: 18, fontWeight: '800', color: color.ink }}>{found.name || t('New product')}</Text>

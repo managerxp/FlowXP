@@ -26,6 +26,8 @@ import { Button, Chips, ErrorText, Soft, Title, color, s, TextInput } from '../.
 import { display, radius, shadow } from '../../lib/theme.ts';
 import CustomItem from '../../lib/CustomItem.tsx';
 import AddFromSearch from '../../lib/AddFromSearch.tsx';
+import ProductThumb from '../../lib/ProductThumb.tsx';
+import { SHOP_TYPES } from '../../lib/categorySuggest.ts';
 import QuickAddSheet from '../../lib/QuickAddSheet.tsx';
 import { newFromSearch } from '../../lib/newFromSearch.ts';
 import { allowed } from '../../lib/access.ts';
@@ -38,14 +40,14 @@ import type { StyleRow } from '../../lib/clothing.ts';
 
 /* The till. On a phone: search or scan at the top, then the Menu (tap a tile) or the Bill, with the total and Take payment always at the bottom.
    On a tablet: the menu on the left and the bill on the right, so nothing is a screen away. */
-const MenuTile = memo(({ item, n, cols, offer, onPick }: { item: Product; n: number; cols: number; offer?: string; onPick: (p: Product) => void }) => (
+const MenuTile = memo(({ item, n, cols, offer, shop, onPick }: { item: Product; n: number; cols: number; offer?: string; shop: boolean; onPick: (p: Product) => void }) => (
   <Pressable
     accessibilityRole="button" accessibilityLabel={`${item.name}, ${rupees(toPaise(item.selling_price))}${offer ? `, offer: ${offer}` : ''}${n ? `, ${qty(n)} on the bill` : ''}`} onPress={() => onPick(item)}
     style={({ pressed }) => [{ flex: 1 / cols, minHeight: 96, padding: 14, borderRadius: radius.card - 2, borderCurve: 'continuous', boxShadow: n ? undefined : shadow.card, borderWidth: n ? 2 : 1, borderColor: n ? color.brand : color.line, backgroundColor: n ? color.tint : item.is_available ? color.card : color.wash, justifyContent: 'space-between' }, pressed && { backgroundColor: color.press }]}
   >
     {n ? <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, backgroundColor: color.action, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: color.onAction, fontWeight: '800', fontSize: 13 }}>{qty(n)}</Text></View> : null}
     <View style={{ gap: 4 }}>
-      {item.image_url ? <Image source={{ uri: logoSrc(item.image_url, API_URL) ?? '' }} accessibilityIgnoresInvertColors style={{ height: 64, borderRadius: 8, backgroundColor: color.wash }} resizeMode="cover" /> : null}
+      {item.image_url ? <Image source={{ uri: logoSrc(item.image_url, API_URL) ?? '' }} accessibilityIgnoresInvertColors style={{ height: 64, borderRadius: 8, backgroundColor: color.wash }} resizeMode="cover" /> : shop ? <ProductThumb name={item.name} category={item.category_name} shop size={40} /> : null}
       {offer ? <Text numberOfLines={1} style={{ alignSelf: 'flex-start', fontSize: 11, fontWeight: '800', color: color.onAction, backgroundColor: color.action, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: 'hidden' }}>{offer}</Text> : null}
       <Text numberOfLines={2} style={{ fontSize: 15, fontWeight: '600', color: item.is_available ? color.ink : color.soft, paddingRight: n ? 28 : 0 }}>{pname(item)}</Text>
     </View>
@@ -64,6 +66,7 @@ export default function Sell() {
   const sync = useSyncState();
   const wide = useWide();
   const business = currentBusiness(session);
+  const shop = SHOP_TYPES.includes(business?.business_type ?? '');   // category icons on products with no photo
   const gst = gstView(business);
   const outlet = business?.outlets.find((o) => o.branch_id === session.branchId);
   const { cart, kitchen, offers, customer } = useSale();
@@ -240,6 +243,7 @@ export default function Sell() {
       ListFooterComponent={canAdd ? <AddFromSearch typed={newFromSearch(text, results)} onPress={setMaking} /> : null}
       renderItem={({ item }) => (
         <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}, ${rupees(toPaise(item.selling_price))}`} onPress={() => pick(item)} style={{ minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: inBill.get(item.product_id) ? color.tint : color.card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <View style={{ marginRight: 12 }}><ProductThumb name={item.name} category={item.category_name} image={item.image_url} shop={shop} /></View>
           <View style={{ flex: 1, paddingRight: 8 }}>
             <Text style={{ fontSize: 16, color: color.ink }}>{pname(item)}{inBill.get(item.product_id) ? `  ·  ${qty(inBill.get(item.product_id) ?? 0)} on the bill` : ''}</Text>
             <Soft>{item.track_inventory ? `about ${qty(item.current_stock ?? 0)} in stock` : item.category_name || ' '}</Soft>
@@ -253,7 +257,7 @@ export default function Sell() {
   const cols = wide ? 3 : 2;
   const pickRef = useRef(pick); pickRef.current = pick;
   const onPick = useCallback((p: Product) => pickRef.current(p), []);
-  const renderTile = useCallback(({ item }: { item: Product }) => <MenuTile item={item} n={inBill.get(item.product_id) ?? 0} cols={cols} offer={shelves.offers.get(item.product_id)} onPick={onPick} />, [inBill, cols, onPick, shelves.offers]);
+  const renderTile = useCallback(({ item }: { item: Product }) => <MenuTile item={item} n={inBill.get(item.product_id) ?? 0} cols={cols} offer={shelves.offers.get(item.product_id)} shop={shop} onPick={onPick} />, [inBill, cols, onPick, shelves.offers, shop]);
   const CategoryMenu = (
     <View style={{ flex: 1 }}>
       {categories.length > 1 || hasPopular || hasOffers ? (

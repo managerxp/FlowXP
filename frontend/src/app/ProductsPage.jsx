@@ -24,6 +24,7 @@ import { GST_RATES } from '../lib/customItems.js';
 import { SHOP_TYPES, categoryBody, missingStandard, suggestedChoice } from '../lib/categorySuggest.js';
 import { canUseStarterList } from '../lib/starterList.js';
 import AddFromSearch from '../components/AddFromSearch.jsx';
+import ProductThumb from '../components/ProductThumb.jsx';
 import { newFromSearch } from '../lib/newFromSearch.js';
 
 const KIND_LABELS = { DISH: 'Sold item', INGREDIENT: 'Ingredient', PACKAGING: 'Packaging' };
@@ -62,6 +63,7 @@ const ImageUploader = ({ product, onUploaded, large = false }) => {
         <span className={`absolute inset-x-0 bottom-0 bg-ink-900/60 px-2 py-1 text-center text-caption font-medium text-white ${product.image_url ? 'opacity-0 group-hover:opacity-100' : 'hidden'}`}>{busy ? tr('Uploading…') : tr('Change photo')}</span>
         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={pick} disabled={busy} aria-label={product.image_url ? tr('Change photo') : tr('Add a photo')} />
       </label>
+      {large && product.image_url?.includes('facts.org/images/products/') && <p className="mt-1 text-caption text-ink-500">{tr('Photo: Open Food Facts (CC BY-SA)')}</p>}
       {busy && !product.image_url && <p className="mt-1 text-caption text-ink-500">{tr('Uploading…')}</p>}
       {error && <p className="mt-1 text-caption text-danger">{error}</p>}
     </div>
@@ -887,14 +889,14 @@ const SORTS = {
   margin: ['Lowest margin', (a, b) => (a.margin_pct ?? 999) - (b.margin_pct ?? 999)]
 };
 
-const ProductRow = ({ p, active, isRestaurant, onOpen }) => {
+const ProductRow = ({ p, active, isRestaurant, shop, onOpen }) => {
   const tr = useT();
   const dish = p.kind === 'DISH';
   return (
     <li>
       <button type="button" onClick={onOpen} aria-current={active ? 'true' : undefined}
               className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-(--duration-fast) ${active ? 'bg-brand-50' : 'hover:bg-surface-2'}`}>
-        {p.image_url ? <img src={p.image_url} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" /> : <span aria-hidden="true" className="h-10 w-10 shrink-0 rounded-lg bg-surface-3" />}
+        <ProductThumb name={p.name} category={p.category_name} image={p.image_url} shop={shop} />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-1.5">
             <FoodMark type={p.food_type} size={12} />
@@ -1091,7 +1093,7 @@ const ProductsPage = () => {
           {products && tab === 'archived' && inTab.length === 0 && <p className="rounded-(--radius-card) border border-dashed border-line-strong p-8 text-center text-small text-ink-500">{tr('Nothing archived.')}</p>}
           {shown.length > 0 && (
             <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">
-              {shown.map((p) => <ProductRow key={p.product_id} p={p} active={p.product_id === selectedId} isRestaurant={isRestaurant} onOpen={() => open(p.product_id)} />)}
+              {shown.map((p) => <ProductRow key={p.product_id} p={p} active={p.product_id === selectedId} isRestaurant={isRestaurant} shop={SHOP_TYPES.includes(business?.business_type)} onOpen={() => open(p.product_id)} />)}
             </ul>
           )}
           {products && q && tab !== 'archived' && <AddFromSearch typed={newFromSearch(search, shown)} onAdd={(typed) => setEditing({ typed })} />}

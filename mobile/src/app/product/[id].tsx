@@ -15,6 +15,8 @@ import { gstView } from '../../lib/gst.ts';
 import { Page } from '../../lib/responsive.tsx';
 import ProductPhoto from '../../lib/ProductPhoto.tsx';
 import { Button, ErrorText, Failed, Line, Loading, SavedNote, SectionTitle, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
+import { PHOTO_CREDIT, isOpenFoodPhoto } from '../../lib/barcodeName.ts';
+import { t } from '../../lib/i18n.ts';
 
 const money = (r: number) => rupees(toPaise(r));
 
@@ -101,6 +103,7 @@ export default function ProductDetail() {
             <>
               <View style={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8 }}>
                 <ProductPhoto productId={p.product_id} url={photo ?? p.image_url} onChange={setPhoto} />
+                {isOpenFoodPhoto(photo ?? p.image_url) ? <Soft>{t(PHOTO_CREDIT)}</Soft> : null}
                 <Button title="Edit all details" onPress={() => router.push({ pathname: '/product/edit', params: { id: String(id) } })} />
               </View>
               <Line left="Selling price" right={money(p.selling_price)} sub={[gst.on ? `GST ${p.tax_rate}%` : '', gst.cess && p.cess_rate ? `Cess ${p.cess_rate}%` : '', p.mrp ? `MRP ${money(p.mrp)}` : ''].filter(Boolean).join(' · ') || undefined} />

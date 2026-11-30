@@ -76,9 +76,10 @@ export const Stat = ({ label, value, note, tone }: { label: string; value: strin
 );
 
 /** A label on the left and a value on the right, in a list. */
-export const Line = ({ left, right, sub, onPress, icon, selected }: { left: string; right?: string; sub?: string; onPress?: () => void; icon?: React.ComponentProps<typeof Ionicons>['name']; selected?: boolean }) => (
+export const Line = ({ left, right, sub, onPress, icon, lead, selected }: { left: string; right?: string; sub?: string; onPress?: () => void; icon?: React.ComponentProps<typeof Ionicons>['name']; lead?: ReactNode; selected?: boolean }) => (
   <P2 disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityState={selected === undefined ? undefined : { selected }} android_ripple={onPress ? { color: '#0b57ff22' } : undefined}
     style={({ pressed }) => ({ minHeight: 56, paddingLeft: 11, paddingRight: 16, paddingVertical: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: pressed || selected ? color.press : color.card, borderLeftWidth: 5, borderLeftColor: selected ? color.brand : 'transparent', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 })}>
+    {lead}
     {icon ? <V2 style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: color.wash, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={20} color={color.ink} /></V2> : null}
     <V2 style={{ flex: 1 }}>
       <T2 style={{ fontSize: 16, fontWeight: '500', color: color.ink }}>{t(left)}</T2>

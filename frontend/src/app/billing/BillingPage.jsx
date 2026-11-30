@@ -46,6 +46,8 @@ import UpiCollect from '../../components/UpiCollect.jsx';
 import BarcodeScanner from '../../components/BarcodeScanner.jsx';
 import QuickProductModal from '../../components/QuickProductModal.jsx';
 import AddFromSearch from '../../components/AddFromSearch.jsx';
+import ProductThumb from '../../components/ProductThumb.jsx';
+import { SHOP_TYPES } from '../../lib/categorySuggest.js';
 import { newFromSearch } from '../../lib/newFromSearch.js';
 import { catalogInfo, loadCatalog, localLookup, localSearch, subscribeCatalog, syncCatalog, upsertLocal } from '../../lib/posCatalog.js';
 import { useT, T } from '../../i18n/useT.js';
@@ -68,7 +70,7 @@ const matches = (p, q) => p.name.toLowerCase().includes(q) || p.sku?.toLowerCase
 
 /* ── The item grid ─────────────────────────────────────────────────────── */
 
-const ProductTile = ({ product, inCart, onAdd, highlight = false }) => {
+const ProductTile = ({ product, inCart, onAdd, shop = false, highlight = false }) => {
   const tr = useT();
   const pname = usePname();
   const off = product.is_available === false;
@@ -86,7 +88,8 @@ const ProductTile = ({ product, inCart, onAdd, highlight = false }) => {
           {inCart}<span className="sr-only"> {tr('in the bill')}</span>
         </span>
       )}
-      {product.image_url && <img src={product.image_url} alt="" loading="lazy" className="mb-1.5 h-16 w-full rounded-md object-cover" />}
+      {product.image_url ? <img src={product.image_url} alt="" loading="lazy" className="mb-1.5 h-16 w-full rounded-md object-cover" />
+        : shop && <span className="mb-1.5 block"><ProductThumb name={product.name} category={product.category_name} shop className="h-9 w-9" /></span>}
       <span className="line-clamp-2 pr-6 text-small font-medium leading-snug text-ink-900">{pname(product)}</span>
       {product.offer_label && <span className="mt-1 w-fit rounded-md bg-success/10 px-1.5 py-0.5 text-[11px] font-semibold text-success">{product.offer_label}</span>}
       <span className="mt-2 flex flex-wrap items-end justify-between gap-x-2 gap-y-0.5">
@@ -1028,7 +1031,7 @@ const BillingPage = () => {
           ) : (
             <>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-2">
-                {shown.slice(0, retail ? shown.length : limitN).map((p, i) => <ProductTile key={p.product_id} product={p} inCart={inCart.get(p.product_id) || 0} onAdd={choose} highlight={retail && Boolean(query) && i === hi} />)}
+                {shown.slice(0, retail ? shown.length : limitN).map((p, i) => <ProductTile key={p.product_id} product={p} inCart={inCart.get(p.product_id) || 0} onAdd={choose} shop={SHOP_TYPES.includes(business?.business_type)} highlight={retail && Boolean(query) && i === hi} />)}
               </div>
               {(retail ? shown.length >= limitN && limitN < 500 : shown.length > limitN) && <div className="mt-3 text-center"><button type="button" onClick={() => setLimitN((n) => n + TILE_LIMIT)} className="rounded-lg border border-line px-4 py-2 text-small font-medium text-brand-600 hover:bg-surface-2 pointer-coarse:min-h-11">{tr('Show more')}</button></div>}
             </>

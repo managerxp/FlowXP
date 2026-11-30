@@ -3744,7 +3744,11 @@ export const HI: Record<string, string> = {
   "Product saved": "आइटम सेव हो गया",
   "The photo did not upload. Add it from the product page.": "फ़ोटो अपलोड नहीं हुई। आइटम के पेज से जोड़ें।",
   "Add “{name}” as a new item": "“{name}” को नए आइटम के रूप में जोड़ें",
-  'Prices, stock and new items': 'कीमत, स्टॉक और नई चीज़ें'
+  'Prices, stock and new items': 'कीमत, स्टॉक और नई चीज़ें',
+  'Photo: Open Food Facts (CC BY-SA)': 'फ़ोटो: Open Food Facts (CC BY-SA)',
+  'Use this photo': 'यह फ़ोटो लगाएँ',
+  'No photo': 'फ़ोटो नहीं',
+  'Product photo': 'प्रोडक्ट की फ़ोटो'
 };
 
 /** Languages that have a dictionary. */

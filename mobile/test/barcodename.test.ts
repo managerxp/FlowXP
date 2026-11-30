@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SCAN_ADD_TEXTS, fitsBarcode, isMakerBarcode, lookupName, nameFrom } from '../src/lib/barcodeName.ts';
+import { SCAN_ADD_TEXTS, fitsBarcode, isMakerBarcode, isOpenFoodPhoto, lookupName, lookupProduct, nameFrom } from '../src/lib/barcodeName.ts';
 import { HI } from '../src/lib/i18n.ts';
 import { BN, KN, ML, TA, TE } from '../src/lib/i18n.more.ts';
 
@@ -26,6 +26,14 @@ test('the lookup fills a name when found, and quietly gives nothing otherwise', 
   assert.equal(await lookupName('8901058851298', (async () => { throw new Error('offline'); }) as unknown as typeof fetch), '');
   assert.equal(await lookupName('upi://pay?pa=a@b', answer(true, {})), '');
   assert.equal(asked.length, 2, 'a code that is not a maker barcode is never sent');
+});
+
+test('the pack photo comes only from Open Food Facts picture servers', async () => {
+  const photo = 'https://images.openfoodfacts.org/images/products/890/105/885/1298/front_en.5.400.jpg';
+  const answer = (image_front_url: string) => (async () => ({ ok: true, json: async () => ({ product: { product_name: 'Noodles', image_front_url } }) })) as unknown as typeof fetch;
+  assert.deepEqual(await lookupProduct('8901058851298', answer(photo)), { name: 'Noodles', photo });
+  assert.deepEqual(await lookupProduct('8901058851298', answer('https://evil.com/a.jpg')), { name: 'Noodles', photo: '' });
+  assert.ok(!isOpenFoodPhoto('https://images.openfoodfacts.org/images/products/../a.jpg') && !isOpenFoodPhoto(undefined));
 });
 
 test('every text of scan-to-add is translated into all six languages', () => {

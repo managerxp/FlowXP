@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '../../lib/icons.tsx';
@@ -13,6 +13,8 @@ import { Page, ColumnList } from '../../lib/responsive.tsx';
 import { Hint } from '../../lib/learn.tsx';
 import { SearchBox } from '../../lib/SearchBox.tsx';
 import AddFromSearch from '../../lib/AddFromSearch.tsx';
+import ProductThumb from '../../lib/ProductThumb.tsx';
+import { SHOP_TYPES } from '../../lib/categorySuggest.ts';
 import { newFromSearch } from '../../lib/newFromSearch.ts';
 import { t } from '../../lib/i18n.ts';
 import { canUseStarterList } from '../../lib/starterList.ts';
@@ -29,14 +31,14 @@ const ToolLink = ({ label, go, icon }: { label: string; go: string; icon: React.
   </Pressable>
 );
 
-const ProductRow = memo(({ p }: { p: Product }) => (
+const ProductRow = memo(({ p, shop }: { p: Product; shop: boolean }) => (
   <Line
+    lead={<ProductThumb name={p.name} category={p.category_name} image={p.image_url} shop={shop} />}
     left={pname(p)} right={rupees(toPaise(p.selling_price))}
     sub={[p.category_name, p.track_inventory ? `about ${qty(p.current_stock ?? 0)} in stock` : null, p.is_available ? null : 'not available here'].filter(Boolean).join(' · ') || ' '}
     onPress={() => router.push({ pathname: '/product/[id]', params: { id: String(p.product_id) } })}
   />
 ));
-const renderProduct = ({ item }: { item: Product }) => <ProductRow p={item} />;
 
 /* The product list is read from the phone's own copy, so it opens at once and works with no signal. Editing needs a connection. */
 export default function Products() {
@@ -45,6 +47,8 @@ export default function Products() {
   const food = KITCHEN_TYPES.includes(currentBusiness(useSession())?.business_type ?? '');
   const sync = useSyncState();
   const starter = canUseStarterList(currentBusiness(useSession()));
+  const shop = SHOP_TYPES.includes(currentBusiness(useSession())?.business_type ?? '');
+  const renderProduct = useCallback(({ item }: { item: Product }) => <ProductRow p={item} shop={shop} />, [shop]);
   const [text, setText] = useState('');
   const [categories, setCategories] = useState<{ name: string; count: number }[]>([]);
   const [category, setCategory] = useState('__all__');

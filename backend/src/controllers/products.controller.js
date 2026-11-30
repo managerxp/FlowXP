@@ -23,6 +23,7 @@ import { addAlias, barcodeOwner, cleanBarcode, cleanCode, findByCode, IdentityEr
 import { autoSkuOn, getRetailSettings, isRetail } from '../modules/retailSettings.js';
 import { pickRate } from '../modules/taxRates.js';
 import { offerMap, popularIds } from '../modules/shelves.js';
+import { isOpenFoodPhoto } from '../modules/openFoodPhoto.js';
 
 const fail = (res, status, message, extra = {}) => res.status(status).json({ success: false, message, ...extra });
 
@@ -233,6 +234,7 @@ export const create = async (req, res) => {
   const body = req.body || {};
   const error = firstError([checkName(body.name, 'Product name')]);
   if (error) return res.status(400).json({ success: false, message: error });
+  if (body.photo_url && !isOpenFoodPhoto(body.photo_url)) return fail(res, 400, 'That photo address is not allowed');
 
   let sellingPaise, purchasePaise;
   try {
@@ -341,6 +343,7 @@ export const create = async (req, res) => {
         );
         productId = rows[0].product_id;
         if (Number(body.cess_rate) > 0) await client.query('UPDATE products SET cess_rate = $2 WHERE product_id = $1', [productId, Number(body.cess_rate)]);
+        if (body.photo_url) await client.query('UPDATE products SET image_url = $2 WHERE product_id = $1', [productId, body.photo_url]);
         for (const alias of aliases) await addAlias(client, { businessId: req.tenant.businessId, productId, alias, userId: req.auth.userId });
         await client.query('COMMIT');
         sku = made;
@@ -467,7 +470,7 @@ export const quickCreate = async (req, res) => {
   const counted = b.opening_stock != null && String(b.opening_stock).trim() !== '';
   if (counted && !(Number(b.opening_stock) >= 0)) return fail(res, 400, 'Stock on hand must be zero or more');
   req.body = {
-    name: b.name, category_id: b.category_id, category_name: b.category_name, selling_price: b.selling_price, mrp: b.mrp, tax_rate: b.tax_rate, unit: b.unit, barcode: b.barcode,
+    name: b.name, category_id: b.category_id, category_name: b.category_name, selling_price: b.selling_price, mrp: b.mrp, tax_rate: b.tax_rate, unit: b.unit, barcode: b.barcode, photo_url: b.photo_url,
     ...(typeof b.price_includes_tax === 'boolean' ? { price_includes_tax: b.price_includes_tax } : {}),
     track_inventory: counted, ...(counted ? { opening_stock: Number(b.opening_stock) } : {}), _via: 'till'
   };

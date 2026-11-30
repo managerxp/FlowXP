@@ -123,7 +123,7 @@ export default function StockCount() {
           <ScanFrame />
         </View>
         {unknown ? (
-          <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={foundName.name} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={(category) => { void createQuick(category); }} onCancel={() => setUnknown(null)} />
+          <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={foundName.name} photo={foundName.photo} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={(category) => { void createQuick(category); }} onCancel={() => setUnknown(null)} />
         ) : (
           <View style={{ padding: 16, gap: 10, backgroundColor: color.card }}>
             <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: color.ink }}>{note || t('Point the camera at the barcode')}</Text>

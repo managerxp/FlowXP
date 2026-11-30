@@ -3630,7 +3630,11 @@ export const ML: Record<string, string> = {
   "Product saved": "ഉൽപ്പന്നം സേവ് ചെയ്തു",
   "The photo did not upload. Add it from the product page.": "ഫോട്ടോ അപ്‌ലോഡ് ആയില്ല. ഉൽപ്പന്ന പേജിൽ നിന്ന് ചേർക്കുക.",
   "Add “{name}” as a new item": "“{name}” പുതിയ ഇനമായി ചേർക്കുക",
-  'Prices, stock and new items': 'വിലകൾ, സ്റ്റോക്ക്, പുതിയ സാധനങ്ങൾ'
+  'Prices, stock and new items': 'വിലകൾ, സ്റ്റോക്ക്, പുതിയ സാധനങ്ങൾ',
+  'Photo: Open Food Facts (CC BY-SA)': 'ഫോട്ടോ: Open Food Facts (CC BY-SA)',
+  'Use this photo': 'ഈ ഫോട്ടോ ഉപയോഗിക്കുക',
+  'No photo': 'ഫോട്ടോ വേണ്ട',
+  'Product photo': 'ഉൽപ്പന്ന ഫോട്ടോ'
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7263,7 +7267,11 @@ export const TA: Record<string, string> = {
   "Product saved": "பொருள் சேமிக்கப்பட்டது",
   "The photo did not upload. Add it from the product page.": "படம் பதிவேறவில்லை. பொருளின் பக்கத்தில் சேர்க்கவும்.",
   "Add “{name}” as a new item": "“{name}” புதிய பொருளாகச் சேர்",
-  'Prices, stock and new items': 'விலைகள், கையிருப்பு, புதிய பொருட்கள்'
+  'Prices, stock and new items': 'விலைகள், கையிருப்பு, புதிய பொருட்கள்',
+  'Photo: Open Food Facts (CC BY-SA)': 'படம்: Open Food Facts (CC BY-SA)',
+  'Use this photo': 'இந்தப் படத்தைப் பயன்படுத்து',
+  'No photo': 'படம் வேண்டாம்',
+  'Product photo': 'பொருளின் படம்'
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -10896,7 +10904,11 @@ export const BN: Record<string, string> = {
   "Product saved": "পণ্য সেভ হয়েছে",
   "The photo did not upload. Add it from the product page.": "ছবি আপলোড হয়নি। পণ্যের পাতা থেকে যোগ করুন।",
   "Add “{name}” as a new item": "“{name}” নতুন আইটেম হিসেবে যোগ করুন",
-  'Prices, stock and new items': 'দাম, স্টক আর নতুন জিনিস'
+  'Prices, stock and new items': 'দাম, স্টক আর নতুন জিনিস',
+  'Photo: Open Food Facts (CC BY-SA)': 'ছবি: Open Food Facts (CC BY-SA)',
+  'Use this photo': 'এই ছবি ব্যবহার করুন',
+  'No photo': 'ছবি নয়',
+  'Product photo': 'পণ্যের ছবি'
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -14529,7 +14541,11 @@ export const TE: Record<string, string> = {
   "Product saved": "ఉత్పత్తి సేవ్ అయింది",
   "The photo did not upload. Add it from the product page.": "ఫోటో అప్‌లోడ్ కాలేదు. ఉత్పత్తి పేజీ నుండి జోడించండి.",
   "Add “{name}” as a new item": "“{name}” కొత్త వస్తువుగా జోడించండి",
-  'Prices, stock and new items': 'ధరలు, స్టాక్, కొత్త వస్తువులు'
+  'Prices, stock and new items': 'ధరలు, స్టాక్, కొత్త వస్తువులు',
+  'Photo: Open Food Facts (CC BY-SA)': 'ఫోటో: Open Food Facts (CC BY-SA)',
+  'Use this photo': 'ఈ ఫోటో వాడండి',
+  'No photo': 'ఫోటో వద్దు',
+  'Product photo': 'ఉత్పత్తి ఫోటో'
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -18162,5 +18178,9 @@ export const KN: Record<string, string> = {
   "Product saved": "ಉತ್ಪನ್ನ ಉಳಿಸಲಾಗಿದೆ",
   "The photo did not upload. Add it from the product page.": "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಉತ್ಪನ್ನದ ಪುಟದಿಂದ ಸೇರಿಸಿ.",
   "Add “{name}” as a new item": "“{name}” ಹೊಸ ವಸ್ತುವಾಗಿ ಸೇರಿಸಿ",
-  'Prices, stock and new items': 'ಬೆಲೆಗಳು, ಸ್ಟಾಕ್ ಮತ್ತು ಹೊಸ ವಸ್ತುಗಳು'
+  'Prices, stock and new items': 'ಬೆಲೆಗಳು, ಸ್ಟಾಕ್ ಮತ್ತು ಹೊಸ ವಸ್ತುಗಳು',
+  'Photo: Open Food Facts (CC BY-SA)': 'ಫೋಟೋ: Open Food Facts (CC BY-SA)',
+  'Use this photo': 'ಈ ಫೋಟೋ ಬಳಸಿ',
+  'No photo': 'ಫೋಟೋ ಬೇಡ',
+  'Product photo': 'ಉತ್ಪನ್ನದ ಫೋಟೋ'
 };
