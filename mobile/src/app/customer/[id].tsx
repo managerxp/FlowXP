@@ -59,7 +59,7 @@ export default function CustomerDetail() {
   return (
     <SafeAreaView style={s.screen}>
       <Page>
-        <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
           <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             {c ? <Initials name={c.name} size={56} /> : null}
             <View style={{ flex: 1 }}><Title>{c?.name ?? 'Customer'}</Title>{c?.phone ? <Soft>{c.phone}</Soft> : null}</View>

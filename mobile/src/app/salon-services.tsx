@@ -32,7 +32,7 @@ export default function SalonServices() {
         <SavedNote at={list.savedAt} />
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
-        <ScrollView refreshControl={<RefreshControl refreshing={list.busy} onRefresh={() => { void list.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={list.busy} onRefresh={() => { void list.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
           {list.data && rows.length === 0 ? <Empty>{text ? 'No service matches.' : show === 'ACTIVE' ? 'No services yet. Add what you offer so it can be billed and booked.' : 'Nothing has been removed.'}</Empty> : null}
           {grouped(rows).map((g) => (
             <View key={g.category}>

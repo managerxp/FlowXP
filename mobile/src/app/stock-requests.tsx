@@ -71,7 +71,7 @@ export default function StockRequests() {
           <Button title="Back" kind="quiet" onPress={() => goBack()} />
         </View>
         {!several ? <Empty>{t('Stock requests are for businesses with more than one outlet.')}</Empty> : (
-          <ScrollView refreshControl={<RefreshControl refreshing={list.busy} onRefresh={() => { void list.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={list.busy} onRefresh={() => { void list.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
             <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}><Button title={t('Ask for stock')} onPress={() => router.push('/stock-request-new')} /></View>
             <Chips items={[{ id: 'incoming', label: 'Asked of this outlet' }, { id: 'outgoing', label: 'Asked by this outlet' }]} value={box} onChange={setBox} />
             {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}

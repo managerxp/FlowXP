@@ -28,7 +28,7 @@ export default function Clothing() {
         </View>
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
-        <ColumnList
+        <ColumnList keyboardShouldPersistTaps="handled"
           style={{ flex: 1 }} data={list.data ?? []} keyExtractor={(x) => String(x.style_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }}
           ListEmptyComponent={list.data ? <Empty>No styles yet. Add your first style on the website.</Empty> : null}
           renderItem={({ item: x }) => (

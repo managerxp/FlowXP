@@ -52,7 +52,7 @@ export default function Dashboard() {
       <Page>
         <View style={{ padding: 16 }}><Title>Dashboard</Title><Soft>{dmy(x?.today)}</Soft></View>
         <Chips items={TABS} value={tab} onChange={setTab} />
-        <ScrollView contentContainerStyle={{ paddingBottom: 60, gap: 8 }} refreshControl={<RefreshControl refreshing={d.busy && !!d.data} onRefresh={() => { void d.refresh(); }} />}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 60, gap: 8 }} refreshControl={<RefreshControl refreshing={d.busy && !!d.data} onRefresh={() => { void d.refresh(); }} />}>
           {d.busy && !x ? <Loading /> : null}
           {d.error && !x ? <Failed message={d.error} onRetry={() => { void d.refresh(); }} /> : null}
 

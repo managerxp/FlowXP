@@ -54,7 +54,7 @@ export default function ReturnPurchase() {
             <Button title="Done" onPress={() => router.replace('/returns')} />
           </View>
         ) : poId == null ? (
-          <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
             {orders.error && !orders.data ? <Failed message={orders.error} onRetry={() => { void orders.refresh(); }} /> : null}
             {orders.busy && !orders.data ? <Loading /> : null}
             {orders.data && orders.data.length === 0 ? <Empty>No order has had goods delivered yet.</Empty> : null}

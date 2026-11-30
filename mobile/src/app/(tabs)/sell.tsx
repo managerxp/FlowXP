@@ -29,7 +29,9 @@ import AddFromSearch from '../../lib/AddFromSearch.tsx';
 import ProductThumb from '../../lib/ProductThumb.tsx';
 import { SHOP_TYPES } from '../../lib/categorySuggest.ts';
 import QuickAddSheet from '../../lib/QuickAddSheet.tsx';
-import { newFromSearch } from '../../lib/newFromSearch.ts';
+import { barcodeShown, newFromSearch } from '../../lib/newFromSearch.ts';
+import { BarcodePill } from '../../lib/Ticket.tsx';
+import { SkeletonRows } from '../../lib/motion.tsx';
 import { allowed } from '../../lib/access.ts';
 import { canQuickAdd } from '../../lib/stockCount.ts';
 import { scanFeedback } from '../../lib/scanFeedback.ts';
@@ -74,9 +76,11 @@ export default function Sell() {
   const { cart, kitchen, offers, customer } = useSale();
   const [text, setText] = useState('');
   const [results, setResults] = useState<Product[]>([]);
+  const [answered, setAnswered] = useState('');   // the search `results` answers; until it matches what is typed, they are still loading
   const [categories, setCategories] = useState<{ name: string; count: number }[]>([]);
   const [category, setCategory] = useState<string>('__first__');
   const [tiles, setTiles] = useState<Product[]>([]);
+  const [tilesFor, setTilesFor] = useState('');   // the category `tiles` belongs to; '' before the first answer
   const [view, setView] = useState<'menu' | 'bill'>('menu');
   const [openStyle, setOpenStyle] = useState<StyleRow | null>(null);   // clothing: the style whose size and colour grid is open
   const [note, setNote] = useState('');
@@ -102,7 +106,7 @@ export default function Sell() {
   useEffect(() => {
     let alive = true;
     if (!scope || !text.trim()) { setResults([]); return; }
-    void scope.catalog.search(text, resultLimit).then((r) => { if (alive) setResults(r); });
+    void scope.catalog.search(text, resultLimit).then((r) => { if (alive) { setResults(r); setAnswered(text); } });
     return () => { alive = false; };
   }, [scope, text, resultLimit, sync.products, sync.syncedAt]);
 
@@ -131,10 +135,10 @@ export default function Sell() {
     if (!scope || chosen === undefined) { setTiles([]); return; }
     if (chosen === POPULAR || chosen === OFFERS) {
       const ids = chosen === POPULAR ? hot : offerIds;
-      void Promise.all(ids.map((id) => scope.catalog.byId(id))).then((r) => { if (alive) { setTiles(r.filter((x): x is Product => Boolean(x))); setMore(false); } });
+      void Promise.all(ids.map((id) => scope.catalog.byId(id))).then((r) => { if (alive) { setTiles(r.filter((x): x is Product => Boolean(x))); setMore(false); setTilesFor(chosen); } });
       return () => { alive = false; };
     }
-    void scope.catalog.search('', limit, chosen === ALL ? undefined : chosen).then((r) => { if (alive) { setTiles(r); setMore(r.length >= limit); } });
+    void scope.catalog.search('', limit, chosen === ALL ? undefined : chosen).then((r) => { if (alive) { setTiles(r); setMore(r.length >= limit); setTilesFor(chosen); } });
     return () => { alive = false; };
   }, [scope, chosen, limit, sync.products, sync.syncedAt, chosen === POPULAR ? hot.join(',') : '', chosen === OFFERS ? offerIds.join(',') : '']);   // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -245,18 +249,22 @@ export default function Sell() {
     <FlatList
       style={{ flex: 1 }} keyboardShouldPersistTaps="handled" data={results} keyExtractor={(p) => String(p.product_id)}
       onEndReachedThreshold={0.5} onEndReached={() => { if (results.length >= resultLimit) setResultLimit((n) => n + 40); }}
-      ListEmptyComponent={<Soft style={{ padding: 16 }}>{empty ? 'No products yet.' : 'No product matches.'}</Soft>}
-      ListFooterComponent={canAdd ? <AddFromSearch typed={newFromSearch(text, results)} onPress={setMaking} /> : null}
-      renderItem={({ item }) => (
+      ListEmptyComponent={answered !== text ? <SkeletonRows rows={5} /> : <Soft style={{ padding: 16 }}>{empty ? 'No products yet.' : 'No product matches.'}</Soft>}
+      ListFooterComponent={canAdd && answered === text ? <AddFromSearch typed={newFromSearch(text, results)} onPress={setMaking} /> : null}
+      renderItem={({ item }) => {
+        const bar = barcodeShown(item.barcodes, text);
+        return (
         <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}, ${rupees(toPaise(item.selling_price))}`} onPress={() => pick(item)} style={{ minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: inBill.get(item.product_id) ? color.tint : color.card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ marginRight: 12 }}><ProductThumb name={item.name} category={item.category_name} image={item.image_url} shop={shop} /></View>
           <View style={{ flex: 1, paddingRight: 8 }}>
             <Text style={{ fontSize: 16, color: color.ink }}>{pname(item)}{inBill.get(item.product_id) ? `  ·  ${qty(inBill.get(item.product_id) ?? 0)} on the bill` : ''}</Text>
             <Soft>{item.track_inventory ? `about ${qty(item.current_stock ?? 0)} in stock` : item.category_name || ' '}</Soft>
+            {bar ? <BarcodePill code={bar.code} tone={bar.found ? 'solid' : 'tint'} style={{ marginTop: 4 }} /> : null}
           </View>
           <Text style={{ fontSize: 16, fontWeight: '600', color: color.ink }}>{rupees(toPaise(item.selling_price))}</Text>
         </Pressable>
-      )}
+        );
+      }}
     />
   );
 
@@ -269,11 +277,11 @@ export default function Sell() {
       {categories.length > 1 || hasPopular || hasOffers ? (
         <Chips items={[{ id: ALL, label: 'All' }, ...(hasOffers ? [{ id: OFFERS, label: `Offers (${offerIds.length})` }] : []), ...(hasPopular ? [{ id: POPULAR, label: 'Popular' }] : []), ...categories.map((c) => ({ id: c.name, label: c.name || 'Other' }))]} value={chosen ?? ''} onChange={setCategory} />
       ) : null}
-      <FlatList
+      <FlatList keyboardShouldPersistTaps="handled"
         key={cols} numColumns={cols} data={tiles} keyExtractor={(p) => String(p.product_id)} initialNumToRender={16} maxToRenderPerBatch={12} windowSize={7} removeClippedSubviews={Platform.OS === 'android'}
         onEndReachedThreshold={0.6} onEndReached={() => { if (more) setLimit((n) => n + PAGE); }}
         contentContainerStyle={{ padding: 8 }} columnWrapperStyle={{ gap: 8 }} ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-        ListEmptyComponent={<Soft style={{ padding: 16 }}>{empty ? '' : 'Nothing in this category.'}</Soft>}
+        ListEmptyComponent={tilesFor !== chosen ? <SkeletonRows rows={5} /> : <Soft style={{ padding: 16 }}>{empty ? '' : 'Nothing in this category.'}</Soft>}
         renderItem={renderTile} extraData={[inBill, shelves.offers]}
       />
     </View>
@@ -283,7 +291,7 @@ export default function Sell() {
   const Menu = clothing ? <View style={{ flex: 1 }}><ClothingMenu cols={cols} search={text} inBill={inBill} onOpen={setOpenStyle} fallback={CategoryMenu} /></View> : CategoryMenu;
 
   const Bill = (
-    <FlatList
+    <FlatList keyboardShouldPersistTaps="handled"
       ref={billRef} style={{ flex: 1 }} data={cart.lines} keyExtractor={(l) => l.key} extraData={flash}
       ListEmptyComponent={<View style={{ padding: 24, gap: 8, alignItems: 'center' }}><Text style={{ fontSize: 17, fontWeight: '600', color: color.ink }}>{t('This bill is empty')}</Text><Soft style={{ textAlign: 'center' }}>{t('Tap an item on the Menu, search above, or tap Scan to read a barcode.')}</Soft><Button title="Back to the menu" kind="quiet" onPress={() => setView('menu')} /></View>}
       renderItem={({ item: l }) => (

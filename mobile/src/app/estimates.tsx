@@ -113,7 +113,7 @@ export default function Estimates() {
         </View>
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
-        <ColumnList
+        <ColumnList keyboardShouldPersistTaps="handled"
           style={{ flex: 1 }} data={list.data ?? []} keyExtractor={(e) => String(e.estimate_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }}
           ListEmptyComponent={list.data ? <Empty>No estimates yet. Tap New estimate to quote a price.</Empty> : null}
           renderItem={({ item: e }) => (

@@ -39,7 +39,7 @@ export const ClothingMenu = ({ cols, search, inBill, onOpen, fallback }: { cols:
   if (list.busy && !list.data) return <View style={{ padding: 24 }}><ActivityIndicator color={color.brand} /></View>;
   if (!list.data || (list.data.length === 0 && !search.trim())) return <>{fallback}</>;
   return (
-    <FlatList
+    <FlatList keyboardShouldPersistTaps="handled"
       key={cols} numColumns={cols} data={list.data} keyExtractor={(s) => String(s.style_id)} contentContainerStyle={{ padding: 8 }} columnWrapperStyle={{ gap: 8 }} ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
       ListEmptyComponent={<Soft style={{ padding: 16 }}>No style matches that.</Soft>}
       renderItem={({ item }) => <Tile style={item} n={(item.product_ids ?? []).reduce((a, id) => a + (inBill.get(id) ?? 0), 0)} cols={cols} onOpen={onOpen} />}

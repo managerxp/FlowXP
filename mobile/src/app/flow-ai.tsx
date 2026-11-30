@@ -69,7 +69,7 @@ export default function FlowAi() {
         {status.error && !st ? <Failed message={friendlyError(new Error(status.error))} onRetry={() => { void status.refresh(); }} /> : null}
 
         {earlier ? (
-          <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }}>
             <View style={{ paddingHorizontal: 16 }}><Button title="Start a new chat" onPress={fresh} /></View>
             <SectionTitle>Earlier chats</SectionTitle>
             {past.busy && !past.data ? <Loading /> : null}

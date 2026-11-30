@@ -81,7 +81,7 @@ export default function OptionGroup() {
           <View style={{ flex: 1 }}><Title>{group.name}</Title><Soft>{[group.is_variant ? t('One of these') : t('Add-ons'), ruleOf(group), group.is_active ? '' : t('Off')].filter(Boolean).join(' · ')}</Soft></View>
           <Button title="Back" kind="quiet" onPress={() => goBack()} />
         </View>
-        <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
           <View style={{ padding: 16, gap: 8 }}>
             <Button title="Edit" onPress={() => router.push({ pathname: '/option-group-edit', params: { id: String(group.group_id) } })} />
             <Button title="Choose dishes" kind="quiet" onPress={startPicking} />

@@ -143,7 +143,7 @@ export default function Stock() {
         {done ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok, fontWeight: '600', paddingHorizontal: 16, paddingTop: 6 }}>{done}</Text> : null}
         {error && !data ? <Failed message={error} onRetry={() => { void refresh(); }} /> : null}
         {busy && !data ? <Loading /> : null}
-        <ColumnList
+        <ColumnList keyboardShouldPersistTaps="handled"
           style={{ flex: 1, marginTop: 8 }} data={shown} keyExtractor={(r) => String(r.product_id)} refreshing={busy} onRefresh={() => { void refresh(); }}
           ListEmptyComponent={data ? <Empty>{filter === 'all' && !text ? 'No stock is being counted yet. Turn on "Count the stock" for an item to see it here.' : 'Nothing here.'}</Empty> : null}
           renderItem={renderRow}

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Appearance, Text, View, useColorScheme } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import '../lib/nav.ts';   // guards router.push against a quick double tap
 import { useFonts } from 'expo-font';
 import { restoreSession, useSession } from '../lib/session.ts';
 import { OfflineBar } from '../lib/OfflineBar.tsx';

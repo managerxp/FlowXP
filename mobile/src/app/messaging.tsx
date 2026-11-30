@@ -36,7 +36,7 @@ const Settings = () => {
   const { settings, provider } = data;
   const off = settings.channel === 'OFF';
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 32 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 32 }}>
       {!provider.connected ? <Soft>{t('No messaging service is connected on the server yet, so messages are only recorded as skipped. Ask whoever runs the server to set it up.')}</Soft> : <Soft>{t('Connected: {name}', { name: provider.name ?? '' })}</Soft>}
       {wallet?.required ? (
         <View style={{ gap: 4 }}>
@@ -142,7 +142,7 @@ const Log = () => {
       {error && !rows ? <Failed message={error} onRetry={() => { void load(); }} /> : null}
       {!rows && !error ? <Loading /> : null}
       {rows ? (
-        <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
           {note ? <Soft style={{ padding: 16 }}>{note}</Soft> : null}
           {rows.length === 0 ? <Empty>No messages yet.</Empty> : null}
           {rows.map((m) => (

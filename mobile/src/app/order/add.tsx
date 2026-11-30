@@ -120,7 +120,7 @@ export default function AddToOrder() {
   const Panel = (
     <View accessibilityLabel="On this order" style={[{ borderColor: color.line, backgroundColor: color.card }, wide ? { flex: 2, borderLeftWidth: 1 } : { maxHeight: '40%', borderTopWidth: 2 }]}>
       <Text accessibilityRole="header" style={{ padding: 12, fontSize: 17, fontWeight: '600', color: color.ink }}>{order.data?.table_name ? `On ${order.data.table_name}` : 'On this order'}{count ? ` · ${qty(count)} item${count === 1 ? '' : 's'}` : ''}</Text>
-      <ScrollView ref={listRef} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingBottom: 8 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" ref={listRef} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingBottom: 8 }}>
         {onOrder.length === 0 ? <Soft style={{ paddingHorizontal: 12, paddingBottom: 8 }}>Nothing yet. Tap an item on the menu.</Soft> : null}
         {onOrder.map((i) => (
           <View key={i.order_item_id} style={{ paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: i.product_id != null && i.product_id === flash ? color.press : color.card, flexDirection: 'row', gap: 8 }}>

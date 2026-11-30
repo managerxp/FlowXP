@@ -71,7 +71,7 @@ export default function Profitability() {
       <Page max={640}>
         <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Title>Profitability</Title><Button title="Back" kind="quiet" onPress={() => goBack()} /></View>
         {!ok ? <Empty>You do not have access to reports.</Empty> : editing ? <Settings onDone={() => { setEditing(false); load(); }} /> : (
-          <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
             <Soft style={{ paddingHorizontal: 16 }}>{t('What your sales actually leave, after the costs that come with them.')}</Soft>
             <Chips items={PROFIT_RANGES.map((n) => ({ id: String(n), label: t('Last {n} days', { n }) }))} value={days} onChange={setDays} />
             <View style={{ padding: 16, gap: 8 }}><Soft>{`${t('Estimate')}: ${t('Built from recorded sales and your cost assumptions, not an accounting figure.')}`}</Soft><Button title="Cost assumptions" kind="quiet" onPress={() => setEditing(true)} /></View>

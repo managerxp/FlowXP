@@ -60,7 +60,7 @@ export default function ReviewsScreen() {
           <Button title="Back" kind="quiet" onPress={() => goBack()} />
         </View>
         {!ok ? <Empty>Only the owner and admins can see this page.</Empty> : (
-          <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
             <Chips items={RATING_FILTERS.map((r) => ({ id: r, label: r ? `${r}★` : t('All') }))} value={rating} onChange={setRating} />
             {error ? <Failed message={error} onRetry={load} /> : !rows ? <Loading /> : (
               <>

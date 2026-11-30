@@ -74,7 +74,7 @@ export default function OtherIncome() {
         </View>
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
-        <ColumnList
+        <ColumnList keyboardShouldPersistTaps="handled"
           style={{ flex: 1 }} data={rows} keyExtractor={(r) => String(r.income_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }}
           ListEmptyComponent={list.data ? <Empty>No income in this time. Tap Add income when you receive money that is not from a bill.</Empty> : null}
           renderItem={({ item: r }) => <Line left={t(r.category)} sub={`${formatDate(r.income_date)} · ${t(INCOME_METHODS.find((m) => m.id === r.payment_method)?.label ?? 'Other')}${r.description ? ` · ${r.description}` : ''}`} right={rupees(toPaise(r.amount))} onPress={() => remove(r)} />}

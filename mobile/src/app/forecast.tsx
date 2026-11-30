@@ -97,7 +97,7 @@ const StockPart = () => {
     try { const r = await api.post<{ orders: unknown[]; already_on_order: unknown[] }>('/purchases/orders/from-forecast', {}); setNote(draftNote(r)); if (r.orders.length) router.push('/purchasing'); } catch (e) { setError(e instanceof Error ? e.message : t('Could not save. Check the connection and try again.')); } finally { setBusy(false); }
   };
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 }}>
         <Stat label="Order now" value={String(sm.order_now)} note={t('will run short before a delivery can arrive')} tone={sm.order_now ? color.danger : undefined} /><Stat label="Order soon" value={String(sm.order_soon)} note={t('within the next couple of days')} tone={sm.order_soon ? color.warn : undefined} />
         <Stat label="Suggested purchases" value={money(sm.estimated_cost)} note={t('at your latest prices')} /><Stat label="Missed by a fixed minimum" value={String(sm.flagged_only_by_prediction)} note={t('items a simple low-stock alert would not have caught')} />

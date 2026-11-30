@@ -55,7 +55,7 @@ export const rebuildStyles = () => { Object.assign(s, makeStyles()); };
 
 /** A row of filter chips (a date range, a category). The chosen one is filled. */
 export const Chips = <T extends string>({ items, value, onChange }: { items: { id: T; label: string }[]; value: T; onChange: (id: T) => void }) => (
-  <S2 horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 4 }} style={{ flexGrow: 0, flexShrink: 0 }}>
+  <S2 horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, paddingVertical: 4 }} style={{ flexGrow: 0, flexShrink: 0 }}>
     {/* a ScrollView shrinks by default, which cut the chips off at the bottom when the screen was full */}
     {items.map((i) => (
       <P2 key={i.id} accessibilityRole="button" accessibilityState={{ selected: value === i.id }} onPress={() => onChange(i.id)}
@@ -76,7 +76,7 @@ export const Stat = ({ label, value, note, tone }: { label: string; value: strin
 );
 
 /** A label on the left and a value on the right, in a list. */
-export const Line = ({ left, right, sub, onPress, icon, lead, selected }: { left: string; right?: string; sub?: string; onPress?: () => void; icon?: React.ComponentProps<typeof Ionicons>['name']; lead?: ReactNode; selected?: boolean }) => (
+export const Line = ({ left, right, sub, onPress, icon, lead, selected, extra }: { left: string; right?: string; sub?: string; onPress?: () => void; icon?: React.ComponentProps<typeof Ionicons>['name']; lead?: ReactNode; selected?: boolean; /** under the second line, e.g. a barcode label */ extra?: ReactNode }) => (
   <P2 disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityState={selected === undefined ? undefined : { selected }} android_ripple={onPress ? { color: '#0b57ff22' } : undefined}
     style={({ pressed }) => ({ minHeight: 56, paddingLeft: 11, paddingRight: 16, paddingVertical: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: pressed || selected ? color.press : color.card, borderLeftWidth: 5, borderLeftColor: selected ? color.brand : 'transparent', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 })}>
     {lead}
@@ -84,6 +84,7 @@ export const Line = ({ left, right, sub, onPress, icon, lead, selected }: { left
     <V2 style={{ flex: 1 }}>
       <T2 style={{ fontSize: 16, fontWeight: '500', color: color.ink }}>{t(left)}</T2>
       {sub ? <T2 style={{ color: color.soft, fontSize: 13 }}>{t(sub)}</T2> : null}
+      {extra}
     </V2>
     {right ? <T2 style={{ fontSize: 16, fontWeight: '600', color: color.ink, fontVariant: ['tabular-nums'] }}>{t(right)}</T2> : null}
   </P2>

@@ -74,7 +74,7 @@ export default function LeakageScreen() {
       <Page max={640}>
         <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><View style={{ flex: 1 }}><Title>Revenue leakage</Title><Soft>Activity that differs from your own normal and may be costing you money.</Soft></View><Button title="Back" kind="quiet" onPress={() => goBack()} /></View>
         {!ok ? <Empty>Only the owner and admins can see this page.</Empty> : (
-          <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
             <Chips items={LEAK_RANGES.map((n) => ({ id: String(n), label: t('Last {n} days', { n }) }))} value={days} onChange={setDays} />
             {error ? <Failed message={error} onRetry={load} /> : !data ? <Loading what="Checking your records…" /> : (
               <>

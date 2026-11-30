@@ -33,7 +33,7 @@ export default function CustomItem({ open, businessType, gstOn, onAdd, onClose }
           <Text style={{ fontSize: 20, fontWeight: '600', color: color.ink }}>{t('Add another item')}</Text>
           <Soft>{t('For something that is not on your menu. Type the price and tap Add.')}</Soft>
           {presets.length ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ flexGrow: 0 }}>
+            <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ flexGrow: 0 }}>
               {presets.map((p) => (
                 <Pressable key={p.name} accessibilityRole="button" accessibilityState={{ selected: name === t(p.name) }} onPress={() => { setName(t(p.name)); setPick(p); setRate(null); }} style={chip(name === t(p.name))}>
                   <Text style={{ color: name === t(p.name) ? '#fff' : color.ink, fontWeight: '600' }}>{t(p.name)}</Text>

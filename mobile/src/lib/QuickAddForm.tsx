@@ -9,6 +9,7 @@ import { api, currentBusiness, useSession } from './session.ts';
 import { newKey } from './api.ts';
 import { Ionicons } from './icons.tsx';
 import Sheet from './Sheet.tsx';
+import { BarcodePill } from './Ticket.tsx';
 import { t } from './i18n.ts';
 import { Button, Chips, ErrorText, Soft, TextInput, color, s } from './ui.tsx';
 
@@ -87,13 +88,7 @@ export default function QuickAddForm({ code, form, onChange, hit, looking, gstOn
         <TextInput ref={price} autoFocus={Boolean(form.name) && !form.selling_price} style={{ flex: 1, minHeight: 48, fontSize: 20, fontWeight: '600', color: color.ink, padding: 0 }} value={form.selling_price} onChangeText={(v) => set({ selling_price: money(v) })} keyboardType="decimal-pad" placeholder={t('Selling price')} accessibilityLabel={t('Selling price')} />
         <Text style={{ fontSize: 18, color: color.soft }}>₹</Text>
       </View>
-      {code ? (
-        <View accessible accessibilityLabel={t('Barcode {code} will be attached to the new product.', { code })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 14, backgroundColor: color.tint }}>
-          <Ionicons name="barcode-outline" size={22} color={color.brand} />
-          <Text selectable style={{ flex: 1, color: color.ink, fontSize: 17, fontWeight: '600', letterSpacing: 1, fontVariant: ['tabular-nums'] }}>{code}</Text>
-          <Ionicons name="checkmark-circle" size={20} color={color.ok} />
-        </View>
-      ) : null}
+      {code ? <View accessible accessibilityLabel={t('Barcode {code} will be attached to the new product.', { code })}><BarcodePill code={code} tone="solid" check style={{ alignSelf: 'stretch' }} /></View> : null}
       {code ? null : <TextInput style={s.input} value={form.barcode} onChangeText={(barcode) => set({ barcode })} placeholder={t('Barcode (optional)')} autoCapitalize="characters" autoCorrect={false} accessibilityLabel={t('Barcode (optional)')} />}
       {gstOn ? <>{label('GST')}<Chips items={QUICK_GST.map((g) => ({ id: g, label: `${g}%` }))} value={form.tax_rate} onChange={(tax_rate) => set({ tax_rate })} /></> : null}
 
