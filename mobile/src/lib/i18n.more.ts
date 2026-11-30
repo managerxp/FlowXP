@@ -3713,7 +3713,13 @@ export const ML: Record<string, string> = {
   'Your scanner is ready. Scan items on the Sell screen, in the search box.': 'നിങ്ങളുടെ സ്കാനർ തയ്യാറാണ്. വിൽപ്പന സ്ക്രീനിലെ തിരയൽ ബോക്സിൽ ഇനങ്ങൾ സ്കാൻ ചെയ്യുക.',
   'Hardware': 'ഹാർഡ്‌വെയർ',
   'Printers (Bluetooth, Wi-Fi, USB), barcode scanner, cash drawer': 'പ്രിന്ററുകൾ (Bluetooth, Wi-Fi, USB), ബാർകോഡ് സ്കാനർ, ക്യാഷ് ഡ്രോയർ',
-  'Add a printer first.': 'ആദ്യം ഒരു പ്രിന്റർ ചേർക്കുക.'
+  'Add a printer first.': 'ആദ്യം ഒരു പ്രിന്റർ ചേർക്കുക.',
+  'Thermal printer': 'തെർമൽ പ്രിന്റർ',
+  'QR code': 'QR കോഡ്',
+  'Set up a thermal printer': 'തെർമൽ പ്രിന്റർ സജ്ജമാക്കുക',
+  'Barcode and QR price tags then print straight to it': 'പിന്നെ ബാർകോഡ്, QR വില ടാഗുകൾ നേരെ അതിൽ പ്രിന്റ് ചെയ്യും',
+  'A4 sheet or label roll': 'A4 ഷീറ്റ് അല്ലെങ്കിൽ ലേബൽ റോൾ',
+  'Use the phone print screen': 'ഫോണിന്റെ പ്രിന്റ് സ്ക്രീൻ ഉപയോഗിക്കുക'
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7429,7 +7435,13 @@ export const TA: Record<string, string> = {
   'Your scanner is ready. Scan items on the Sell screen, in the search box.': 'உங்கள் ஸ்கேனர் தயார். விற்பனைத் திரையின் தேடல் பெட்டியில் பொருட்களை ஸ்கேன் செய்யவும்.',
   'Hardware': 'வன்பொருள்',
   'Printers (Bluetooth, Wi-Fi, USB), barcode scanner, cash drawer': 'பிரிண்டர்கள் (Bluetooth, Wi-Fi, USB), பார்கோடு ஸ்கேனர், பண டிராயர்',
-  'Add a printer first.': 'முதலில் ஒரு பிரிண்டரைச் சேர்க்கவும்.'
+  'Add a printer first.': 'முதலில் ஒரு பிரிண்டரைச் சேர்க்கவும்.',
+  'Thermal printer': 'தெர்மல் பிரிண்டர்',
+  'QR code': 'QR குறியீடு',
+  'Set up a thermal printer': 'தெர்மல் பிரிண்டரை அமைக்கவும்',
+  'Barcode and QR price tags then print straight to it': 'பின்னர் பார்கோடு, QR விலைச் சீட்டுகள் நேரடியாக அதில் அச்சாகும்',
+  'A4 sheet or label roll': 'A4 தாள் அல்லது லேபிள் ரோல்',
+  'Use the phone print screen': 'ஃபோனின் அச்சுத் திரையைப் பயன்படுத்து'
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -11145,7 +11157,13 @@ export const BN: Record<string, string> = {
   'Your scanner is ready. Scan items on the Sell screen, in the search box.': 'আপনার স্ক্যানার তৈরি। বিক্রয় স্ক্রিনের সার্চ বাক্সে পণ্য স্ক্যান করুন।',
   'Hardware': 'হার্ডওয়্যার',
   'Printers (Bluetooth, Wi-Fi, USB), barcode scanner, cash drawer': 'প্রিন্টার (Bluetooth, Wi-Fi, USB), বারকোড স্ক্যানার, ক্যাশ ড্রয়ার',
-  'Add a printer first.': 'আগে একটি প্রিন্টার যোগ করুন।'
+  'Add a printer first.': 'আগে একটি প্রিন্টার যোগ করুন।',
+  'Thermal printer': 'থার্মাল প্রিন্টার',
+  'QR code': 'QR কোড',
+  'Set up a thermal printer': 'থার্মাল প্রিন্টার সেট করুন',
+  'Barcode and QR price tags then print straight to it': 'তারপর বারকোড ও QR প্রাইস ট্যাগ সরাসরি তাতে ছাপবে',
+  'A4 sheet or label roll': 'A4 শিট বা লেবেল রোল',
+  'Use the phone print screen': 'ফোনের প্রিন্ট স্ক্রিন ব্যবহার করুন'
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -14861,7 +14879,13 @@ export const TE: Record<string, string> = {
   'Your scanner is ready. Scan items on the Sell screen, in the search box.': 'మీ స్కానర్ సిద్ధం. అమ్మకం స్క్రీన్‌లోని శోధన బాక్స్‌లో వస్తువులు స్కాన్ చేయండి.',
   'Hardware': 'హార్డ్‌వేర్',
   'Printers (Bluetooth, Wi-Fi, USB), barcode scanner, cash drawer': 'ప్రింటర్‌లు (Bluetooth, Wi-Fi, USB), బార్‌కోడ్ స్కానర్, క్యాష్ డ్రాయర్',
-  'Add a printer first.': 'ముందు ఒక ప్రింటర్ జోడించండి.'
+  'Add a printer first.': 'ముందు ఒక ప్రింటర్ జోడించండి.',
+  'Thermal printer': 'థర్మల్ ప్రింటర్',
+  'QR code': 'QR కోడ్',
+  'Set up a thermal printer': 'థర్మల్ ప్రింటర్ సెటప్ చేయండి',
+  'Barcode and QR price tags then print straight to it': 'ఆపై బార్‌కోడ్, QR ధర ట్యాగ్‌లు నేరుగా దానిపై ప్రింట్ అవుతాయి',
+  'A4 sheet or label roll': 'A4 షీట్ లేదా లేబుల్ రోల్',
+  'Use the phone print screen': 'ఫోన్ ప్రింట్ స్క్రీన్ వాడు'
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -18577,5 +18601,11 @@ export const KN: Record<string, string> = {
   'Your scanner is ready. Scan items on the Sell screen, in the search box.': 'ನಿಮ್ಮ ಸ್ಕ್ಯಾನರ್ ಸಿದ್ಧ. ಮಾರಾಟ ಪರದೆಯ ಹುಡುಕಾಟ ಬಾಕ್ಸ್‌ನಲ್ಲಿ ವಸ್ತುಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.',
   'Hardware': 'ಹಾರ್ಡ್‌ವೇರ್',
   'Printers (Bluetooth, Wi-Fi, USB), barcode scanner, cash drawer': 'ಪ್ರಿಂಟರ್‌ಗಳು (Bluetooth, Wi-Fi, USB), ಬಾರ್‌ಕೋಡ್ ಸ್ಕ್ಯಾನರ್, ಕ್ಯಾಶ್ ಡ್ರಾಯರ್',
-  'Add a printer first.': 'ಮೊದಲು ಒಂದು ಪ್ರಿಂಟರ್ ಸೇರಿಸಿ.'
+  'Add a printer first.': 'ಮೊದಲು ಒಂದು ಪ್ರಿಂಟರ್ ಸೇರಿಸಿ.',
+  'Thermal printer': 'ಥರ್ಮಲ್ ಪ್ರಿಂಟರ್',
+  'QR code': 'QR ಕೋಡ್',
+  'Set up a thermal printer': 'ಥರ್ಮಲ್ ಪ್ರಿಂಟರ್ ಹೊಂದಿಸಿ',
+  'Barcode and QR price tags then print straight to it': 'ನಂತರ ಬಾರ್‌ಕೋಡ್ ಮತ್ತು QR ಬೆಲೆ ಟ್ಯಾಗ್‌ಗಳು ನೇರವಾಗಿ ಅದರಲ್ಲಿ ಮುದ್ರಣವಾಗುತ್ತವೆ',
+  'A4 sheet or label roll': 'A4 ಹಾಳೆ ಅಥವಾ ಲೇಬಲ್ ರೋಲ್',
+  'Use the phone print screen': 'ಫೋನ್ ಪ್ರಿಂಟ್ ಪರದೆ ಬಳಸಿ'
 };

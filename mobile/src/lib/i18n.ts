@@ -3827,7 +3827,13 @@ export const HI: Record<string, string> = {
   'Your scanner is ready. Scan items on the Sell screen, in the search box.': 'आपका स्कैनर तैयार है। बिक्री स्क्रीन के खोज बॉक्स में सामान स्कैन करें।',
   'Hardware': 'हार्डवेयर',
   'Printers (Bluetooth, Wi-Fi, USB), barcode scanner, cash drawer': 'प्रिंटर (Bluetooth, Wi-Fi, USB), बारकोड स्कैनर, कैश ड्रॉअर',
-  'Add a printer first.': 'पहले एक प्रिंटर जोड़ें।'
+  'Add a printer first.': 'पहले एक प्रिंटर जोड़ें।',
+  'Thermal printer': 'थर्मल प्रिंटर',
+  'QR code': 'QR कोड',
+  'Set up a thermal printer': 'थर्मल प्रिंटर लगाएँ',
+  'Barcode and QR price tags then print straight to it': 'फिर बारकोड और QR प्राइस टैग सीधे उस पर छपेंगे',
+  'A4 sheet or label roll': 'A4 शीट या लेबल रोल',
+  'Use the phone print screen': 'फ़ोन की प्रिंट स्क्रीन से छापें'
 };
 
 /** Languages that have a dictionary. */

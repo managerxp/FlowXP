@@ -7,6 +7,12 @@ import { pname, type Product } from '../lib/catalog.ts';
 import { clampCopies, codeOf, labelsHtml, totalLabels, type LabelLine, type LabelSize } from '../lib/labels.ts';
 import { Page } from '../lib/responsive.tsx';
 import { t } from '../lib/i18n.ts';
+import { labelBytes, type LabelStyle } from '../lib/labelBytes.ts';
+import { printingAvailable, readPrinters, sendToPrinter } from '../lib/printerLink.ts';
+import { printerFor, printerLine, type SavedPrinter } from '../lib/printerSetup.ts';
+import { readPrefs } from '../lib/thermal.ts';
+import { Row, Section, Segmented } from '../lib/hardwareUi.tsx';
+import { router } from 'expo-router';
 import { Button, Chips, ErrorText, Line, SectionTitle, Soft, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
 
 /* Print labels: search a product, say how many labels, print them (or save as a PDF to share). The barcode is the product's own, or its SKU. */
@@ -21,6 +27,22 @@ export default function Labels() {
   const [problem, setProblem] = useState('');
   const [note, setNote] = useState('');
   const n = totalLabels(lines);
+  const [style, setStyle] = useState<LabelStyle>('barcode');
+  const [printers, setPrinters] = useState<SavedPrinter[]>([]);
+  const [target, setTarget] = useState('');   // the printer the tags go to: the receipt printer unless another is picked
+  const printer = printers.find((p) => p.id === target) ?? printerFor(printers, 'receipt') ?? printers[0] ?? null;
+
+  useEffect(() => { void Promise.all([readPrinters(), printingAvailable()]).then(([list, has]) => setPrinters(has ? list : [])); }, []);
+  const printTags = async () => {
+    if (!printer) return;
+    setBusy('thermal'); setProblem(''); setNote('');
+    try {
+      const prefs = await readPrefs();
+      await sendToPrinter(printer, labelBytes(lines, printer.paper, { style, showMrp, cut: prefs.cut, rs: prefs.rs }));
+      setNote(t('Printed.'));
+    } catch (e) { setProblem(t(e instanceof Error ? e.message : 'Could not print the labels.')); }
+    finally { setBusy(''); }
+  };
 
   useEffect(() => {
     let live = true;
@@ -76,14 +98,27 @@ export default function Labels() {
           ))}
           {lines.length ? (
             <View style={{ padding: 16, gap: 10 }}>
-              <SectionTitle>{t('Label size')}</SectionTitle>
-              <Chips items={[{ id: 'sheet', label: 'A4 sheet (3 across)' }, { id: 'roll', label: 'Label roll 50 × 25 mm' }]} value={size} onChange={setSize} />
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
                 <Text style={{ color: color.ink }}>{t('Show the MRP')}</Text><Switch value={showMrp} onValueChange={setShowMrp} />
               </View>
               <ErrorText>{problem}</ErrorText>
-              {note ? <Text style={{ color: color.ok }}>{note}</Text> : null}
-              <Button title={t('Print {n} labels', { n })} onPress={() => { void run('print'); }} busy={busy === 'print'} disabled={n === 0} />
+              {note ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok }}>{note}</Text> : null}
+
+              <SectionTitle>{t('Thermal printer')}</SectionTitle>
+              {printer ? (
+                <>
+                  <Segmented<LabelStyle> items={[{ id: 'barcode', label: 'Barcode', icon: 'barcode-outline' }, { id: 'qr', label: 'QR code', icon: 'qr-code-outline' }]} value={style} onChange={setStyle} />
+                  {printers.length > 1 ? <Chips items={printers.map((p) => ({ id: p.id, label: p.name }))} value={printer.id} onChange={setTarget} /> : null}
+                  <Soft>{`${printer.name} · ${printerLine(printer)}`}</Soft>
+                  <Button title={t('Print {n} labels', { n })} onPress={() => { void printTags(); }} busy={busy === 'thermal'} disabled={n === 0} />
+                </>
+              ) : (
+                <Section><Row icon="print-outline" title="Set up a thermal printer" sub="Barcode and QR price tags then print straight to it" onPress={() => router.push('/printers')} /></Section>
+              )}
+
+              <SectionTitle>{t('A4 sheet or label roll')}</SectionTitle>
+              <Chips items={[{ id: 'sheet', label: 'A4 sheet (3 across)' }, { id: 'roll', label: 'Label roll 50 × 25 mm' }]} value={size} onChange={setSize} />
+              <Button title="Use the phone print screen" kind="quiet" onPress={() => { void run('print'); }} busy={busy === 'print'} disabled={n === 0} />
               <Button title={t('Save as PDF and share')} kind="quiet" onPress={() => { void run('pdf'); }} busy={busy === 'pdf'} disabled={n === 0} />
             </View>
           ) : <Soft style={{ padding: 16 }}>{t('Search for an item above to make labels for it.')}</Soft>}
