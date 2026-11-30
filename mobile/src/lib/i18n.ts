@@ -3920,7 +3920,12 @@ export const HI: Record<string, string> = {
   'Leave': 'बाहर जाएँ',
   'A new order, a dish ready for your table, stock running out.': 'नया ऑर्डर, आपकी टेबल का तैयार व्यंजन, खत्म होता स्टॉक।',
   'Alerts are on. Choose which ones below.': 'अलर्ट चालू हैं। नीचे चुनें कि कौन से चाहिए।',
-  '{n} new items are saved. Some will show on this phone after the next update.': '{n} नए आइटम सेव हो गए। कुछ अगले अपडेट के बाद इस फ़ोन पर दिखेंगे।'
+  '{n} new items are saved. Some will show on this phone after the next update.': '{n} नए आइटम सेव हो गए। कुछ अगले अपडेट के बाद इस फ़ोन पर दिखेंगे।',
+  'Name used by other FlowXP shops. Check it before saving.': 'दूसरी FlowXP दुकानों का रखा नाम। सेव करने से पहले जाँच लें।',
+  'Names for new barcodes': 'नए बारकोड के नाम',
+  'Shared barcode list': 'साझा बारकोड सूची',
+  'Join to get names other shops use for a new barcode. Yours help them too.': 'जुड़ें और नए बारकोड के लिए दूसरी दुकानों के रखे नाम पाएँ। आपके नाम भी उनकी मदद करेंगे।',
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'सिर्फ़ बारकोड, उत्पाद का नाम, श्रेणी और इकाई साझा होते हैं। कीमत, स्टॉक या आपकी दुकान का नाम कभी नहीं।'
 };
 
 /** Languages that have a dictionary. */

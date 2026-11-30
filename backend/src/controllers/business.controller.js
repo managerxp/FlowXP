@@ -162,6 +162,7 @@ export const getCurrent = async (req, res) => {
         upi_vpa: b.upi_vpa,
         packaging_charge: Number(b.packaging_charge_paise || 0) / 100,
         packaging_auto: b.packaging_auto !== false,
+        share_barcode_names: Boolean(b.share_barcode_names),
         currency: b.currency,
         timezone: b.timezone,
         financial_year_start_month: b.financial_year_start_month,
@@ -228,6 +229,7 @@ const EDITABLE = {
   po_prefix:                  checkPrefix('Purchase order prefix'),
   upi_vpa:                    checkUpiVpa,
   packaging_auto:             (v) => (typeof v === 'boolean' ? null : 'Choose on or off for adding packaging by itself'),
+  share_barcode_names:        (v) => (typeof v === 'boolean' ? null : 'Choose on or off for the shared barcode list'),
   google_review_link:         (v) => (!v || (String(v).trim().length <= 300 && /^https:\/\//.test(String(v).trim()))
     ? null : 'Paste the https:// link from "Share" on your Google Business listing')
 };

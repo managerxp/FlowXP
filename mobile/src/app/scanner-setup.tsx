@@ -10,12 +10,23 @@ import { Row, Section, SwitchRow, cardStyle } from '../lib/hardwareUi.tsx';
 import { playBeep, readFeedback, saveFeedback, scanFeedback, soundAvailable, type FeedbackPrefs } from '../lib/scanFeedback.ts';
 import { verdictOf, type Verdict } from '../lib/scannerRules.ts';
 import { t } from '../lib/i18n.ts';
-import { Button, Soft, TextInput, Title, color, s } from '../lib/ui.tsx';
+import { api, currentBusiness, loadMe, useSession } from '../lib/session.ts';
+import { hasFeature } from '../lib/access.ts';
+import { Button, ErrorText, Soft, TextInput, Title, color, s } from '../lib/ui.tsx';
 
 /* Settings > Hardware > Barcode scanner: the beep and the buzz, and a box to try a USB or Bluetooth scanner in before the first customer. */
 export default function ScannerSetup() {
   const [prefs, setPrefs] = useState<FeedbackPrefs>({ sound: true, vibrate: true });
   const [text, setText] = useState('');
+  const me = currentBusiness(useSession());
+  const [joinBusy, setJoinBusy] = useState(false);
+  const [joinError, setJoinError] = useState('');
+  const join = async (share_barcode_names: boolean) => {
+    if (joinBusy) return;
+    setJoinBusy(true); setJoinError('');
+    try { await api.call('/businesses/current', { method: 'PATCH', body: { share_barcode_names } }); await loadMe(); }
+    catch (e) { setJoinError(e instanceof Error ? e.message : t('Could not save. Check the connection and try again.')); } finally { setJoinBusy(false); }
+  };
   const [result, setResult] = useState<(Verdict & { code: string }) | null>(null);
   const started = useRef(0);
   const last = useRef(0);
@@ -60,6 +71,16 @@ export default function ScannerSetup() {
             <SwitchRow icon="vibrate-outline" title="Vibrate" sub="A short buzz for each code read. Many tablets cannot vibrate." value={prefs.vibrate} onChange={(vibrate) => change({ vibrate })} />
             <Row icon="volume-high-outline" title="Play the sound" onPress={playBeep} />
           </Section>
+
+          {me?.role === 'OWNER' && hasFeature(me, 'shared_barcode_names') ? (
+            <View style={{ gap: 8 }}>
+              <Section title="Names for new barcodes">
+                <SwitchRow icon="people-outline" title="Shared barcode list" sub="Join to get names other shops use for a new barcode. Yours help them too." value={Boolean(me.share_barcode_names)} onChange={(on) => { void join(on); }} />
+              </Section>
+              <Soft>{t('Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.')}</Soft>
+              <ErrorText>{joinError}</ErrorText>
+            </View>
+          ) : null}
 
           <Button title="Test with the camera" onPress={() => { setResult(null); router.push({ pathname: '/scan', params: { capture: '1' } }); }} />
 

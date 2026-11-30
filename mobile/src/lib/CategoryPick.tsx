@@ -9,14 +9,15 @@ import { Chips, Soft } from './ui.tsx';
 type Cat = { category_id: number; name: string };
 
 /* The category of a new product: picked from the name in retail shops, until the person taps another. `body` goes with the new product. */
-export const useCategory = (itemName: string, resetKey: string | null = '', start: string | null = null) => {
+export const useCategory = (itemName: string, resetKey: string | null = '', start: string | null = null, shared = '') => {   // `shared`: what other shops file this barcode under
   const me = currentBusiness(useSession());
   const on = SHOP_TYPES.includes(me?.business_type ?? '') && hasFeature(me, 'category_suggest');
   const [categories, setCategories] = useState<Cat[]>([]);
   const [picked, setPicked] = useState<string | null>(null);   // null: nothing tapped yet, so follow the name
   const [all, setAll] = useState(false);
   useEffect(() => { setPicked(start); setAll(false); void api.get<Cat[]>('/categories').then(setCategories).catch(() => {}); }, [resetKey]);
-  const suggested = on ? suggestedChoice(itemName, categories) : '';
+  const theirs = shared && (on || categories.length) ? String(categories.find((c) => c.name.toLowerCase() === shared.toLowerCase())?.category_id ?? `new:${shared}`) : '';
+  const suggested = theirs || (on ? suggestedChoice(itemName, categories) : '');
   const value = picked ?? suggested;
   return { on, categories, value, suggested, picked, setPicked, all, setAll, body: categoryBody(value) };
 };

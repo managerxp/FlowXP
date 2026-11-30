@@ -395,6 +395,29 @@ const PackagingSetting = ({ initial, initialAuto }) => {
   );
 };
 
+/* The shared barcode list (backend modules/sharedBarcodes.js): off until the owner joins. */
+const SharedBarcodeSetting = ({ initial }) => {
+  const tr = useT();
+  const toast = useToast();
+  const { refresh, hasFeature } = useAuth();
+  const [on, setOn] = useState(Boolean(initial));
+  if (!hasFeature('shared_barcode_names')) return null;
+  const change = async (next) => {
+    setOn(next);
+    try { await api('/businesses/current', { method: 'PATCH', body: { share_barcode_names: next } }); await refresh(); toast.success(next ? tr('You joined the shared barcode list') : tr('You left the shared barcode list')); }
+    catch (caught) { setOn(!next); toast.error?.(caught.message); }
+  };
+  return (
+    <Card className="mt-6">
+      <h2 className="text-base font-bold text-ink-900">{tr('Shared barcode list')}</h2>
+      <label className="mt-3 flex items-start gap-2 text-sm text-ink-700">
+        <input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-brand-500)]" />
+        <span>{tr('Join to get names other shops use for a new barcode')}<span className="block text-xs text-ink-500">{tr('When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.')}</span></span>
+      </label>
+    </Card>
+  );
+};
+
 /* Display language only: a person's own choice (all their devices) and the default their staff start with. Never touches money, tax, dates on bills or any other setting. */
 const LanguageSetting = ({ businessDefault }) => {
   const { t } = useTranslation('settings');
@@ -502,6 +525,7 @@ const BusinessSettings = () => {
       <MechanicModeSettings />
       <RoundOffSetting initial={form.round_off_enabled} />
       <PackagingSetting initial={form.packaging_charge} initialAuto={form.packaging_auto} />
+      <SharedBarcodeSetting initial={form.share_barcode_names} />
       <LanguageSetting businessDefault={form.default_language} />
       <PrintersSettings />
       <ReceiptSettings initial={form.receipt_settings} biz={form} />

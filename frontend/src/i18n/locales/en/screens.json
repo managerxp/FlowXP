@@ -5595,5 +5595,10 @@
   "More units": "More units",
   "More details": "More details",
   "Photo (optional)": "Photo (optional)",
-  "Add “{{name}}” as a new item": "Add “{{name}}” as a new item"
+  "Add “{{name}}” as a new item": "Add “{{name}}” as a new item",
+  "Shared barcode list": "Shared barcode list",
+  "You joined the shared barcode list": "You joined the shared barcode list",
+  "You left the shared barcode list": "You left the shared barcode list",
+  "Join to get names other shops use for a new barcode": "Join to get names other shops use for a new barcode",
+  "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used."
 }

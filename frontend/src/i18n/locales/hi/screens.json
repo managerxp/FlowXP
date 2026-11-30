@@ -5595,5 +5595,10 @@
   "More units": "और इकाइयाँ",
   "More details": "और जानकारी",
   "Photo (optional)": "फ़ोटो (वैकल्पिक)",
-  "Add “{{name}}” as a new item": "“{{name}}” को नए आइटम के रूप में जोड़ें"
+  "Add “{{name}}” as a new item": "“{{name}}” को नए आइटम के रूप में जोड़ें",
+  "Shared barcode list": "साझा बारकोड सूची",
+  "You joined the shared barcode list": "आप साझा बारकोड सूची से जुड़ गए",
+  "You left the shared barcode list": "आपने साझा बारकोड सूची छोड़ दी",
+  "Join to get names other shops use for a new barcode": "नए बारकोड के लिए दूसरी दुकानों के रखे नाम पाने के लिए जुड़ें",
+  "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "जब आप फ़ोन पर नया बारकोड स्कैन करते हैं, FlowXP दूसरी दुकानों का रखा नाम भर सकता है। आपके नाम भी उनकी मदद करते हैं। सिर्फ़ बारकोड, उत्पाद का नाम, श्रेणी और इकाई साझा होते हैं, कीमत, स्टॉक या आपकी दुकान का नाम कभी नहीं। आप छोड़ दें तो आपके नाम इस्तेमाल होना बंद हो जाते हैं।"
 }

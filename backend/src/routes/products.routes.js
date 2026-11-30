@@ -25,6 +25,7 @@ router.get('/products/lookup/:code', ...authed, read, products.lookup);
 // a field rep (sales_orders) keeps the catalogue on the phone too, to take an order with no signal; a warehouse worker (fulfilment) to scan items while picking
 router.get('/products/shelves', ...authed, requireAnyPermission('products', 'billing', 'sales_orders'), products.shelves);
 router.get('/products/pos-catalog', ...authed, requireAnyPermission('products', 'billing', 'sales_orders', 'fulfilment'), products.posCatalog);
+router.get('/products/shared-name/:code', ...authed, requirePlanFeature('shared_barcode_names'), requirePermission('product_quick_add'), products.sharedBarcodeName);
 router.post('/products/quick', requireAuth, withBusiness({ requireActive: true }), requirePermission('billing'), requirePermission('product_quick_add'), requireOutlet, idempotent(), products.quickCreate);
 const floorSwitch = [requireAuth, withBusiness({ requireActive: true }), requireAnyPermission('products', 'billing')];
 router.get('/products/availability', ...authed, read, products.availability);   // before /products/:id

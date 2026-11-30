@@ -5595,5 +5595,10 @@
   "More units": "আরও একক",
   "More details": "আরও তথ্য",
   "Photo (optional)": "ছবি (ঐচ্ছিক)",
-  "Add “{{name}}” as a new item": "“{{name}}” নতুন আইটেম হিসেবে যোগ করুন"
+  "Add “{{name}}” as a new item": "“{{name}}” নতুন আইটেম হিসেবে যোগ করুন",
+  "Shared barcode list": "শেয়ার করা বারকোড তালিকা",
+  "You joined the shared barcode list": "আপনি শেয়ার করা বারকোড তালিকায় যোগ দিলেন",
+  "You left the shared barcode list": "আপনি শেয়ার করা বারকোড তালিকা ছাড়লেন",
+  "Join to get names other shops use for a new barcode": "নতুন বারকোডের জন্য অন্য দোকানের ব্যবহার করা নাম পেতে যোগ দিন",
+  "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "ফোনে নতুন বারকোড স্ক্যান করলে FlowXP অন্য দোকানের ব্যবহার করা নাম বসাতে পারে। আপনার নামও তাদের সাহায্য করে। শুধু বারকোড, পণ্যের নাম, বিভাগ আর একক শেয়ার হয়, দাম, স্টক বা আপনার দোকানের নাম কখনও নয়। আপনি ছেড়ে দিলে আপনার নাম আর ব্যবহার হয় না।"
 }

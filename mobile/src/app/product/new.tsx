@@ -14,7 +14,6 @@ import { setCaptured, useCaptured } from '../../lib/capture.ts';
 import { pickPhoto, uploadPhoto } from '../../lib/ProductPhoto.tsx';
 import { unitChips } from '../../lib/units.ts';
 import { useBarcodeName } from '../../lib/QuickAddForm.tsx';
-import { hasFeature } from '../../lib/access.ts';
 import { Page } from '../../lib/responsive.tsx';
 import { Button, Chips, ErrorText, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
 
@@ -43,10 +42,9 @@ export default function NewProduct() {
   const [allUnits, setAllUnits] = useState(false);
   // a scanned barcode (from here or from a search) is looked up once: it fills an empty name box
   const [scanned, setScanned] = useState(typed.barcode ?? '');
-  const lookupOn = hasFeature(currentBusiness(useSession()), 'barcode_name_lookup');
-  const found = useBarcodeName(scanned && !food ? scanned : null, lookupOn);
-  useEffect(() => { if (found.name) setName((n) => (n.trim() ? n : found.name)); }, [found.name]);
-  const category = useCategory(name);
+  const { hit, looking } = useBarcodeName(scanned && !food ? scanned : null);
+  useEffect(() => { if (hit.name) setName((n) => (n.trim() ? n : hit.name)); }, [hit.name]);
+  const category = useCategory(name, '', null, hit.category);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [key] = useState(newKey());   // one key for this form: saving twice (a double tap, a retry) makes one product
@@ -118,7 +116,7 @@ export default function NewProduct() {
               <Button title="Scan" kind="quiet" onPress={() => router.push({ pathname: '/scan', params: { capture: '1' } })} />
             </View>
           )}
-          {found.looking ? <Soft>{t('Looking up the name…')}</Soft> : found.name && name === found.name ? <Soft>{t('Name from Open Food Facts (ODbL). Check it before saving.')}</Soft> : null}
+          {looking ? <Soft>{t('Looking up the name…')}</Soft> : hit.name && name === hit.name ? <Soft>{t(hit.shops ? 'Name used by other FlowXP shops. Check it before saving.' : 'Name from Open Food Facts (ODbL). Check it before saving.')}</Soft> : null}
           <Button title={more ? 'Hide details' : 'More details'} kind="quiet" onPress={() => setMore((m) => !m)} />
           {more ? <>
             <TextInput style={s.input} value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="Cost price (optional)" accessibilityLabel="Cost price" />

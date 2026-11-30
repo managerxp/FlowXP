@@ -23,6 +23,7 @@ import { addAlias, barcodeOwner, cleanBarcode, cleanCode, findByCode, IdentityEr
 import { autoSkuOn, getRetailSettings, isRetail } from '../modules/retailSettings.js';
 import { pickRate } from '../modules/taxRates.js';
 import { offerMap, popularIds } from '../modules/shelves.js';
+import { sharedName } from '../modules/sharedBarcodes.js';
 
 const fail = (res, status, message, extra = {}) => res.status(status).json({ success: false, message, ...extra });
 
@@ -457,6 +458,12 @@ export const posCatalog = async (req, res) => {
    A missing product made from the till: only name, category, price, MRP, GST, unit and the scanned barcode are taken.
    It is the ordinary product service (SKU generation, barcode rules, MRP ceiling, audit), not a second copy of it.
    ========================================================================== */
+/* GET /api/products/shared-name/:code — the name other shops in the shared barcode list use (modules/sharedBarcodes.js). Only a shop that joined may ask. */
+export const sharedBarcodeName = async (req, res) => {
+  const joined = (await pool.query(`SELECT share_barcode_names FROM businesses WHERE business_id = $1`, [req.tenant.businessId])).rows[0]?.share_barcode_names;
+  res.json({ success: true, data: joined ? await sharedName(pool, String(req.params.code), req.tenant.businessId) : null });
+};
+
 export const quickCreate = async (req, res) => {
   const b = req.body || {};
   let price = null;

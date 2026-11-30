@@ -46,7 +46,7 @@ export default function StockCount() {
   const [quickBusy, setQuickBusy] = useState(false);
   const [quickError, setQuickError] = useState('');
   const canAdd = canQuickAdd((p) => allowed(me, p));
-  const foundName = useBarcodeName(unknown, hasFeature(me, 'barcode_name_lookup'));
+  const foundName = useBarcodeName(unknown);
 
   const load = useCallback(async () => {
     try { setCount(await api.get<CountDetail>(`/retail/counts/${id}?limit=500${onlyDiff ? '&variance=true' : ''}`)); setError(''); } catch (e) { setError(e instanceof Error ? e.message : t('Could not load.')); }
@@ -127,7 +127,7 @@ export default function StockCount() {
           <Button title="Stop scanning" onPress={() => { setScanning(false); void load(); }} />
         </SafeAreaView>
         {unknown ? (
-          <QuickAddForm counting code={unknown} form={quick} onChange={setQuick} found={foundName.name} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={(extra, key) => { void createQuick(extra, key); }} onCancel={() => setUnknown(null)} />
+          <QuickAddForm counting code={unknown} form={quick} onChange={setQuick} hit={foundName.hit} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={(extra, key) => { void createQuick(extra, key); }} onCancel={() => setUnknown(null)} />
         ) : null}
       </View>
     );

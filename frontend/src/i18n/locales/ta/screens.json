@@ -5595,5 +5595,10 @@
   "More units": "மேலும் அலகுகள்",
   "More details": "கூடுதல் விவரங்கள்",
   "Photo (optional)": "படம் (விருப்பம்)",
-  "Add “{{name}}” as a new item": "“{{name}}” புதிய பொருளாகச் சேர்"
+  "Add “{{name}}” as a new item": "“{{name}}” புதிய பொருளாகச் சேர்",
+  "Shared barcode list": "பகிரப்பட்ட பார்கோடு பட்டியல்",
+  "You joined the shared barcode list": "நீங்கள் பகிரப்பட்ட பார்கோடு பட்டியலில் சேர்ந்தீர்கள்",
+  "You left the shared barcode list": "நீங்கள் பகிரப்பட்ட பார்கோடு பட்டியலிலிருந்து வெளியேறினீர்கள்",
+  "Join to get names other shops use for a new barcode": "புதிய பார்கோடுக்கு மற்ற கடைகள் பயன்படுத்தும் பெயரைப் பெற சேருங்கள்",
+  "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "ஃபோனில் புதிய பார்கோடை ஸ்கேன் செய்யும்போது, மற்ற கடைகள் பயன்படுத்தும் பெயரை FlowXP நிரப்பும். உங்கள் பெயர்களும் அவர்களுக்கு உதவும். பார்கோடு, பொருளின் பெயர், வகை, அலகு மட்டுமே பகிரப்படும்; விலை, இருப்பு அல்லது உங்கள் கடையின் பெயர் ஒருபோதும் இல்லை. நீங்கள் வெளியேறினால் உங்கள் பெயர்கள் பயன்படுத்தப்படாது."
 }

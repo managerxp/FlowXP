@@ -13,12 +13,12 @@ import { Button, Screen, Soft, color } from '../lib/ui.tsx';
 import ScanView from '../lib/ScanView.tsx';
 import ScanTray from '../lib/ScanTray.tsx';
 import QuickAddForm, { type QuickExtra } from '../lib/QuickAddForm.tsx';
-import { fitsBarcode, lookupName } from '../lib/barcodeName.ts';
+import { NO_HIT, findName, fitsBarcode, nameSources } from '../lib/barcodeName.ts';
 import { canQuickAdd, quickProblem, saveQuick, type QuickForm } from '../lib/stockCount.ts';
 import { addToTray, dropItem, isReady, named, nextToFill, patchItem, trayItem, type TrayItem } from '../lib/scanTray.ts';
 import { newKey } from '../lib/api.ts';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
-import { allowed, hasFeature } from '../lib/access.ts';
+import { allowed } from '../lib/access.ts';
 import { syncAll } from '../lib/sync.ts';
 import { t } from '../lib/i18n.ts';
 
@@ -80,10 +80,11 @@ export default function Scan() {
     if (!product) {
       if (!canAdd || !fitsBarcode(code)) { setMessage(t('{code} is not in your products. Check the code, or add it under Products.', { code })); return; }
       if (tray.some((x) => x.code === code)) { setMessage(t('Already in the new items list.')); return; }
-      const lookup = hasFeature(me, 'barcode_name_lookup');
+      const from = nameSources(me, api.get);
+      const lookup = from.off || Boolean(from.shops);
       setTray((list) => addToTray(list, trayItem(code, newKey(), gstOn, lookup)));
       setMessage(t('Scan more, or tap an item to fill it in.'));
-      if (lookup) void lookupName(code).then((name) => setTray((list) => named(list, code, name)));
+      if (lookup) void findName(code, from).then((hit) => setTray((list) => named(list, code, hit)));
       return;
     }
     if (!product.is_available) { setMessage(t('{name} is not available at this outlet', { name: product.name })); return; }
@@ -145,7 +146,7 @@ export default function Scan() {
         ) : <Button title="Done" onPress={done} />}
       </SafeAreaView>
       {open && draft ? (
-        <QuickAddForm key={open.code} code={open.code} form={draft} onChange={setDraft} found={open.found ?? ''} looking={Boolean(open.looking)} gstOn={gstOn} initial={open.extra as QuickExtra | undefined} error={error} busy={false}
+        <QuickAddForm key={open.code} code={open.code} form={draft} onChange={setDraft} hit={open.found ?? NO_HIT} looking={Boolean(open.looking)} gstOn={gstOn} initial={open.extra as QuickExtra | undefined} error={error} busy={false}
           submitLabel={t(nextToFill(tray, open.code) ? 'Save and next' : 'Save')} onSubmit={(extra) => keep(extra)} onCancel={() => edit(null)} />
       ) : null}
     </View>

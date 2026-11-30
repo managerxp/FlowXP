@@ -3,8 +3,9 @@
  * them together. Nothing is saved until "Add". Pure, so it can be tested.
  */
 import { emptyQuick, quickProblem, type QuickForm } from './stockCount.ts';
+import type { NameHit } from './barcodeName.ts';
 
-export type TrayItem = { code: string; form: QuickForm; key: string; extra?: object; found?: string; looking?: boolean; error?: string };
+export type TrayItem = { code: string; form: QuickForm; key: string; extra?: object; found?: NameHit; looking?: boolean; error?: string };
 
 export const trayItem = (code: string, key: string, gstOn: boolean, looking: boolean): TrayItem => ({ code, key, looking, form: { ...emptyQuick(), ...(gstOn ? {} : { tax_rate: '0' }) } });
 /** The newest first. A code already waiting is not listed twice. */
@@ -12,7 +13,7 @@ export const addToTray = (list: TrayItem[], item: TrayItem): TrayItem[] => (list
 export const patchItem = (list: TrayItem[], code: string, patch: Partial<TrayItem>): TrayItem[] => list.map((x) => (x.code === code ? { ...x, ...patch } : x));
 export const dropItem = (list: TrayItem[], code: string): TrayItem[] => list.filter((x) => x.code !== code);
 /** A looked-up name fills an empty name box only. */
-export const named = (list: TrayItem[], code: string, name: string): TrayItem[] => list.map((x) => (x.code === code ? { ...x, looking: false, found: name, form: name && !x.form.name.trim() ? { ...x.form, name } : x.form } : x));
+export const named = (list: TrayItem[], code: string, hit: NameHit): TrayItem[] => list.map((x) => (x.code === code ? { ...x, looking: false, found: hit, form: hit.name && !x.form.name.trim() ? { ...x.form, name: hit.name } : x.form } : x));
 export const isReady = (x: TrayItem): boolean => quickProblem(x.form) === '';
 /** The next item still missing something, in the order of the list, after the one just saved. */
 export const nextToFill = (list: TrayItem[], after: string): TrayItem | null => {

@@ -15,7 +15,7 @@ export default function QuickAddSheet({ start, gstOn, onAdded, onClose }: { star
   const [form, setForm] = useState<QuickForm>(() => ({ ...emptyQuick(), name: start.name }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const found = useBarcodeName(start.barcode || null, hasFeature(me, 'barcode_name_lookup'));
+  const found = useBarcodeName(start.barcode || null);
 
   const create = async (extra: QuickExtra, key: string) => {
     const bad = quickProblem(form);
@@ -31,5 +31,5 @@ export default function QuickAddSheet({ start, gstOn, onAdded, onClose }: { star
     } catch (e) { setError(e instanceof Error ? e.message : t('Could not save. Check the connection and try again.')); } finally { setBusy(false); }
   };
 
-  return <QuickAddForm code={start.barcode} form={form} onChange={setForm} found={found.name} looking={found.looking} gstOn={gstOn} error={error} busy={busy} submitLabel={t('Add and put on the bill')} onSubmit={(extra, key) => { void create(extra, key); }} onCancel={onClose} />;
+  return <QuickAddForm code={start.barcode} form={form} onChange={setForm} hit={found.hit} looking={found.looking} gstOn={gstOn} error={error} busy={busy} submitLabel={t('Add and put on the bill')} onSubmit={(extra, key) => { void create(extra, key); }} onCancel={onClose} />;
 }

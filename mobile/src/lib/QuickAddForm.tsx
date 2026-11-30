@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { QUICK_GST, emptySize, type QuickForm, type QuickSize } from './stockCount.ts';
 import { unitChips } from './units.ts';
-import { lookupName } from './barcodeName.ts';
+import { NO_HIT, findName, nameSources, type NameHit } from './barcodeName.ts';
 import CategoryPick, { useCategory } from './CategoryPick.tsx';
 import { MRP_TYPES } from './cart.ts';
-import { currentBusiness, useSession } from './session.ts';
+import { api, currentBusiness, useSession } from './session.ts';
 import { newKey } from './api.ts';
 import { Ionicons } from './icons.tsx';
 import Sheet from './Sheet.tsx';
@@ -13,16 +13,17 @@ import { t } from './i18n.ts';
 import { Button, Chips, ErrorText, Soft, TextInput, color, s } from './ui.tsx';
 
 /** The name for a just-scanned barcode, asked once per code. '' while looking, when unknown, or when switched off. */
-export const useBarcodeName = (code: string | null, on: boolean): { name: string; looking: boolean } => {
-  const [state, setState] = useState({ code: '', name: '', looking: false });
+export const useBarcodeName = (code: string | null): { hit: NameHit; looking: boolean } => {
+  const me = currentBusiness(useSession());
+  const [state, setState] = useState({ code: '', hit: NO_HIT, looking: false });
   useEffect(() => {
-    if (!code || !on) return;
+    if (!code) return;
     let live = true;
-    setState({ code, name: '', looking: true });
-    void lookupName(code).then((name) => { if (live) setState({ code, name, looking: false }); });
+    setState({ code, hit: NO_HIT, looking: true });
+    void findName(code, nameSources(me, api.get)).then((hit) => { if (live) setState({ code, hit, looking: false }); });
     return () => { live = false; };
-  }, [code, on]);
-  return state.code === code ? state : { name: '', looking: false };
+  }, [code]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return state.code === code ? state : { hit: NO_HIT, looking: false };
 };
 
 /** What goes with the new product besides the typed boxes: its category, and whether the price already has GST in it. */
@@ -33,12 +34,12 @@ export type QuickExtra = { category_id?: number; category_name?: string; price_i
  * MRP and stock under More details; other sizes if there are any. `key` stays the same while the panel is open, so saving twice makes one
  * product. `counting`: a stock count asks for no stock or sizes (the count itself says how many).
  */
-export default function QuickAddForm({ code, form, onChange, found, looking, gstOn, error, busy, submitLabel, onSubmit, onCancel, counting = false, initial }: {
-  code: string; form: QuickForm; onChange: (f: QuickForm) => void; found: string; looking: boolean; gstOn: boolean;
+export default function QuickAddForm({ code, form, onChange, hit, looking, gstOn, error, busy, submitLabel, onSubmit, onCancel, counting = false, initial }: {
+  code: string; form: QuickForm; onChange: (f: QuickForm) => void; hit: NameHit; looking: boolean; gstOn: boolean;
   error: string; busy: boolean; submitLabel: string; onSubmit: (extra: QuickExtra, key: string) => void; onCancel: () => void; counting?: boolean; initial?: QuickExtra;   // what was chosen the last time this item's form was open
 }) {
   const me = currentBusiness(useSession());
-  const category = useCategory(form.name, code, initial?.category_id ? String(initial.category_id) : initial?.category_name ? `new:${initial.category_name}` : null);
+  const category = useCategory(form.name, code, initial?.category_id ? String(initial.category_id) : initial?.category_name ? `new:${initial.category_name}` : null, hit.category);
   const [allUnits, setAllUnits] = useState(false);
   const [more, setMore] = useState(false);
   const [key] = useState(newKey);
@@ -48,7 +49,7 @@ export default function QuickAddForm({ code, form, onChange, found, looking, gst
   const latest = useRef(form);
   latest.current = form;
   // fill the name once it arrives, never over something already typed
-  useEffect(() => { if (found && !latest.current.name.trim()) onChange({ ...latest.current, name: found }); }, [found]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (hit.name && !latest.current.name.trim()) onChange({ ...latest.current, name: hit.name }); }, [hit.name]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a shop that does not charge GST is not asked about it
   useEffect(() => { if (!gstOn && latest.current.tax_rate !== '0') onChange({ ...latest.current, tax_rate: '0' }); }, [gstOn, code]);   // eslint-disable-line react-hooks/exhaustive-deps
   const set = (patch: Partial<QuickForm>) => onChange({ ...latest.current, ...patch });
@@ -62,7 +63,7 @@ export default function QuickAddForm({ code, form, onChange, found, looking, gst
   return (
     <Sheet title={t('Add this product')} onClose={onCancel} footer={<><ErrorText>{error}</ErrorText><Button title={submitLabel} onPress={submit} busy={busy} /></>}>
       <TextInput style={s.input} value={form.name} onChangeText={(name) => set({ name })} placeholder={t('Product name')} maxLength={160} autoFocus={!form.name} returnKeyType="next" onSubmitEditing={() => price.current?.focus()} accessibilityLabel={t('Product name')} />
-      {looking ? <Soft>{t('Looking up the name…')}</Soft> : found && form.name === found ? <Soft>{t('Name from Open Food Facts (ODbL). Check it before saving.')}</Soft> : null}
+      {looking ? <Soft>{t('Looking up the name…')}</Soft> : hit.name && form.name === hit.name ? <Soft>{t(hit.shops ? 'Name used by other FlowXP shops. Check it before saving.' : 'Name from Open Food Facts (ODbL). Check it before saving.')}</Soft> : null}
       {category.on || category.categories.length ? (
         pickingCategory ? <CategoryPick cat={category} /> : (
           <Pressable accessibilityRole="button" onPress={() => setPickingCategory(true)} style={[s.input, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>

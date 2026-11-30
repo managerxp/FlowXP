@@ -456,6 +456,7 @@ export const me = async (req, res) => {
         upi_vpa: m.upi_vpa || null,   // the till shows a UPI QR for this ID
         packaging_charge: Number(m.packaging_charge_paise || 0) / 100,   // the till offers it on a bill
         packaging_auto: m.packaging_auto !== false,
+        share_barcode_names: Boolean(m.share_barcode_names),
         two_factor_required: Boolean(m.require_2fa_admins) && ['OWNER', 'ADMIN'].includes(m.role),
         role: m.role,
         // this person's own permission overrides, so the app can show a sidebar

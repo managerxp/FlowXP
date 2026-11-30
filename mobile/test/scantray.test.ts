@@ -19,10 +19,11 @@ test('a code waits once, newest first, and a shop without GST starts with none',
 
 test('a looked-up name fills only an empty box', () => {
   let list = addToTray([], trayItem('111', 'a', true, true));
-  assert.equal(named(list, '111', 'Tata Salt')[0].form.name, 'Tata Salt');
+  const hit = (name: string) => ({ name, shops: false, category: '' });
+  assert.equal(named(list, '111', hit('Tata Salt'))[0].form.name, 'Tata Salt');
   list = patchItem(list, '111', { form: fill('') });
-  assert.equal(named(list, '111', 'Other')[0].form.name, 'Salt');
-  assert.equal(named(list, '111', '')[0].looking, false);
+  assert.equal(named(list, '111', hit('Other'))[0].form.name, 'Salt');
+  assert.equal(named(list, '111', hit(''))[0].looking, false);
 });
 
 test('ready needs a name and price; next is the following unfinished one', () => {

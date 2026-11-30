@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SCAN_ADD_TEXTS, fitsBarcode, isMakerBarcode, lookupName, nameFrom } from '../src/lib/barcodeName.ts';
+import { SCAN_ADD_TEXTS, findName, fitsBarcode, isMakerBarcode, nameFrom, nameSources } from '../src/lib/barcodeName.ts';
 import { HI } from '../src/lib/i18n.ts';
 import { BN, KN, ML, TA, TE } from '../src/lib/i18n.more.ts';
 
@@ -17,15 +17,38 @@ test('the name is brand, name and size without repeating any of them', () => {
   assert.equal(nameFrom(undefined), '');
 });
 
+const answer = (asked: string[], status: number, body: unknown) => (async (url: string) => { asked.push(url); return { ok: status < 300, status, json: async () => body }; }) as unknown as typeof fetch;
+const offline = (async () => { throw new Error('offline'); }) as unknown as typeof fetch;
+const CODE = '8901058851298';
+
 test('the lookup fills a name when found, and quietly gives nothing otherwise', async () => {
   const asked: string[] = [];
-  const answer = (ok: boolean, body: unknown) => (async (url: string) => { asked.push(url); return { ok, json: async () => body }; }) as unknown as typeof fetch;
-  assert.equal(await lookupName('8901058851298', answer(true, { product: { product_name: 'Noodles', brands: 'Maggi' } })), 'Maggi Noodles');
-  assert.ok(asked[0].includes('/api/v3/product/8901058851298?'));
-  assert.equal(await lookupName('8901719100000', answer(false, {})), '');
-  assert.equal(await lookupName('8901058851298', (async () => { throw new Error('offline'); }) as unknown as typeof fetch), '');
-  assert.equal(await lookupName('upi://pay?pa=a@b', answer(true, {})), '');
+  const off = { off: true };
+  assert.equal((await findName(CODE, off, answer(asked, 200, { product: { product_name: 'Noodles', brands: 'Maggi' } }))).name, 'Maggi Noodles');
+  assert.ok(asked[0].includes(`/api/v3/product/${CODE}?`));
+  assert.equal((await findName('8901719100000', off, answer(asked, 404, {}))).name, '');
+  assert.equal((await findName(CODE, off, offline)).name, '');
+  assert.equal((await findName('upi://pay?pa=a@b', off, answer(asked, 200, {}))).name, '');
   assert.equal(asked.length, 2, 'a code that is not a maker barcode is never sent');
+});
+
+test('the shared list is asked only when Open Food Facts says it has no such product', async () => {
+  let times = 0;
+  const from = { off: true, shops: async () => { times++; return { name: 'Local Pickle 500 g', category: 'Pickles' }; } };
+  assert.equal((await findName(CODE, from, answer([], 200, { product: { product_name: 'Noodles' } }))).shops, false);
+  for (const get of [offline, answer([], 429, {}), answer([], 503, {})]) assert.equal((await findName(CODE, from, get)).name, '');
+  assert.equal(times, 0);
+  for (const get of [answer([], 404, {}), answer([], 200, { product: {} })]) assert.deepEqual(await findName(CODE, from, get), { name: 'Local Pickle 500 g', shops: true, category: 'Pickles' });
+  assert.equal(times, 2);
+  assert.equal((await findName(CODE, { off: false, shops: async () => { throw new Error('offline'); } }, offline)).name, '');
+});
+
+test('the shared list is used only by a shop that joined and has the feature', () => {
+  const get = (async () => null) as unknown as <T>(path: string) => Promise<T>;
+  assert.equal(nameSources({}, get).shops, undefined);
+  assert.ok(nameSources({ share_barcode_names: true }, get).shops);
+  assert.equal(nameSources({ share_barcode_names: true, subscription: { feature_flags: { shared_barcode_names: false } } }, get).shops, undefined);
+  assert.equal(nameSources({ subscription: { feature_flags: { barcode_name_lookup: false } } }, get).off, false);
 });
 
 test('every text of scan-to-add is translated into all six languages', () => {

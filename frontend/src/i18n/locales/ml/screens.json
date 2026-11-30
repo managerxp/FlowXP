@@ -5595,5 +5595,10 @@
   "More units": "കൂടുതൽ അളവുകൾ",
   "More details": "കൂടുതൽ വിവരങ്ങൾ",
   "Photo (optional)": "ഫോട്ടോ (ഐച്ഛികം)",
-  "Add “{{name}}” as a new item": "“{{name}}” പുതിയ ഇനമായി ചേർക്കുക"
+  "Add “{{name}}” as a new item": "“{{name}}” പുതിയ ഇനമായി ചേർക്കുക",
+  "Shared barcode list": "പങ്കിട്ട ബാർകോഡ് പട്ടിക",
+  "You joined the shared barcode list": "നിങ്ങൾ പങ്കിട്ട ബാർകോഡ് പട്ടികയിൽ ചേർന്നു",
+  "You left the shared barcode list": "നിങ്ങൾ പങ്കിട്ട ബാർകോഡ് പട്ടിക വിട്ടു",
+  "Join to get names other shops use for a new barcode": "പുതിയ ബാർകോഡിന് മറ്റ് കടകൾ ഉപയോഗിക്കുന്ന പേര് ലഭിക്കാൻ ചേരുക",
+  "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "ഫോണിൽ പുതിയ ബാർകോഡ് സ്കാൻ ചെയ്യുമ്പോൾ മറ്റ് കടകൾ ഉപയോഗിക്കുന്ന പേര് FlowXP-ന് ചേർക്കാനാകും. നിങ്ങളുടെ പേരുകൾ അവരെയും സഹായിക്കും. ബാർകോഡ്, ഉൽപ്പന്നത്തിന്റെ പേര്, വിഭാഗം, യൂണിറ്റ് എന്നിവ മാത്രമേ പങ്കിടൂ; വിലയോ സ്റ്റോക്കോ കടയുടെ പേരോ ഒരിക്കലുമില്ല. നിങ്ങൾ വിട്ടാൽ നിങ്ങളുടെ പേരുകൾ ഉപയോഗിക്കുന്നത് നിൽക്കും."
 }

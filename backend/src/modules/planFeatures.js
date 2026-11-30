@@ -26,6 +26,7 @@ export const PLAN_FEATURES = [
   ['starter_catalogue', 'Ready-made grocery list', 'In retail shops and supermarkets, tick the items you sell from a built-in Indian grocery list, type your prices and add them all at once'],
   ['category_suggest', 'Suggest a category from the item name', 'In retail shops and supermarkets, a new item gets its likely category picked from its name (Peanut butter: Sauces, spreads & pickles)'],
   ['barcode_name_lookup', 'Fill the name from a barcode', 'On the phone, a scanned barcode the shop does not sell yet gets its name filled in from the free Open Food Facts database'],
+  ['shared_barcode_names', 'Shared barcode list', 'Shops that join share product names by barcode (never prices or stock), so a new barcode fills its own name'],
   ['barcode_labels', 'Barcode labels', 'Print barcode price tags for any product and give products without a barcode one of your own'],
   ['other_income', 'Other income', 'Money received that is not a sale (interest, rent, commission), counted in profit and loss'],
   ['money_accounts', 'Cash, bank and loan accounts', 'Where money sits: cash, bank accounts and loans, with bank and loan statements, a trial balance and a balance sheet'],

@@ -3816,7 +3816,12 @@ export const ML: Record<string, string> = {
   'Gift or sample': 'സമ്മാനം അല്ലെങ്കിൽ സാമ്പിൾ',
   'Stock received': 'സ്റ്റോക്ക് ലഭിച്ചു',
   'Counted': 'എണ്ണി',
-  '{n} new items are saved. Some will show on this phone after the next update.': '{n} പുതിയ ഇനങ്ങൾ സേവ് ചെയ്തു. ചിലത് അടുത്ത അപ്‌ഡേറ്റിന് ശേഷം ഈ ഫോണിൽ കാണാം.'
+  '{n} new items are saved. Some will show on this phone after the next update.': '{n} പുതിയ ഇനങ്ങൾ സേവ് ചെയ്തു. ചിലത് അടുത്ത അപ്‌ഡേറ്റിന് ശേഷം ഈ ഫോണിൽ കാണാം.',
+  'Name used by other FlowXP shops. Check it before saving.': 'മറ്റ് FlowXP കടകൾ ഉപയോഗിക്കുന്ന പേര്. സേവ് ചെയ്യുന്നതിന് മുമ്പ് പരിശോധിക്കുക.',
+  'Names for new barcodes': 'പുതിയ ബാർകോഡുകളുടെ പേരുകൾ',
+  'Shared barcode list': 'പങ്കിട്ട ബാർകോഡ് പട്ടിക',
+  'Join to get names other shops use for a new barcode. Yours help them too.': 'ചേർന്നാൽ പുതിയ ബാർകോഡിന് മറ്റ് കടകൾ ഉപയോഗിക്കുന്ന പേര് ലഭിക്കും. നിങ്ങളുടേത് അവരെയും സഹായിക്കും.',
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'ബാർകോഡ്, ഉൽപ്പന്നത്തിന്റെ പേര്, വിഭാഗം, യൂണിറ്റ് എന്നിവ മാത്രമേ പങ്കിടൂ. വിലയോ സ്റ്റോക്കോ നിങ്ങളുടെ കടയുടെ പേരോ ഒരിക്കലുമില്ല.'
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7635,7 +7640,12 @@ export const TA: Record<string, string> = {
   'Gift or sample': 'பரிசு அல்லது மாதிரி',
   'Stock received': 'இருப்பு பெறப்பட்டது',
   'Counted': 'எண்ணப்பட்டது',
-  '{n} new items are saved. Some will show on this phone after the next update.': '{n} புதிய பொருட்கள் சேமிக்கப்பட்டன. சில அடுத்த புதுப்பிப்புக்குப் பிறகு இந்த ஃபோனில் தெரியும்.'
+  '{n} new items are saved. Some will show on this phone after the next update.': '{n} புதிய பொருட்கள் சேமிக்கப்பட்டன. சில அடுத்த புதுப்பிப்புக்குப் பிறகு இந்த ஃபோனில் தெரியும்.',
+  'Name used by other FlowXP shops. Check it before saving.': 'மற்ற FlowXP கடைகள் பயன்படுத்தும் பெயர். சேமிக்கும் முன் சரிபார்க்கவும்.',
+  'Names for new barcodes': 'புதிய பார்கோடுகளுக்கான பெயர்கள்',
+  'Shared barcode list': 'பகிரப்பட்ட பார்கோடு பட்டியல்',
+  'Join to get names other shops use for a new barcode. Yours help them too.': 'சேர்ந்தால் புதிய பார்கோடுக்கு மற்ற கடைகள் பயன்படுத்தும் பெயர் கிடைக்கும். உங்கள் பெயர்களும் அவர்களுக்கு உதவும்.',
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'பார்கோடு, பொருளின் பெயர், வகை, அலகு மட்டுமே பகிரப்படும். விலை, இருப்பு அல்லது உங்கள் கடையின் பெயர் ஒருபோதும் இல்லை.'
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -11454,7 +11464,12 @@ export const BN: Record<string, string> = {
   'Gift or sample': 'উপহার বা নমুনা',
   'Stock received': 'স্টক এসেছে',
   'Counted': 'গোনা হয়েছে',
-  '{n} new items are saved. Some will show on this phone after the next update.': '{n}টি নতুন আইটেম সেভ হয়েছে। কিছু পরের আপডেটের পর এই ফোনে দেখা যাবে।'
+  '{n} new items are saved. Some will show on this phone after the next update.': '{n}টি নতুন আইটেম সেভ হয়েছে। কিছু পরের আপডেটের পর এই ফোনে দেখা যাবে।',
+  'Name used by other FlowXP shops. Check it before saving.': 'অন্য FlowXP দোকানগুলোর ব্যবহার করা নাম। সেভ করার আগে দেখে নিন।',
+  'Names for new barcodes': 'নতুন বারকোডের নাম',
+  'Shared barcode list': 'শেয়ার করা বারকোড তালিকা',
+  'Join to get names other shops use for a new barcode. Yours help them too.': 'যোগ দিলে নতুন বারকোডের জন্য অন্য দোকানের ব্যবহার করা নাম পাবেন। আপনার নামও তাদের সাহায্য করবে।',
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'শুধু বারকোড, পণ্যের নাম, বিভাগ আর একক শেয়ার হয়। দাম, স্টক বা আপনার দোকানের নাম কখনও নয়।'
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -15273,7 +15288,12 @@ export const TE: Record<string, string> = {
   'Gift or sample': 'బహుమతి లేదా శాంపిల్',
   'Stock received': 'స్టాక్ వచ్చింది',
   'Counted': 'లెక్కించారు',
-  '{n} new items are saved. Some will show on this phone after the next update.': '{n} కొత్త వస్తువులు సేవ్ అయ్యాయి. కొన్ని తర్వాతి అప్‌డేట్ తర్వాత ఈ ఫోన్‌లో కనిపిస్తాయి.'
+  '{n} new items are saved. Some will show on this phone after the next update.': '{n} కొత్త వస్తువులు సేవ్ అయ్యాయి. కొన్ని తర్వాతి అప్‌డేట్ తర్వాత ఈ ఫోన్‌లో కనిపిస్తాయి.',
+  'Name used by other FlowXP shops. Check it before saving.': 'ఇతర FlowXP షాపులు వాడే పేరు. సేవ్ చేసే ముందు తనిఖీ చేయండి.',
+  'Names for new barcodes': 'కొత్త బార్‌కోడ్‌ల పేర్లు',
+  'Shared barcode list': 'షేర్డ్ బార్‌కోడ్ జాబితా',
+  'Join to get names other shops use for a new barcode. Yours help them too.': 'చేరితే కొత్త బార్‌కోడ్‌కు ఇతర షాపులు వాడే పేర్లు వస్తాయి. మీవి కూడా వారికి సహాయపడతాయి.',
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'బార్‌కోడ్, ఉత్పత్తి పేరు, వర్గం, యూనిట్ మాత్రమే షేర్ అవుతాయి. ధరలు, స్టాక్ లేదా మీ షాపు పేరు ఎప్పటికీ కావు.'
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -19092,5 +19112,10 @@ export const KN: Record<string, string> = {
   'Gift or sample': 'ಉಡುಗೊರೆ ಅಥವಾ ಮಾದರಿ',
   'Stock received': 'ಸ್ಟಾಕ್ ಬಂದಿದೆ',
   'Counted': 'ಎಣಿಸಲಾಗಿದೆ',
-  '{n} new items are saved. Some will show on this phone after the next update.': '{n} ಹೊಸ ಐಟಂಗಳು ಸೇವ್ ಆಗಿವೆ. ಕೆಲವು ಮುಂದಿನ ಅಪ್‌ಡೇಟ್ ನಂತರ ಈ ಫೋನ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.'
+  '{n} new items are saved. Some will show on this phone after the next update.': '{n} ಹೊಸ ಐಟಂಗಳು ಸೇವ್ ಆಗಿವೆ. ಕೆಲವು ಮುಂದಿನ ಅಪ್‌ಡೇಟ್ ನಂತರ ಈ ಫೋನ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.',
+  'Name used by other FlowXP shops. Check it before saving.': 'ಇತರ FlowXP ಅಂಗಡಿಗಳು ಬಳಸುವ ಹೆಸರು. ಸೇವ್ ಮಾಡುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.',
+  'Names for new barcodes': 'ಹೊಸ ಬಾರ್‌ಕೋಡ್‌ಗಳ ಹೆಸರುಗಳು',
+  'Shared barcode list': 'ಹಂಚಿಕೊಂಡ ಬಾರ್‌ಕೋಡ್ ಪಟ್ಟಿ',
+  'Join to get names other shops use for a new barcode. Yours help them too.': 'ಸೇರಿದರೆ ಹೊಸ ಬಾರ್‌ಕೋಡ್‌ಗೆ ಇತರ ಅಂಗಡಿಗಳು ಬಳಸುವ ಹೆಸರು ಸಿಗುತ್ತದೆ. ನಿಮ್ಮವೂ ಅವರಿಗೆ ನೆರವಾಗುತ್ತವೆ.',
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'ಬಾರ್‌ಕೋಡ್, ಉತ್ಪನ್ನದ ಹೆಸರು, ವರ್ಗ ಮತ್ತು ಘಟಕ ಮಾತ್ರ ಹಂಚಿಕೆಯಾಗುತ್ತವೆ. ಬೆಲೆ, ಸ್ಟಾಕ್ ಅಥವಾ ನಿಮ್ಮ ಅಂಗಡಿಯ ಹೆಸರು ಎಂದಿಗೂ ಇಲ್ಲ.'
 };

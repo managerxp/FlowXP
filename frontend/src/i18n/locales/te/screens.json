@@ -5595,5 +5595,10 @@
   "More units": "మరిన్ని కొలతలు",
   "More details": "మరిన్ని వివరాలు",
   "Photo (optional)": "ఫోటో (ఐచ్ఛికం)",
-  "Add “{{name}}” as a new item": "“{{name}}” కొత్త వస్తువుగా జోడించండి"
+  "Add “{{name}}” as a new item": "“{{name}}” కొత్త వస్తువుగా జోడించండి",
+  "Shared barcode list": "షేర్డ్ బార్‌కోడ్ జాబితా",
+  "You joined the shared barcode list": "మీరు షేర్డ్ బార్‌కోడ్ జాబితాలో చేరారు",
+  "You left the shared barcode list": "మీరు షేర్డ్ బార్‌కోడ్ జాబితా నుండి బయటకు వచ్చారు",
+  "Join to get names other shops use for a new barcode": "కొత్త బార్‌కోడ్‌కు ఇతర షాపులు వాడే పేర్లు పొందడానికి చేరండి",
+  "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "ఫోన్‌లో కొత్త బార్‌కోడ్ స్కాన్ చేసినప్పుడు, ఇతర షాపులు వాడే పేరును FlowXP నింపగలదు. మీ పేర్లు కూడా వారికి సహాయపడతాయి. బార్‌కోడ్, ఉత్పత్తి పేరు, వర్గం, యూనిట్ మాత్రమే షేర్ అవుతాయి; ధరలు, స్టాక్ లేదా మీ షాపు పేరు ఎప్పటికీ కావు. మీరు బయటకు వస్తే మీ పేర్లు వాడటం ఆగిపోతుంది."
 }
