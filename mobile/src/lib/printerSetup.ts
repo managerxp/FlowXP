@@ -65,6 +65,16 @@ export const removePrinter = (list: SavedPrinter[], id: string): SavedPrinter[] 
 /** Give a job to a printer (taking it from whichever had it), or stop that printer doing it. */
 export const setJob = (list: SavedPrinter[], id: string, job: Job, on: boolean): SavedPrinter[] =>
   list.map((x) => (x.id === id ? { ...x, jobs: on ? [...x.jobs.filter((j) => j !== job), job] : x.jobs.filter((j) => j !== job) } : { ...x, jobs: on ? x.jobs.filter((j) => j !== job) : x.jobs }));
+/** In a restaurant or café a printer is the counter's (customer bills), the kitchen's (kitchen tickets), both, or not used yet (''). */
+export type Role = 'counter' | 'kitchen' | 'both' | '';
+export const ROLES: { id: Exclude<Role, ''>; label: string; hint: string }[] = [
+  { id: 'counter', label: 'Counter', hint: 'Customer bills print here.' },
+  { id: 'kitchen', label: 'Kitchen', hint: 'Kitchen tickets print here.' },
+  { id: 'both', label: 'Both', hint: 'Customer bills and kitchen tickets both print here.' }
+];
+export const roleOf = (p: SavedPrinter): Role => (p.jobs.includes('receipt') ? (p.jobs.includes('kot') ? 'both' : 'counter') : p.jobs.includes('kot') ? 'kitchen' : '');
+/** Choosing a role takes those jobs from whichever printer had them: there is one counter printer and one kitchen printer. */
+export const setRole = (list: SavedPrinter[], id: string, role: Exclude<Role, ''>): SavedPrinter[] => setJob(setJob(list, id, 'receipt', role !== 'kitchen'), id, 'kot', role !== 'counter');
 export const setPaper = (list: SavedPrinter[], id: string, paper: Paper): SavedPrinter[] => list.map((x) => (x.id === id ? { ...x, paper } : x));
 /** The printer that does a job: only one whose switch is on. With no kitchen printer chosen, this phone prints no kitchen tickets (they never come out at the counter on their own). */
 export const printerFor = (list: SavedPrinter[], job: Job): SavedPrinter | null => list.find((x) => x.jobs.includes(job)) ?? null;
@@ -121,6 +131,7 @@ export const PRINTER_TEXTS: string[] = [
   'Could not reach the printer. Check that it is switched on, on the same Wi-Fi as this phone, and that the address is right.', 'You can keep up to {n} printers.',
   'Receipts go straight to a connected printer. If it cannot be reached, the bill goes to the phone print screen so printing is never stuck.', 'Straight to my printers', 'Phone print screen', 'Through RawBT',
   'Waiting to print', 'These did not print. Print them again when the printer is ready.', 'Print again', 'Check the connection', 'The printer answered. It is ready.', 'Receipt', 'Bill before payment', 'Printed.',
-  'Kitchen tickets are not printed from this phone. To print them, switch Kitchen ticket on for a printer.',
+  'Kitchen tickets are not printed from this phone. To print them, choose Kitchen or Both for a printer.',
+  'Counter', 'Kitchen', 'Both', 'Customer bills print here.', 'Kitchen tickets print here.', 'Customer bills and kitchen tickets both print here.', 'Use this printer for', 'Not used yet. Choose what this printer is for.', 'Counter printer', 'Kitchen printer', 'Not set', 'One printer can do both. For a separate kitchen printer, add it below and choose Kitchen.',
   'Kitchen ticket sent to the printer.', 'Could not print the kitchen ticket. The order was still sent to the kitchen.'
 ];

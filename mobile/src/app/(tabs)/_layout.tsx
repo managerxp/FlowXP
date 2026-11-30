@@ -20,9 +20,10 @@ const tab = (title: string, icon: IconName, iconOn: IconName) => ({
   tabBarIcon: ({ focused, color: c, size }: { focused: boolean; color: ColorValue; size: number }) => <Ionicons name={focused ? iconOn : icon} size={size} color={c} />
 });
 
-/* The big Scan button in the middle of a shop's bar: one tap opens the camera, and Done lands on the bill. */
+/* The big Scan button (middle of a shop's bar on a phone, in the side menu on a tablet): one tap opens the camera, and Done lands on the bill. */
+const openScan = () => router.push({ pathname: '/scan', params: { then: 'sell' } });
 const ScanButton = () => (
-  <Pressable accessibilityRole="button" accessibilityLabel={t('Scan')} onPress={() => router.push({ pathname: '/scan', params: { then: 'sell' } })} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 2, opacity: pressed ? 0.75 : 1 })}>
+  <Pressable accessibilityRole="button" accessibilityLabel={t('Scan')} onPress={openScan} style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 2, opacity: pressed ? 0.75 : 1 })}>
     <View style={{ width: 58, height: 58, marginTop: -24, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: color.action, borderWidth: 4, borderColor: color.card, boxShadow: '0 6px 16px rgba(17, 23, 47, 0.22)' }}>
       <Ionicons name="scan-outline" size={26} color={color.onAction} />
     </View>
@@ -52,7 +53,9 @@ export default function TabsLayout() {
   const mechanic = business?.business_type === 'MECHANIC';
   const gymOnly = ['home', 'jobs', 'money', 'sell', 'tables', 'appointments', 'salon-clients', 'sales', 'products', 'more'];
   // a shop on the standard till, on a phone held upright: Scan sits in the middle (Home, Sell, Scan, Bills, More) and Products moves into More
-  const scanBar = !wide && !noSell && hasScanBar(business);
+  // on a tablet or a phone on its side the side menu has room for both: Scan above More, and Products stays
+  const scans = !noSell && hasScanBar(business);
+  const scanBar = !wide && scans;
   const hidden = gym ? [...gymOnly, 'scanner'] : [
     ...(scanBar ? ['products'] : ['scanner']),
     'members', 'dashboard', 'gymreports', 'gymhub',
@@ -64,7 +67,7 @@ export default function TabsLayout() {
   ];
   return (
     <Tabs
-      tabBar={wide ? (p) => <Rail {...(p as unknown as Omit<RailProps, 'hidden'>)} hidden={hidden} /> : undefined}
+      tabBar={wide ? (p) => <Rail {...(p as unknown as Omit<RailProps, 'hidden' | 'onScan'>)} hidden={hidden} onScan={scans ? openScan : undefined} /> : undefined}
       screenOptions={{
         headerShown: false,
         animation: 'fade',   // moving between the main places fades instead of cutting

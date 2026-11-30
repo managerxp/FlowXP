@@ -15,7 +15,7 @@ import { allowed, hasFeature } from '../lib/access.ts';
 import { KIND_LABEL, type FailedJob } from '../lib/printQueue.ts';
 import { checkPrinter, dropFailed, openDrawer, printBillDirect, printKitchenDirect, printReceiptDirect, readFailed, readPrinters, savePrinters, pairedPrinters, printingAvailable, scanPrinters, sendToPrinter, type Found } from '../lib/printerLink.ts';
 import {
-  DEFAULT_PORT, JOBS, MAX_PRINTERS, hostProblem, nameOf, newId, portProblem, printerFor, printerLine, removePrinter, setJob, setPaper, upsertPrinter, type SavedPrinter
+  DEFAULT_PORT, JOBS, MAX_PRINTERS, ROLES, roleOf, setRole, hostProblem, nameOf, newId, portProblem, printerFor, printerLine, removePrinter, setJob, setPaper, upsertPrinter, type SavedPrinter
 } from '../lib/printerSetup.ts';
 import { Badge, IconTile, Row, Section, Segmented, Stepper, SwitchRow, cardStyle, type Tone } from '../lib/hardwareUi.tsx';
 import type { Paper } from '../lib/print.ts';
@@ -148,7 +148,23 @@ export default function Printers() {
               </Section>
             ) : null}
 
-            {kitchen && list.length && !printerFor(list, 'kot') ? <Text style={{ color: color.warn, fontWeight: '600' }}>{t('Kitchen tickets are not printed from this phone. To print them, switch Kitchen ticket on for a printer.')}</Text> : null}
+            {kitchen && list.length ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+                {([{ job: 'receipt', title: 'Counter printer', icon: 'receipt-outline' }, { job: 'kot', title: 'Kitchen printer', icon: 'restaurant-outline' }] as const).map((x) => {
+                  const p = mode === 'rawbt' && x.job === 'receipt' ? null : printerFor(list, x.job);
+                  const name = mode === 'rawbt' && x.job === 'receipt' ? t('USB printer') : p?.name ?? t('Not set');
+                  const set = name !== t('Not set');
+                  return (
+                    <View key={x.job} accessible accessibilityLabel={`${t(x.title)}: ${name}`} style={[cardStyle(), { flexGrow: 1, flexBasis: 220, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }]}>
+                      <IconTile icon={x.icon} tone={set ? 'ok' : 'warn'} />
+                      <View style={{ flex: 1 }}><Soft>{t(x.title)}</Soft><Text numberOfLines={1} style={{ color: set ? color.ink : color.warn, fontSize: 16, fontWeight: '600' }}>{name}</Text></View>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+            {kitchen && list.length === 1 && roleOf(list[0]) === 'both' ? <Soft>{t('One printer can do both. For a separate kitchen printer, add it below and choose Kitchen.')}</Soft> : null}
+            {kitchen && list.length && !printerFor(list, 'kot') ? <Text style={{ color: color.warn, fontWeight: '600' }}>{t('Kitchen tickets are not printed from this phone. To print them, choose Kitchen or Both for a printer.')}</Text> : null}
             {list.length && mode === 'system' ? (
               <View style={[cardStyle(), { padding: 16, gap: 10 }]}>
                 <Text style={{ color: color.warn, fontWeight: '600' }}>{t('Receipts are going to the phone print screen, not to your printer.')}</Text>
@@ -189,9 +205,15 @@ export default function Printers() {
                   </View>
                   <Text style={{ color: color.ink, fontWeight: '600' }}>{t('Paper width')}</Text>
                   <Segmented items={PAPERS} value={p.paper} onChange={(size) => commit(setPaper(list, p.id, size))} />
-                  <View style={{ marginHorizontal: -14, marginBottom: -12 }}>
-                    {JOBS.filter((j) => kitchen || j.id !== 'kot').map((j) => <SwitchRow key={j.id} title={j.label} sub={j.hint} value={p.jobs.includes(j.id)} onChange={(on) => commit(setJob(list, p.id, j.id, on))} />)}
-                  </View>
+                  {kitchen ? <>
+                    <Text style={{ color: color.ink, fontWeight: '600' }}>{t('Use this printer for')}</Text>
+                    <Segmented<string> items={ROLES.map((r) => ({ id: r.id, label: r.label }))} value={roleOf(p)} onChange={(role) => commit(setRole(list, p.id, role as 'counter' | 'kitchen' | 'both'))} />
+                    <Text accessibilityLiveRegion="polite" style={{ color: roleOf(p) ? color.soft : color.warn, fontSize: 13 }}>{t(ROLES.find((r) => r.id === roleOf(p))?.hint ?? 'Not used yet. Choose what this printer is for.')}</Text>
+                  </> : (
+                    <View style={{ marginHorizontal: -14, marginBottom: -12 }}>
+                      {JOBS.filter((j) => j.id !== 'kot').map((j) => <SwitchRow key={j.id} title={j.label} sub={j.hint} value={p.jobs.includes(j.id)} onChange={(on) => commit(setJob(list, p.id, j.id, on))} />)}
+                    </View>
+                  )}
                 </View>
               );
             })}

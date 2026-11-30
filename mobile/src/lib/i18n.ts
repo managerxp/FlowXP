@@ -3925,7 +3925,17 @@ export const HI: Record<string, string> = {
   'Names for new barcodes': 'नए बारकोड के नाम',
   'Shared barcode list': 'साझा बारकोड सूची',
   'Join to get names other shops use for a new barcode. Yours help them too.': 'जुड़ें और नए बारकोड के लिए दूसरी दुकानों के रखे नाम पाएँ। आपके नाम भी उनकी मदद करेंगे।',
-  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'सिर्फ़ बारकोड, उत्पाद का नाम, श्रेणी और इकाई साझा होते हैं। कीमत, स्टॉक या आपकी दुकान का नाम कभी नहीं।'
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'सिर्फ़ बारकोड, उत्पाद का नाम, श्रेणी और इकाई साझा होते हैं। कीमत, स्टॉक या आपकी दुकान का नाम कभी नहीं।',
+  'Kitchen tickets are not printed from this phone. To print them, choose Kitchen or Both for a printer.': 'इस फ़ोन से किचन टिकट प्रिंट नहीं होते। प्रिंट करने के लिए किसी प्रिंटर के लिए किचन या दोनों चुनें।',
+  'Counter': 'काउंटर',
+  'Customer bills print here.': 'ग्राहक के बिल यहाँ प्रिंट होते हैं।',
+  'Kitchen tickets print here.': 'किचन टिकट यहाँ प्रिंट होते हैं।',
+  'Customer bills and kitchen tickets both print here.': 'ग्राहक के बिल और किचन टिकट दोनों यहाँ प्रिंट होते हैं।',
+  'Use this printer for': 'यह प्रिंटर किसके लिए है',
+  'Not used yet. Choose what this printer is for.': 'अभी इस्तेमाल में नहीं। चुनें कि यह प्रिंटर किसके लिए है।',
+  'Counter printer': 'काउंटर प्रिंटर',
+  'Kitchen printer': 'किचन प्रिंटर',
+  'One printer can do both. For a separate kitchen printer, add it below and choose Kitchen.': 'एक प्रिंटर दोनों काम कर सकता है। अलग किचन प्रिंटर के लिए उसे नीचे जोड़ें और किचन चुनें।'
 };
 
 /** Languages that have a dictionary. */

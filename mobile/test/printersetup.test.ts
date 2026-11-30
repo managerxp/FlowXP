@@ -1,7 +1,7 @@
 /* Printers on the phone: the saved list, which printer does which job, the address checks, the byte chunks, and the six-language coverage. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PRINTER_TEXTS, withSharedKot, inLane, laneOf, chunks, cleanPrinters, colsFor, hostProblem, isMac, linkProblem, portProblem, printerFor, printerLine, removePrinter, setJob, setPaper, upsertPrinter, type SavedPrinter } from '../src/lib/printerSetup.ts';
+import { roleOf, setRole, PRINTER_TEXTS, withSharedKot, inLane, laneOf, chunks, cleanPrinters, colsFor, hostProblem, isMac, linkProblem, portProblem, printerFor, printerLine, removePrinter, setJob, setPaper, upsertPrinter, type SavedPrinter } from '../src/lib/printerSetup.ts';
 import { escposBytes } from '../src/lib/escpos.ts';
 import { HI } from '../src/lib/i18n.ts';
 import { BN, KN, ML, TA, TE } from '../src/lib/i18n.more.ts';
@@ -74,4 +74,13 @@ test('printing jobs to one printer, or any Bluetooth printer, run one after anot
 test('with "Print ₹ as Rs." on, the sign goes to the printer as letters', () => {
   assert.ok(Buffer.from(escposBytes('Total ₹10', '58', { rs: true })).toString('latin1').includes('Total Rs.10'));
   assert.ok(!Buffer.from(escposBytes('Total ₹10', '58')).toString('latin1').includes('Rs.'));
+});
+
+test('counter, kitchen or both: there is one of each, and choosing takes it from the printer that had it', () => {
+  let list = upsertPrinter(upsertPrinter([], bt('a')), net('b'));
+  assert.deepEqual(list.map(roleOf), ['both', '']);
+  list = setRole(list, 'b', 'kitchen'); assert.deepEqual(list.map(roleOf), ['counter', 'kitchen']);
+  list = setRole(list, 'b', 'both'); assert.deepEqual(list.map(roleOf), ['', 'both']);
+  list = setRole(list, 'a', 'counter'); assert.deepEqual(list.map(roleOf), ['counter', 'kitchen']);
+  assert.equal(printerFor(list, 'receipt')?.id, 'a'); assert.equal(printerFor(list, 'kot')?.id, 'b');
 });

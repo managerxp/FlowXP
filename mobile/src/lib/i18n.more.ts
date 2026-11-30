@@ -3821,7 +3821,18 @@ export const ML: Record<string, string> = {
   'Names for new barcodes': 'പുതിയ ബാർകോഡുകളുടെ പേരുകൾ',
   'Shared barcode list': 'പങ്കിട്ട ബാർകോഡ് പട്ടിക',
   'Join to get names other shops use for a new barcode. Yours help them too.': 'ചേർന്നാൽ പുതിയ ബാർകോഡിന് മറ്റ് കടകൾ ഉപയോഗിക്കുന്ന പേര് ലഭിക്കും. നിങ്ങളുടേത് അവരെയും സഹായിക്കും.',
-  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'ബാർകോഡ്, ഉൽപ്പന്നത്തിന്റെ പേര്, വിഭാഗം, യൂണിറ്റ് എന്നിവ മാത്രമേ പങ്കിടൂ. വിലയോ സ്റ്റോക്കോ നിങ്ങളുടെ കടയുടെ പേരോ ഒരിക്കലുമില്ല.'
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'ബാർകോഡ്, ഉൽപ്പന്നത്തിന്റെ പേര്, വിഭാഗം, യൂണിറ്റ് എന്നിവ മാത്രമേ പങ്കിടൂ. വിലയോ സ്റ്റോക്കോ നിങ്ങളുടെ കടയുടെ പേരോ ഒരിക്കലുമില്ല.',
+  'Kitchen tickets are not printed from this phone. To print them, choose Kitchen or Both for a printer.': 'ഈ ഫോണിൽ നിന്ന് കിച്ചൻ ടിക്കറ്റുകൾ പ്രിന്റ് ചെയ്യുന്നില്ല. പ്രിന്റ് ചെയ്യാൻ ഒരു പ്രിന്ററിന് അടുക്കള അല്ലെങ്കിൽ രണ്ടും തിരഞ്ഞെടുക്കുക.',
+  'Counter': 'കൗണ്ടർ',
+  'Both': 'രണ്ടും',
+  'Customer bills print here.': 'ഉപഭോക്താവിന്റെ ബില്ലുകൾ ഇവിടെ പ്രിന്റ് ചെയ്യും.',
+  'Kitchen tickets print here.': 'കിച്ചൻ ടിക്കറ്റുകൾ ഇവിടെ പ്രിന്റ് ചെയ്യും.',
+  'Customer bills and kitchen tickets both print here.': 'ഉപഭോക്താവിന്റെ ബില്ലുകളും കിച്ചൻ ടിക്കറ്റുകളും ഇവിടെ പ്രിന്റ് ചെയ്യും.',
+  'Use this printer for': 'ഈ പ്രിന്റർ ഉപയോഗിക്കേണ്ടത്',
+  'Not used yet. Choose what this printer is for.': 'ഇതുവരെ ഉപയോഗിക്കുന്നില്ല. ഈ പ്രിന്റർ എന്തിനാണെന്ന് തിരഞ്ഞെടുക്കുക.',
+  'Counter printer': 'കൗണ്ടർ പ്രിന്റർ',
+  'Kitchen printer': 'അടുക്കള പ്രിന്റർ',
+  'One printer can do both. For a separate kitchen printer, add it below and choose Kitchen.': 'ഒരു പ്രിന്ററിന് രണ്ടും ചെയ്യാം. പ്രത്യേക അടുക്കള പ്രിന്ററിന് അത് താഴെ ചേർത്ത് അടുക്കള തിരഞ്ഞെടുക്കുക.'
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7645,7 +7656,18 @@ export const TA: Record<string, string> = {
   'Names for new barcodes': 'புதிய பார்கோடுகளுக்கான பெயர்கள்',
   'Shared barcode list': 'பகிரப்பட்ட பார்கோடு பட்டியல்',
   'Join to get names other shops use for a new barcode. Yours help them too.': 'சேர்ந்தால் புதிய பார்கோடுக்கு மற்ற கடைகள் பயன்படுத்தும் பெயர் கிடைக்கும். உங்கள் பெயர்களும் அவர்களுக்கு உதவும்.',
-  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'பார்கோடு, பொருளின் பெயர், வகை, அலகு மட்டுமே பகிரப்படும். விலை, இருப்பு அல்லது உங்கள் கடையின் பெயர் ஒருபோதும் இல்லை.'
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'பார்கோடு, பொருளின் பெயர், வகை, அலகு மட்டுமே பகிரப்படும். விலை, இருப்பு அல்லது உங்கள் கடையின் பெயர் ஒருபோதும் இல்லை.',
+  'Kitchen tickets are not printed from this phone. To print them, choose Kitchen or Both for a printer.': 'இந்த ஃபோனிலிருந்து சமையலறை டிக்கெட்டுகள் அச்சாகாது. அச்சிட ஒரு பிரிண்டருக்கு சமையலறை அல்லது இரண்டும் என்பதைத் தேர்ந்தெடுக்கவும்.',
+  'Counter': 'கவுண்டர்',
+  'Both': 'இரண்டும்',
+  'Customer bills print here.': 'வாடிக்கையாளர் பில்கள் இங்கே அச்சாகும்.',
+  'Kitchen tickets print here.': 'சமையலறை டிக்கெட்டுகள் இங்கே அச்சாகும்.',
+  'Customer bills and kitchen tickets both print here.': 'வாடிக்கையாளர் பில்களும் சமையலறை டிக்கெட்டுகளும் இங்கே அச்சாகும்.',
+  'Use this printer for': 'இந்த பிரிண்டரைப் பயன்படுத்துவது',
+  'Not used yet. Choose what this printer is for.': 'இன்னும் பயன்பாட்டில் இல்லை. இந்த பிரிண்டர் எதற்கு என்று தேர்ந்தெடுக்கவும்.',
+  'Counter printer': 'கவுண்டர் பிரிண்டர்',
+  'Kitchen printer': 'சமையலறை பிரிண்டர்',
+  'One printer can do both. For a separate kitchen printer, add it below and choose Kitchen.': 'ஒரே பிரிண்டர் இரண்டையும் செய்யும். தனி சமையலறை பிரிண்டருக்கு அதைக் கீழே சேர்த்து சமையலறையைத் தேர்ந்தெடுக்கவும்.'
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -11469,7 +11491,18 @@ export const BN: Record<string, string> = {
   'Names for new barcodes': 'নতুন বারকোডের নাম',
   'Shared barcode list': 'শেয়ার করা বারকোড তালিকা',
   'Join to get names other shops use for a new barcode. Yours help them too.': 'যোগ দিলে নতুন বারকোডের জন্য অন্য দোকানের ব্যবহার করা নাম পাবেন। আপনার নামও তাদের সাহায্য করবে।',
-  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'শুধু বারকোড, পণ্যের নাম, বিভাগ আর একক শেয়ার হয়। দাম, স্টক বা আপনার দোকানের নাম কখনও নয়।'
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'শুধু বারকোড, পণ্যের নাম, বিভাগ আর একক শেয়ার হয়। দাম, স্টক বা আপনার দোকানের নাম কখনও নয়।',
+  'Kitchen tickets are not printed from this phone. To print them, choose Kitchen or Both for a printer.': 'এই ফোন থেকে কিচেন টিকিট প্রিন্ট হয় না। প্রিন্ট করতে কোনো প্রিন্টারের জন্য রান্নাঘর বা দুটোই বেছে নিন।',
+  'Counter': 'কাউন্টার',
+  'Both': 'দুটোই',
+  'Customer bills print here.': 'ক্রেতার বিল এখানে প্রিন্ট হয়।',
+  'Kitchen tickets print here.': 'কিচেন টিকিট এখানে প্রিন্ট হয়।',
+  'Customer bills and kitchen tickets both print here.': 'ক্রেতার বিল আর কিচেন টিকিট দুটোই এখানে প্রিন্ট হয়।',
+  'Use this printer for': 'এই প্রিন্টার কীসের জন্য',
+  'Not used yet. Choose what this printer is for.': 'এখনও ব্যবহার হচ্ছে না। এই প্রিন্টার কীসের জন্য বেছে নিন।',
+  'Counter printer': 'কাউন্টার প্রিন্টার',
+  'Kitchen printer': 'রান্নাঘরের প্রিন্টার',
+  'One printer can do both. For a separate kitchen printer, add it below and choose Kitchen.': 'একটি প্রিন্টারই দুটো কাজ করতে পারে। আলাদা রান্নাঘরের প্রিন্টারের জন্য নিচে যোগ করে রান্নাঘর বেছে নিন।'
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -15293,7 +15326,18 @@ export const TE: Record<string, string> = {
   'Names for new barcodes': 'కొత్త బార్‌కోడ్‌ల పేర్లు',
   'Shared barcode list': 'షేర్డ్ బార్‌కోడ్ జాబితా',
   'Join to get names other shops use for a new barcode. Yours help them too.': 'చేరితే కొత్త బార్‌కోడ్‌కు ఇతర షాపులు వాడే పేర్లు వస్తాయి. మీవి కూడా వారికి సహాయపడతాయి.',
-  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'బార్‌కోడ్, ఉత్పత్తి పేరు, వర్గం, యూనిట్ మాత్రమే షేర్ అవుతాయి. ధరలు, స్టాక్ లేదా మీ షాపు పేరు ఎప్పటికీ కావు.'
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'బార్‌కోడ్, ఉత్పత్తి పేరు, వర్గం, యూనిట్ మాత్రమే షేర్ అవుతాయి. ధరలు, స్టాక్ లేదా మీ షాపు పేరు ఎప్పటికీ కావు.',
+  'Kitchen tickets are not printed from this phone. To print them, choose Kitchen or Both for a printer.': 'ఈ ఫోన్ నుండి కిచెన్ టికెట్లు ప్రింట్ కావు. ప్రింట్ చేయడానికి ఒక ప్రింటర్‌కు వంటగది లేదా రెండూ ఎంచుకోండి.',
+  'Counter': 'కౌంటర్',
+  'Both': 'రెండూ',
+  'Customer bills print here.': 'కస్టమర్ బిల్లులు ఇక్కడ ప్రింట్ అవుతాయి.',
+  'Kitchen tickets print here.': 'కిచెన్ టికెట్లు ఇక్కడ ప్రింట్ అవుతాయి.',
+  'Customer bills and kitchen tickets both print here.': 'కస్టమర్ బిల్లులు, కిచెన్ టికెట్లు రెండూ ఇక్కడ ప్రింట్ అవుతాయి.',
+  'Use this printer for': 'ఈ ప్రింటర్‌ను దేనికి వాడాలి',
+  'Not used yet. Choose what this printer is for.': 'ఇంకా వాడటం లేదు. ఈ ప్రింటర్ దేనికో ఎంచుకోండి.',
+  'Counter printer': 'కౌంటర్ ప్రింటర్',
+  'Kitchen printer': 'వంటగది ప్రింటర్',
+  'One printer can do both. For a separate kitchen printer, add it below and choose Kitchen.': 'ఒకే ప్రింటర్ రెండూ చేయగలదు. వేరే వంటగది ప్రింటర్ కోసం దాన్ని కింద జోడించి వంటగది ఎంచుకోండి.'
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -19117,5 +19161,16 @@ export const KN: Record<string, string> = {
   'Names for new barcodes': 'ಹೊಸ ಬಾರ್‌ಕೋಡ್‌ಗಳ ಹೆಸರುಗಳು',
   'Shared barcode list': 'ಹಂಚಿಕೊಂಡ ಬಾರ್‌ಕೋಡ್ ಪಟ್ಟಿ',
   'Join to get names other shops use for a new barcode. Yours help them too.': 'ಸೇರಿದರೆ ಹೊಸ ಬಾರ್‌ಕೋಡ್‌ಗೆ ಇತರ ಅಂಗಡಿಗಳು ಬಳಸುವ ಹೆಸರು ಸಿಗುತ್ತದೆ. ನಿಮ್ಮವೂ ಅವರಿಗೆ ನೆರವಾಗುತ್ತವೆ.',
-  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'ಬಾರ್‌ಕೋಡ್, ಉತ್ಪನ್ನದ ಹೆಸರು, ವರ್ಗ ಮತ್ತು ಘಟಕ ಮಾತ್ರ ಹಂಚಿಕೆಯಾಗುತ್ತವೆ. ಬೆಲೆ, ಸ್ಟಾಕ್ ಅಥವಾ ನಿಮ್ಮ ಅಂಗಡಿಯ ಹೆಸರು ಎಂದಿಗೂ ಇಲ್ಲ.'
+  'Only the barcode, product name, category and unit are shared. Never prices, stock or your shop’s name.': 'ಬಾರ್‌ಕೋಡ್, ಉತ್ಪನ್ನದ ಹೆಸರು, ವರ್ಗ ಮತ್ತು ಘಟಕ ಮಾತ್ರ ಹಂಚಿಕೆಯಾಗುತ್ತವೆ. ಬೆಲೆ, ಸ್ಟಾಕ್ ಅಥವಾ ನಿಮ್ಮ ಅಂಗಡಿಯ ಹೆಸರು ಎಂದಿಗೂ ಇಲ್ಲ.',
+  'Kitchen tickets are not printed from this phone. To print them, choose Kitchen or Both for a printer.': 'ಈ ಫೋನ್‌ನಿಂದ ಅಡುಗೆಮನೆ ಟಿಕೆಟ್‌ಗಳು ಮುದ್ರಣವಾಗುವುದಿಲ್ಲ. ಮುದ್ರಿಸಲು ಒಂದು ಪ್ರಿಂಟರ್‌ಗೆ ಅಡುಗೆಮನೆ ಅಥವಾ ಎರಡೂ ಆಯ್ಕೆಮಾಡಿ.',
+  'Counter': 'ಕೌಂಟರ್',
+  'Both': 'ಎರಡೂ',
+  'Customer bills print here.': 'ಗ್ರಾಹಕರ ಬಿಲ್‌ಗಳು ಇಲ್ಲಿ ಮುದ್ರಣವಾಗುತ್ತವೆ.',
+  'Kitchen tickets print here.': 'ಅಡುಗೆಮನೆ ಟಿಕೆಟ್‌ಗಳು ಇಲ್ಲಿ ಮುದ್ರಣವಾಗುತ್ತವೆ.',
+  'Customer bills and kitchen tickets both print here.': 'ಗ್ರಾಹಕರ ಬಿಲ್‌ಗಳು ಮತ್ತು ಅಡುಗೆಮನೆ ಟಿಕೆಟ್‌ಗಳು ಎರಡೂ ಇಲ್ಲಿ ಮುದ್ರಣವಾಗುತ್ತವೆ.',
+  'Use this printer for': 'ಈ ಪ್ರಿಂಟರ್ ಯಾವುದಕ್ಕೆ',
+  'Not used yet. Choose what this printer is for.': 'ಇನ್ನೂ ಬಳಕೆಯಲ್ಲಿಲ್ಲ. ಈ ಪ್ರಿಂಟರ್ ಯಾವುದಕ್ಕೆ ಎಂದು ಆಯ್ಕೆಮಾಡಿ.',
+  'Counter printer': 'ಕೌಂಟರ್ ಪ್ರಿಂಟರ್',
+  'Kitchen printer': 'ಅಡುಗೆಮನೆ ಪ್ರಿಂಟರ್',
+  'One printer can do both. For a separate kitchen printer, add it below and choose Kitchen.': 'ಒಂದೇ ಪ್ರಿಂಟರ್ ಎರಡನ್ನೂ ಮಾಡಬಲ್ಲದು. ಪ್ರತ್ಯೇಕ ಅಡುಗೆಮನೆ ಪ್ರಿಂಟರ್‌ಗಾಗಿ ಅದನ್ನು ಕೆಳಗೆ ಸೇರಿಸಿ ಅಡುಗೆಮನೆ ಆಯ್ಕೆಮಾಡಿ.'
 };

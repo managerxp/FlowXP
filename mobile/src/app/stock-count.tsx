@@ -21,6 +21,7 @@ import {
 import { syncAll } from '../lib/sync.ts';
 import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, Screen, Soft, Stat, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
 import ScanView from '../lib/ScanView.tsx';
+import ScanScreen from '../lib/ScanScreen.tsx';
 
 /* One stock count: scan or search to count, correct a number by typing it, see the differences, then apply or cancel. */
 export default function StockCount() {
@@ -120,16 +121,14 @@ export default function StockCount() {
       );
     }
     return (
-      <View style={{ flex: 1, backgroundColor: color.card }}>
-        <ScanView onCode={(code) => { void onCode(code); }} onBack={() => { setScanning(false); void load(); }} title="Count stock" />
-        <SafeAreaView edges={['bottom']} style={{ padding: 16, gap: 10 }}>
+      <ScanScreen camera={<ScanView onCode={(code) => { void onCode(code); }} onBack={() => { setScanning(false); void load(); }} title="Count stock" />} panel={<>
           <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: color.ink, textAlign: 'center' }}>{note || t('Point the camera at the barcode')}</Text>
           <Button title="Stop scanning" onPress={() => { setScanning(false); void load(); }} />
-        </SafeAreaView>
+      </>}>
         {unknown ? (
           <QuickAddForm counting code={unknown} form={quick} onChange={setQuick} hit={foundName.hit} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={(extra, key) => { void createQuick(extra, key); }} onCancel={() => setUnknown(null)} />
         ) : null}
-      </View>
+      </ScanScreen>
     );
   }
 

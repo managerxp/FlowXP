@@ -1,7 +1,7 @@
 /* How wide things may be: phone, tablet upright, tablet on its side. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { columnsFor, isSideways, isWide, pageMax } from '../src/lib/layout.ts';
+import { columnsFor, isSideways, isWide, pageMax, scanSideBySide } from '../src/lib/layout.ts';
 
 test('a phone on its side is wide but short: two columns and a wider page, a tablet is not', () => {
   assert.equal(isSideways(844, 390), true);
@@ -31,3 +31,9 @@ test('a list page opens up on a wide screen; a form never does', () => {
   assert.equal(pageMax(1280, 900, true), 1120);
   assert.equal(pageMax(1280), 760);
 });
+
+test('the scan screen goes side by side only when a wide screen is on its side', () => {
+  assert.equal(scanSideBySide(1440, 900), true); assert.equal(scanSideBySide(800, 360), true);
+  assert.equal(scanSideBySide(900, 1440), false); assert.equal(scanSideBySide(360, 800), false); assert.equal(scanSideBySide(700, 400), false);
+});
+

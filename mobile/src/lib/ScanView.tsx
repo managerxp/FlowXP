@@ -9,6 +9,7 @@ import { CameraView, type BarcodeType } from 'expo-camera';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from './icons.tsx';
 import Sheet from './Sheet.tsx';
+import { useSideBySide } from './ScanScreen.tsx';
 import { t } from './i18n.ts';
 import { Button, TextInput, s } from './ui.tsx';
 
@@ -31,13 +32,14 @@ export default function ScanView({ onCode, onBack, title = 'Scan' }: { onCode: (
   const [zoom, setZoom] = useState(0);
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState('');
+  const side = useSideBySide();
   const send = () => { const code = typed.trim(); if (!code) return; setTyping(false); setTyped(''); onCode(code); };
 
   return (
-    <View style={{ flex: 1, minHeight: 220, backgroundColor: '#000', overflow: 'hidden', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
+    <View style={{ flex: 1, minHeight: 220, backgroundColor: '#000', overflow: 'hidden', borderBottomRightRadius: 28, ...(side ? { borderTopRightRadius: 28 } : { borderBottomLeftRadius: 28 }) }}>
       <CameraView style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }} facing="back" enableTorch={torch} zoom={ZOOMS[zoom].value}
         onBarcodeScanned={typing ? undefined : ({ data }) => onCode(data)} barcodeScannerSettings={{ barcodeTypes: TYPES }} />
-      <SafeAreaView edges={['top']} style={{ flex: 1, justifyContent: 'space-between' }} pointerEvents="box-none">
+      <SafeAreaView edges={side ? ['top', 'bottom', 'left'] : ['top']} style={{ flex: 1, justifyContent: 'space-between' }} pointerEvents="box-none">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8 }}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Back')} onPress={onBack} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="chevron-back" size={28} color="#ffffff" /></Pressable>
           <Text accessibilityRole="header" style={{ color: '#ffffff', fontSize: 20, fontWeight: '600', textShadowColor: '#000000aa', textShadowRadius: 4 }}>{t(title)}</Text>

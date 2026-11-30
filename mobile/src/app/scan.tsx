@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { goBack } from '../lib/nav.ts';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCameraPermissions } from 'expo-camera';
@@ -11,6 +10,7 @@ import { markDone } from '../lib/learn.tsx';
 import { scanFeedback } from '../lib/scanFeedback.ts';
 import { Button, Screen, Soft, color } from '../lib/ui.tsx';
 import ScanView from '../lib/ScanView.tsx';
+import ScanScreen from '../lib/ScanScreen.tsx';
 import ScanTray from '../lib/ScanTray.tsx';
 import QuickAddForm, { type QuickExtra } from '../lib/QuickAddForm.tsx';
 import { NO_HIT, findName, fitsBarcode, nameSources } from '../lib/barcodeName.ts';
@@ -133,9 +133,7 @@ export default function Scan() {
   const done = () => leave(() => { if (then === 'sell') router.dismissTo('/sell'); else goBack(); });
 
   return (
-    <View style={{ flex: 1, backgroundColor: color.bg }}>
-      <ScanView onCode={(code) => { void onCode(code); }} onBack={back} />
-      <SafeAreaView edges={['bottom']} style={{ padding: 16, gap: 12 }}>
+    <ScanScreen camera={<ScanView onCode={(code) => { void onCode(code); }} onBack={back} />} panel={<>
         {tray.length ? <ScanTray items={tray} onOpen={(code) => edit(tray.find((x) => x.code === code) ?? null)} onRemove={(code) => setTray((list) => dropItem(list, code))} /> : null}
         <Text accessibilityLiveRegion="polite" style={{ fontSize: 15, color: color.ink, textAlign: 'center' }}>{message}</Text>
         {tray.length ? (
@@ -144,11 +142,11 @@ export default function Scan() {
             <View style={{ flex: 2 }}><Button title={t('Add {n} to the bill', { n: ready.length })} onPress={() => { void addAll(); }} busy={busy} disabled={!ready.length} /></View>
           </View>
         ) : <Button title="Done" onPress={done} />}
-      </SafeAreaView>
+    </>}>
       {open && draft ? (
         <QuickAddForm key={open.code} code={open.code} form={draft} onChange={setDraft} hit={open.found ?? NO_HIT} looking={Boolean(open.looking)} gstOn={gstOn} initial={open.extra as QuickExtra | undefined} error={error} busy={false}
           submitLabel={t(nextToFill(tray, open.code) ? 'Save and next' : 'Save')} onSubmit={(extra) => keep(extra)} onCancel={() => edit(null)} />
       ) : null}
-    </View>
+    </ScanScreen>
   );
 }

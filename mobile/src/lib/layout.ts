@@ -7,6 +7,8 @@ export const SIDEWAYS_MAX_HEIGHT = 520;   // a phone on its side is wide but onl
 export const SIDEWAYS_PAGE = 900;
 
 export const isWide = (width: number): boolean => width >= WIDE;
+/** The scan screen puts the camera on the left and the list on the right when the screen is wide and on its side. */
+export const scanSideBySide = (width: number, height: number): boolean => width > height && width >= WIDE;
 /** A phone turned sideways: wide, but short. A tablet is never this short. */
 export const isSideways = (width: number, height: number): boolean => width > height && height < SIDEWAYS_MAX_HEIGHT && width >= WIDE;
 /** Two columns of rows: a tablet on its side, or a phone on its side (a 750-wide single column of short rows wastes the screen). */
