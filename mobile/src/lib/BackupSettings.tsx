@@ -19,7 +19,7 @@ export default function BackupSettings() {
   };
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ fontWeight: '700', color: color.ink }}>{t('Backup')}</Text>
+      <Text style={{ fontWeight: '600', color: color.ink }}>{t('Backup')}</Text>
       <Soft>{t('Download a copy of all your records (customers, products, bills, payments, expenses and stock) as a ZIP of CSV files, then save or send it from the share sheet. Keep it somewhere safe. FlowXP does not restore from it by itself: ask support if you ever need your data put back.')}</Soft>
       <Button title="Download backup" kind="quiet" onPress={() => { void run(); }} busy={busy} />
       <ErrorText>{error}</ErrorText>

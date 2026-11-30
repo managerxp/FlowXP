@@ -51,7 +51,7 @@ export default function BillScan({ onRead }: { onRead: (draft: BillDraft) => voi
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <IconTile icon="scan-outline" />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ color: color.ink, fontSize: 16, fontWeight: '700' }}>{t("Scan the supplier's bill")}</Text>
+          <Text style={{ color: color.ink, fontSize: 16, fontWeight: '600' }}>{t("Scan the supplier's bill")}</Text>
           <Soft>{t('Take a photo or choose a PDF. FlowXP reads the items; you check each one before the stock goes in.')}</Soft>
         </View>
       </View>

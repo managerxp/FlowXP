@@ -17,7 +17,7 @@ const failText = (e: unknown) => (e instanceof ApiError ? e.message : t('Could n
 
 const Card = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
   <View style={[s.card, { gap: 10 }]}>
-    <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '700', color: color.ink }}>{t(title)}</Text>
+    <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', color: color.ink }}>{t(title)}</Text>
     {hint ? <Soft>{t(hint)}</Soft> : null}
     {children}
   </View>
@@ -29,7 +29,7 @@ const Field = ({ label, value, onChange, secure, numeric, hint, max }: { label: 
     {hint ? <Soft>{t(hint)}</Soft> : null}
   </View>
 );
-const Badge = ({ text, bad }: { text: string; bad?: boolean }) => <Text style={{ color: bad ? color.danger : color.ok, fontWeight: '700' }}>{t(text)}</Text>;
+const Badge = ({ text, bad }: { text: string; bad?: boolean }) => <Text style={{ color: bad ? color.danger : color.ok, fontWeight: '600' }}>{t(text)}</Text>;
 
 /* Events: one line each, when / what / device and address. */
 const Events = ({ rows, showWho }: { rows: LoginEvent[]; showWho?: boolean }) => (
@@ -80,7 +80,7 @@ const TwoFactor = ({ onChanged }: { onChanged: () => void }) => {
       {status.required && !status.enabled ? <Text style={{ color: color.danger }}>{t('Your business requires two-step verification for owners and admins. Set it up to continue using FlowXP.')}</Text> : null}
       {codes ? (
         <View style={{ gap: 8, padding: 12, borderRadius: 12, backgroundColor: color.warnBg, borderWidth: 1, borderColor: color.warnLine }}>
-          <Text style={{ fontWeight: '700', color: color.ink }}>{t('Save these recovery codes now')}</Text>
+          <Text style={{ fontWeight: '600', color: color.ink }}>{t('Save these recovery codes now')}</Text>
           <Soft>{t('Each works once if you lose your phone. They are shown only this time. Keep them somewhere safe, not on the same phone.')}</Soft>
           {codes.map((c) => <Text key={c} selectable style={{ fontFamily: 'monospace', fontSize: 16, color: color.ink }}>{c}</Text>)}
           <Button title="Save the codes" kind="quiet" onPress={() => { void Share.share({ message: recoveryText(codes) }); }} />
@@ -182,7 +182,7 @@ const ApprovalRulesCard = () => {
         <View style={{ flex: 1 }}><Text style={{ color: color.ink }}>{t("Cancelling a bill needs a manager's PIN")}</Text><Soft>{t('Staff also have to say why.')}</Soft></View>
         <Switch value={d.cancel_needs_approval} onValueChange={(v) => { void save({ cancel_needs_approval: v }); }} accessibilityLabel={t("Cancelling a bill needs a manager's PIN")} />
       </View>
-      <Text style={{ fontWeight: '700', color: color.ink }}>{t('Who can approve')}</Text>
+      <Text style={{ fontWeight: '600', color: color.ink }}>{t('Who can approve')}</Text>
       <Group>{d.approvers?.length ? d.approvers.map((m) => <Line key={m.user_id} left={m.name} sub={roleText(m.role)} right={m.has_pin ? t('Set') : t('Not set')} />) : <Soft>{t('Nobody yet.')}</Soft>}</Group>
       <ErrorText>{error}</ErrorText>
       {done ? <Text style={{ color: color.ok }}>{done}</Text> : null}
@@ -209,7 +209,7 @@ const Team = ({ owner }: { owner: boolean }) => {
         </View>
       ) : null}
       <Group>{d.members.map((m) => <Line key={m.user_id} left={m.name} sub={`${roleText(m.role)} · ${m.email}`} right={t(m.two_factor ? 'On' : 'Off')} />)}</Group>
-      <Text style={{ fontWeight: '700', color: color.ink }}>{t('Recent activity')}</Text>
+      <Text style={{ fontWeight: '600', color: color.ink }}>{t('Recent activity')}</Text>
       {d.events.length ? <Events rows={d.events.slice(0, 30)} showWho /> : <Soft>{t('Nothing yet.')}</Soft>}
       <ErrorText>{error}</ErrorText>
     </Card>

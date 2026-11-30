@@ -69,7 +69,7 @@ export default function EwayBill() {
               {result ? (
                 <View style={{ gap: 10 }}>
                   {result.errors.length > 0 ? (
-                    <View style={[s.card, { gap: 4 }]}><Text style={{ color: color.danger, fontWeight: '700' }}>{t('Fix these first:')}</Text>{result.errors.map((e, i) => <Text key={i} style={{ color: color.danger }}>• {e}</Text>)}</View>
+                    <View style={[s.card, { gap: 4 }]}><Text style={{ color: color.danger, fontWeight: '600' }}>{t('Fix these first:')}</Text>{result.errors.map((e, i) => <Text key={i} style={{ color: color.danger }}>• {e}</Text>)}</View>
                   ) : null}
                   {result.warnings.map((w, i) => <Soft key={i}>{w.message}</Soft>)}
                   {result.ready ? (

@@ -74,7 +74,7 @@ const Profile = ({ d, reload }: { d: SettingsData; reload: () => void }) => {
           <Soft>{t('Mark outlets you run yourself or that a franchisee runs. Add outlets under Outlets.')}</Soft>
           {outlets.map((b) => (
             <View key={b.branch_id} style={[s.card, { gap: 8 }]}>
-              <Text style={{ fontWeight: '700', color: color.ink }}>{b.name}{b.is_primary ? ` · ${t('Main')}` : ''}</Text>
+              <Text style={{ fontWeight: '600', color: color.ink }}>{b.name}{b.is_primary ? ` · ${t('Main')}` : ''}</Text>
               <Soft>{outletLine(b)}</Soft>
               <Chips items={[{ id: 'OWNED', label: 'Owned' }, { id: 'FRANCHISE', label: 'Franchise' }]} value={b.ownership} onChange={(v: 'OWNED' | 'FRANCHISE') => { void saveOutlet(b, { ownership: v }); }} />
               {b.ownership === 'FRANCHISE' ? <TextInput style={s.input} defaultValue={b.franchisee_name ?? ''} placeholder={t('Franchisee name')} onEndEditing={(e) => { const v = e.nativeEvent.text.trim(); if (v !== (b.franchisee_name ?? '')) void saveOutlet(b, { franchisee_name: v || null }); }} accessibilityLabel={t('Franchisee name')} /> : null}

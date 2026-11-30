@@ -66,7 +66,7 @@ export default function PartsReceive() {
 
           {lines.map((l, i) => (
             <View key={l.product_id} style={[s.card, { margin: 16, marginBottom: 0, gap: 8 }]}>
-              <Text style={{ fontWeight: '700', color: color.ink }}>{l.name}</Text>
+              <Text style={{ fontWeight: '600', color: color.ink }}>{l.name}</Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {(['received', 'damaged', 'rejected'] as const).map((k) => (
                   <View key={k} style={{ flex: 1, gap: 2 }}>

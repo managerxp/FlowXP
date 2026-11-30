@@ -96,7 +96,7 @@ export default function CustomerDetail() {
           <Group>{owing.map((b) => <Line key={`due-${b.invoice_id}`} icon="cash-outline" left={b.invoice_number} sub={`${formatDate(b.invoice_date)} · of ${money(b.total)}`} right={`${money(b.balance_due)} due`} onPress={() => start(b)} />)}</Group>
           {paying ? (
             <View style={[s.card, { marginHorizontal: 16, marginTop: 8, gap: 10, backgroundColor: color.tint, borderColor: color.tintLine }]}>
-              <Text style={{ fontSize: 16, fontWeight: '700', color: color.ink }}>{`Payment for ${paying.invoice_number}`}</Text>
+              <Text style={{ fontSize: 16, fontWeight: '600', color: color.ink }}>{`Payment for ${paying.invoice_number}`}</Text>
               <TextInput style={s.input} value={amount} onChangeText={(v) => { setAmount(v); setProblem(''); }} keyboardType="decimal-pad" accessibilityLabel="Amount paid" placeholder="How much did they pay?" />
               <Chips<PayMethod> items={METHOD_ORDER.map((m) => ({ id: m, label: m === 'UPI' ? 'UPI' : m === 'CASH' ? 'Cash' : 'Card' }))} value={method} onChange={setMethod} />
               {method !== 'CASH' ? <TextInput style={s.input} value={reference} onChangeText={setReference} placeholder="Reference (optional)" accessibilityLabel="Reference" /> : null}

@@ -119,7 +119,7 @@ export const TrendBars = ({ days, money, heights }: { days: { date: string; tota
 /** A round avatar made of initials (a customer, a person). */
 export const Initials = ({ name, size = 44 }: { name?: string | null; size?: number }) => (
   <V2 style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: color.wash }}>
-    <T2 style={{ color: color.ink, fontWeight: '700', fontSize: size * 0.36 }}>{(name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'}</T2>
+    <T2 style={{ color: color.ink, fontWeight: '600', fontSize: size * 0.36 }}>{(name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'}</T2>
   </V2>
 );
 
@@ -133,7 +133,7 @@ export const ListRow = ({ title, sub, right, rightTone, pill, pillTone, pillBg, 
       {sub ? <T2 numberOfLines={1} style={{ fontSize: 13, color: color.soft }}>{sub}</T2> : null}
     </V2>
     <V2 style={{ alignItems: 'flex-end', gap: 4 }}>
-      {right ? <T2 style={{ fontSize: 16, fontWeight: '700', color: rightTone ?? color.ink, fontVariant: ['tabular-nums'] }}>{right}</T2> : null}
+      {right ? <T2 style={{ fontSize: 16, fontWeight: '600', color: rightTone ?? color.ink, fontVariant: ['tabular-nums'] }}>{right}</T2> : null}
       {pill ? <Pill label={pill} tone={pillTone ?? color.soft} bg={pillBg} /> : null}
     </V2>
   </P2>
@@ -158,7 +158,7 @@ export const Loading = ({ what = 'Loading' }: { what?: string }) => (
 export const Failed = ({ message, onRetry }: { message: string; onRetry?: () => void }) => isOfflineMessage(message) ? (
   <V2 accessibilityRole="alert" style={[s.card, { margin: 16, gap: 10, alignItems: 'center', borderColor: color.warnLine, backgroundColor: color.warnBg }]}>
     <Ionicons name="cloud-offline-outline" size={40} color={color.warn} />
-    <T2 style={{ color: color.warn, fontWeight: '700', fontSize: 18 }}>{t('No internet')}</T2>
+    <T2 style={{ color: color.warn, fontWeight: '600', fontSize: 18 }}>{t('No internet')}</T2>
     <T2 style={{ color: color.ink, textAlign: 'center' }}>{t('This needs a connection. Check your Wi-Fi or mobile data, then try again. Bills you make are saved on this phone and sent later.')}</T2>
     {onRetry ? <Button title="Try again" onPress={onRetry} /> : null}
   </V2>

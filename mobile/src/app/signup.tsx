@@ -44,7 +44,7 @@ export default function Signup() {
               <Title>Start your free trial</Title>
               <Soft>Seven days free, with every feature on. No card, no sales call. It takes about a minute.</Soft>
 
-              <Text style={{ fontWeight: '700', color: color.ink, marginTop: 8 }}>About you</Text>
+              <Text style={{ fontWeight: '600', color: color.ink, marginTop: 8 }}>About you</Text>
               <TextInput style={s.input} value={f.name} onChangeText={(v) => set('name', v)} placeholder="Your name" autoComplete="name" accessibilityLabel="Your name" />
               <TextInput style={s.input} value={f.email} onChangeText={(v) => set('email', v)} placeholder="Email" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" accessibilityLabel="Email" />
               {mend ? <Pressable accessibilityRole="button" onPress={() => set('email', mend)} style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ color: color.warn }}>{`Did you mean ${mend}? Tap to use it.`}</Text></Pressable> : <Soft>We send a 6-digit code here to confirm it is yours.</Soft>}
@@ -52,11 +52,11 @@ export default function Signup() {
               <View>
                 <TextInput style={[s.input, { paddingRight: 84 }]} value={f.password} onChangeText={(v) => set('password', v)} placeholder="Password, at least 8 characters" secureTextEntry={!show} autoComplete="new-password" autoCapitalize="none" accessibilityLabel="Password" />
                 <Pressable accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} onPress={() => setShow((v) => !v)} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, minWidth: 72, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ color: color.brand, fontWeight: '700' }}>{show ? 'Hide' : 'Show'}</Text>
+                  <Text style={{ color: color.brand, fontWeight: '600' }}>{show ? 'Hide' : 'Show'}</Text>
                 </Pressable>
               </View>
 
-              <Text style={{ fontWeight: '700', color: color.ink, marginTop: 8 }}>Your business</Text>
+              <Text style={{ fontWeight: '600', color: color.ink, marginTop: 8 }}>Your business</Text>
               <TextInput style={s.input} value={f.businessName} onChangeText={(v) => set('businessName', v)} placeholder="Business name" autoComplete="organization" accessibilityLabel="Business name" />
               <Soft>What kind of business is it? FlowXP switches on the tools it needs.</Soft>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -84,13 +84,13 @@ export default function Signup() {
 
               {f.businessType === 'AUTO_PARTS' ? (
                 <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: f.alsoService }} onPress={() => set('alsoService', !f.alsoService)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 48 }}>
-                  <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: color.brand, backgroundColor: f.alsoService ? color.brand : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{f.alsoService ? <Text style={{ color: '#fff', fontWeight: '700' }}>✓</Text> : null}</View>
+                  <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: color.brand, backgroundColor: f.alsoService ? color.brand : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{f.alsoService ? <Text style={{ color: '#fff', fontWeight: '600' }}>✓</Text> : null}</View>
                   <Text style={{ flex: 1, color: color.ink }}>{t('We also service bikes or cars (turns on job cards, labour and staff)')}</Text>
                 </Pressable>
               ) : null}
 
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: f.agreed }} onPress={() => set('agreed', !f.agreed)} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 48, marginTop: 8 }}>
-                <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: color.brand, backgroundColor: f.agreed ? color.brand : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{f.agreed ? <Text style={{ color: '#fff', fontWeight: '700' }}>✓</Text> : null}</View>
+                <View style={{ width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: color.brand, backgroundColor: f.agreed ? color.brand : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{f.agreed ? <Text style={{ color: '#fff', fontWeight: '600' }}>✓</Text> : null}</View>
                 <Text style={{ flex: 1, color: color.ink }}>I agree to the Terms and the Privacy Policy.</Text>
               </Pressable>
               <View style={{ flexDirection: 'row', gap: 16 }}>

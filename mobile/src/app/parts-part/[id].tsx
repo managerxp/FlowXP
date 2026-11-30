@@ -35,7 +35,7 @@ export default function PartPage() {
               <View style={{ paddingHorizontal: 16, gap: 2 }}>
                 <Text style={{ fontSize: 24, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink }}>{rupees(p.selling_price_paise)}</Text>
                 <Soft>{`${p.mrp_paise ? `MRP ${rupees(p.mrp_paise)} · ` : ''}${p.classification ? CLASS_LABEL[p.classification] ?? p.classification : 'No part details yet'}`}</Soft>
-                <Text style={{ color: (p.stock ?? 0) > 0 ? color.ok : color.danger, fontWeight: '700' }}>{stockText(p.stock)}</Text>
+                <Text style={{ color: (p.stock ?? 0) > 0 ? color.ok : color.danger, fontWeight: '600' }}>{stockText(p.stock)}</Text>
               </View>
 
               <SectionTitle>Where it is</SectionTitle>

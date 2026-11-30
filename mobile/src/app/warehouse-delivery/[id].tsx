@@ -50,7 +50,7 @@ export default function DeliveryScreen() {
         {x ? (
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
             <View style={{ paddingHorizontal: 16, gap: 4 }}>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: x.status === 'FAILED' ? color.danger : x.status === 'DELIVERED' ? color.ok : color.ink }}>{DELIVERY_LABEL[x.status]}</Text>
+              <Text style={{ fontSize: 18, fontWeight: '600', color: x.status === 'FAILED' ? color.danger : x.status === 'DELIVERED' ? color.ok : color.ink }}>{DELIVERY_LABEL[x.status]}</Text>
               {x.invoice_number ? <Soft>{`Bill ${x.invoice_number}${x.invoice_total != null ? ` · ${rupees(toPaise(x.invoice_total))}` : ''}`}</Soft> : null}
               <Soft>{[x.vehicle_no, x.driver_name, x.driver_phone].filter(Boolean).join(' · ') || 'No vehicle or driver yet'}</Soft>
               {x.delivery_address ? <Soft>{x.delivery_address}</Soft> : null}

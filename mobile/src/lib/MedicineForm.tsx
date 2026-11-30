@@ -72,7 +72,7 @@ export function MedicineForm({ id }: { id: string | null }) {
       <SafeAreaView style={s.screen}><Page>
         <View style={{ padding: 16, gap: 12 }}>
           <Title>Medicine added</Title>
-          <Text accessibilityLiveRegion="polite" style={{ fontSize: 18, fontWeight: '700', color: color.ok }}>{`${d.name.trim()} is on the till. It has no stock yet.`}</Text>
+          <Text accessibilityLiveRegion="polite" style={{ fontSize: 18, fontWeight: '600', color: color.ok }}>{`${d.name.trim()} is on the till. It has no stock yet.`}</Text>
           <Soft>Add its stock with Receive medicines, so each batch has its use-by date.</Soft>
           <Button title="Receive stock now" onPress={() => router.replace('/pharmacy-receive')} />
           <Button title="Done" kind="quiet" onPress={() => goBack()} />

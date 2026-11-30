@@ -204,7 +204,7 @@ export default function Pay() {
                   {METHODS.map((m) => <Button key={m.id} title={m.label} selected={p.method === m.id} onPress={() => setPart(i, { method: m.id })} style={{ flex: 1 }} />)}
                 </View>
                 {last
-                  ? <Text style={{ fontSize: 16, fontWeight: '700', color: color.ink }}>{t('The rest')}: {rupees(Math.max(0, total - splitFixed))}</Text>
+                  ? <Text style={{ fontSize: 16, fontWeight: '600', color: color.ink }}>{t('The rest')}: {rupees(Math.max(0, total - splitFixed))}</Text>
                   : <TextInput style={s.input} value={p.amount} onChangeText={(v) => setPart(i, { amount: v })} keyboardType="decimal-pad" placeholder={t('Amount')} accessibilityLabel={t('Amount for part {n}', { n: i + 1 })} />}
               </View>
             );
@@ -216,7 +216,7 @@ export default function Pay() {
           {split && !split.ok && parts.some((p) => p.amount) ? <ErrorText>{t(split.problem)}</ErrorText> : null}
         </View>
       ) : null}
-      {how === 'LATER' ? <Text style={{ color: color.warn, fontWeight: '700' }}>{t('The whole bill, {amount}, is left unpaid on {name}.', { amount: rupees(total), name: owes })}</Text> : null}
+      {how === 'LATER' ? <Text style={{ color: color.warn, fontWeight: '600' }}>{t('The whole bill, {amount}, is left unpaid on {name}.', { amount: rupees(total), name: owes })}</Text> : null}
       {how !== 'FULL' && how !== 'SPLIT' && plan.problem ? <ErrorText>{t(plan.problem)}</ErrorText> : null}
 
       {how === 'FULL' ? (
@@ -234,7 +234,7 @@ export default function Pay() {
                 {cashSuggestions(total).map((p, i) => <Button key={p} title={i === 0 ? 'Exact' : rupees(p)} selected={toPaise(given || '0') === p} onPress={() => setGiven(String(p / 100))} style={{ minWidth: 88 }} />)}
               </View>
               <TextInput style={s.input} value={given} onChangeText={setGiven} keyboardType="decimal-pad" placeholder={rupees(total)} accessibilityLabel="Cash received" />
-              {change > 0 ? <Text style={{ fontSize: 18, fontWeight: '700', color: color.ok }}>Give back {rupees(change)}</Text> : null}
+              {change > 0 ? <Text style={{ fontSize: 18, fontWeight: '600', color: color.ok }}>Give back {rupees(change)}</Text> : null}
               {given && change < 0 ? <Text style={{ color: color.danger }}>Short by {rupees(-change)}</Text> : null}
             </View>
           ) : null}
@@ -259,11 +259,11 @@ export default function Pay() {
   /* The bill on one side, the way to pay on the other, so a tablet shows both at once. A phone shows the amount, then the way to pay. */
   const Summary = summary ? (
     <View style={{ gap: 2 }}>
-      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '700', color: color.ink, paddingBottom: 6 }}>{orderId && order.data ? `${order.data.table_name ?? order.data.order_type} · ${order.data.order_number}` : 'This bill'}</Text>
+      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', color: color.ink, paddingBottom: 6 }}>{orderId && order.data ? `${order.data.table_name ?? order.data.order_type} · ${order.data.order_number}` : 'This bill'}</Text>
       {customer && !orderId ? <Soft>{customer.name}</Soft> : null}
       {summary.rows.map((r, i) => (
         <View key={i} style={{ flexDirection: 'row', gap: 8, paddingVertical: 8, borderTopWidth: 1, borderColor: color.line }}>
-          <Text style={{ minWidth: 32, fontWeight: '700', color: color.ink }}>{qty(r.qty)}×</Text>
+          <Text style={{ minWidth: 32, fontWeight: '600', color: color.ink }}>{qty(r.qty)}×</Text>
           <Text style={{ flex: 1, color: color.ink, fontSize: 15 }}>{r.name}</Text>
           <Text style={{ color: color.ink, fontWeight: '600' }}>{rupees(r.paise)}</Text>
         </View>
@@ -275,9 +275,9 @@ export default function Pay() {
         {pointsOff > 0 ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: color.ok, fontWeight: '600' }}>{t('Points used')}</Text><Text style={{ color: color.ok, fontWeight: '600' }}>−{rupees(pointsOff)}</Text></View> : null}
         {summary.cessPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>{t('Cess')}</Soft><Soft>{rupees(summary.cessPaise)}</Soft></View> : null}
         {summary.tcsPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>TCS</Soft><Soft>{rupees(summary.tcsPaise)}</Soft></View> : null}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 6 }}><Text style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{t('Total')}</Text><Text style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>≈ {rupees(summary.totalPaise - pointsOff)}</Text></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 6 }}><Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{t('Total')}</Text><Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>≈ {rupees(summary.totalPaise - pointsOff)}</Text></View>
         {summary.tdsPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>{t('TDS held back by the customer')}</Soft><Soft>−{rupees(summary.tdsPaise)}</Soft></View> : null}
-        {summary.tdsPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontWeight: '700', color: color.ink }}>{t('Customer pays')}</Text><Text style={{ fontWeight: '700', color: color.ink }}>≈ {rupees(summary.totalPaise - summary.tdsPaise - pointsOff)}</Text></View> : null}
+        {summary.tdsPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontWeight: '600', color: color.ink }}>{t('Customer pays')}</Text><Text style={{ fontWeight: '600', color: color.ink }}>≈ {rupees(summary.totalPaise - summary.tdsPaise - pointsOff)}</Text></View> : null}
       </View>
     </View>
   ) : <Loading what="Loading the bill" />;

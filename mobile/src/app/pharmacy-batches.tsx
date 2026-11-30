@@ -59,7 +59,7 @@ export default function PharmacyBatches() {
               <Pressable accessibilityRole="button" style={{ padding: 16, gap: 2 }} onPress={() => setOpen(open === b.batch_id ? null : b.batch_id)}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                   <Text style={{ fontSize: 16, fontWeight: '600', color: color.ink, flex: 1 }}>{b.product}</Text>
-                  <Text style={{ fontWeight: '700', color: color.ink }}>{qty(b.qty_on_hand)} {b.unit ?? ''}</Text>
+                  <Text style={{ fontWeight: '600', color: color.ink }}>{qty(b.qty_on_hand)} {b.unit ?? ''}</Text>
                 </View>
                 <Soft>{`Batch ${b.batch_no} · ${expiryText(b.expiry_date, today())}${b.status !== 'ACTIVE' ? ` · ${BATCH_LABEL[b.status]}` : ''}`}</Soft>
               </Pressable>

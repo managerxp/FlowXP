@@ -53,7 +53,7 @@ export default function RecentlySold({ ids, shop }: { ids: number[]; shop: boole
       </View>
       {added ? (
         <Pressable accessibilityRole="button" accessibilityLiveRegion="polite" onPress={() => router.navigate('/sell')} style={{ marginHorizontal: 16, minHeight: 48, justifyContent: 'center' }}>
-          <Text style={{ color: color.ok, fontWeight: '600' }}>{t('{name} added to the bill.', { name: added })} <Text style={{ color: color.brand, fontWeight: '700' }}>{t('Open the bill')}</Text></Text>
+          <Text style={{ color: color.ok, fontWeight: '600' }}>{t('{name} added to the bill.', { name: added })} <Text style={{ color: color.brand, fontWeight: '600' }}>{t('Open the bill')}</Text></Text>
         </Pressable>
       ) : null}
     </>

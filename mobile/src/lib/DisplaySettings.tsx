@@ -15,7 +15,7 @@ export default function DisplaySettings() {
   const d = useDisplay();
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ fontWeight: '700', color: color.ink }}>{t('Display')}</Text>
+      <Text style={{ fontWeight: '600', color: color.ink }}>{t('Display')}</Text>
       <Soft>{t('How this phone shows the app. It stays on this phone and changes nothing on your bills or reports.')}</Soft>
       <Text style={{ color: color.soft, fontSize: 13 }}>{t('Theme')}</Text>
       <Chips items={THEMES.map((x) => ({ id: x, label: THEME_TEXT[x] }))} value={d.theme} onChange={(x) => { void setDisplay({ theme: x }, kv); }} />

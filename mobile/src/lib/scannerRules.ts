@@ -16,9 +16,9 @@ export const verdictOf = ({ code, enter, ms }: ScanTry): Verdict => {
 
 /** Every fixed text of the scanner page, so the language tests can check each is translated. */
 export const SCANNER_TEXTS: string[] = [
-  'Barcode scanner', 'When a code is read', 'Beep', 'A short sound for each code read', 'Vibrate', 'A short buzz for each code read', 'Play the sound',
+  'Barcode scanner', 'When a code is read', 'Beep', 'A short sound for each code read', 'Vibrate', 'A short buzz for each code read. Many tablets cannot vibrate.', 'Play the sound',
   'USB or Bluetooth scanner', 'These scanners type like a keyboard, so there is nothing to pair inside FlowXP.', 'Bluetooth: pair it in the phone\'s Bluetooth settings (use its keyboard mode). USB: plug it in with an OTG cable.',
-  'Test the scanner', 'Tap the box, then scan any barcode.', 'Scan here', 'Clear',
+  'Test the scanner', 'Only for a USB or Bluetooth scanner: tap the box, then scan with it.', 'This installed app cannot play sound yet', 'Install the newest FlowXP app to hear the beep. Reloading is not enough.', 'Test with the camera', 'The camera read this code.', 'Scan here', 'Clear',
   'Nothing arrived. Check the scanner is switched on and connected.', 'The code arrived but without Enter. Set the scanner to add Enter after each scan (its manual has a barcode for this).',
   'This looks typed by hand. Scan a barcode to test the scanner.', 'Your scanner is ready. Scan items on the Sell screen, in the search box.'
 ];

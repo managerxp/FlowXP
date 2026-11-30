@@ -83,7 +83,7 @@ export default function GymMember() {
               <View style={[s.card, { marginHorizontal: 16, gap: 4 }]}>
                 {cur ? (
                   <>
-                    <Text style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{cur.plan_name}</Text>
+                    <Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{cur.plan_name}</Text>
                     <Text style={{ color: cur.state === 'ACTIVE' ? color.ok : color.warn, fontWeight: '600' }}>{t(STATE_TEXT[cur.state])}{left(cur)}</Text>
                     <Soft>{`${day(cur.start_date)} to ${day(cur.end_date)}`}</Soft>
                     {cur.amount_due > 0 ? <Text style={{ color: color.warn, fontWeight: '600' }}>{t('Still to pay')}: {inr(cur.amount_due)}</Text> : null}

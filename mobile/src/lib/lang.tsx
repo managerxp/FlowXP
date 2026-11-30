@@ -22,7 +22,7 @@ export const LanguagePicker = ({ compact = false }: { compact?: boolean }) => {
         {LANGS.map((l) => (
           <Pressable key={l.id} accessibilityRole="button" accessibilityState={{ selected: lang === l.id }} accessibilityLabel={`${l.label}, ${l.english}`} onPress={() => chooseLanguage(l.id)}
             style={{ minWidth: 96, minHeight: 48, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center', borderRadius: 24, borderWidth: 1, borderColor: lang === l.id ? color.brand : color.line, backgroundColor: lang === l.id ? color.brand : color.card }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: lang === l.id ? '#fff' : color.ink }}>{l.label}</Text>
+            <Text style={{ fontSize: 16, fontWeight: '600', color: lang === l.id ? '#fff' : color.ink }}>{l.label}</Text>
           </Pressable>
         ))}
       </View>

@@ -78,7 +78,7 @@ export default function SalonReports() {
               {run.data && run.data.rows.length === 0 ? <Empty>Nothing in this time.</Empty> : null}
               {run.data && run.data.totals && run.data.rows.length ? (
                 <View style={{ padding: 16, gap: 2 }}>
-                  <Text style={{ fontWeight: '700', color: color.ink }}>Total</Text>
+                  <Text style={{ fontWeight: '600', color: color.ink }}>Total</Text>
                   {run.data.columns.filter((c) => run.data!.totals![c.key] != null).map((c) => <Soft key={c.key}>{`${c.label}: ${cellText(run.data!.totals![c.key], c.type)}`}</Soft>)}
                 </View>
               ) : null}

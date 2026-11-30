@@ -24,8 +24,8 @@ function Card({ r, asked, onChanged }: { r: StockRequest; asked: boolean; onChan
   return (
     <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderColor: color.line, backgroundColor: color.card }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-        <Text style={{ flex: 1, fontWeight: '700', color: color.ink }}>{r.to_name} → {r.from_name} · {when(r.created_at)}</Text>
-        <Text style={{ fontWeight: '700', color: isOpen(r) ? color.brand : color.soft }}>{t(STATUS[r.status])}</Text>
+        <Text style={{ flex: 1, fontWeight: '600', color: color.ink }}>{r.to_name} → {r.from_name} · {when(r.created_at)}</Text>
+        <Text style={{ fontWeight: '600', color: isOpen(r) ? color.brand : color.soft }}>{t(STATUS[r.status])}</Text>
       </View>
       {r.notes ? <Soft>{r.notes}</Soft> : null}
       {r.decision_note ? <Text style={{ color: color.warn }}>{r.decision_note}</Text> : null}

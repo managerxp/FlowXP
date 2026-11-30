@@ -22,10 +22,10 @@ const FindingCard = ({ f, onReview }: { f: Finding; onReview: (f: Finding, statu
   const sev = f.severity === 'critical' ? color.danger : f.severity === 'warning' ? color.warn : color.soft;
   return (
     <View style={[s.card, { gap: 8, opacity: decided ? 0.7 : 1 }]}>
-      <Text style={{ color: sev, fontWeight: '700' }}>{`${t(SEVERITY[f.severity])} · ${t(LEAK_CATEGORY[f.category] ?? f.category)}${decided ? ` · ${t(f.status === 'DISMISSED' ? 'Dismissed' : 'Reviewed')}` : ''}`}</Text>
-      <Text style={{ fontSize: 16, fontWeight: '700', color: color.ink }}>{f.title}</Text>
+      <Text style={{ color: sev, fontWeight: '600' }}>{`${t(SEVERITY[f.severity])} · ${t(LEAK_CATEGORY[f.category] ?? f.category)}${decided ? ` · ${t(f.status === 'DISMISSED' ? 'Dismissed' : 'Reviewed')}` : ''}`}</Text>
+      <Text style={{ fontSize: 16, fontWeight: '600', color: color.ink }}>{f.title}</Text>
       <Text style={{ color: color.ink, lineHeight: 21 }}>{f.summary}</Text>
-      {f.potential > 0 ? <Text style={{ color: color.ink, fontWeight: '700' }}>{`${money(f.potential)} ${t('potential')}`}</Text> : null}
+      {f.potential > 0 ? <Text style={{ color: color.ink, fontWeight: '600' }}>{`${money(f.potential)} ${t('potential')}`}</Text> : null}
       {f.expected_value !== undefined && f.metric ? <Soft>{`${f.metric.label}: ${showValue(f.current_value ?? 0, f.metric.unit)} · ${t('Your normal')}: ${showValue(f.expected_value, f.metric.unit)} · ${t('Difference')}: +${showValue(f.difference ?? 0, f.metric.unit)}`}</Soft> : null}
       <Soft>{`${t('Suggested next step')}: ${f.recommendation}`}</Soft>
       <Soft>{t('Confidence: {v}', { v: f.confidence })}</Soft>

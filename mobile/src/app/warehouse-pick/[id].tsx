@@ -102,7 +102,7 @@ export default function PickScreen() {
                       <Text style={{ fontSize: 16, fontWeight: '600', color: color.ink }}>{i.product}</Text>
                       <Soft>{`${i.location ? `Bin ${i.location} · ` : ''}take ${wantedText(i)}`}</Soft>
                     </View>
-                    {!editing ? <Text style={{ fontWeight: '700', color: got < i.qty_base ? color.warn : color.ok }}>{`${inUnit(i, got)} ${unitText(i)}`}</Text> : null}
+                    {!editing ? <Text style={{ fontWeight: '600', color: got < i.qty_base ? color.warn : color.ok }}>{`${inUnit(i, got)} ${unitText(i)}`}</Text> : null}
                   </View>
                   {i.batches.map((b) => <Soft key={b.batch_id}>{`Batch ${b.batch_no} · ${b.expiry_date ? expiryText(b.expiry_date, today()) : 'no use-by date'} · ${inUnit(i, b.qty_base)} ${unitText(i)}`}</Soft>)}
                   {i.serials.length ? <Soft>{`Serial numbers: ${i.serials.join(', ')}`}</Soft> : null}

@@ -126,11 +126,11 @@ export default function Kitchen() {
         <View style={{ paddingHorizontal: 10, paddingVertical: 7, backgroundColor: rushed ? color.dangerBg : making ? tone.head : c === 'ready' ? color.okBg : color.wash, gap: 2 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <Text style={{ fontSize: 17 * z, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink, flexShrink: 1 }}>{title}</Text>
-            {rushed ? <Text style={{ backgroundColor: color.danger, color: color.onAction, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>RUSH</Text> : null}
+            {rushed ? <Text style={{ backgroundColor: color.danger, color: color.onAction, fontWeight: '600', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>RUSH</Text> : null}
           </View>
           <Text style={{ color: color.soft }}>{t.table_name ? `${t.order_number} · ` : ''}{clock(t.sent_at)}{t.brand_name ? ` · ${t.brand_name}` : ''}{t.kot_number ? ` · ${t.kot_number}` : ''}</Text>
-          {making ? <Text style={{ color: tone.text, fontWeight: '700' }}>{tone.label} · waiting {span(minutesSince(t.sent_at, now))}</Text> : null}
-          {c === 'ready' && waiting >= 1 ? <Text style={{ color: waiting >= 5 ? color.warn : color.soft, fontWeight: '700' }}>Waiting to go out {span(waiting)}</Text> : null}
+          {making ? <Text style={{ color: tone.text, fontWeight: '600' }}>{tone.label} · waiting {span(minutesSince(t.sent_at, now))}</Text> : null}
+          {c === 'ready' && waiting >= 1 ? <Text style={{ color: waiting >= 5 ? color.warn : color.soft, fontWeight: '600' }}>Waiting to go out {span(waiting)}</Text> : null}
         </View>
         {items.map((i) => {
           const elapsed = minutesSince(i.sent_at, now);
@@ -139,15 +139,15 @@ export default function Kitchen() {
           return (
             <View key={i.order_item_id} style={{ paddingHorizontal: 10, paddingVertical: 6, borderTopWidth: 1, borderColor: color.line, backgroundColor: i.cancelled ? color.dangerBg : color.card, gap: 4 }}>
               <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
-                <Text style={{ fontSize: 18 * z, fontWeight: '800', color: i.cancelled ? color.danger : color.ink, minWidth: 30 * z }}>{qty(i.quantity)}×</Text>
+                <Text style={{ fontSize: 18 * z, fontWeight: '600', color: i.cancelled ? color.danger : color.ink, minWidth: 30 * z }}>{qty(i.quantity)}×</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 15 * z, fontWeight: '600', color: i.cancelled ? color.danger : color.ink, textDecorationLine: i.cancelled ? 'line-through' : 'none' }}>{i.description}</Text>
                   {i.modifiers.length ? <Text style={{ fontSize: 13 * z, color: color.soft }}>{i.modifiers.map((m) => m.name).join(' · ')}</Text> : null}
                   {i.combo?.length ? <Text style={{ fontSize: 14, color: color.soft }}>{i.combo.join(' + ')}</Text> : null}
-                  {i.kitchen_notes ? <Text style={{ fontSize: 15 * z, fontWeight: '700', color: color.warn }}>Note: {i.kitchen_notes}</Text> : null}
-                  {i.cancelled ? <Text style={{ color: color.danger, fontWeight: '700' }}>Cancelled. Do not make.</Text> : null}
+                  {i.kitchen_notes ? <Text style={{ fontSize: 15 * z, fontWeight: '600', color: color.warn }}>Note: {i.kitchen_notes}</Text> : null}
+                  {i.cancelled ? <Text style={{ color: color.danger, fontWeight: '600' }}>Cancelled. Do not make.</Text> : null}
                 </View>
-                {due ? <Text style={{ fontWeight: u === 'ok' ? '400' : '700', color: TONE[u].text, fontSize: 13 }}>{due}</Text> : null}
+                {due ? <Text style={{ fontWeight: u === 'ok' ? '400' : '600', color: TONE[u].text, fontSize: 13 }}>{due}</Text> : null}
                 {c === 'making' && !i.cancelled && live.length > 1 ? <Button title="Ready" kind="quiet" onPress={() => { void advance([i], 'READY', `${title}: ${i.description} ready`); }} style={{ minHeight: 48, paddingHorizontal: 14 }} /> : null}
               </View>
               {i.cancelled ? <Button title="Got it" kind="danger" onPress={() => dismiss(i)} style={{ minHeight: Math.max(48, 52 * z) }} /> : null}
@@ -213,7 +213,7 @@ export default function Kitchen() {
           <Button title={alertOn ? 'Buzz on' : 'Buzz off'} kind="quiet" onPress={toggleAlert} />
           {kitchenOnly ? <Button title="Sign out" kind="quiet" onPress={() => { void signOut().then(() => router.replace('/login')); }} /> : <Button title="Back" kind="quiet" onPress={() => goBack()} />}
         </View>
-        {flash ? <Text accessibilityLiveRegion="assertive" style={{ backgroundColor: color.brand, color: color.onAction, fontWeight: '800', fontSize: 18, textAlign: 'center', padding: 10, borderRadius: 10 }}>{flash}</Text> : null}
+        {flash ? <Text accessibilityLiveRegion="assertive" style={{ backgroundColor: color.brand, color: color.onAction, fontWeight: '600', fontSize: 18, textAlign: 'center', padding: 10, borderRadius: 10 }}>{flash}</Text> : null}
         {!big ? <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={[s.card, { flex: 1, padding: 10 }]}><Soft>To make</Soft><Text style={{ fontSize: 24, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink }}>{stats.tickets}</Text><Soft>{stats.dishes ? `${stats.dishes} dishes` : 'All clear'}</Soft></View>
           <View style={[s.card, { flex: 1, padding: 10 }]}><Soft>Late</Soft><Text style={{ fontSize: 24, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: stats.lateTickets ? color.danger : color.ok }}>{stats.lateTickets}</Text><Soft>{stats.lateTickets ? 'past time' : 'Nothing late'}</Soft></View>
@@ -248,7 +248,7 @@ export default function Kitchen() {
         {undo ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: color.ink, padding: 12, borderRadius: 12 }}>
             <Text style={{ color: '#fff', flex: 1 }}>{undo.label}</Text>
-            <Pressable accessibilityRole="button" onPress={() => { void undoLast(); }} style={{ minHeight: 48, minWidth: 64, justifyContent: 'center' }}><Text style={{ color: '#93c5fd', fontWeight: '800', fontSize: 16 }}>UNDO</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={() => { void undoLast(); }} style={{ minHeight: 48, minWidth: 64, justifyContent: 'center' }}><Text style={{ color: '#93c5fd', fontWeight: '600', fontSize: 16 }}>UNDO</Text></Pressable>
           </View>
         ) : null}
         <Button title={showServed ? 'Hide served' : `Show served${counts.served ? ` (${counts.served})` : ''}`} kind="quiet" onPress={() => { setShowServed((v) => !v); if (showServed && col === 'served') setCol('making'); }} />
@@ -257,4 +257,4 @@ export default function Kitchen() {
   );
 }
 
-const colTitle = { fontSize: 16, fontWeight: '700' as const, get color() { return color.ink; }, paddingVertical: 8 };
+const colTitle = { fontSize: 16, fontWeight: '600' as const, get color() { return color.ink; }, paddingVertical: 8 };

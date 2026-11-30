@@ -60,7 +60,7 @@ export default function Support() {
                 {tickets?.length === 0 && <Empty>You have not asked us anything yet.</Empty>}
                 {(tickets || []).map((t) => (
                   <Pressable key={t.ticket_id} accessibilityRole="button" onPress={() => { setText(''); setView({ name: 'one', id: t.ticket_id }); }} style={{ padding: 14, borderRadius: 12, borderWidth: 1, borderColor: color.line, gap: 2 }}>
-                    <Text style={{ fontWeight: '700', color: color.ink }}>{t.subject}</Text>
+                    <Text style={{ fontWeight: '600', color: color.ink }}>{t.subject}</Text>
                     <Soft>{`${STATUS[t.status]}${t.unread_client ? ' · new answer' : ''} · ${when(t.last_message_at)}`}</Soft>
                   </Pressable>
                 ))}
@@ -84,7 +84,7 @@ export default function Support() {
                 {!one && !error && <Loading />}
                 {one && (
                   <>
-                    <Text style={{ fontWeight: '700', fontSize: 16, color: color.ink }}>{one.subject}</Text>
+                    <Text style={{ fontWeight: '600', fontSize: 16, color: color.ink }}>{one.subject}</Text>
                     <Soft>{STATUS[one.status]}</Soft>
                     {one.messages.map((m) => (
                       <View key={m.message_id} style={{ padding: 12, borderRadius: 12, backgroundColor: m.sender === 'ADMIN' ? color.tint : color.card, borderWidth: m.sender === 'ADMIN' ? 0 : 1, borderColor: color.line, gap: 4 }}>

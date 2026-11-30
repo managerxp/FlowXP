@@ -19,10 +19,10 @@ export default function PayHowPicker({ how, onHow, nowText, onNow, plan, owes, t
         <View style={{ gap: 8 }}>
           <Soft>{t('How much is being paid now?')}</Soft>
           <TextInput style={s.input} value={nowText} onChangeText={onNow} keyboardType="decimal-pad" placeholder="0" accessibilityLabel={t('Paying now')} />
-          {plan.ok ? <Text accessibilityLiveRegion="polite" style={{ color: color.warn, fontWeight: '700' }}>{t('{amount} stays due on {name}.', { amount: rupees(plan.balancePaise), name: owes })}</Text> : null}
+          {plan.ok ? <Text accessibilityLiveRegion="polite" style={{ color: color.warn, fontWeight: '600' }}>{t('{amount} stays due on {name}.', { amount: rupees(plan.balancePaise), name: owes })}</Text> : null}
         </View>
       ) : null}
-      {how === 'LATER' ? <Text style={{ color: color.warn, fontWeight: '700' }}>{t('The whole bill, {amount}, is left unpaid on {name}.', { amount: rupees(totalPaise), name: owes })}</Text> : null}
+      {how === 'LATER' ? <Text style={{ color: color.warn, fontWeight: '600' }}>{t('The whole bill, {amount}, is left unpaid on {name}.', { amount: rupees(totalPaise), name: owes })}</Text> : null}
       {how !== 'FULL' && plan.problem ? <ErrorText>{t(plan.problem)}</ErrorText> : null}
     </View>
   );

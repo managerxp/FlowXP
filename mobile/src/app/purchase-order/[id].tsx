@@ -65,10 +65,10 @@ export default function PurchaseOrderScreen() {
         {p ? (
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
             <View style={{ paddingHorizontal: 16, gap: 4 }}>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: p.status === 'CANCELLED' ? color.danger : color.ink }}>{PO_LABEL[p.status]}</Text>
+              <Text style={{ fontSize: 18, fontWeight: '600', color: p.status === 'CANCELLED' ? color.danger : color.ink }}>{PO_LABEL[p.status]}</Text>
               <Text style={{ fontSize: 28, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink }}>{money(p.total)}</Text>
               <Soft>{`Items ${money(p.subtotal)}${p.tax > 0 ? ` · GST ${money(p.tax)}` : ''}${p.paid > 0 ? ` · paid ${money(p.paid)}` : ''}`}</Soft>
-              {p.balance > 0 && ['PARTIAL', 'RECEIVED'].includes(p.status) ? <Text style={{ color: color.warn, fontWeight: '700' }}>{`You owe ${money(p.balance)}${p.due_date ? `, due ${formatDate(p.due_date)}` : ''}`}</Text> : null}
+              {p.balance > 0 && ['PARTIAL', 'RECEIVED'].includes(p.status) ? <Text style={{ color: color.warn, fontWeight: '600' }}>{`You owe ${money(p.balance)}${p.due_date ? `, due ${formatDate(p.due_date)}` : ''}`}</Text> : null}
               {p.expected_date ? <Soft>{`Expected ${formatDate(p.expected_date)}`}</Soft> : null}
               {p.supplier_invoice_no ? <Soft>{`Supplier's bill ${p.supplier_invoice_no}`}</Soft> : null}
               {p.notes ? <Soft>{p.notes}</Soft> : null}

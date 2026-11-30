@@ -49,14 +49,14 @@ export default function WholesaleReports() {
               {r && r.rows.length === 0 ? <Empty>There is nothing to show for this.</Empty> : null}
               {r?.rows.map((row, i) => (
                 <View key={i} style={[s.card, { marginHorizontal: 16, marginTop: 10, gap: 2 }]}>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: color.ink }}>{cell(r.columns[0].type, row[r.columns[0].key])}</Text>
+                  <Text style={{ fontSize: 16, fontWeight: '600', color: color.ink }}>{cell(r.columns[0].type, row[r.columns[0].key])}</Text>
                   {r.columns.slice(1).map((c) => (cell(c.type, row[c.key]) ? <View key={c.key} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><Text style={{ color: color.soft, flex: 1 }}>{c.label}</Text><Text style={{ color: color.ink, fontWeight: '600' }}>{cell(c.type, row[c.key])}</Text></View> : null))}
                 </View>
               ))}
               {r?.totals ? (
                 <View style={[s.card, { marginHorizontal: 16, marginTop: 10, gap: 2, borderWidth: 2, borderColor: color.brand }]}>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: color.ink }}>{t('Total')}</Text>
-                  {r.columns.slice(1).map((c) => (r.totals && cell(c.type, r.totals[c.key]) ? <View key={c.key} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><Text style={{ color: color.soft, flex: 1 }}>{c.label}</Text><Text style={{ color: color.ink, fontWeight: '700' }}>{cell(c.type, r.totals[c.key])}</Text></View> : null))}
+                  <Text style={{ fontSize: 16, fontWeight: '600', color: color.ink }}>{t('Total')}</Text>
+                  {r.columns.slice(1).map((c) => (r.totals && cell(c.type, r.totals[c.key]) ? <View key={c.key} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><Text style={{ color: color.soft, flex: 1 }}>{c.label}</Text><Text style={{ color: color.ink, fontWeight: '600' }}>{cell(c.type, r.totals[c.key])}</Text></View> : null))}
                 </View>
               ) : null}
               {r?.note ? <Soft style={{ padding: 16 }}>{r.note}</Soft> : null}

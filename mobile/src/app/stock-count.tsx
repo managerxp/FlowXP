@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, Switch, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useCameraPermissions } from 'expo-camera';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { newKey } from '../lib/api.ts';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
 import { allowed, hasFeature } from '../lib/access.ts';
-import QuickAddForm, { useBarcodeName } from '../lib/QuickAddForm.tsx';
+import QuickAddForm, { useBarcodeName, type QuickExtra } from '../lib/QuickAddForm.tsx';
 import { scanFeedback } from '../lib/scanFeedback.ts';
 import { useScope } from '../lib/local.ts';
 import { goBack } from '../lib/nav.ts';
@@ -15,12 +15,12 @@ import { qty } from '../lib/money.ts';
 import { Page } from '../lib/responsive.tsx';
 import { pname, type Product } from '../lib/catalog.ts';
 import {
-  appliedText, applyText, canCount, canQuickAdd, emptyQuick, quickBody, quickProblem, itemSub, scanEntry, scanNote, scopeText, signed, statusLabel, typedEntry, varianceText,
+  appliedText, applyText, canCount, canQuickAdd, emptyQuick, quickProblem, saveQuick, itemSub, scanEntry, scanNote, scopeText, signed, statusLabel, typedEntry, varianceText,
   type CountDetail, type CountEntry, type CountedBack, type CountItem, type QuickForm
 } from '../lib/stockCount.ts';
 import { syncAll } from '../lib/sync.ts';
 import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, Screen, Soft, Stat, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
-import ScanFrame from '../lib/ScanFrame.tsx';
+import ScanView from '../lib/ScanView.tsx';
 
 /* One stock count: scan or search to count, correct a number by typing it, see the differences, then apply or cancel. */
 export default function StockCount() {
@@ -67,7 +67,8 @@ export default function StockCount() {
     setError('');
     try { const [back] = await record(scanEntry(p.product_id)); setNote(scanNote(p.name, back)); setQuery(''); await load(); } catch (e) { fail(e); }
   };
-  const onCode = async ({ data }: { data: string }) => {
+  const onCode = async (data: string) => {
+    if (unknown) return;   // the form is open: the camera must not change what is being typed
     const now = Date.now();
     if (data === last.current.code && now - last.current.at < 1200) return;   // the same code twice in a moment is one scan
     last.current = { code: data, at: now };
@@ -79,12 +80,12 @@ export default function StockCount() {
     }
     try { const [back] = await record(scanEntry(product.product_id)); setNote(scanNote(product.name, back)); } catch (e) { setNote(e instanceof Error ? e.message : ''); }
   };
-  const createQuick = async (category: object) => {
+  const createQuick = async (extra: QuickExtra, key: string) => {
     const bad = quickProblem(quick);
     if (bad) { setQuickError(t(bad)); return; }
     setQuickBusy(true); setQuickError('');
     try {
-      const made = await api.post<{ product_id: number; name: string }>('/products/quick', { ...quickBody(quick, unknown ?? ''), ...category }, { idempotencyKey: newKey() });
+      const made = await saveQuick((body, k) => api.post<{ product_id: number; name: string }>('/products/quick', body, { idempotencyKey: k }), quick, unknown ?? '', extra, key);
       const [back] = await record(scanEntry(made.product_id));
       setNote(scanNote(made.name, back)); setUnknown(null); void syncAll();
     } catch (e) { setQuickError(e instanceof Error ? e.message : t('Could not save. Check the connection and try again.')); } finally { setQuickBusy(false); }
@@ -119,19 +120,15 @@ export default function StockCount() {
       );
     }
     return (
-      <View style={{ flex: 1, backgroundColor: '#000' }}>
-        <View style={{ flex: 1 }}>
-          <CameraView style={{ flex: 1 }} facing="back" onBarcodeScanned={onCode} barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39'] }} />
-          <ScanFrame />
-        </View>
+      <View style={{ flex: 1, backgroundColor: color.card }}>
+        <ScanView onCode={(code) => { void onCode(code); }} onBack={() => { setScanning(false); void load(); }} title="Count stock" />
+        <SafeAreaView edges={['bottom']} style={{ padding: 16, gap: 10 }}>
+          <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: color.ink, textAlign: 'center' }}>{note || t('Point the camera at the barcode')}</Text>
+          <Button title="Stop scanning" onPress={() => { setScanning(false); void load(); }} />
+        </SafeAreaView>
         {unknown ? (
-          <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={foundName.name} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={(category) => { void createQuick(category); }} onCancel={() => setUnknown(null)} />
-        ) : (
-          <View style={{ padding: 16, gap: 10, backgroundColor: color.card }}>
-            <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: color.ink }}>{note || t('Point the camera at the barcode')}</Text>
-            <Button title="Stop scanning" onPress={() => { setScanning(false); void load(); }} />
-          </View>
-        )}
+          <QuickAddForm counting code={unknown} form={quick} onChange={setQuick} found={foundName.name} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={(extra, key) => { void createQuick(extra, key); }} onCancel={() => setUnknown(null)} />
+        ) : null}
       </View>
     );
   }
@@ -184,7 +181,7 @@ export default function StockCount() {
               <View style={{ padding: 16, gap: 10 }}>
                 {applying ? (
                   <View style={[s.card, { gap: 10 }]}>
-                    <Text style={{ fontWeight: '700', color: color.ink }}>{t('Apply this count?')}</Text>
+                    <Text style={{ fontWeight: '600', color: color.ink }}>{t('Apply this count?')}</Text>
                     <Soft>{applyText(count)}</Soft>
                     {count.uncounted > 0 ? (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>

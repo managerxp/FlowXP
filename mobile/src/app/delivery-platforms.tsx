@@ -26,7 +26,7 @@ const Platform = ({ i, onChanged }: { i: Integration; onChanged: () => void }) =
   const run = async (what: string, job: () => Promise<void>) => { setBusy(what); setError(''); setNote(''); try { await job(); } catch (e) { setError(why(e)); } finally { setBusy(''); } };
   return (
     <View style={[s.card, { gap: 8 }]}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontWeight: '700', color: color.ink, fontSize: 16 }}>{PLATFORM_LABEL[i.platform] ?? i.platform}</Text><Text style={{ color: i.is_enabled ? color.ok : color.soft, fontWeight: '600' }}>{i.is_enabled ? t('Connected') : t('Not connected')}</Text></View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontWeight: '600', color: color.ink, fontSize: 16 }}>{PLATFORM_LABEL[i.platform] ?? i.platform}</Text><Text style={{ color: i.is_enabled ? color.ok : color.soft, fontWeight: '600' }}>{i.is_enabled ? t('Connected') : t('Not connected')}</Text></View>
       {i.last_synced_at ? <Soft>{syncedText(i.last_synced_at)}</Soft> : null}
       {!i.is_enabled ? (
         <>
@@ -88,7 +88,7 @@ const Reconcile = () => {
       <Soft style={{ padding: 16 }}>{t('Check the statement each delivery platform pays against what was billed here.')}</Soft>
       <Chips items={PLATFORMS.map((p) => ({ id: p, label: PLATFORM_LABEL[p] }))} value={platform} onChange={setPlatform} />
       <View style={{ padding: 16, gap: 8 }}>
-        <Text style={{ fontWeight: '700', color: color.ink }}>{t('Import a statement')}</Text>
+        <Text style={{ fontWeight: '600', color: color.ink }}>{t('Import a statement')}</Text>
         <Soft>{t('One settled order per line, comma separated, in this order: {columns}. Leave charges blank if the platform does not break them out.', { columns: COLUMNS.map((c) => t(c)).join(', ') })}</Soft>
         <TextInput style={[s.input, { minHeight: 110, textAlignVertical: 'top', paddingTop: 12 }]} multiline value={text} onChangeText={setText} placeholder={STATEMENT_EXAMPLE} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Paste the statement lines here')} />
         <ErrorText>{error}</ErrorText>
@@ -99,7 +99,7 @@ const Reconcile = () => {
       <Soft style={{ paddingHorizontal: 16 }}>{t('Billed orders with no matching statement line at all yet: money that should have been paid.')}</Soft>
       {!missing ? null : missing.orders.length === 0 ? <Soft style={{ padding: 16 }}>{t('Nothing unpaid, as far as an imported statement can tell.')}</Soft> : (
         <>
-          <Text style={{ color: color.danger, fontWeight: '700', paddingHorizontal: 16, paddingTop: 8 }}>{missingText(missing)}</Text>
+          <Text style={{ color: color.danger, fontWeight: '600', paddingHorizontal: 16, paddingTop: 8 }}>{missingText(missing)}</Text>
           <Group flush>{missing.orders.map((o) => <Line key={o.order_id} left={o.order_number} sub={o.external_order_number || o.external_order_id} right={money(o.total)} />)}</Group>
         </>
       )}

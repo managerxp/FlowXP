@@ -43,7 +43,7 @@ export default function Help() {
                   <View style={{ paddingHorizontal: 16, paddingBottom: 14, gap: 8 }}>
                     {task.steps.map((st, i) => (
                       <View key={st} style={{ flexDirection: 'row', gap: 10 }}>
-                        <Text style={{ color: color.brand, fontWeight: '700', minWidth: 20 }}>{i + 1}.</Text>
+                        <Text style={{ color: color.brand, fontWeight: '600', minWidth: 20 }}>{i + 1}.</Text>
                         <Text style={{ flex: 1, color: color.ink, fontSize: 16, lineHeight: 23 }}>{t(st)}</Text>
                       </View>
                     ))}

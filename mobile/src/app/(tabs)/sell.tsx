@@ -47,10 +47,10 @@ const MenuTile = memo(({ item, n, cols, offer, shop, onPick }: { item: Product; 
     accessibilityRole="button" accessibilityLabel={`${item.name}, ${rupees(toPaise(item.selling_price))}${offer ? `, offer: ${offer}` : ''}${n ? `, ${qty(n)} on the bill` : ''}`} onPress={() => onPick(item)}
     style={({ pressed }) => [{ flex: 1 / cols, minHeight: 96, padding: 14, borderRadius: radius.card - 2, borderCurve: 'continuous', boxShadow: n ? undefined : shadow.card, borderWidth: n ? 2 : 1, borderColor: n ? color.brand : color.line, backgroundColor: n ? color.tint : item.is_available ? color.card : color.wash, justifyContent: 'space-between' }, pressed && { backgroundColor: color.press }]}
   >
-    {n ? <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, backgroundColor: color.action, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: color.onAction, fontWeight: '800', fontSize: 13 }}>{qty(n)}</Text></View> : null}
+    {n ? <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, backgroundColor: color.action, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: color.onAction, fontWeight: '600', fontSize: 13 }}>{qty(n)}</Text></View> : null}
     <View style={{ gap: 4 }}>
       {item.image_url ? <Image source={{ uri: logoSrc(item.image_url, API_URL) ?? '' }} accessibilityIgnoresInvertColors style={{ height: 64, borderRadius: 8, backgroundColor: color.wash }} resizeMode="cover" /> : shop ? <ProductThumb name={item.name} category={item.category_name} shop size={40} /> : null}
-      {offer ? <Text numberOfLines={1} style={{ alignSelf: 'flex-start', fontSize: 11, fontWeight: '800', color: color.onAction, backgroundColor: color.action, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: 'hidden' }}>{offer}</Text> : null}
+      {offer ? <Text numberOfLines={1} style={{ alignSelf: 'flex-start', fontSize: 11, fontWeight: '600', color: color.onAction, backgroundColor: color.action, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 6, overflow: 'hidden' }}>{offer}</Text> : null}
       <Text numberOfLines={2} style={{ fontSize: 15, fontWeight: '600', color: item.is_available ? color.ink : color.soft, paddingRight: n ? 28 : 0 }}>{pname(item)}</Text>
     </View>
     <Text style={{ color: item.is_available ? color.ink : color.soft, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{item.is_available ? rupees(toPaise(item.selling_price)) : 'Not available'}{item.modifier_group_ids.length ? ' · options' : ''}</Text>
@@ -205,20 +205,20 @@ export default function Sell() {
     <View style={{ padding: 16, gap: 10 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <View style={{ flex: 1, minWidth: 120 }}>
-          <Text numberOfLines={1} style={{ fontWeight: '700', fontSize: 20, letterSpacing: -0.3, color: color.ink }}>{outlet?.name}</Text>
+          <Text numberOfLines={1} style={{ fontWeight: '600', fontSize: 20, letterSpacing: -0.3, color: color.ink }}>{outlet?.name}</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={heldCount > 0 ? `${t('Bills on hold')}: ${heldCount}` : t('Bills on hold')} onPress={() => router.push('/held')}
           style={{ minHeight: 48, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 24, backgroundColor: heldCount > 0 ? color.tint : color.card, borderWidth: 1, borderColor: heldCount > 0 ? color.tintLine : color.line }}>
           <Ionicons name="pause-circle-outline" size={20} color={color.brand} />
-          <Text style={{ color: color.brand, fontWeight: '700' }}>{t('Hold')}</Text>
+          <Text style={{ color: color.brand, fontWeight: '600' }}>{t('Hold')}</Text>
           <View style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: heldCount > 0 ? color.brand : color.wash }}>
-            <Text style={{ color: heldCount > 0 ? color.onAction : color.soft, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{heldCount}</Text>
+            <Text style={{ color: heldCount > 0 ? color.onAction : color.soft, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{heldCount}</Text>
           </View>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/customers', params: { pick: '1' } })}
           style={{ minHeight: 48, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 24, backgroundColor: customer ? color.tint : color.action, borderWidth: 1, borderColor: customer ? color.tintLine : color.action }}>
           <Ionicons name={customer ? 'person-outline' : 'person-add-outline'} size={18} color={customer ? color.brand : color.onAction} />
-          <Text style={{ color: customer ? color.brand : color.onAction, fontWeight: '700' }}>{customer ? customer.name : t('Add customer')}</Text>
+          <Text style={{ color: customer ? color.brand : color.onAction, fontWeight: '600' }}>{customer ? customer.name : t('Add customer')}</Text>
         </Pressable>
       </View>
       <SyncBadge />
@@ -289,7 +289,7 @@ export default function Sell() {
       renderItem={({ item: l }) => (
         <View style={{ paddingHorizontal: 16, paddingVertical: 8, borderTopWidth: 1, borderColor: color.line, backgroundColor: l.key === flash ? color.press : color.card, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 16, color: color.ink, fontWeight: l.key === flash ? '700' : '400' }}>{lineName(l)}</Text>
+            <Text style={{ fontSize: 16, color: color.ink, fontWeight: l.key === flash ? '600' : '400' }}>{lineName(l)}</Text>
             <Soft>{rupees(linePricePaise(l))} each</Soft>
           </View>
           <Text style={{ minWidth: 64, textAlign: 'right', fontSize: 15, fontWeight: '600', color: color.ink, fontVariant: ['tabular-nums'] }}>{rupees(Math.round(linePricePaise(l) * l.quantity))}</Text>
@@ -308,7 +308,7 @@ export default function Sell() {
         {cart.lines.map((l) => (
           <Pressable key={l.key} accessibilityRole="button" accessibilityLabel={`${qty(l.quantity)} ${lineName(l)} on the bill. Open the bill`} onPress={() => setView('bill')}
             style={{ minHeight: 48, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 24, borderWidth: l.key === flash ? 2 : 1, borderColor: l.key === flash ? color.brand : color.line, backgroundColor: l.key === flash ? color.press : color.card }}>
-            <Text style={{ color: color.ink, fontWeight: l.key === flash ? '800' : '600' }}>{qty(l.quantity)}× {lineName(l)}</Text>
+            <Text style={{ color: color.ink, fontWeight: l.key === flash ? '600' : '600' }}>{qty(l.quantity)}× {lineName(l)}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -344,7 +344,7 @@ export default function Sell() {
     <Modal visible={holding} transparent animationType="fade" onRequestClose={() => setHolding(false)}>
       <View style={{ flex: 1, backgroundColor: '#11172f99', justifyContent: 'center', padding: 24 }}>
         <View style={[s.card, { gap: 12, padding: 18 }]}>
-          <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{t('Hold this bill')}</Text>
+          <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{t('Hold this bill')}</Text>
           <Soft>Give it a name to find it later, like a person or a table.</Soft>
           <TextInput style={s.input} value={holdLabel} onChangeText={setHoldLabel} placeholder="For example: Ravi" accessibilityLabel="Name for the held bill" autoFocus onSubmitEditing={() => { void hold(); }} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -371,7 +371,7 @@ export default function Sell() {
         <View style={{ flex: 1, flexDirection: 'row', borderTopWidth: 1, borderColor: color.line }}>
           <View style={{ flex: 3 }}>{text.trim() ? SearchResults : Menu}</View>
           <View style={{ flex: 2, borderLeftWidth: 1, borderColor: color.line }}>
-            <Text style={{ padding: 12, fontWeight: '700', color: color.ink }}>Bill{cart.lines.length ? ` · ${cart.lines.length} lines` : ''}</Text>
+            <Text style={{ padding: 12, fontWeight: '600', color: color.ink }}>Bill{cart.lines.length ? ` · ${cart.lines.length} lines` : ''}</Text>
             {Bill}
             {Footer}
           </View>

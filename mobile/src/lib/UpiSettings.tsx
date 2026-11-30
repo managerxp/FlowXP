@@ -33,7 +33,7 @@ export default function UpiSettings() {
 
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ fontWeight: '700', color: color.ink }}>{t('UPI ID')}</Text>
+      <Text style={{ fontWeight: '600', color: color.ink }}>{t('UPI ID')}</Text>
       <Soft>{current ? t('Customers who scan the QR on the payment screen pay to this UPI ID.') : t('No UPI ID yet. Add one and the payment screen shows a QR code customers can scan.')}</Soft>
       <View style={s.card}><Text selectable style={{ color: current ? color.ink : color.soft, fontSize: 16 }}>{current || t('Not set')}</Text></View>
       {owner && !editing ? <Button title={current ? t('Change UPI ID') : t('Add UPI ID')} kind="quiet" onPress={() => { setText(current); setEditing(true); setDone(''); setProblem(''); }} /> : null}

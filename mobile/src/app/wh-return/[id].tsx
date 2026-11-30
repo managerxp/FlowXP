@@ -27,7 +27,7 @@ export default function ReturnDetailScreen() {
         {x ? (
           <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
             <View style={{ paddingHorizontal: 16, gap: 4 }}>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{x.kind === 'SALE' ? 'Goods a shop sent back' : 'Goods sent back to a supplier'}</Text>
+              <Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{x.kind === 'SALE' ? 'Goods a shop sent back' : 'Goods sent back to a supplier'}</Text>
               <Soft>{`Why: ${REASON_LABEL[x.reason]}${x.notes ? ` · ${x.notes}` : ''}`}</Soft>
               {x.kind === 'SALE' ? <Soft>{`Bill ${x.invoice_number ?? ''} · credit note ${x.cn_number ?? ''}${x.cn_total != null ? ` · ${rupees(toPaise(x.cn_total))}` : ''}`}</Soft> : <Soft>{`Order ${x.po_number ?? ''} · debit note ${x.dn_number ?? ''}${x.dn_total != null ? ` · ${rupees(toPaise(x.dn_total))}` : ''}`}</Soft>}
             </View>

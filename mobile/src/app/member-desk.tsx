@@ -20,12 +20,12 @@ const CardFace = ({ m }: { m: Member }) => {
   const filled = Math.min(m.balance, total);
   return (
     <View style={{ backgroundColor: c.bg, borderRadius: 16, padding: 16, gap: 10 }}>
-      <Text style={{ color: c.fg, fontSize: 18, fontWeight: '700' }}>{c.title || m.programme_name}</Text>
+      <Text style={{ color: c.fg, fontSize: 18, fontWeight: '600' }}>{c.title || m.programme_name}</Text>
       {stamps ? (
         <View accessibilityLabel={`${filled} / ${total}`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {Array.from({ length: total }, (_, i) => (
             <View key={i} style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: i < filled ? c.accent : `${c.fg}88`, backgroundColor: i < filled ? c.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: i < filled ? c.bg : `${c.fg}aa`, fontWeight: '700', fontSize: 12 }}>{i < filled ? '✓' : String(i + 1)}</Text>
+              <Text style={{ color: i < filled ? c.bg : `${c.fg}aa`, fontWeight: '600', fontSize: 12 }}>{i < filled ? '✓' : String(i + 1)}</Text>
             </View>
           ))}
         </View>
@@ -171,7 +171,7 @@ export default function MemberDesk() {
               <View>
                 <CameraView style={{ height: 280, borderRadius: 12 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
                   onBarcodeScanned={({ data }) => { if (scanned.current) return; scanned.current = true; setScan(false); setQ(data); void search(data); }} />
-                <ScanFrame square />
+                <ScanFrame />
               </View>
               <Soft>{t('Point the camera at the card QR')}</Soft>
               <Button title="Close camera" kind="quiet" onPress={() => setScan(false)} />

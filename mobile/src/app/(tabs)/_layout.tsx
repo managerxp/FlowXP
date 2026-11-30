@@ -26,7 +26,7 @@ const ScanButton = () => (
     <View style={{ width: 58, height: 58, marginTop: -24, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: color.action, borderWidth: 4, borderColor: color.card, boxShadow: '0 6px 16px rgba(17, 23, 47, 0.22)' }}>
       <Ionicons name="scan-outline" size={26} color={color.onAction} />
     </View>
-    <Text style={{ fontSize: 11.5, fontWeight: '700', color: color.brand }}>{t('Scan')}</Text>
+    <Text style={{ fontSize: 11.5, fontWeight: '600', color: color.brand }}>{t('Scan')}</Text>
   </Pressable>
 );
 

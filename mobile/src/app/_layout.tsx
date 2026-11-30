@@ -26,7 +26,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
   return (
     <View style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: color.bg }}>
       <Logo width={160} />
-      <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '700', color: color.ink }}>Something went wrong</Text>
+      <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '600', color: color.ink }}>Something went wrong</Text>
       <Text style={{ color: color.soft }}>Your bills are safe on this phone. Tap Try again. If it keeps happening, tell FlowXP: this problem has already been reported.</Text>
       <Button title="Try again" onPress={() => { void retry(); }} />
       <Button title="Report a problem" kind="quiet" onPress={() => router.push('/report')} />

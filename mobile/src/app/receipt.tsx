@@ -110,13 +110,13 @@ export default function Receipt() {
         ) : null}
         {invoice ? <Soft style={{ textAlign: 'center' }}>{`Bill ${invoice.invoice_number}`}</Soft> : null}
         {waiting ? <Soft>{pending.state === 'failed' ? 'FlowXP could not accept this bill. Open Bills, then Waiting to send, to see why.' : 'No internet right now. It will be sent by itself, and gets its real bill number then. You do not need to do anything.'}</Soft> : null}
-        {change ? <Text style={{ fontSize: 20, fontWeight: '700', color: color.ok }}>Give back {rupees(Number(change))}</Text> : null}
+        {change ? <Text style={{ fontSize: 20, fontWeight: '600', color: color.ok }}>Give back {rupees(Number(change))}</Text> : null}
         {!invoice && !pending && !error ? <ActivityIndicator /> : null}
         <ErrorText>{error}</ErrorText>
         {error ? <Button title="Try again" kind="quiet" onPress={load} /> : null}
         {invoice && owed && business?.upi_vpa && invoice.status !== 'CANCELLED' ? (
           <View style={[s.card, { gap: 8 }]}>
-            <Text style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{t('To collect by UPI')}: {rupees(owed)}</Text>
+            <Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{t('To collect by UPI')}: {rupees(owed)}</Text>
             <Soft>{t('Send the link, wait for the money, then confirm it here. The customer can pay with any UPI app.')}</Soft>
             <Button title={t('Send payment link on WhatsApp')} onPress={() => { setShareError(''); shareBillOnWhatsApp(api, invoice.invoice_id).catch((e: Error) => setShareError(e.message)); }} />
             <Button title={t('Payment received')} kind="quiet" busy={confirming} onPress={confirmUpi} />
@@ -146,7 +146,7 @@ export default function Receipt() {
         {sentNote ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok }}>{sentNote}</Text> : null}
       </ScrollView>
       <View style={{ padding: 16, paddingTop: 10, gap: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: color.card }}>
-        {printedNote ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok, fontWeight: '700', textAlign: 'center' }}>{t('Receipt printed')}</Text> : null}
+        {printedNote ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok, fontWeight: '600', textAlign: 'center' }}>{t('Receipt printed')}</Text> : null}
         <ErrorText>{printError || shareError}</ErrorText>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {text ? <Button title="Print the bill" kind="quiet" style={{ flex: 1 }} onPress={() => { setPrintError(''); void kvGet('paper').then((p) => printReceipt(printText, p === '80' ? '80' : '58', qrOptions)).then((how) => { if (how === 'fallback') setPrintError(t("Could not reach the printer, so the bill went to the phone's print screen instead.")); else if (token) return printReceipt(token, paper, { noDialog: true, big: true }).then(() => undefined); }).catch((e: Error) => setPrintError(e.message)); }} /> : null}

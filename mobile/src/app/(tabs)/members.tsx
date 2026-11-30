@@ -57,8 +57,8 @@ export default function Members() {
                 <Avatar name={m.name} url={(m as { photo_url?: string | null }).photo_url} size={52} />
                 <View style={{ flex: 1, gap: 3 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                  <Text style={{ flex: 1, fontSize: 17, fontWeight: '700', color: color.ink }} numberOfLines={1}>{m.name}</Text>
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: tone(m.state) }}>{t(STATE_LABEL[m.state] ?? m.state)}</Text>
+                  <Text style={{ flex: 1, fontSize: 17, fontWeight: '600', color: color.ink }} numberOfLines={1}>{m.name}</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: tone(m.state) }}>{t(STATE_LABEL[m.state] ?? m.state)}</Text>
                 </View>
                 <Text style={{ color: color.soft, fontSize: 13 }}>{[m.member_code, m.phone].filter(Boolean).join(' · ')}</Text>
                 <Text style={{ color: color.soft, fontSize: 13 }}>{m.plan_name ? `${m.plan_name}${m.expires_on ? ` · ${t('ends')} ${dmy(m.expires_on)}` : ''}` : t('No membership')}</Text>
@@ -74,7 +74,7 @@ export default function Members() {
         </ScrollView>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Add a new member')} onPress={() => router.push('/gym-member-new')}
           style={({ pressed }) => ({ position: 'absolute', right: 20, bottom: 24, minHeight: 56, paddingHorizontal: 20, borderRadius: 28, backgroundColor: color.action, flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.9 : 1, boxShadow: '0 6px 18px rgba(0,0,0,0.2)' })}>
-          <Ionicons name="person-add-outline" size={20} color={color.onAction} /><Text style={{ color: color.onAction, fontWeight: '700', fontSize: 16 }}>{t('Add Member')}</Text>
+          <Ionicons name="person-add-outline" size={20} color={color.onAction} /><Text style={{ color: color.onAction, fontWeight: '600', fontSize: 16 }}>{t('Add Member')}</Text>
         </Pressable>
       </Page>
     </SafeAreaView>

@@ -63,13 +63,13 @@ export default function Incoming() {
           {(list.data ?? []).map((o) => (
             <View key={o.order_id} style={[s.card, { gap: 6, borderColor: color.danger, borderWidth: 2 }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                <Text style={{ fontSize: 17, fontWeight: '700', color: color.ink }}>{platformLabel(o.platform)} · {o.order_number}</Text>
+                <Text style={{ fontSize: 17, fontWeight: '600', color: color.ink }}>{platformLabel(o.platform)} · {o.order_number}</Text>
                 <Text style={{ color: color.soft }}>{waitedText(o.created_at)}</Text>
               </View>
               <Soft>{[o.customer_name || 'Customer not given', o.customer_phone, o.external_order_number ? `their order ${o.external_order_number}` : null].filter(Boolean).join(' · ')}</Soft>
               {o.items.map((i) => <Text key={i.order_item_id} style={{ color: color.ink, fontSize: 15 }}>{i.quantity} x {i.description}</Text>)}
               {o.notes ? <Text style={{ color: color.warn }}>{o.notes}</Text> : null}
-              <Text style={{ fontWeight: '700', color: color.ink }}>{rupees(toPaise(pendingTotal(o)))}{beforeGst}</Text>
+              <Text style={{ fontWeight: '600', color: color.ink }}>{rupees(toPaise(pendingTotal(o)))}{beforeGst}</Text>
               {rejecting === o.order_id ? (
                 <View style={{ gap: 8 }}>
                   <TextInput style={s.input} value={reason} onChangeText={setReason} placeholder="Why? (optional, for your records)" accessibilityLabel="Reason for turning it down" />

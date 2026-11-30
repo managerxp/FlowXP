@@ -32,7 +32,7 @@ export default function ProductThumb({ name, category, image, shop, size = 44 }:
   const Icon = look ? ICONS[look[0]] : null;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[box, { backgroundColor: look ? look[1] : color.wash }]}>
-      {Icon && look ? <Icon size={size / 2} color={look[2]} strokeWidth={1.8} /> : <Text style={{ fontSize: size * 0.4, fontWeight: '700', color: color.brand }}>{firstLetter(name)}</Text>}
+      {Icon && look ? <Icon size={size / 2} color={look[2]} strokeWidth={1.8} /> : <Text style={{ fontSize: size * 0.4, fontWeight: '600', color: color.brand }}>{firstLetter(name)}</Text>}
     </View>
   );
 }

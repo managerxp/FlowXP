@@ -1,5 +1,6 @@
 /* The beep and the buzz when a barcode is read, as chosen under Settings > Hardware > Barcode scanner. */
 import { Vibration } from 'react-native';
+import { requireOptionalNativeModule } from 'expo';
 import { kvGet, kvSet } from './local.ts';
 
 export type FeedbackPrefs = { sound: boolean; vibrate: boolean };
@@ -10,9 +11,12 @@ const load = () => (loaded ??= kvGet('scan_feedback').then((v) => { const raw = 
 export const readFeedback = async (): Promise<FeedbackPrefs> => { await load(); return prefs; };
 export const saveFeedback = async (next: FeedbackPrefs): Promise<void> => { await load(); prefs = next; await kvSet('scan_feedback', JSON.stringify(next)).catch(() => {}); };
 
-/* The sound player is made once and kept. expo-audio has native code: an app installed before it was added has none, and then the buzz still works. */
+/* The sound player is made once and kept. expo-audio has native code: an app installed before it was added has none, and then the buzz still works.
+   Asked first, so such an app is not sent into an error, and the scanner page can say why it is silent. */
+export const soundAvailable = (): boolean => requireOptionalNativeModule('ExpoAudio') != null;
 let player: { play: () => void; seekTo: (s: number) => Promise<void> } | null | undefined;
 const beep = async () => {
+  if (!soundAvailable()) return;
   if (player === undefined) {
     try { const { createAudioPlayer } = await import('expo-audio'); player = createAudioPlayer(require('../../assets/beep.wav')); } catch { player = null; }
   }

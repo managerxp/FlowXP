@@ -17,7 +17,7 @@ const Bars = ({ title, labels, values, show }: { title: string; labels: string[]
   const h = scaleBars(values);
   return (
     <View style={[s.card, { marginHorizontal: 16, gap: 8 }]}>
-      <Text style={{ fontSize: 15, fontWeight: '700', color: color.ink }}>{title}</Text>
+      <Text style={{ fontSize: 15, fontWeight: '600', color: color.ink }}>{title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 140, gap: 4 }}>
         {values.map((v, i) => (
           <View key={labels[i]} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%', gap: 3 }}>
@@ -57,7 +57,7 @@ export default function GymReports() {
           {rows.length && view === 'table' ? <>
             <SectionTitle>Month by month</SectionTitle>
             <View style={[s.card, { marginHorizontal: 16, gap: 10 }]}>
-              <View style={{ flexDirection: 'row' }}>{['Month', 'Collected', 'Joined', 'Sold'].map((h, i) => <Text key={h} style={{ flex: i === 1 ? 2 : 1, fontWeight: '700', color: color.soft, fontSize: 12, textAlign: i ? 'right' : 'left' }}>{h}</Text>)}</View>
+              <View style={{ flexDirection: 'row' }}>{['Month', 'Collected', 'Joined', 'Sold'].map((h, i) => <Text key={h} style={{ flex: i === 1 ? 2 : 1, fontWeight: '600', color: color.soft, fontSize: 12, textAlign: i ? 'right' : 'left' }}>{h}</Text>)}</View>
               {[...rows].reverse().map((r) => (
                 <View key={r.month} style={{ flexDirection: 'row' }}>
                   <Text style={{ flex: 1, color: color.ink }}>{monthLabel(r.month)}</Text>

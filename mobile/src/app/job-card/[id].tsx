@@ -146,7 +146,7 @@ export default function JobCardScreen() {
             <Button title="Add" kind="quiet" busy={a.busy} onPress={() => { void a.run(labourProblem(labour.description, labour.price), async () => { await api.post(`/autoparts/jobcards/${id}/lines`, labourBody(labour.description, labour.price)); if (remember && labour.description.trim()) { await api.post('/autoparts/jobcards/services', { name: labour.description.trim(), price: Number(labour.price) }); services.reload(); } setLabour({ description: '', price: '' }); setRemember(false); job.reload(); }); }} />
           </>
         ) : null}
-        <Card>{estimateLines(j.estimate).map(([k, v]) => <Text key={k} style={{ color: color.ink, fontWeight: k === t('Estimate') ? '700' : '400' }}>{`${k}: ${v}`}</Text>)}</Card>
+        <Card>{estimateLines(j.estimate).map(([k, v]) => <Text key={k} style={{ color: color.ink, fontWeight: k === t('Estimate') ? '600' : '400' }}>{`${k}: ${v}`}</Text>)}</Card>
         <Msg a={a} />
 
         {canBill(j) && allowed(me, 'billing') ? (

@@ -38,7 +38,7 @@ export function EmailCode({ challenge, email, onVerified, onBack }: { challenge:
 
   return (
     <View style={{ gap: 12 }}>
-      <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '700', color: color.ink }}>Check your email</Text>
+      <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '600', color: color.ink }}>Check your email</Text>
       <Soft>{`We sent a 6-digit code to ${email}. It expires in 10 minutes.`}</Soft>
       <TextInput style={s.input} value={code} onChangeText={setCode} placeholder="6-digit code" keyboardType="number-pad" maxLength={8} autoFocus accessibilityLabel="Six-digit code" onSubmitEditing={() => { void verify(); }} />
       <ErrorText>{error}</ErrorText>

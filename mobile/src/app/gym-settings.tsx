@@ -140,7 +140,7 @@ const Branches = ({ st, reload }: { st: GymSettings; reload: () => void }) => {
       <Soft>{t('Put this poster at the door. It only opens the check-in page for this branch.')}</Soft>
       {!st.public_slug && !st.self_checkin_enabled ? <Soft>{t('Phone check-in is switched off. Turn it on under Rules before putting the poster up.')}</Soft> : null}
       <View style={{ alignItems: 'center', backgroundColor: '#fff', borderRadius: 12, padding: 16, gap: 6 }}>
-        <Text style={{ fontWeight: '800', fontSize: 18, color: '#111' }}>{t('Check in here')}</Text>
+        <Text style={{ fontWeight: '600', fontSize: 18, color: '#111' }}>{t('Check in here')}</Text>
         <SvgXml xml={svg} width={240} height={240} />
         <Text style={{ color: '#444', textAlign: 'center' }}>{t("Scan with your phone's camera. Sign in with the code we send you, then tap Check in.")}</Text>
         <Text style={{ color: '#666' }}>{b.name}</Text>

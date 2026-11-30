@@ -25,7 +25,7 @@ export default function Settings() {
             <Pressable accessibilityRole={business?.role === 'OWNER' ? 'button' : undefined} disabled={business?.role !== 'OWNER'} onPress={() => router.push('/business-settings')} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
               <Initials name={business?.name} size={52} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Text numberOfLines={1} style={{ color: color.ink, fontSize: 17, fontWeight: '700' }}>{business?.name}</Text>
+                <Text numberOfLines={1} style={{ color: color.ink, fontSize: 17, fontWeight: '600' }}>{business?.name}</Text>
                 <Soft>{session.user?.email}</Soft>
               </View>
               {business?.role === 'OWNER' ? <Ionicons name="chevron-forward" size={20} color={color.soft} /> : null}

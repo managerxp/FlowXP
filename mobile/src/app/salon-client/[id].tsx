@@ -51,7 +51,7 @@ export default function SalonClient() {
               <Button title="Book" kind="quiet" onPress={book} style={{ flex: 1 }} />
             </View>
             <Soft style={{ padding: 16 }}>{`${c.visits} visit${c.visits === 1 ? '' : 's'}${c.last_visit ? ` · last ${formatDate(c.last_visit)}` : ''}${c.total_spent != null ? ` · spent ${rupees(toPaise(c.total_spent))}` : ''}${c.outstanding ? ` · owes ${rupees(toPaise(c.outstanding))}` : ''}`}</Soft>
-            {c.allergies ? <Text style={{ paddingHorizontal: 16, color: color.danger, fontWeight: '700' }}>Allergies: {c.allergies}</Text> : null}
+            {c.allergies ? <Text style={{ paddingHorizontal: 16, color: color.danger, fontWeight: '600' }}>Allergies: {c.allergies}</Text> : null}
             {c.favorite_staff_name ? <Soft style={{ paddingHorizontal: 16, paddingTop: 4 }}>{`Usually sees ${c.favorite_staff_name}`}</Soft> : null}
             {c.labels.length ? <Soft style={{ paddingHorizontal: 16, paddingTop: 4 }}>{c.labels.join(' · ')}</Soft> : null}
 

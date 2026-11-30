@@ -91,6 +91,22 @@ export const history = async (req, res) => {
 /* ==========================================================================
    POST /api/inventory/adjust
    ========================================================================== */
+/* GET /api/inventory/:productId/locations — one item at every outlet and warehouse, main one first: where it is, and where it can be moved.
+   Someone tied to one outlet sees the others by name (to send stock to them) but only their own quantity, like every other stock read. */
+export const locations = async (req, res) => {
+  const id = Number(req.params.productId);
+  const product = Number.isInteger(id) && (await pool.query(`SELECT product_id FROM products WHERE product_id = $1 AND business_id = $2`, [id, req.tenant.businessId])).rows[0];
+  if (!product) return res.status(404).json({ success: false, message: 'Not found' });
+  const { rows } = await pool.query(
+    `SELECT b.branch_id, b.name, b.is_primary, COALESCE(bs.quantity, 0) AS quantity
+     FROM branches b LEFT JOIN branch_stock bs ON bs.branch_id = b.branch_id AND bs.product_id = $2
+     WHERE b.business_id = $1 AND b.status = 'ACTIVE' ORDER BY b.is_primary DESC, b.name`,
+    [req.tenant.businessId, id]
+  );
+  const own = req.tenant.pinned ? req.tenant.branchId : null;
+  res.json({ success: true, data: rows.map((r) => ({ branch_id: r.branch_id, name: r.name, is_primary: r.is_primary, quantity: own == null || r.branch_id === own ? Number(r.quantity) : null, can_change: own == null || r.branch_id === own })) });
+};
+
 export const adjust = async (req, res) => {
   const body = req.body || {};
   const quantity = Number(body.quantity);

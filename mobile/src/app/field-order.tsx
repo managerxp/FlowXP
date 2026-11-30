@@ -93,7 +93,7 @@ export default function FieldOrder() {
         </View>
         {saved ? (
           <View style={{ padding: 16, gap: 12 }}>
-            <Text accessibilityLiveRegion="polite" style={{ fontSize: 18, fontWeight: '700', color: color.ok }}>{saved}</Text>
+            <Text accessibilityLiveRegion="polite" style={{ fontSize: 18, fontWeight: '600', color: color.ok }}>{saved}</Text>
             <Button title="Back to my route" onPress={() => router.replace('/field')} />
           </View>
         ) : (

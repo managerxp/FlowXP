@@ -30,7 +30,7 @@ export default function Welcome() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 }}>
           <Text style={{ color: color.soft }}>{t('{at} of {total}', { at: at + 1, total: slides.length })}</Text>
           <Pressable accessibilityRole="button" onPress={() => finish()} style={{ minHeight: 48, minWidth: 64, justifyContent: 'center', alignItems: 'flex-end' }}>
-            <Text style={{ color: color.brand, fontWeight: '700', fontSize: 16 }}>{t('Skip')}</Text>
+            <Text style={{ color: color.brand, fontWeight: '600', fontSize: 16 }}>{t('Skip')}</Text>
           </Pressable>
         </View>
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 20 }} accessibilityLiveRegion="polite">

@@ -1,25 +1,29 @@
-import { useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, BackHandler, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { goBack } from '../lib/nav.ts';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useCameraPermissions } from 'expo-camera';
 import { useScope } from '../lib/local.ts';
 import { add } from '../lib/sale.ts';
 import { setCaptured } from '../lib/capture.ts';
 import { markDone } from '../lib/learn.tsx';
 import { scanFeedback } from '../lib/scanFeedback.ts';
 import { Button, Screen, Soft, color } from '../lib/ui.tsx';
-import ScanFrame from '../lib/ScanFrame.tsx';
-import QuickAddForm, { useBarcodeName } from '../lib/QuickAddForm.tsx';
-import { fitsBarcode } from '../lib/barcodeName.ts';
-import { canQuickAdd, emptyQuick, quickBody, quickProblem, type QuickForm } from '../lib/stockCount.ts';
+import ScanView from '../lib/ScanView.tsx';
+import ScanTray from '../lib/ScanTray.tsx';
+import QuickAddForm, { type QuickExtra } from '../lib/QuickAddForm.tsx';
+import { fitsBarcode, lookupName } from '../lib/barcodeName.ts';
+import { canQuickAdd, quickProblem, saveQuick, type QuickForm } from '../lib/stockCount.ts';
+import { addToTray, dropItem, isReady, named, nextToFill, patchItem, trayItem, type TrayItem } from '../lib/scanTray.ts';
 import { newKey } from '../lib/api.ts';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
 import { allowed, hasFeature } from '../lib/access.ts';
 import { syncAll } from '../lib/sync.ts';
 import { t } from '../lib/i18n.ts';
 
-/* Scan one item after another; the camera stays open until Done. The same code twice in a row within a moment is one scan. */
+/* Scan one item after another; the camera never stops. Known items go on the bill; new ones wait in a list (lib/scanTray.ts) until
+   each has a name and price. The same code twice in a row within a moment is one scan. */
 export default function Scan() {
   const scope = useScope();
   const { capture, then } = useLocalSearchParams<{ capture?: string; then?: string }>();
@@ -28,12 +32,28 @@ export default function Scan() {
   const last = useRef({ code: '', at: 0 });
   const me = currentBusiness(useSession());
   const canAdd = canQuickAdd((p) => allowed(me, p)) && allowed(me, 'billing');
-  const [unknown, setUnknown] = useState<string | null>(null);   // a scanned barcode that is not in the products
-  const [adding, setAdding] = useState(false);
-  const [quick, setQuick] = useState<QuickForm>(emptyQuick());
+  const gstOn = Boolean(me?.gst_enabled);
+  const [tray, setTray] = useState<TrayItem[]>([]);
+  const [editing, setEditing] = useState<string | null>(null);   // the new item whose form is open
+  const [draft, setDraft] = useState<QuickForm | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const found = useBarcodeName(unknown, hasFeature(me, 'barcode_name_lookup'));
+  const open = tray.find((x) => x.code === editing) ?? null;
+  const ready = tray.filter(isReady);
+
+  // leaving would lose the new items typed so far: ask first, for the back button too
+  const leave = (go: () => void) => {
+    if (!tray.length) return go();
+    Alert.alert(t('Leave without these new items?'), t('They are not saved yet.'), [{ text: t('Stay'), style: 'cancel' }, { text: t('Leave'), style: 'destructive', onPress: go }]);
+  };
+  const back = () => leave(() => goBack());
+  const backRef = useRef(back); backRef.current = back;
+  const waiting = tray.length > 0;
+  useEffect(() => {
+    if (!waiting) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { backRef.current(); return true; });
+    return () => sub.remove();
+  }, [waiting]);
 
   if (!permission) return <Screen><Soft>Checking camera…</Soft></Screen>;
   if (!permission.granted) {
@@ -48,8 +68,8 @@ export default function Scan() {
     );
   }
 
-  const onCode = async ({ data }: { data: string }) => {
-    if (adding) return;   // the form is open: the camera must not change what is being typed
+  const onCode = async (data: string) => {
+    if (editing || busy) return;   // a form is open or items are being saved: the camera changes nothing
     const now = Date.now();
     if (data === last.current.code && now - last.current.at < 1500) return;
     last.current = { code: data, at: now };
@@ -58,55 +78,76 @@ export default function Scan() {
     const code = data.trim();
     const product = await scope?.catalog.findByBarcode(code);
     if (!product) {
-      if (canAdd && fitsBarcode(code)) { setUnknown(code); setQuick(emptyQuick()); setError(''); return; }
-      setUnknown(null); setMessage(t('{code} is not in your products. Check the code, or add it under Products.', { code })); return;
+      if (!canAdd || !fitsBarcode(code)) { setMessage(t('{code} is not in your products. Check the code, or add it under Products.', { code })); return; }
+      if (tray.some((x) => x.code === code)) { setMessage(t('Already in the new items list.')); return; }
+      const lookup = hasFeature(me, 'barcode_name_lookup');
+      setTray((list) => addToTray(list, trayItem(code, newKey(), gstOn, lookup)));
+      setMessage(t('Scan more, or tap an item to fill it in.'));
+      if (lookup) void lookupName(code).then((name) => setTray((list) => named(list, code, name)));
+      return;
     }
-    setUnknown(null);
     if (!product.is_available) { setMessage(t('{name} is not available at this outlet', { name: product.name })); return; }
     if (product.modifier_group_ids?.length) { router.push({ pathname: '/options', params: { id: String(product.product_id) } }); return; }
     add(product); markDone('first_scan');
     setMessage(t('Added {name}. Scan the next one, or tap Done.', { name: product.name }));
   };
 
-  const close = () => { setUnknown(null); setAdding(false); setError(''); };
-  const create = async (category: object) => {
-    const bad = quickProblem(quick);
+  const edit = (item: TrayItem | null) => { setEditing(item?.code ?? null); setDraft(item?.form ?? null); setError(''); };
+  // the form keeps what was typed in the list, then moves to the next item still missing something
+  const keep = (extra: QuickExtra) => {
+    if (!open || !draft) return;
+    const bad = quickProblem(draft);
     if (bad) { setError(t(bad)); return; }
-    setBusy(true); setError('');
-    try {
-      const code = unknown ?? '';
-      await api.post('/products/quick', { ...quickBody(quick, code), ...category }, { idempotencyKey: newKey() });
-      await syncAll();
-      let product = await scope?.catalog.findByBarcode(code);
-      if (!product) { await syncAll(); product = await scope?.catalog.findByBarcode(code); }   // a sync already running had started before the save
-      if (product) { add(product); markDone('first_scan'); }
-      setMessage(t(product ? '{name} added to the bill. Scan the next one, or tap Done.' : '{name} is saved. It will show on this phone after the next update.', { name: quick.name.trim() }));
-      last.current = { code, at: Date.now() };
-      close();
-    } catch (e) { setError(e instanceof Error ? e.message : t('Could not save. Check the connection and try again.')); } finally { setBusy(false); }
+    const next = patchItem(tray, open.code, { form: draft, extra, error: undefined });
+    setTray(next);
+    edit(nextToFill(next, open.code));
   };
 
+  const addAll = async () => {
+    setBusy(true);
+    const made: number[] = [];
+    for (const item of ready) {
+      try {
+        const saved = await saveQuick((body, k) => api.post<{ product_id: number }>('/products/quick', body, { idempotencyKey: k }), item.form, item.code, item.extra ?? {}, item.key);
+        made.push(saved.product_id);
+        setTray((list) => dropItem(list, item.code));
+      } catch (e) {
+        setTray((list) => patchItem(list, item.code, { error: e instanceof Error ? e.message : t('Could not save. Check the connection and try again.') }));
+      }
+    }
+    if (made.length) {
+      await syncAll();
+      let missing = 0;
+      for (const id of made) {
+        let product = await scope?.catalog.byId(id);
+        if (!product) { await syncAll(); product = await scope?.catalog.byId(id); }   // a sync already running had started before the save
+        if (product) add(product); else missing++;
+      }
+      markDone('first_scan');
+      setMessage(missing ? t('{n} new items are saved. Some will show on this phone after the next update.', { n: made.length }) : t('{n} new items added to the bill.', { n: made.length }));
+    } else setMessage('');
+    setBusy(false);
+  };
+
+  const done = () => leave(() => { if (then === 'sell') router.dismissTo('/sell'); else goBack(); });
+
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <View style={{ flex: 1 }}>
-        <CameraView style={{ flex: 1 }} facing="back" onBarcodeScanned={onCode} barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39', 'qr'] }} />
-        <ScanFrame />
-      </View>
-      {unknown && adding ? (
-        <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={found.name} looking={found.looking} gstOn={Boolean(me?.gst_enabled)} error={error} busy={busy} submitLabel={t('Add and put on the bill')} onSubmit={(category) => { void create(category); }} onCancel={close} />
-      ) : unknown ? (
-        <View accessibilityLiveRegion="polite" style={{ padding: 16, gap: 10, backgroundColor: color.card }}>
-          <Text style={{ fontSize: 18, fontWeight: '800', color: color.ink }}>{found.name || t('New product')}</Text>
-          <Soft>{found.looking ? `${unknown} · ${t('Looking up the name…')}` : unknown}</Soft>
-          <Button title={t('Add')} onPress={() => setAdding(true)} />
-          <Button title={t('Skip')} kind="quiet" onPress={close} />
-        </View>
-      ) : (
-        <View style={{ padding: 16, gap: 10, backgroundColor: color.card }}>
-          <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: color.ink }}>{message}</Text>
-          <Button title="Done" onPress={() => { if (then === 'sell') router.dismissTo('/sell'); else goBack(); }} />
-        </View>
-      )}
+    <View style={{ flex: 1, backgroundColor: color.bg }}>
+      <ScanView onCode={(code) => { void onCode(code); }} onBack={back} />
+      <SafeAreaView edges={['bottom']} style={{ padding: 16, gap: 12 }}>
+        {tray.length ? <ScanTray items={tray} onOpen={(code) => edit(tray.find((x) => x.code === code) ?? null)} onRemove={(code) => setTray((list) => dropItem(list, code))} /> : null}
+        <Text accessibilityLiveRegion="polite" style={{ fontSize: 15, color: color.ink, textAlign: 'center' }}>{message}</Text>
+        {tray.length ? (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flex: 1 }}><Button title="Done" kind="quiet" onPress={done} disabled={busy} /></View>
+            <View style={{ flex: 2 }}><Button title={t('Add {n} to the bill', { n: ready.length })} onPress={() => { void addAll(); }} busy={busy} disabled={!ready.length} /></View>
+          </View>
+        ) : <Button title="Done" onPress={done} />}
+      </SafeAreaView>
+      {open && draft ? (
+        <QuickAddForm key={open.code} code={open.code} form={draft} onChange={setDraft} found={open.found ?? ''} looking={Boolean(open.looking)} gstOn={gstOn} initial={open.extra as QuickExtra | undefined} error={error} busy={false}
+          submitLabel={t(nextToFill(tray, open.code) ? 'Save and next' : 'Save')} onSubmit={(extra) => keep(extra)} onCancel={() => edit(null)} />
+      ) : null}
     </View>
   );
 }

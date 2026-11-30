@@ -261,7 +261,7 @@ export default function More() {
               <View style={[s.card, { marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 }]}>
                 <Initials name={session.user?.name ?? session.user?.email} size={48} />
                 <View style={{ flex: 1, gap: 2 }}>
-                  {session.user?.name ? <Text numberOfLines={1} style={{ color: color.ink, fontSize: 16, fontWeight: '700' }}>{session.user.name}</Text> : null}
+                  {session.user?.name ? <Text numberOfLines={1} style={{ color: color.ink, fontSize: 16, fontWeight: '600' }}>{session.user.name}</Text> : null}
                   <Soft>{session.user?.email}</Soft>
                 </View>
               </View>

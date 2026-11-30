@@ -131,11 +131,11 @@ export default function Tables() {
                       style={({ pressed }) => ({ width: `${100 / cols - 2}%`, flexGrow: 1, minWidth: 140, minHeight: 104, padding: 14, borderRadius: 18, borderCurve: 'continuous', borderWidth: st === 'free' ? 1 : 2, borderColor: tone.border, backgroundColor: pressed ? color.tint : tone.bg, justifyContent: 'space-between', opacity: busy !== null && busy !== t.table_id ? 0.6 : 1 })}
                     >
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <Text style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{t.name}</Text>
+                        <Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{t.name}</Text>
                         {t.seats ? <Text style={{ color: color.soft }}>{t.seats} seats</Text> : null}
                       </View>
                       <View>
-                        <Text style={{ fontWeight: '700', color: tone.ink }}>{busy === t.table_id ? 'Opening…' : STATE_LABEL[st]}</Text>
+                        <Text style={{ fontWeight: '600', color: tone.ink }}>{busy === t.table_id ? 'Opening…' : STATE_LABEL[st]}</Text>
                         {o ? <Text style={{ color: color.soft }}>{o.items} items · {rupees(toPaise(o.estimate))} · {ago(new Date(o.opened_at).getTime())}</Text> : null}
                         {o && o.ready > 0 ? <Text style={{ color: color.ok, fontWeight: '600' }}>{o.ready} ready to serve</Text> : null}
                         {o?.bill_printed_at ? <Text style={{ color: color.warn, fontWeight: '600' }}>{tr('Bill printed. Waiting for payment')}</Text> : null}
@@ -151,14 +151,14 @@ export default function Tables() {
 
           {unprinted > 0 ? (
             <Pressable accessibilityRole="button" accessibilityLabel={tr('Kitchen slips did not print')} onPress={() => router.push('/printers')} style={{ margin: 16, minHeight: 56, borderRadius: 12, backgroundColor: color.danger, paddingHorizontal: 16, justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>{tr('Kitchen slips did not print')}</Text>
+              <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>{tr('Kitchen slips did not print')}</Text>
               <Text style={{ color: '#fff' }}>{tr('Tap to open Printers and print them again')}</Text>
             </Pressable>
           ) : null}
 
           {PLATFORMS_ON && waiting.data && waiting.data.length > 0 ? (
             <Pressable accessibilityRole="button" accessibilityLabel={`${waiting.data.length} new online orders waiting`} onPress={() => router.push('/incoming')} style={{ margin: 16, minHeight: 56, borderRadius: 12, backgroundColor: color.danger, paddingHorizontal: 16, justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>{waiting.data.length === 1 ? '1 new online order is waiting' : `${waiting.data.length} new online orders are waiting`}</Text>
+              <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>{waiting.data.length === 1 ? '1 new online order is waiting' : `${waiting.data.length} new online orders are waiting`}</Text>
               <Text style={{ color: '#fff' }}>Tap to accept or turn down</Text>
             </Pressable>
           ) : null}

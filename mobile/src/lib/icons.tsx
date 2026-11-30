@@ -3,6 +3,9 @@
  * to its Lucide icon, so one place decides the icon set. A name that is not listed does not compile (see IconName). The chosen tab uses a heavier line instead of a filled icon.
  */
 import type { ColorValue, StyleProp, TextStyle } from 'react-native';
+import Flashlight from 'lucide-react-native/icons/flashlight';
+import Keyboard from 'lucide-react-native/icons/keyboard';
+import X from 'lucide-react-native/icons/x';
 import ArrowDown from 'lucide-react-native/icons/arrow-down';
 import ArrowLeftRight from 'lucide-react-native/icons/arrow-left-right';
 import ArrowUp from 'lucide-react-native/icons/arrow-up';
@@ -115,6 +118,8 @@ import Vibrate from 'lucide-react-native/icons/vibrate';
 
 const MAP = {
   'barcode-outline': Barcode,
+  'flashlight-outline': Flashlight,
+  'keypad-outline': Keyboard,
   'copy-outline': Copy,
   'usb-outline': Usb,
   'volume-high-outline': Volume2,
@@ -159,6 +164,7 @@ const MAP = {
   'chevron-forward': ChevronRight,
   'chevron-up': ChevronUp,
   'clipboard-outline': ClipboardList,
+  'close': X,
   'close-circle': CircleX,
   'cloud-offline-outline': CloudOff,
   'cloud-upload-outline': CloudUpload,

@@ -27,7 +27,7 @@ const Bar = ({ label, hex, pieces, share, note }: { label: string; hex?: string 
 );
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <View style={{ backgroundColor: color.card, borderWidth: 1, borderColor: color.line, borderRadius: 14, padding: 14, gap: 4 }}>
-    <Text accessibilityRole="header" style={{ fontWeight: '700', fontSize: 16, color: color.ink }}>{title}</Text>{children}
+    <Text accessibilityRole="header" style={{ fontWeight: '600', fontSize: 16, color: color.ink }}>{title}</Text>{children}
   </View>
 );
 const Stat = ({ label, value, note }: { label: string; value: string; note?: string }) => (

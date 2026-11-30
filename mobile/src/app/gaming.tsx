@@ -92,7 +92,7 @@ export default function Gaming() {
     return (
       <View key={st.station_id} accessibilityLabel={`${st.name}, ${STATE_LABEL[st.state]}`} style={[s.card, { marginHorizontal: 16, marginBottom: 10, gap: 6, borderWidth: 2, borderColor: warn === 'over' ? color.danger : warn === 'soon' ? color.warn : EDGE[st.state] }]}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-          <View style={{ flex: 1 }}><Text style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{st.name}</Text><Soft>{st.label || KIND_LABEL[st.kind] || st.kind}</Soft></View>
+          <View style={{ flex: 1 }}><Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{st.name}</Text><Soft>{st.label || KIND_LABEL[st.kind] || st.kind}</Soft></View>
           <View style={{ alignSelf: 'flex-start' }}><Pill label={warn === 'over' ? 'Time up' : warn === 'soon' ? 'Ending soon' : STATE_LABEL[st.state]} tone={warn === 'over' ? color.danger : warn === 'soon' ? color.warn : st.state === 'AVAILABLE' ? color.ok : color.ink} bg={warn === 'over' ? color.dangerBg : warn === 'soon' ? color.warnBg : st.state === 'AVAILABLE' ? color.okBg : color.wash} /></View>
         </View>
 
@@ -104,11 +104,11 @@ export default function Gaming() {
               <Text style={{ fontSize: 34, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink }} accessibilityLabel="Time played">{clock(liveElapsed(x, since))}</Text>
             )}
             <Soft>{remaining != null ? `${warn === 'over' ? 'over the booked time' : 'left'} · played ${duration(liveElapsed(x, since))}` : `played${x.status === 'PAUSED' ? ' (paused)' : ''}`}</Soft>
-            <Text style={{ color: color.ink }}>{x.bills_time ? `${x.players} player${x.players === 1 ? '' : 's'} · ${rupees(toPaise(x.hour_rate ?? 0))}/hr · ` : ''}<Text style={{ fontWeight: '700' }}>{rupees(toPaise(liveCharge(x, since)))}</Text> so far</Text>
+            <Text style={{ color: color.ink }}>{x.bills_time ? `${x.players} player${x.players === 1 ? '' : 's'} · ${rupees(toPaise(x.hour_rate ?? 0))}/hr · ` : ''}<Text style={{ fontWeight: '600' }}>{rupees(toPaise(liveCharge(x, since)))}</Text> so far</Text>
             {x.customer_name || x.player_name || x.game_name ? <Soft>{[x.customer_name || x.player_name, x.game_name].filter(Boolean).join(' · ')}</Soft> : null}
             {x.unit_price > 0 ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={{ color: color.ink }}>{`${x.unit_label ? x.unit_label[0].toUpperCase() + x.unit_label.slice(1) : 'Frame'}s: `}<Text style={{ fontWeight: '700' }}>{x.units}</Text></Text>
+                <Text style={{ color: color.ink }}>{`${x.unit_label ? x.unit_label[0].toUpperCase() + x.unit_label.slice(1) : 'Frame'}s: `}<Text style={{ fontWeight: '600' }}>{x.units}</Text></Text>
                 {desk ? <Button title="+1" kind="quiet" onPress={() => { void act(st, () => post(st, 'units', { delta: 1 })); }} disabled={busy === st.station_id} /> : null}
                 {desk && x.units > 0 ? <Button title="-1" kind="quiet" onPress={() => { void act(st, () => post(st, 'units', { delta: -1 })); }} disabled={busy === st.station_id} /> : null}
               </View>
@@ -126,14 +126,14 @@ export default function Gaming() {
         {st.state === 'AVAILABLE' ? <Soft>{`${st.max_players} player${st.max_players === 1 ? '' : 's'} at most`}</Soft> : null}
         {st.state === 'RESERVED' && st.next_booking ? <Text style={{ color: color.warn }}>{`Booked at ${timeText(st.next_booking.starts_at)}${st.next_booking.guest_name ? ` for ${st.next_booking.guest_name}` : ''}`}</Text> : null}
         {st.state === 'OUT_OF_SERVICE' ? <Soft>{st.status_note || 'Not in use'}</Soft> : null}
-        {food && live ? <Text style={{ color: color.ink }}>{`${rupees(food.fnb_paise / 100)} food and drink · ${food.fnb_items} item${food.fnb_items === 1 ? '' : 's'}`}{food.not_sent ? <Text style={{ color: color.warn }}>{` · ${food.not_sent} not sent`}</Text> : null}{food.ready ? <Text style={{ color: color.ok, fontWeight: '700' }}>{` · ${food.ready} ready`}</Text> : null}</Text> : null}
+        {food && live ? <Text style={{ color: color.ink }}>{`${rupees(food.fnb_paise / 100)} food and drink · ${food.fnb_items} item${food.fnb_items === 1 ? '' : 's'}`}{food.not_sent ? <Text style={{ color: color.warn }}>{` · ${food.not_sent} not sent`}</Text> : null}{food.ready ? <Text style={{ color: color.ok, fontWeight: '600' }}>{` · ${food.ready} ready`}</Text> : null}</Text> : null}
 
         {starting === st.station_id ? (
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Text style={{ color: color.ink }}>Players</Text>
               <Button title="-" kind="quiet" onPress={() => setPlayers((p) => Math.max(1, p - 1))} disabled={players <= 1} />
-              <Text style={{ minWidth: 24, textAlign: 'center', fontSize: 18, fontWeight: '700', color: color.ink }}>{players}</Text>
+              <Text style={{ minWidth: 24, textAlign: 'center', fontSize: 18, fontWeight: '600', color: color.ink }}>{players}</Text>
               <Button title="+" kind="quiet" onPress={() => setPlayers((p) => Math.min(st.max_players, p + 1))} disabled={players >= st.max_players} />
             </View>
             <Chips<How> items={[{ id: 'OPEN', label: 'Pay for time used' }, ...(offers.length ? [{ id: 'FIXED' as How, label: 'An offer' }] : [])]} value={how} onChange={setHow} />

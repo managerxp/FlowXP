@@ -49,7 +49,7 @@ const Card = ({ title, hint, children, save }: { title: string; hint?: string; c
   };
   return (
     <View style={[s.card, { gap: 10 }]}>
-      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '700', color: color.ink }}>{t(title)}</Text>
+      <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', color: color.ink }}>{t(title)}</Text>
       {hint ? <Soft>{t(hint)}</Soft> : null}
       {children}
       <ErrorText>{error}</ErrorText>
@@ -103,7 +103,7 @@ const ReceiptCard = ({ rec, reload, food, tokenOk }: { rec: BusinessRecord; relo
       {text('header_text', 'Line under the business name', { max: 80 })}
       {RECEIPT_SECTIONS.map(([title, keys]) => {
         const rows = [...TOGGLES, ...(food ? [KITCHEN_TOGGLE, ...(tokenOk ? [TOKEN_TOGGLE] : [])] : [TERMS_TOGGLE])].filter(([k]) => keys.includes(k) && (gstOn || (k !== 'show_gstin' && k !== 'show_tax_lines')));
-        return rows.length ? <View key={title} style={{ gap: 6 }}><Text style={{ color: color.soft, fontSize: 12, fontWeight: '700', textTransform: 'uppercase' }}>{t(title)}</Text>{rows.map(([k, label]) => <Toggle key={k} label={label} value={Boolean(r[k])} onChange={(v) => set(k, v as never)} />)}</View> : null;
+        return rows.length ? <View key={title} style={{ gap: 6 }}><Text style={{ color: color.soft, fontSize: 12, fontWeight: '600', textTransform: 'uppercase' }}>{t(title)}</Text>{rows.map(([k, label]) => <Toggle key={k} label={label} value={Boolean(r[k])} onChange={(v) => set(k, v as never)} />)}</View> : null;
       })}
       <Text style={{ color: color.soft, fontSize: 13 }}>{t('Copies of each receipt')}</Text>
       <Chips items={['1', '2', '3', '4', '5'].map((n) => ({ id: n, label: n }))} value={String(r.copies)} onChange={(v) => set('copies', Number(v))} />

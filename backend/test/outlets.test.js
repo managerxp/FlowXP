@@ -250,6 +250,23 @@ test('inventory reads follow the outlet being viewed', { skip }, async () => {
   assert.equal(pinned, rows[A]);
 });
 
+test('where an item is: every outlet for the owner; staff tied to one outlet see only their own number', { skip }, async () => {
+  const { dish, A, B, C, people } = G;
+  const rows = await stockRows(dish);
+  const where = (who) => call(inventory.locations, who, { params: { productId: String(dish) } });
+
+  const all = (await where(people.owner)).body.data;
+  assert.deepEqual(all.map((x) => x.branch_id).sort(), [A, B, C].sort());
+  assert.equal(all[0].branch_id, A, 'the primary outlet is first');
+  for (const x of all) assert.equal(Number(x.quantity), rows[x.branch_id] ?? 0);
+  assert.ok(all.every((x) => x.can_change));
+
+  for (const x of (await where(people.cashA)).body.data) {
+    assert.equal(x.can_change, x.branch_id === A);
+    assert.equal(x.quantity === null, x.branch_id !== A, 'stock elsewhere is not shown');
+  }
+});
+
 /* ── isolation ──────────────────────────────────────────────────────────── */
 
 test('a user pinned to one outlet cannot list, open or change another outlet’s records', { skip }, async () => {
@@ -327,6 +344,7 @@ test('another business sees none of it', { skip }, async () => {
   // their transfer can't touch our product or outlets
   assert.equal((await call(inventory.transfer, rival, { body: { product_id: G.dish, from_branch_id: G.A, to_branch_id: G.B, quantity: 1 } })).code, 404);
   void branch;
+  assert.equal((await call(inventory.locations, rival, { params: { productId: String(G.dish) } })).code, 404);
 });
 
 test('a tab can’t be merged, moved or split across outlets', { skip }, async () => {

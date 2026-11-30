@@ -106,7 +106,7 @@ export default function GymMemberNew() {
             <View style={[s.card, { gap: 4 }]}>
               <Text style={{ color: color.ink }}>{t('Plan amount')}: {rupees(toPaise(price))}</Text>
               {off > 0 ? <Text style={{ color: color.ink }}>{t('Discount')}: -{rupees(toPaise(off))}</Text> : null}
-              <Text style={{ color: color.ink, fontWeight: '700' }}>{t('To pay')}: {rupees(toPaise(payable))}</Text>
+              <Text style={{ color: color.ink, fontWeight: '600' }}>{t('To pay')}: {rupees(toPaise(payable))}</Text>
               <Text style={{ color: dueNow ? color.danger : color.ok, fontWeight: '600' }}>{t('Due')}: {rupees(toPaise(dueNow))}</Text>
             </View>
           </> : <Soft>Pick a plan to sell it now, or skip and do it later from the member page.</Soft>}

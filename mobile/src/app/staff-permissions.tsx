@@ -48,7 +48,7 @@ export default function StaffPermissions() {
                 <View key={p.key} style={[s.card, { gap: 8 }]}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                     <Text style={{ flex: 1, color: color.ink, fontWeight: '600' }}>{p.label}</Text>
-                    <Text style={{ color: effective(p, choice) ? color.ok : color.danger, fontWeight: '700' }}>{effective(p, choice) ? '✓' : '✕'}</Text>
+                    <Text style={{ color: effective(p, choice) ? color.ok : color.danger, fontWeight: '600' }}>{effective(p, choice) ? '✓' : '✕'}</Text>
                   </View>
                   <Chips items={[{ id: 'default', label: p.role_default ? t('Role default (can)') : t("Role default (can't)") }, { id: 'allow', label: t('Allow') }, { id: 'deny', label: t('Deny') }]} value={choice} onChange={(v) => setChoices((o) => ({ ...o, [p.key]: v as Choice }))} />
                 </View>

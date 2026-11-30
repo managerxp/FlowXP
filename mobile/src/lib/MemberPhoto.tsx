@@ -43,7 +43,7 @@ export const Avatar = ({ name, url, size = 72 }: { name: string; url?: string | 
   const letters = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
   return src
     ? <Image source={{ uri: src }} accessibilityLabel={name} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.wash }} />
-    : <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.navy, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: color.onNavy, fontWeight: '700', fontSize: size * 0.36 }}>{letters}</Text></View>;
+    : <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color.navy, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: color.onNavy, fontWeight: '600', fontSize: size * 0.36 }}>{letters}</Text></View>;
 };
 
 /** On a saved member: the photo with Change photo / Take a photo, saved at once. */

@@ -45,7 +45,7 @@ export default function TransferScreen() {
         {x ? (
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
             <View style={{ paddingHorizontal: 16, gap: 4 }}>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: x.status === 'RECEIVED' ? color.ok : x.status === 'CANCELLED' ? color.danger : color.ink }}>{STATUS_LABEL[x.status]}</Text>
+              <Text style={{ fontSize: 18, fontWeight: '600', color: x.status === 'RECEIVED' ? color.ok : x.status === 'CANCELLED' ? color.danger : color.ink }}>{STATUS_LABEL[x.status]}</Text>
               <Soft>{[x.vehicle_no ? `Vehicle ${x.vehicle_no}` : null, x.dispatched_at ? `sent ${formatDate(x.dispatched_at)}` : null, x.received_at ? `received ${formatDate(x.received_at)}` : null, x.notes].filter(Boolean).join(' · ')}</Soft>
             </View>
 

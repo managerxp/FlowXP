@@ -30,7 +30,7 @@ export default function CustomItem({ open, businessType, gstOn, onAdd, onClose }
     <Modal visible={open} animationType="slide" transparent onRequestClose={() => { reset(); onClose(); }}>
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }}>
         <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: '90%', backgroundColor: color.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20 }} contentContainerStyle={{ padding: 16, gap: 12 }}>
-          <Text style={{ fontSize: 20, fontWeight: '800', color: color.ink }}>{t('Add another item')}</Text>
+          <Text style={{ fontSize: 20, fontWeight: '600', color: color.ink }}>{t('Add another item')}</Text>
           <Soft>{t('For something that is not on your menu. Type the price and tap Add.')}</Soft>
           {presets.length ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ flexGrow: 0 }}>
@@ -42,9 +42,9 @@ export default function CustomItem({ open, businessType, gstOn, onAdd, onClose }
             </ScrollView>
           ) : null}
           <Field label="What is it?"><TextInput style={s.input} value={name} onChangeText={(v) => { setName(v); setPick(null); }} placeholder={t('You can leave this empty')} maxLength={80} accessibilityLabel={t('What is it?')} /></Field>
-          <Field label="Price"><TextInput style={[s.input, { fontSize: 24, fontWeight: '700' }]} value={price} onChangeText={(v) => { setPrice(v.replace(/[^0-9.]/g, '')); setError(''); }} placeholder="₹ 0" keyboardType="decimal-pad" autoFocus accessibilityLabel={t('Price')} /></Field>
+          <Field label="Price"><TextInput style={[s.input, { fontSize: 24, fontWeight: '600' }]} value={price} onChangeText={(v) => { setPrice(v.replace(/[^0-9.]/g, '')); setError(''); }} placeholder="₹ 0" keyboardType="decimal-pad" autoFocus accessibilityLabel={t('Price')} /></Field>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ fontWeight: '700', color: color.ink }}>{t('How many')}</Text>
+            <Text style={{ fontWeight: '600', color: color.ink }}>{t('How many')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Pressable accessibilityRole="button" accessibilityLabel={t('One less')} onPress={() => setQty((q) => Math.max(1, q - 1))} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: color.tint, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 26, color: color.brand }}>−</Text></Pressable>
               <Text style={{ fontSize: 22, fontFamily: display.bold, fontVariant: ['tabular-nums'], minWidth: 32, textAlign: 'center', color: color.ink }}>{qty}</Text>
@@ -53,7 +53,7 @@ export default function CustomItem({ open, businessType, gstOn, onAdd, onClose }
           </View>
           {gstOn ? (
             <View style={{ gap: 6 }}>
-              <Text style={{ fontWeight: '700', color: color.ink }}>{t('GST')}</Text>
+              <Text style={{ fontWeight: '600', color: color.ink }}>{t('GST')}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {GST_RATES.map((r) => <Pressable key={r} accessibilityRole="button" accessibilityState={{ selected: effective === r }} onPress={() => setRate(r)} style={chip(effective === r)}><Text style={{ color: effective === r ? '#fff' : color.ink, fontWeight: '600' }}>{r}%</Text></Pressable>)}
               </View>

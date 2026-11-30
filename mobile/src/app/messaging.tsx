@@ -168,7 +168,7 @@ export default function Messaging() {
         {!canMessaging(me?.role) ? <Empty>Messaging is for owners and admins.</Empty> : !hasFeature(me, 'messaging') ? (
           // the entry stays so the owner can see what it is; without the messaging plan it says so, plainly, instead of failing
           <View style={{ padding: 16, gap: 10 }}>
-            <Text style={{ color: color.ink, fontSize: 17, fontWeight: '700' }}>{t('WhatsApp messages come with an extra plan.')}</Text>
+            <Text style={{ color: color.ink, fontSize: 17, fontWeight: '600' }}>{t('WhatsApp messages come with an extra plan.')}</Text>
             <Soft>{t('With it, customers get a message by themselves when their vehicle is received, when it is ready and before the next service. You can also send them offers.')}</Soft>
             <Soft>{t('Until then, the WhatsApp buttons on a job card open WhatsApp with the message ready, and you press send.')}</Soft>
             <Button title="See the plans" onPress={() => router.push('/subscription')} />

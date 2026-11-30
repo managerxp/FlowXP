@@ -51,7 +51,7 @@ export default function WholesaleOrder() {
         {o ? (
           <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
             <View style={{ paddingHorizontal: 16, gap: 4 }}>
-              <Text style={{ fontSize: 18, fontWeight: '700', color: o.status === 'CANCELLED' || o.status === 'REJECTED' ? color.danger : color.ink }}>{STATUS_LABEL[o.status]}</Text>
+              <Text style={{ fontSize: 18, fontWeight: '600', color: o.status === 'CANCELLED' || o.status === 'REJECTED' ? color.danger : color.ink }}>{STATUS_LABEL[o.status]}</Text>
               <Text style={{ fontSize: 28, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink }}>{money(o.total)}</Text>
               <Soft>{`Items ${money(o.subtotal)}${o.tax > 0 ? ` · GST ${money(o.tax)}` : ''}`}</Soft>
               {o.customer_po ? <Soft>{`Their PO: ${o.customer_po}`}</Soft> : null}

@@ -38,7 +38,7 @@ export default function Note() {
           <Group>{items.map((i, k) => <Line key={k} left={i.description} sub={itemLine(i)} right={money(i.total)} />)}</Group>
           <View style={{ padding: 16, gap: 4, alignItems: 'flex-end' }}>
             <Soft>{`${t('Subtotal')} ${money(note.subtotal)} · ${t('Tax')} ${money(note.tax)}`}</Soft>
-            <Text style={{ fontSize: 18, fontWeight: '800', color: color.ink }}>{`${t('Total')} ${money(note.total)}`}</Text>
+            <Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{`${t('Total')} ${money(note.total)}`}</Text>
             {debit ? <Soft>{debitEffect(note)}</Soft> : null}
           </View>
         </ScrollView>

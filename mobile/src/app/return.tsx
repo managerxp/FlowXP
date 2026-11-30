@@ -57,7 +57,7 @@ export default function Return() {
         {opts.error && !o ? <Failed message={opts.error} onRetry={() => { void opts.refresh(); }} /> : null}
         {made ? (
           <View style={{ padding: 16, gap: 12 }}>
-            <Text accessibilityLiveRegion="polite" style={{ fontSize: 18, fontWeight: '700', color: color.ok }}>{made}</Text>
+            <Text accessibilityLiveRegion="polite" style={{ fontSize: 18, fontWeight: '600', color: color.ok }}>{made}</Text>
             <Button title="Done" onPress={() => goBack()} />
           </View>
         ) : o ? (
@@ -73,7 +73,7 @@ export default function Return() {
                     <View key={l.item_id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 60, paddingHorizontal: 16, borderTopWidth: 1, borderColor: color.line, backgroundColor: n ? color.tint : color.card }}>
                       <View style={{ flex: 1 }}><Text style={{ fontSize: 16, color: color.ink }}>{l.description}</Text><Soft>{qty(l.remaining)} can still be returned · {rupees(toPaise(l.unit_total))} each</Soft></View>
                       <Button title="−" kind="quiet" onPress={() => bump(l.item_id, l.remaining, -1)} disabled={n === 0} />
-                      <Text style={{ minWidth: 24, textAlign: 'center', fontWeight: '700', color: color.ink }}>{n}</Text>
+                      <Text style={{ minWidth: 24, textAlign: 'center', fontWeight: '600', color: color.ink }}>{n}</Text>
                       <Button title="+" kind="quiet" onPress={() => bump(l.item_id, l.remaining, 1)} disabled={n >= l.remaining} />
                     </View>
                   );

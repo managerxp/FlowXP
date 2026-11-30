@@ -158,7 +158,7 @@ export function SalonTill() {
                   {cat.categories.length > 1 ? <Chips items={[{ id: 'all', label: 'All' }, ...cat.categories.map((c) => ({ id: String(c.category_id), label: c.name }))]} value={category} onChange={setCategory} /> : null}
                   {picking && staff ? (
                     <View style={{ margin: 16, padding: 12, gap: 8, borderRadius: 12, borderWidth: 2, borderColor: color.brand, backgroundColor: color.card }}>
-                      <Text style={{ fontWeight: '700', color: color.ink, fontSize: 16 }}>Who is doing {picking.name}?</Text>
+                      <Text style={{ fontWeight: '600', color: color.ink, fontSize: 16 }}>Who is doing {picking.name}?</Text>
                       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                         {[...staff.qualified, ...staff.others].map((st) => <Button key={st.staff_id} title={st.name} kind={staff.qualified.includes(st) ? 'primary' : 'quiet'} onPress={() => chooseStaff(st.staff_id)} />)}
                       </View>

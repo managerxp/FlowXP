@@ -29,11 +29,11 @@ export const Hint = ({ id }: { id: HintId }) => {
     <View accessibilityRole="summary" style={{ marginHorizontal: 12, marginVertical: 6, padding: 12, borderRadius: 12, backgroundColor: color.tint, gap: 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Ionicons name="bulb-outline" size={20} color={color.brand} />
-        <Text style={{ fontWeight: '700', color: color.ink, flex: 1 }}>{t(h.title)}</Text>
+        <Text style={{ fontWeight: '600', color: color.ink, flex: 1 }}>{t(h.title)}</Text>
       </View>
       <Text style={{ color: color.ink, lineHeight: 21 }}>{t(h.body)}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={`${t('Got it')}: ${t(h.title)}`} onPress={() => dismissHint(id)} style={{ minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' }}>
-        <Text style={{ color: color.brand, fontWeight: '700' }}>{t('Got it')}</Text>
+        <Text style={{ color: color.brand, fontWeight: '600' }}>{t('Got it')}</Text>
       </Pressable>
     </View>
   );
@@ -51,7 +51,7 @@ export const GettingStarted = ({ food }: { food: boolean }) => {
   return (
     <View style={[s.card, { marginHorizontal: 16, marginTop: 12, gap: 2 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${t('Finish setting up FlowXP')}, ${t('{done} of {total}', { done: p.done, total: p.total })}`} onPress={() => setAll((v) => !v)} style={{ minHeight: 48, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: '700', color: color.ink }}>{t('Finish setting up FlowXP')}</Text>
+        <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: '600', color: color.ink }}>{t('Finish setting up FlowXP')}</Text>
         <Text style={{ color: color.soft }}>{t('{done} of {total}', { done: p.done, total: p.total })}</Text>
       </Pressable>
       <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: p.total, now: p.done }} style={{ height: 6, borderRadius: 3, backgroundColor: color.line, overflow: 'hidden', marginBottom: 4 }}>

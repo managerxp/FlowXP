@@ -63,7 +63,7 @@ export default function Reports() {
             {r.outstanding > 0 ? <View style={{ marginTop: 12 }}><Group><Line left="Still owed to you" right={money(r.outstanding)} icon="wallet-outline" /></Group></View> : null}
             {insights(r, money).length ? (
               <View style={[s.card, { marginHorizontal: 16, marginTop: 12, gap: 6 }]}>
-                <Text accessibilityRole="header" style={{ fontWeight: '700', color: color.ink }}>What happened</Text>
+                <Text accessibilityRole="header" style={{ fontWeight: '600', color: color.ink }}>What happened</Text>
                 {insights(r, money).map((x) => <Text key={x} style={{ color: color.ink, lineHeight: 21 }}>{x}</Text>)}
               </View>
             ) : r.invoice_count === 0 ? <Empty>No sales in this period yet. Make a bill and it shows up here.</Empty> : null}

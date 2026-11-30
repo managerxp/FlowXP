@@ -89,7 +89,7 @@ export default function SalonTeam() {
                 <View key={m.staff_id} style={{ padding: 16, gap: 8, borderTopWidth: 1, borderColor: color.line, backgroundColor: color.card }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={{ fontSize: 16, fontWeight: '600', color: color.ink }}>{m.name}</Text>
-                    <Text style={{ fontWeight: '700', color: color.ink }}>{rupees(toPaise(m.total))}</Text>
+                    <Text style={{ fontWeight: '600', color: color.ink }}>{rupees(toPaise(m.total))}</Text>
                   </View>
                   <Soft>{`${m.lines} services and sales · ${rupees(toPaise(m.revenue))} billed`}</Soft>
                   <Soft>{`To approve ${rupees(toPaise(m.pending))} · to pay ${rupees(toPaise(m.approved))} · paid ${rupees(toPaise(m.paid))}`}</Soft>

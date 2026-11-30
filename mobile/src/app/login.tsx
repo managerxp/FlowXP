@@ -63,7 +63,7 @@ export default function Login() {
               <View>
                 <TextInput ref={passwordBox} style={[s.input, { paddingRight: 84 }]} value={password} onChangeText={setPassword} placeholder={t('Password')} secureTextEntry={!show} autoComplete="password" accessibilityLabel="Password" returnKeyType="go" onSubmitEditing={submit} />
                 <Pressable accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} onPress={() => setShow((v) => !v)} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, minWidth: 76, justifyContent: 'center', alignItems: 'center' }}>
-                  <Text style={{ color: color.brand, fontWeight: '700' }}>{t(show ? 'Hide' : 'Show')}</Text>
+                  <Text style={{ color: color.brand, fontWeight: '600' }}>{t(show ? 'Hide' : 'Show')}</Text>
                 </Pressable>
               </View>
             </View>

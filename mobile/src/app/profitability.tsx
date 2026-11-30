@@ -37,9 +37,9 @@ const Settings = ({ onDone }: { onDone: () => void }) => {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <Soft>{t('FlowXP cannot know what your card machine or delivery platform charges. Enter your real rates; anything left at 0 is not deducted.')}</Soft>
-      <Text style={{ fontWeight: '700', color: color.ink }}>{t('Payment fees (% of amount collected)')}</Text>
+      <Text style={{ fontWeight: '600', color: color.ink }}>{t('Payment fees (% of amount collected)')}</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>{FEE_KEYS.map((k) => rate('fees', k, FEE_LABEL[k]))}</View>
-      <Text style={{ fontWeight: '700', color: color.ink }}>{t('Delivery platform commission (% of food value)')}</Text>
+      <Text style={{ fontWeight: '600', color: color.ink }}>{t('Delivery platform commission (% of food value)')}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{COMMISSION_KEYS.map((k) => rate('commissions', k, CHANNEL_LABEL[k]))}</View>
       <View style={{ gap: 4 }}>
         <Text style={{ color: color.soft, fontSize: 13 }}>{t('Packaging per takeaway / delivery order (₹)')}</Text>

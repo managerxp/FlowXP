@@ -58,14 +58,14 @@ export default function Dashboard() {
 
           {!setupDone ? (
             <View style={[s.card, { marginHorizontal: 16, gap: 10 }]}>
-              <Text style={{ fontSize: 17, fontWeight: '700', color: color.ink }}>{t('Set up your gym in 3 steps')}</Text>
+              <Text style={{ fontSize: 17, fontWeight: '600', color: color.ink }}>{t('Set up your gym in 3 steps')}</Text>
               {[
                 { done: hasPlan, title: '1. Add a plan', sub: 'Name, price and how long it lasts', go: '/gym-plan-edit' },
                 { done: memberTotal > 0, title: '2. Add your first member', sub: 'Name and mobile; sell the plan right away', go: '/gym-member-new' },
                 { done: false, title: '3. Come back here', sub: 'Your dashboard fills as members join and pay', go: '' }
               ].map((st) => (
                 <Pressable key={st.title} accessibilityRole="button" disabled={!st.go || st.done} onPress={() => router.push(st.go as '/gym-plan-edit')} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                  <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: st.done ? color.ok : color.wash }}><Text style={{ color: st.done ? color.onAction : color.soft, fontWeight: '700' }}>{st.done ? '✓' : ''}</Text></View>
+                  <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: st.done ? color.ok : color.wash }}><Text style={{ color: st.done ? color.onAction : color.soft, fontWeight: '600' }}>{st.done ? '✓' : ''}</Text></View>
                   <View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600', fontSize: 15 }}>{t(st.title)}</Text><Text style={{ color: color.soft, fontSize: 13 }}>{t(st.sub)}</Text></View>
                 </Pressable>
               ))}

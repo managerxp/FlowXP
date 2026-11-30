@@ -66,7 +66,7 @@ export default function GymCalendar() {
           <View style={[s.card, { marginHorizontal: 16, gap: 8 }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Button title="‹" kind="quiet" onPress={() => step(-1)} style={{ minHeight: 44, paddingHorizontal: 16 }} />
-              <Text style={{ fontWeight: '700', color: color.ink, fontSize: 16 }}>{new Date(ym.y, ym.m, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</Text>
+              <Text style={{ fontWeight: '600', color: color.ink, fontSize: 16 }}>{new Date(ym.y, ym.m, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</Text>
               <Button title="›" kind="quiet" onPress={() => step(1)} style={{ minHeight: 44, paddingHorizontal: 16 }} />
             </View>
             <View style={{ flexDirection: 'row' }}>{WEEK.map((w, i) => <Text key={i} style={{ flex: 1, textAlign: 'center', color: color.soft, fontSize: 12 }}>{w}</Text>)}</View>

@@ -80,7 +80,7 @@ export default function FlowAi() {
           <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
             <ScrollView ref={end} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
               {blocked ? (
-                <View style={[s.card, { gap: 6 }]}><Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '700', color: color.ink }}>{blocked.title}</Text><Soft>{blocked.body}</Soft></View>
+                <View style={[s.card, { gap: 6 }]}><Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', color: color.ink }}>{blocked.title}</Text><Soft>{blocked.body}</Soft></View>
               ) : null}
               {!messages.length && !blocked ? (
                 <View style={{ gap: 10 }}>

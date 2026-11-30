@@ -49,7 +49,7 @@ export default function GamingBookings() {
           {list.data && list.data.length === 0 ? <Empty>No bookings on this day.</Empty> : null}
           {(list.data ?? []).map((b) => (
             <View key={b.booking_id} style={[s.card, { marginHorizontal: 16, marginTop: 10, gap: 4 }]}>
-              <Text style={{ fontSize: 17, fontWeight: '700', color: color.ink }}>{`${timeOf(b.starts_at)} – ${timeOf(b.ends_at)} · ${b.station_name}`}</Text>
+              <Text style={{ fontSize: 17, fontWeight: '600', color: color.ink }}>{`${timeOf(b.starts_at)} – ${timeOf(b.ends_at)} · ${b.station_name}`}</Text>
               <Text style={{ color: color.ink }}>{`${b.name ?? ''}${b.phone ? ` · ${b.phone}` : ''} · ${t('{n} players', { n: b.players })}`}</Text>
               <Text style={{ color: b.status === 'BOOKED' ? color.brand : b.status === 'SEATED' ? color.ok : color.soft, fontWeight: '600' }}>{t(BOOKING_TEXT[b.status])}</Text>
               {b.note ? <Soft>{b.note}</Soft> : null}

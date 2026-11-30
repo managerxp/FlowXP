@@ -57,7 +57,7 @@ export default function Options() {
         {groups.length === 0 ? <Soft>This drink has options that are not on this phone yet. Connect once so they can be downloaded.</Soft> : null}
         {groups.map((g) => (
           <View key={g.group_id} style={{ gap: 8 }}>
-            <Text style={{ fontWeight: '700', color: color.ink }}>
+            <Text style={{ fontWeight: '600', color: color.ink }}>
               {g.name}
               <Text style={{ fontWeight: '400', color: color.soft }}>{`  ${g.min_select >= 1 ? 'Required' : 'Optional'}${g.max_select != null && g.max_select > 1 ? ` · up to ${g.max_select}` : ''}`}</Text>
             </Text>
@@ -70,7 +70,7 @@ export default function Options() {
                     onPress={() => setChosen((c) => toggle(g, c, m.modifier_id))}
                     style={{ minHeight: 48, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: on ? color.brand : color.line, backgroundColor: on ? color.tint : color.card }}
                   >
-                    <Text style={{ color: on ? color.brand : color.ink, fontWeight: on ? '700' : '400' }}>{m.name}{m.price_delta ? `  ${delta(m.price_delta)}` : ''}</Text>
+                    <Text style={{ color: on ? color.brand : color.ink, fontWeight: on ? '600' : '400' }}>{m.name}{m.price_delta ? `  ${delta(m.price_delta)}` : ''}</Text>
                   </Pressable>
                 );
               })}

@@ -105,7 +105,7 @@ export default function AddToOrder() {
         accessibilityRole="button" accessibilityLabel={`${item.name}, ${rupees(toPaise(item.selling_price))}${n ? `, ${n} added` : ''}`} onPress={() => pick(item)}
         style={({ pressed }) => [{ flex: 1 / cols, minHeight: 84, padding: 10, borderRadius: 12, borderWidth: n ? 2 : 1, borderColor: n ? color.brand : color.line, backgroundColor: n ? color.tint : item.is_available ? color.card : color.wash, justifyContent: 'space-between' }, pressed && { backgroundColor: color.press }]}
       >
-        {n ? <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, backgroundColor: color.brand, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: color.onAction, fontWeight: '800', fontSize: 13 }}>{n}</Text></View> : null}
+        {n ? <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, backgroundColor: color.brand, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: color.onAction, fontWeight: '600', fontSize: 13 }}>{n}</Text></View> : null}
         <Text numberOfLines={2} style={{ fontSize: 15, fontWeight: '600', color: item.is_available ? color.ink : color.soft, paddingRight: n ? 28 : 0 }}>{pname(item)}</Text>
         <Text style={{ color: color.soft }}>{item.is_available ? rupees(toPaise(item.selling_price)) : 'Not available'}{item.modifier_group_ids.length ? ' · options' : ''}</Text>
       </Pressable>
@@ -119,12 +119,12 @@ export default function AddToOrder() {
   useEffect(() => { if (count) setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60); }, [count]);
   const Panel = (
     <View accessibilityLabel="On this order" style={[{ borderColor: color.line, backgroundColor: color.card }, wide ? { flex: 2, borderLeftWidth: 1 } : { maxHeight: '40%', borderTopWidth: 2 }]}>
-      <Text accessibilityRole="header" style={{ padding: 12, fontSize: 17, fontWeight: '700', color: color.ink }}>{order.data?.table_name ? `On ${order.data.table_name}` : 'On this order'}{count ? ` · ${qty(count)} item${count === 1 ? '' : 's'}` : ''}</Text>
+      <Text accessibilityRole="header" style={{ padding: 12, fontSize: 17, fontWeight: '600', color: color.ink }}>{order.data?.table_name ? `On ${order.data.table_name}` : 'On this order'}{count ? ` · ${qty(count)} item${count === 1 ? '' : 's'}` : ''}</Text>
       <ScrollView ref={listRef} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingBottom: 8 }}>
         {onOrder.length === 0 ? <Soft style={{ paddingHorizontal: 12, paddingBottom: 8 }}>Nothing yet. Tap an item on the menu.</Soft> : null}
         {onOrder.map((i) => (
           <View key={i.order_item_id} style={{ paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: i.product_id != null && i.product_id === flash ? color.press : color.card, flexDirection: 'row', gap: 8 }}>
-            <Text style={{ minWidth: 36, fontSize: 17, fontWeight: '800', color: color.ink }}>{qty(i.quantity)}×</Text>
+            <Text style={{ minWidth: 36, fontSize: 17, fontWeight: '600', color: color.ink }}>{qty(i.quantity)}×</Text>
             <View style={{ flex: 1 }}>
               <Text style={{ color: color.ink, fontSize: 17 }}>{itemName(i)}</Text>
               <Soft>{i.status === 'PENDING' ? 'Not sent to the kitchen yet' : i.status === 'PREPARING' ? 'Cooking' : i.status === 'READY' ? 'Ready' : 'Served'}{i.kitchen_notes ? ` · ${i.kitchen_notes}` : ''}</Soft>

@@ -70,7 +70,7 @@ export default function Collect() {
         </View>
         {made ? (
           <View style={{ padding: 16, gap: 12 }}>
-            <Text accessibilityLiveRegion="polite" style={{ fontSize: 18, fontWeight: '700', color: color.ok }}>{made}</Text>
+            <Text accessibilityLiveRegion="polite" style={{ fontSize: 18, fontWeight: '600', color: color.ok }}>{made}</Text>
             <Button title="Done" onPress={() => goBack()} />
           </View>
         ) : (

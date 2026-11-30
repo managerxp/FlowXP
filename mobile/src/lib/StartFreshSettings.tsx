@@ -23,7 +23,7 @@ export default function StartFreshSettings() {
   };
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ fontWeight: '700', color: color.ink }}>{t('Start fresh')}</Text>
+      <Text style={{ fontWeight: '600', color: color.ink }}>{t('Start fresh')}</Text>
       <Soft>{t('Done trying FlowXP? Clear the practice bills and stock history and begin real work from bill number 1. Only possible during the free trial.')}</Soft>
       {done ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok }}>{done}</Text> : null}
       {open ? (

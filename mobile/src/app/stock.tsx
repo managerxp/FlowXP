@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '../lib/icons.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,13 +10,17 @@ import { refreshCounts, syncAll } from '../lib/sync.ts';
 import { goBack } from '../lib/nav.ts';
 import { useLoad } from '../lib/useLoad.ts';
 import type { StockRow } from '../lib/types.ts';
-import { REASONS, STATUS_LABEL, adjustBody, adjustProblem, afterText, counts, statusOf, urgent, visible, type Filter, type Mode, type Status } from '../lib/inventory.ts';
+import { MODE_LABEL, REASONS, STATUS_LABEL, adjustBody, afterText, counts, moveBody, startPlace, statusOf, stockProblem, urgent, visible, type Filter, type Mode, type Place, type Status } from '../lib/inventory.ts';
+import Sheet from '../lib/Sheet.tsx';
 import { WHOLESALE_TYPES } from '../lib/retail.ts';
 import { qty } from '../lib/money.ts';
 import { t } from '../lib/i18n.ts';
 import { Page, ColumnList } from '../lib/responsive.tsx';
 import { SearchBox } from '../lib/SearchBox.tsx';
 import { Button, Chips, Empty, ErrorText, Failed, Loading, SavedNote, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
+
+const ASK = { add: 'How many came in?', remove: 'How many to take out?', set: 'How many are there now?', move: 'How many to move?' } as const;
+const DO: Record<Mode, string> = { add: 'Add to stock', remove: 'Take out of stock', set: 'Save the count', move: 'Move the stock' };
 
 /* getters, so the colours follow the theme when it is switched */
 const LOOK: Record<Status, { icon: React.ComponentProps<typeof Ionicons>['name']; tone: string; bg: string }> = {
@@ -35,7 +39,7 @@ const StockRowView = memo(({ r, onOpen }: { r: StockRow; onOpen: (r: StockRow) =
                   <Text style={{ fontSize: 16, fontWeight: '600', color: color.ink }}>{r.name}</Text>
                   <Text style={{ fontSize: 13, color: look.tone, fontWeight: '600' }}>{STATUS_LABEL[st]}{st !== 'in' && r.min_stock > 0 ? ` · reorder at ${qty(r.min_stock)}` : ''}</Text>
                 </View>
-                <Text style={{ fontSize: 17, fontWeight: '700', color: color.ink, fontVariant: ['tabular-nums'] }}>{qty(r.current_stock)} {r.unit ?? ''}</Text>
+                <Text style={{ fontSize: 17, fontWeight: '600', color: color.ink, fontVariant: ['tabular-nums'] }}>{qty(r.current_stock)} {r.unit ?? ''}</Text>
               </Pressable>
   );
 });
@@ -62,19 +66,42 @@ export default function Stock() {
   const [done, setDone] = useState('');
   const key = useRef(newKey());   // one key per change: a double tap, or a retry after a dropped signal, changes the stock once
 
-  const open = (r: StockRow, m: Mode) => { setItem(r); setMode(m); setAmount(''); setReason(''); setProblem(''); key.current = newKey(); };
-  const close = () => { setItem(null); setProblem(''); };
-  const bad = adjustProblem(mode, amount, reason);
+  const [places, setPlaces] = useState<Place[]>([]);   // where the item is: every outlet and warehouse (empty without signal)
+  const [at, setAt] = useState<number | null>(null);
+  const [to, setTo] = useState<number | null>(null);
+  const openId = useRef(0);
+
+  const open = (r: StockRow, m: Mode) => {
+    setItem(r); setMode(m); setAmount(''); setReason(''); setProblem(''); setPlaces([]); setAt(null); setTo(null); key.current = newKey();
+    openId.current = r.product_id;
+    void api.get<Place[]>(`/inventory/${r.product_id}/locations`).then((list) => { if (openId.current !== r.product_id) return; setPlaces(list); setAt(startPlace(list, session.branchId)?.branch_id ?? null); }).catch(() => {});
+  };
+  const close = () => { setItem(null); setProblem(''); openId.current = 0; };
+  // a new action or place is a new change: a new key
+  const change = (apply: () => void) => { apply(); setProblem(''); key.current = newKey(); };
+  const several = places.length > 1;
+  const place = places.find((x) => x.branch_id === at) ?? null;
+  const here = item == null ? 0 : place?.quantity ?? item.current_stock + (local[item.product_id] ?? 0);
+  const bad = stockProblem(mode, amount, reason, here, to);
 
   const save = async () => {
     if (!item) return;
-    if (bad) return setProblem(bad);
+    if (bad) return setProblem(t(bad));
     setWorking(true); setProblem('');
-    const body = adjustBody(item.product_id, mode, amount, reason);
     try {
-      try { await api.call('/inventory/adjust', { method: 'POST', body, idempotencyKey: key.current }); setDone(`${item.name}: stock updated.`); void refresh(); }
+      if (mode === 'move') {
+        if (at == null || to == null) return;
+        await api.call('/inventory/transfer', { method: 'POST', body: moveBody(item.product_id, at, to, amount), idempotencyKey: key.current });
+        setDone(`${item.name}: ${t('Moved {n} to {place}.', { n: amount, place: places.find((x) => x.branch_id === to)?.name ?? '' })}`); void refresh(); close();
+        return;
+      }
+      const body = adjustBody(item.product_id, mode, amount, reason, here);
+      const elsewhere = at != null && at !== (session.branchId ?? places.find((x) => x.is_primary)?.branch_id);
+      try { await api.call('/inventory/adjust', { method: 'POST', body, idempotencyKey: key.current, ...(at != null ? { headers: { 'X-Branch-Id': String(at) } } : {}) }); setDone(t('{name}: stock updated.', { name: item.name })); void refresh(); }
       catch (e) {
         if (!(e instanceof NetworkError) || !scope) throw e;
+        // a counted number is only right against the number on the server, and another outlet's stock is not on this phone
+        if (mode === 'set' || elsewhere) throw new Error(t('Setting a count and moving stock need the internet.'));
         // no signal: kept on this phone with the SAME key, so if the first try did reach the server, sending it again changes the stock only once
         const kept = await scope.actions.add({ id: key.current, label: `Stock of ${item.name}: ${body.quantity > 0 ? '+' : ''}${body.quantity}`, method: 'POST', path: '/inventory/adjust', body });
         if (!kept) throw new Error('Too many changes are waiting on this phone. Connect to the internet so they can be sent.');
@@ -123,33 +150,43 @@ export default function Stock() {
         />
       </Page>
 
-      <Modal visible={item != null} transparent animationType="slide" onRequestClose={close}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#11172f88' }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" style={{ flex: 1 }} onPress={close} />
-          <SafeAreaView edges={['bottom']} style={{ backgroundColor: color.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderCurve: 'continuous' }}>
-            {item ? (
-              <View style={{ padding: 20, gap: 12 }}>
-                <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: color.lineStrong }} />
-                <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{item.name}</Text>
-                <Soft>{`Now ${qty(item.current_stock + (local[item.product_id] ?? 0))} ${item.unit ?? ''}`}</Soft>
-                <Chips<Mode> items={[{ id: 'add', label: 'Add stock' }, { id: 'adjust', label: 'Adjust stock' }]} value={mode} onChange={(m) => { setMode(m); setProblem(''); }} />
-                <TextInput style={s.input} value={amount} onChangeText={(v) => { setAmount(v); setProblem(''); }} keyboardType={mode === 'add' ? 'decimal-pad' : 'numbers-and-punctuation'} autoFocus
-                  placeholder={mode === 'add' ? 'How many came in?' : 'How many (10 or -3)'} accessibilityLabel="Quantity" />
-                {mode === 'adjust' ? (
-                  <>
-                    <Chips items={REASONS.map((x) => ({ id: x, label: x }))} value={reason} onChange={(x) => { setReason(x); setProblem(''); }} />
-                    <TextInput style={s.input} value={reason} onChangeText={(v) => { setReason(v); setProblem(''); }} placeholder="Why? (or choose above)" accessibilityLabel="Reason" />
-                  </>
-                ) : null}
-                <Soft>{afterText(item.current_stock + (local[item.product_id] ?? 0), amount, item.unit)}</Soft>
-                <ErrorText>{problem}</ErrorText>
-                <Button title={mode === 'add' ? 'Add to stock' : 'Save the change'} onPress={() => { void save(); }} busy={working} disabled={Boolean(bad)} />
-                <Button title="More about this item" kind="quiet" onPress={() => { const id = item.product_id; close(); router.push({ pathname: '/product/[id]', params: { id: String(id) } }); }} />
+      {item ? (
+        <Sheet title={item.name} onClose={close} footer={<><ErrorText>{problem}</ErrorText><Button title={DO[mode]} onPress={() => { void save(); }} busy={working} disabled={Boolean(bad)} /></>}>
+          {several ? (
+            <View style={{ gap: 8 }}>
+              <Soft>{t('Where it is')}</Soft>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {places.map((x) => {
+                  const on = x.branch_id === at;
+                  return (
+                    <Pressable key={x.branch_id} accessibilityRole="button" accessibilityState={{ selected: on, disabled: !x.can_change }} disabled={!x.can_change} onPress={() => change(() => { setAt(x.branch_id); if (to === x.branch_id) setTo(null); })}
+                      style={{ flexGrow: 1, flexBasis: '46%', minHeight: 64, padding: 12, borderRadius: 16, borderCurve: 'continuous', borderWidth: on ? 2 : 1, borderColor: on ? color.brand : color.line, backgroundColor: on ? color.tint : color.card, opacity: x.can_change ? 1 : 0.6 }}>
+                      <Text numberOfLines={1} style={{ color: color.soft, fontSize: 13, fontWeight: '600' }}>{x.name}</Text>
+                      <Text style={{ color: color.ink, fontSize: 20, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{x.quantity == null ? '–' : qty(x.quantity)} <Text style={{ fontSize: 13, color: color.soft }}>{item.unit ?? ''}</Text></Text>
+                    </Pressable>
+                  );
+                })}
               </View>
-            ) : null}
-          </SafeAreaView>
-        </KeyboardAvoidingView>
-      </Modal>
+            </View>
+          ) : <Soft>{`Now ${qty(here)} ${item.unit ?? ''}`}</Soft>}
+          <Chips<Mode> items={(['add', 'remove', 'set', ...(several ? ['move' as const] : [])] as Mode[]).map((m) => ({ id: m, label: MODE_LABEL[m] }))} value={mode} onChange={(m) => change(() => { setMode(m); setReason(''); })} />
+          <TextInput style={[s.input, { fontSize: 22, fontWeight: '600' }]} value={amount} onChangeText={(v) => change(() => setAmount(v.replace(/[^\d.]/g, '')))} keyboardType="decimal-pad" autoFocus placeholder={t(ASK[mode])} accessibilityLabel={t(ASK[mode])} />
+          {mode === 'remove' ? (
+            <>
+              <Chips items={REASONS.map((x) => ({ id: x, label: x }))} value={reason} onChange={(x) => change(() => setReason(x))} />
+              <TextInput style={s.input} value={reason} onChangeText={(v) => change(() => setReason(v))} placeholder={t('Why? (or choose above)')} accessibilityLabel={t('Why? (or choose above)')} />
+            </>
+          ) : null}
+          {mode === 'move' ? (
+            <>
+              <Soft>{t('Move to')}</Soft>
+              <Chips items={places.filter((x) => x.branch_id !== at).map((x) => ({ id: String(x.branch_id), label: x.name }))} value={to == null ? '' : String(to)} onChange={(x) => change(() => setTo(Number(x)))} />
+            </>
+          ) : null}
+          <Text accessibilityLiveRegion="polite" style={{ color: color.ink, fontWeight: '600' }}>{afterText(mode, here, amount, item.unit)}</Text>
+          <Button title="More about this item" kind="quiet" onPress={() => { const id = item.product_id; close(); router.push({ pathname: '/product/[id]', params: { id: String(id) } }); }} />
+        </Sheet>
+      ) : null}
     </SafeAreaView>
   );
 }

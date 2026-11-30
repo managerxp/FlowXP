@@ -160,7 +160,7 @@ export default function Printers() {
               <View style={[cardStyle(), { padding: 16, gap: 14 }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <IconTile icon="usb-outline" tone="ok" size={52} />
-                  <View style={{ flex: 1 }}><Text style={{ color: color.ink, fontSize: 17, fontWeight: '700' }}>{t('USB printer')}</Text><Soft>{t('USB · through the RawBT app')}</Soft></View>
+                  <View style={{ flex: 1 }}><Text style={{ color: color.ink, fontSize: 17, fontWeight: '600' }}>{t('USB printer')}</Text><Soft>{t('USB · through the RawBT app')}</Soft></View>
                   <Badge label="In use" tone="ok" />
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -177,7 +177,7 @@ export default function Printers() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                     <IconTile icon={p.kind === 'bluetooth' ? 'bluetooth-outline' : 'wifi-outline'} tone={health[p.id] === 'ok' ? 'ok' : 'brand'} size={52} />
                     <View style={{ flex: 1, gap: 2 }}>
-                      <Text numberOfLines={1} style={{ color: color.ink, fontSize: 17, fontWeight: '700' }}>{p.name}</Text>
+                      <Text numberOfLines={1} style={{ color: color.ink, fontSize: 17, fontWeight: '600' }}>{p.name}</Text>
                       <Soft>{printerLine(p)}</Soft>
                       <Text selectable style={{ color: color.soft, fontSize: 12 }}>{p.kind === 'bluetooth' ? p.address : `${p.address}:${p.port}`}</Text>
                     </View>
@@ -187,7 +187,7 @@ export default function Printers() {
                     <View style={{ flex: 1 }}><Button title="Test print" onPress={() => { void testPrinter(p); }} busy={busy === p.id} /></View>
                     <View style={{ flex: 1 }}><Button title="Remove" kind="quiet" onPress={() => forget(p)} /></View>
                   </View>
-                  <Text style={{ color: color.ink, fontWeight: '700' }}>{t('Paper width')}</Text>
+                  <Text style={{ color: color.ink, fontWeight: '600' }}>{t('Paper width')}</Text>
                   <Segmented items={PAPERS} value={p.paper} onChange={(size) => commit(setPaper(list, p.id, size))} />
                   <View style={{ marginHorizontal: -14, marginBottom: -12 }}>
                     {JOBS.filter((j) => kitchen || j.id !== 'kot').map((j) => <SwitchRow key={j.id} title={j.label} sub={j.hint} value={p.jobs.includes(j.id)} onChange={(on) => commit(setJob(list, p.id, j.id, on))} />)}
@@ -197,7 +197,7 @@ export default function Printers() {
             })}
 
             <View style={{ gap: 12 }}>
-              <Text accessibilityRole="header" style={{ color: color.ink, fontSize: 18, fontWeight: '700' }}>{t(list.length ? 'Add another printer' : 'Add your printer')}</Text>
+              <Text accessibilityRole="header" style={{ color: color.ink, fontSize: 18, fontWeight: '600' }}>{t(list.length ? 'Add another printer' : 'Add your printer')}</Text>
               <Segmented<Tab> items={[{ id: 'bluetooth', label: 'Bluetooth', icon: 'bluetooth-outline' }, { id: 'wifi', label: 'Wi-Fi', icon: 'wifi-outline' }, { id: 'usb', label: 'USB', icon: 'usb-outline' }]} value={tab} onChange={(x) => { setTab(x); say(''); }} />
 
               {tab === 'bluetooth' && available ? (

@@ -54,7 +54,7 @@ export default function Deliveries() {
             return (
               <View key={o.order_id} style={[s.card, { gap: 6 }]}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-                  <Text style={{ fontSize: 17, fontWeight: '700', color: color.ink }}>{o.order_number}{o.customer_name ? ` · ${o.customer_name}` : ''}</Text>
+                  <Text style={{ fontSize: 17, fontWeight: '600', color: color.ink }}>{o.order_number}{o.customer_name ? ` · ${o.customer_name}` : ''}</Text>
                   {o.summary ? <Text style={{ fontWeight: '600', color: color.ink }}>{rupees(toPaise(o.summary.estimate))}</Text> : null}
                 </View>
                 <Text style={{ color: o.rider_user_id ? color.ink : color.warn, fontWeight: '600' }}>{deliveryStage(o)}{o.rider_name ? ` · ${o.rider_name}` : ''}</Text>

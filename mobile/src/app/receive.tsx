@@ -104,7 +104,7 @@ export default function Receive() {
         </View>
         {made ? (
           <View style={{ padding: 16, gap: 12 }}>
-            <Text accessibilityLiveRegion="polite" style={{ fontSize: 18, fontWeight: '700', color: color.ok }}>{made}</Text>
+            <Text accessibilityLiveRegion="polite" style={{ fontSize: 18, fontWeight: '600', color: color.ok }}>{made}</Text>
             <Button title="Done" onPress={() => goBack()} />
           </View>
         ) : (
@@ -125,7 +125,7 @@ export default function Receive() {
             ) : null}
             {draft ? (
               <View style={{ paddingHorizontal: 16, paddingTop: 12, gap: 8 }}>
-                <Text accessibilityLiveRegion="polite" style={{ color: color.ink, fontWeight: '700' }}>{t('Read {n} lines. Check each one below.', { n: draft.lines.length })}</Text>
+                <Text accessibilityLiveRegion="polite" style={{ color: color.ink, fontWeight: '600' }}>{t('Read {n} lines. Check each one below.', { n: draft.lines.length })}</Text>
                 {draft.total_mismatch ? <Text style={{ color: color.warn }}>{t('The bill says {printed} but the lines add up to {lines}. A line may have been misread or missed.', { printed: rupees(Math.round(draft.total_mismatch.printed * 100)), lines: rupees(Math.round(draft.total_mismatch.lines * 100)) })}</Text> : null}
                 {!draft.supplier && draft.supplier_name ? <Soft>{t('The bill says the supplier is “{name}”. Choose who that is above.', { name: draft.supplier_name })}</Soft> : null}
                 {draft.notes ? <Soft>{draft.notes}</Soft> : null}

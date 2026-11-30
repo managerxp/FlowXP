@@ -43,7 +43,7 @@ export const WaitingList = () => {
         <View style={{ flex: 1, backgroundColor: '#0f172a99', justifyContent: 'center', padding: 24 }}>
           {asking && q ? (
             <View accessibilityViewIsModal style={{ backgroundColor: color.card, borderRadius: 16, padding: 18, gap: 12 }}>
-              <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{q.title}</Text>
+              <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{q.title}</Text>
               <Text style={{ fontSize: 16, color: color.ink, lineHeight: 23 }}>{q.body}</Text>
               <Button title={q.keepMine} onPress={() => { void keep(asking, 'mine'); }} />
               <Button title={q.keepServer} kind="quiet" onPress={() => { void keep(asking, 'server'); }} />
@@ -59,7 +59,7 @@ export const WaitingList = () => {
       <FlatList
         ListHeaderComponent={changes.filter((c) => c.state !== 'sent').length ? (
           <View>
-            <Text style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 6, fontWeight: '700', color: color.ink }}>{t('Changes waiting to send')}</Text>
+            <Text style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 6, fontWeight: '600', color: color.ink }}>{t('Changes waiting to send')}</Text>
             {changes.filter((c) => c.state !== 'sent').map((c) => (
               <View key={c.id} style={{ paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: color.card, gap: 4 }}>
                 <Text style={{ color: color.ink, fontWeight: '600' }}>{c.label}</Text>
@@ -74,7 +74,7 @@ export const WaitingList = () => {
                 ) : null}
               </View>
             ))}
-            <Text style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6, fontWeight: '700', color: color.ink }}>{t('Bills')}</Text>
+            <Text style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6, fontWeight: '600', color: color.ink }}>{t('Bills')}</Text>
           </View>
         ) : null}
         data={entries} keyExtractor={(e) => e.id}

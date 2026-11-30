@@ -30,7 +30,7 @@ export function OfflineBar() {
   return (
     <SafeAreaView edges={['top']} style={{ backgroundColor: color.warn }}>
       <Pressable accessibilityRole="button" accessibilityLabel="No internet. Tap to check again." onPress={() => { void probe(); }} style={{ minHeight: 48, paddingHorizontal: 16, paddingVertical: 8, justifyContent: 'center' }}>
-        <Text accessibilityLiveRegion="polite" style={{ color: '#fff', fontWeight: '700' }}>{checking ? 'Checking the connection…' : `No internet${since ? ` (${offlineFor(since, now)})` : ''}`}</Text>
+        <Text accessibilityLiveRegion="polite" style={{ color: '#fff', fontWeight: '600' }}>{checking ? 'Checking the connection…' : `No internet${since ? ` (${offlineFor(since, now)})` : ''}`}</Text>
         <Text style={{ color: color.warnLine, fontSize: 13 }}>Bills are saved on this phone and sent when it is back. Tap to check again.</Text>
       </Pressable>
     </SafeAreaView>

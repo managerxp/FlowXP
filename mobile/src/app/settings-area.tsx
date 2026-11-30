@@ -8,6 +8,7 @@ import { useScope } from '../lib/local.ts';
 import { refreshCounts, syncAll, useSyncState } from '../lib/sync.ts';
 import { appVersion, reportError } from '../lib/crash.ts';
 import HardwareSettings from '../lib/HardwareSettings.tsx';
+import NotificationPrefs from '../lib/NotificationPrefs.tsx';
 import UpiSettings from '../lib/UpiSettings.tsx';
 import DisplaySettings from '../lib/DisplaySettings.tsx';
 import AppLockSettings from '../lib/AppLock.tsx';
@@ -29,7 +30,7 @@ const Row = ({ label, value }: { label: string; value: string }) => (
     <Soft>{label}</Soft><Text selectable style={{ color: color.ink, flexShrink: 1, textAlign: 'right' }}>{value}</Text>
   </View>
 );
-const Heading = ({ children }: { children: string }) => <Text style={{ fontWeight: '700', color: color.ink }}>{t(children)}</Text>;
+const Heading = ({ children }: { children: string }) => <Text style={{ fontWeight: '600', color: color.ink }}>{t(children)}</Text>;
 
 /* One page of Settings, chosen by ?area= (the list is in lib/settingsAreas.ts): everything of one kind together, nothing else on the page. */
 export default function SettingsArea() {
@@ -53,7 +54,7 @@ export default function SettingsArea() {
     if (alerts === 'on') { await turnOff(); setAlerts('off'); setBlocked(false); say(t('Alerts are off on this phone.')); return; }
     const result = await turnOn();
     setBlocked(result === 'blocked');
-    if (result === 'on') { setAlerts('on'); say(t('Alerts are on. Choose which ones on the FlowXP website, under Notifications.')); }
+    if (result === 'on') { setAlerts('on'); say(t('Alerts are on. Choose which ones below.')); }
     else if (result === 'blocked') say('', t("Alerts are blocked for FlowXP in this phone's settings."));
     else say('', t('Alerts are not available on this phone or in this build of the app.'));
   };
@@ -79,10 +80,10 @@ export default function SettingsArea() {
       case 'alerts': return (
         <>
           <Heading>Alerts on this phone</Heading>
-          <Soft>{t('A new order, a dish ready for your table, stock running out. Choose which ones on the FlowXP website, under Notifications.')}</Soft>
+          <Soft>{t('A new order, a dish ready for your table, stock running out.')}</Soft>
           <Button title={alerts === 'on' ? t('Turn alerts off') : t('Turn alerts on')} kind={alerts === 'on' ? 'quiet' : 'primary'} onPress={() => { void toggleAlerts(); }} />
           {blocked ? <Button title={t("Open this phone's settings")} kind="quiet" onPress={() => { void Linking.openSettings(); }} /> : null}
-          <Line icon="notifications-outline" left="Which alerts and summaries" sub="Weekly summary and what to be told about" onPress={() => router.push('/notifications')} />
+          <NotificationPrefs />
         </>
       );
       case 'display': return (

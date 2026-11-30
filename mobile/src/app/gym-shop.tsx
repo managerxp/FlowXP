@@ -68,9 +68,9 @@ export default function GymShop() {
           <View style={{ padding: 16, gap: 12 }}>
             <Title>Sale done</Title>
             <View style={[s.card, { gap: 4 }]}>
-              <Text style={{ color: color.ink, fontWeight: '700' }}>{done.invoice_number}</Text>
+              <Text style={{ color: color.ink, fontWeight: '600' }}>{done.invoice_number}</Text>
               <Text style={{ color: color.ink }}>{t('Total')}: {rupees(toPaise(done.total))}</Text>
-              {done.still_owed > 0 ? <Text style={{ color: color.danger, fontWeight: '700' }}>{t('Still owed')}: {rupees(toPaise(done.still_owed))}{member ? ` · ${t('shown on {name}’s page', { name: member.name })}` : ''}</Text> : <Text style={{ color: color.ok, fontWeight: '700' }}>{t('Paid in full')}</Text>}
+              {done.still_owed > 0 ? <Text style={{ color: color.danger, fontWeight: '600' }}>{t('Still owed')}: {rupees(toPaise(done.still_owed))}{member ? ` · ${t('shown on {name}’s page', { name: member.name })}` : ''}</Text> : <Text style={{ color: color.ok, fontWeight: '600' }}>{t('Paid in full')}</Text>}
             </View>
             {member ? <Button title="Open the member" onPress={() => router.replace({ pathname: '/gym-member/[id]', params: { id: String(member.member_id) } })} /> : null}
             <Button title="Sell something else" kind="quiet" onPress={() => { setDone(null); setCart({}); setPart(''); setPay('FULL'); key.current = newKey(); }} />
@@ -90,7 +90,7 @@ export default function GymShop() {
           <View style={{ paddingHorizontal: 16, gap: 8 }}>
             {member ? (
               <View style={[s.card, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
-                <Text style={{ color: color.ink, fontWeight: '700', flex: 1 }}>{member.name}{member.member_code ? ` · ${member.member_code}` : ''}</Text>
+                <Text style={{ color: color.ink, fontWeight: '600', flex: 1 }}>{member.name}{member.member_code ? ` · ${member.member_code}` : ''}</Text>
                 <Button title="Change" kind="quiet" onPress={() => setMember(null)} style={{ minHeight: 44 }} />
               </View>
             ) : (
@@ -116,11 +116,11 @@ export default function GymShop() {
                   <View key={l.p.product_id} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
                     <View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{l.p.name}</Text><Soft>{rupees(toPaise(Number(l.p.selling_price) * l.qty))}</Soft></View>
                     <Pressable accessibilityRole="button" accessibilityLabel={t('One fewer')} onPress={() => bump(l.p, -1)} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: color.wash, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: color.ink }}>−</Text></Pressable>
-                    <Text style={{ minWidth: 24, textAlign: 'center', color: color.ink, fontWeight: '700' }}>{l.qty}</Text>
+                    <Text style={{ minWidth: 24, textAlign: 'center', color: color.ink, fontWeight: '600' }}>{l.qty}</Text>
                     <Pressable accessibilityRole="button" accessibilityLabel={t('One more')} onPress={() => bump(l.p, 1)} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: color.wash, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: color.ink }}>+</Text></Pressable>
                   </View>
                 ))}
-                <Text style={{ color: color.ink, fontSize: 18, fontWeight: '700' }}>{t('About')} {rupees(toPaise(total))}</Text>
+                <Text style={{ color: color.ink, fontSize: 18, fontWeight: '600' }}>{t('About')} {rupees(toPaise(total))}</Text>
                 <Soft>{gstOn ? 'GST and the exact total are worked out when you save.' : 'The exact total is worked out when you save.'}</Soft>
                 <Chips items={[{ id: 'FULL', label: 'Paid in full' }, { id: 'PART', label: 'Part paid' }, { id: 'LATER', label: 'Pay later' }]} value={pay} onChange={(v) => setPay(v as Pay)} />
                 {pay === 'PART' ? <TextInput style={s.input} value={part} onChangeText={(v) => setPart(v.replace(/[^\d.]/g, ''))} keyboardType="decimal-pad" placeholder={t('Amount paid now ₹')} accessibilityLabel={t('Amount paid now ₹')} /> : null}

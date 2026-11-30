@@ -36,7 +36,7 @@ export default function Report() {
             <Title>Report a problem</Title>
             {done ? (
               <>
-                <Text accessibilityLiveRegion="polite" style={{ color: color.ok, fontWeight: '700', fontSize: 18 }}>{done === 'sent' ? 'Thank you. We have your report.' : 'Saved on this phone.'}</Text>
+                <Text accessibilityLiveRegion="polite" style={{ color: color.ok, fontWeight: '600', fontSize: 18 }}>{done === 'sent' ? 'Thank you. We have your report.' : 'Saved on this phone.'}</Text>
                 <Soft>{done === 'sent' ? 'The FlowXP team will look at it. If we need to know more, we write to the email on your account.' : 'There is no internet right now. It is sent by itself when the connection is back.'}</Soft>
                 <Button title="Done" onPress={() => goBack()} />
               </>

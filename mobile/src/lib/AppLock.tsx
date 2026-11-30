@@ -62,7 +62,7 @@ export function AppLockGate() {
   return (
     <View accessibilityViewIsModal style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 1000, backgroundColor: color.bg, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14 }}>
       <Logo width={140} />
-      <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '700', color: color.ink }}>{t('Enter your PIN')}</Text>
+      <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '600', color: color.ink }}>{t('Enter your PIN')}</Text>
       <TextInput accessibilityLabel={t('PIN')} value={entered} onChangeText={change} keyboardType="number-pad" secureTextEntry maxLength={4} autoFocus style={pinInput} />
       <ErrorText>{wrong ? t('That PIN is not right') : ''}</ErrorText>
       {bio ? <Button title={t('Use fingerprint or face')} kind="quiet" onPress={tryBio} /> : null}
@@ -90,7 +90,7 @@ export default function AppLockSettings() {
   };
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ fontWeight: '700', color: color.ink }}>{t('App lock')}</Text>
+      <Text style={{ fontWeight: '600', color: color.ink }}>{t('App lock')}</Text>
       <Soft>{t('Ask for a 4-digit PIN when the app opens or when you come back after a while. The PIN stays on this phone.')}</Soft>
       {open ? (
         <>

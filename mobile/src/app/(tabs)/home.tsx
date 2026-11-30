@@ -32,7 +32,7 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 /* A round avatar made of initials (the business, or the person). */
 const Avatar = ({ text, size = 44, dark = false }: { text: string; size?: number; dark?: boolean }) => (
   <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? color.navy : color.wash }}>
-    <Text style={{ color: dark ? color.onNavy : color.ink, fontWeight: '700', fontSize: size * 0.36 }}>{text}</Text>
+    <Text style={{ color: dark ? color.onNavy : color.ink, fontWeight: '600', fontSize: size * 0.36 }}>{text}</Text>
   </View>
 );
 
@@ -138,7 +138,7 @@ const Row = ({ title, sub, right, rightSub, tone, first, go }: { title: string; 
       {sub ? <Text numberOfLines={1} style={{ color: color.soft, fontSize: 13 }}>{sub}</Text> : null}
     </View>
     <View style={{ alignItems: 'flex-end', gap: 2 }}>
-      {right ? <Text style={{ color: color.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{right}</Text> : null}
+      {right ? <Text style={{ color: color.ink, fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{right}</Text> : null}
       {rightSub ? <Text style={{ color: tone ?? color.soft, fontSize: 12, fontWeight: '600' }}>{rightSub}</Text> : null}
     </View>
   </Pressable>

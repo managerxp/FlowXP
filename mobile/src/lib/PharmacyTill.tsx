@@ -169,14 +169,14 @@ export function PharmacyTill() {
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: 16, color: color.ink }}>{l.product.name}{l.product.strength ? ` ${l.product.strength}` : ''}</Text>
                     <Soft>{l.batch ? `Batch ${l.batch.batch_no} · ${expiryText(l.batch.expiry_date, today())}` : 'Batch: earliest use-by first'}</Soft>
-                    {l.product.prescription_required ? <Text style={{ color: color.danger, fontWeight: '700' }}>Prescription medicine</Text> : null}
+                    {l.product.prescription_required ? <Text style={{ color: color.danger, fontWeight: '600' }}>Prescription medicine</Text> : null}
                     {short > 0 ? <Text style={{ color: color.warn }}>Only {qty(l.product.available ?? 0)} on the shelf</Text> : null}
                   </View>
                   <Text style={{ fontWeight: '600', color: color.ink }}>{rupees(Math.round(toPaise(l.product.selling_price) * l.quantity))}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                   <Button title="−" kind="quiet" onPress={() => edit(setQuantity(lines, l.key, l.quantity - 1))} />
-                  <Text style={{ minWidth: 28, textAlign: 'center', fontWeight: '700', color: color.ink }}>{qty(l.quantity)}</Text>
+                  <Text style={{ minWidth: 28, textAlign: 'center', fontWeight: '600', color: color.ink }}>{qty(l.quantity)}</Text>
                   <Button title="+" kind="quiet" onPress={() => edit(setQuantity(lines, l.key, l.quantity + 1))} />
                   {!offline && (l.product.batch_tracking || l.product.expiry_tracking) ? <Button title={l.batch ? 'Automatic batch' : 'Choose batch'} kind="quiet" onPress={() => { if (l.batch) edit(pickBatch(lines, l.key, null)); else void openBatches(l); }} /> : null}
                   <Button title="Remove" kind="quiet" onPress={() => edit(removeLine(lines, l.key))} />
@@ -195,7 +195,7 @@ export function PharmacyTill() {
 
           {rx.length ? (
             <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderColor: color.line, backgroundColor: color.warnBg }}>
-              <Text style={{ fontWeight: '700', color: color.danger }}>Prescription needed for {rx.map((l) => l.product.name).join(', ')}</Text>
+              <Text style={{ fontWeight: '600', color: color.danger }}>Prescription needed for {rx.map((l) => l.product.name).join(', ')}</Text>
               <TextInput style={s.input} value={doctor} onChangeText={setDoctor} placeholder="Doctor's name (optional)" accessibilityLabel="Doctor name" />
               <TextInput style={s.input} value={patient} onChangeText={setPatient} placeholder="Patient's name (optional)" accessibilityLabel="Patient name" />
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>

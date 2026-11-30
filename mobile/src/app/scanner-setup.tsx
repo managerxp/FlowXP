@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { goBack } from '../lib/nav.ts';
+import { router } from 'expo-router';
+import { setCaptured, useCaptured } from '../lib/capture.ts';
 import { Ionicons } from '../lib/icons.tsx';
 import { Page } from '../lib/responsive.tsx';
 import { Row, Section, SwitchRow, cardStyle } from '../lib/hardwareUi.tsx';
-import { playBeep, readFeedback, saveFeedback, scanFeedback, type FeedbackPrefs } from '../lib/scanFeedback.ts';
+import { playBeep, readFeedback, saveFeedback, scanFeedback, soundAvailable, type FeedbackPrefs } from '../lib/scanFeedback.ts';
 import { verdictOf, type Verdict } from '../lib/scannerRules.ts';
 import { t } from '../lib/i18n.ts';
 import { Button, Soft, TextInput, Title, color, s } from '../lib/ui.tsx';
@@ -20,6 +22,9 @@ export default function ScannerSetup() {
   const quiet = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => { void readFeedback().then(setPrefs); return () => { if (quiet.current) clearTimeout(quiet.current); }; }, []);
+  const hasSound = soundAvailable();
+  const captured = useCaptured();   // the code the camera test read
+  useEffect(() => { if (captured) { setResult({ ok: true, message: 'The camera read this code.', code: captured }); setCaptured(null); } }, [captured]);
   const change = (patch: Partial<FeedbackPrefs>) => { const next = { ...prefs, ...patch }; setPrefs(next); void saveFeedback(next); };
 
   const finish = (code: string, enter: boolean) => {
@@ -44,11 +49,19 @@ export default function ScannerSetup() {
           <Title>Barcode scanner</Title>
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+          {hasSound ? null : (
+            <View accessibilityRole="alert" style={{ gap: 4, padding: 14, borderRadius: 16, backgroundColor: color.warnBg }}>
+              <Text style={{ color: color.warn, fontWeight: '600', fontSize: 15 }}>{t('This installed app cannot play sound yet')}</Text>
+              <Text style={{ color: color.ink }}>{t('Install the newest FlowXP app to hear the beep. Reloading is not enough.')}</Text>
+            </View>
+          )}
           <Section title="When a code is read">
             <SwitchRow icon="volume-high-outline" title="Beep" sub="A short sound for each code read" value={prefs.sound} onChange={(sound) => { change({ sound }); if (sound) playBeep(); }} />
-            <SwitchRow icon="vibrate-outline" title="Vibrate" sub="A short buzz for each code read" value={prefs.vibrate} onChange={(vibrate) => change({ vibrate })} />
+            <SwitchRow icon="vibrate-outline" title="Vibrate" sub="A short buzz for each code read. Many tablets cannot vibrate." value={prefs.vibrate} onChange={(vibrate) => change({ vibrate })} />
             <Row icon="volume-high-outline" title="Play the sound" onPress={playBeep} />
           </Section>
+
+          <Button title="Test with the camera" onPress={() => { setResult(null); router.push({ pathname: '/scan', params: { capture: '1' } }); }} />
 
           <Section title="USB or Bluetooth scanner">
             <View style={{ padding: 14, gap: 8 }}>
@@ -58,13 +71,13 @@ export default function ScannerSetup() {
           </Section>
 
           <View style={[cardStyle(), { padding: 16, gap: 10 }]}>
-            <Text style={{ color: color.ink, fontSize: 17, fontWeight: '700' }}>{t('Test the scanner')}</Text>
-            <Soft>{t('Tap the box, then scan any barcode.')}</Soft>
+            <Text style={{ color: color.ink, fontSize: 17, fontWeight: '600' }}>{t('Test the scanner')}</Text>
+            <Soft>{t('Only for a USB or Bluetooth scanner: tap the box, then scan with it.')}</Soft>
             {/* no on-screen keyboard: only the scanner types here */}
             <TextInput style={[s.input, { textAlign: 'center', fontSize: 18 }]} value={text} onChangeText={typing} onSubmitEditing={() => finish(text, true)} submitBehavior="submit" showSoftInputOnFocus={false} autoFocus autoCorrect={false} autoCapitalize="none" placeholder={t('Scan here')} accessibilityLabel={t('Scan here')} />
             {result ? (
               <View accessibilityLiveRegion="polite" style={{ gap: 6, padding: 14, borderRadius: 14, backgroundColor: result.ok ? color.okBg : color.warnBg }}>
-                {result.code ? <Text selectable style={{ color: color.ink, fontSize: 20, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{result.code}</Text> : null}
+                {result.code ? <Text selectable style={{ color: color.ink, fontSize: 20, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{result.code}</Text> : null}
                 <Text style={{ color: result.ok ? color.ok : color.warn, fontWeight: '600' }}>{t(result.message)}</Text>
               </View>
             ) : null}

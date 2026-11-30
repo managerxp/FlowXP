@@ -17,7 +17,7 @@ import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, Soft, Stat, Tit
 
 const money = (r: number) => rupees(toPaise(r));
 const Warnings = ({ warnings }: { warnings: { message: string }[] }) => warnings.length
-  ? <View style={{ gap: 6, paddingHorizontal: 16 }}>{warnings.map((w, i) => <Text key={i} style={{ color: color.ink, backgroundColor: color.warnBg, padding: 10, borderRadius: 10 }}><Text style={{ fontWeight: '700', color: color.warn }}>{t('Check:')} </Text>{w.message}</Text>)}</View>
+  ? <View style={{ gap: 6, paddingHorizontal: 16 }}>{warnings.map((w, i) => <Text key={i} style={{ color: color.ink, backgroundColor: color.warnBg, padding: 10, borderRadius: 10 }}><Text style={{ fontWeight: '600', color: color.warn }}>{t('Check:')} </Text>{w.message}</Text>)}</View>
   : <Text style={{ marginHorizontal: 16, color: color.ok, backgroundColor: color.okBg, padding: 10, borderRadius: 10 }}>{t('Nothing to fix. The file is ready to upload.')}</Text>;
 
 const Part1 = ({ period, gstin }: { period: string; gstin: string }) => {
@@ -116,7 +116,7 @@ const Settings = () => {
   const save = async (patch: object) => { setError(''); setDone(''); try { const x = await api.call<FilingSettings>('/gst/settings', { method: 'PUT', body: patch }); setSt(x.data); setDone(t('Saved')); } catch (e) { setError(e instanceof ApiError ? e.message : t('Could not save. Check the connection and try again.')); } };
   return (
     <View style={[s.card, { margin: 16, gap: 10 }]}>
-      <Text style={{ fontWeight: '700', color: color.ink }}>{t('Filing settings')}</Text>
+      <Text style={{ fontWeight: '600', color: color.ink }}>{t('Filing settings')}</Text>
       <Text style={{ color: color.soft, fontSize: 13 }}>{t('Large inter-state invoice limit (₹)')}</Text>
       <TextInput style={s.input} value={limit} onChangeText={setLimit} keyboardType="numeric" accessibilityLabel={t('Large inter-state invoice limit (₹)')} />
       <Soft>{t('Inter-state sales to people without a GSTIN above this go in the B2CL table. Confirm the current limit with your accountant.')}</Soft>

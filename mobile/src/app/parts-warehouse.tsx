@@ -109,7 +109,7 @@ function PutAway({ bins, first }: { bins: StorePlace[]; first: number }) {
       {waiting.data && waiting.data.length === 0 ? <Empty>Nothing is waiting. Everything received is on a shelf.</Empty> : null}
       {!pick ? (waiting.data ?? []).map((w) => <Line key={w.product_id} left={w.name} sub={`${w.sku ?? ''} · ${w.on_hand} in stock, ${w.binned} on shelves`} right={`${w.unassigned} waiting`} onPress={() => choose(w)} />) : (
         <>
-          <Text style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{pick.name}</Text>
+          <Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{pick.name}</Text>
           <Soft>{`${pick.unassigned} waiting for a bin`}</Soft>
           <TextInput style={s.input} value={binText} onChangeText={setCode} autoCapitalize="characters" placeholder="Bin code" accessibilityLabel="Bin code" />
           <Button title="Scan the bin label" kind="quiet" onPress={scan} />
@@ -159,7 +159,7 @@ function Move({ bins, first }: { bins: StorePlace[]; first: number }) {
         </>
       ) : (
         <>
-          <Text style={{ fontSize: 18, fontWeight: '700', color: color.ink }}>{part.name}</Text>
+          <Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{part.name}</Text>
           {where.data && where.data.bins.length === 0 ? <Empty>This part is not on any shelf.</Empty> : null}
           <Soft>Move from</Soft>
           <Group flush>{pickOrder(where.data?.bins ?? []).map((b) => <Line key={b.location_id} left={b.code} sub={b.reserved_qty ? `${b.reserved_qty} held` : undefined} right={`${b.available} free`} selected={from === b.location_id} onPress={() => setFrom(b.location_id)} />)}</Group>

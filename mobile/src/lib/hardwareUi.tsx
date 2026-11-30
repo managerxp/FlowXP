@@ -20,7 +20,7 @@ export const cardStyle = () => ({ backgroundColor: color.card, borderRadius: rad
 /** A small heading in capitals, then one card; its rows are separated by hairlines. */
 export const Section = ({ title, children }: { title?: string; children: ReactNode }) => (
   <View style={{ gap: 8 }}>
-    {title ? <Text accessibilityRole="header" style={{ color: color.soft, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4 }}>{t(title)}</Text> : null}
+    {title ? <Text accessibilityRole="header" style={{ color: color.soft, fontSize: 12, fontWeight: '600', letterSpacing: 0.8, textTransform: 'uppercase', paddingHorizontal: 4 }}>{t(title)}</Text> : null}
     <View style={[cardStyle(), { overflow: 'hidden' }]}>
       {Children.toArray(children).map((child, i) => <View key={i} style={i ? { borderTopWidth: 1, borderColor: color.line } : undefined}>{child}</View>)}
     </View>
@@ -65,7 +65,7 @@ export const Segmented = <T extends string>({ items, value, onChange }: { items:
         <Pressable key={i.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(i.id)}
           style={{ flex: 1, minHeight: 44, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, backgroundColor: on ? color.action : 'transparent' }}>
           {i.icon ? <Ionicons name={i.icon} size={16} color={on ? color.onAction : color.soft} /> : null}
-          <Text numberOfLines={1} style={{ color: on ? color.onAction : color.soft, fontWeight: '700', fontSize: 14 }}>{t(i.label)}</Text>
+          <Text numberOfLines={1} style={{ color: on ? color.onAction : color.soft, fontWeight: '600', fontSize: 14 }}>{t(i.label)}</Text>
         </Pressable>
       );
     })}
@@ -75,6 +75,6 @@ export const Segmented = <T extends string>({ items, value, onChange }: { items:
 /** Words in a coloured badge (Connected, Not reachable), tappable when there is something to do about it. */
 export const Badge = ({ label, tone, onPress }: { label: string; tone: Tone; onPress?: () => void }) => (
   <Pressable disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} hitSlop={12} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: toneOf(tone)[1] }}>
-    <Text accessibilityLiveRegion="polite" style={{ color: toneOf(tone)[0], fontSize: 12, fontWeight: '700' }}>{t(label)}</Text>
+    <Text accessibilityLiveRegion="polite" style={{ color: toneOf(tone)[0], fontSize: 12, fontWeight: '600' }}>{t(label)}</Text>
   </Pressable>
 );
