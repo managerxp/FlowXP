@@ -108,29 +108,7 @@ const Timeline = ({ id, refreshKey }) => {
   );
 };
 
-const PointsAdjust = ({ id, onDone, onClose }) => {
-  const tr = useT();
-  const [form, setForm] = useState({ points: '', note: '' });
-  const [error, setError] = useState('');
-  const [busy, run] = useAction();
-  const submit = async (e) => {
-    e.preventDefault(); setError('');
-    const out = await run(() => api(`/loyalty/customers/${id}/points/adjust`, { method: 'POST', body: { points: Number(form.points), note: form.note } }).catch((c) => { setError(c.message); throw c; }), 'Points adjusted');
-    if (out) onDone();
-  };
-  return (
-    <Modal title={tr('Adjust points')} onClose={onClose}>
-      <form onSubmit={submit} className="space-y-4">
-        <Alert>{error}</Alert>
-        <Field id="adj-points" label={tr('Points to add (or take off with −)')}><Input id="adj-points" type="number" step="1" value={form.points} onChange={(e) => setForm((f) => ({ ...f, points: e.target.value }))} required autoFocus /></Field>
-        <Field id="adj-note" label={tr('Why')} hint={tr('Kept in the client’s history.')}><Input id="adj-note" value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} required /></Field>
-        <div className="flex justify-end gap-2 border-t border-line pt-4"><Button type="button" variant="ghost" onClick={onClose}>{tr('Cancel')}</Button><Button type="submit" loading={busy}>{tr('Adjust')}</Button></div>
-      </form>
-    </Modal>
-  );
-};
-
-const ClientModal = ({ id, stylists, canEdit, canAdjust, onClose, onChanged }) => {
+const ClientModal = ({ id, stylists, canEdit, onClose, onChanged }) => {
   const tr = useT();
   const { hasFeature } = useAuth();
   const toast = useToast();
@@ -138,7 +116,6 @@ const ClientModal = ({ id, stylists, canEdit, canAdjust, onClose, onChanged }) =
   const [tab, setTab] = useState('overview');
   const [note, setNote] = useState('');
   const [editing, setEditing] = useState(false);
-  const [adjusting, setAdjusting] = useState(false);
   const [version, setVersion] = useState(0);
   const [busy, run] = useAction();
 
@@ -183,7 +160,7 @@ const ClientModal = ({ id, stylists, canEdit, canAdjust, onClose, onChanged }) =
             <div><p className="mb-1 text-caption font-semibold uppercase tracking-wide text-ink-500">{tr('Preferences')}</p><p className="text-small text-ink-700">{c.preferences || 'None noted'}{c.favorite_staff_name && <span className="block text-ink-500">{tr('Favourite stylist: {{favorite_staff_name}}', { favorite_staff_name: c.favorite_staff_name })}</span>}</p></div>
             {c.loyalty && (
               <div>
-                <p className="mb-1 flex items-center justify-between text-caption font-semibold uppercase tracking-wide text-ink-500">Loyalty{canAdjust && <button type="button" onClick={() => setAdjusting(true)} className="normal-case tracking-normal text-brand-600">{tr('Adjust')}</button>}</p>
+                <p className="mb-1 text-caption font-semibold uppercase tracking-wide text-ink-500">Loyalty</p>
                 <p className="text-small text-ink-700">{c.loyalty.available} points available{c.loyalty.tier && ` · ${c.loyalty.tier}`}. {c.loyalty.redeemed} used, {c.loyalty.expired} expired.{c.loyalty.expiring_soon > 0 && <span className="block font-medium text-warning">{tr('{{expiring_soon}} points expire within 30 days', { expiring_soon: c.loyalty.expiring_soon })}</span>}</p>
               </div>
             )}
@@ -211,7 +188,6 @@ const ClientModal = ({ id, stylists, canEdit, canAdjust, onClose, onChanged }) =
       )}
 
       {editing && <ClientForm initial={c} stylists={stylists} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); reload(); onChanged(); }} />}
-      {adjusting && <PointsAdjust id={id} onClose={() => setAdjusting(false)} onDone={() => { setAdjusting(false); reload(); setVersion((v) => v + 1); toast.success(tr('Saved')); }} />}
     </Modal>
   );
 };
@@ -279,7 +255,7 @@ const SalonClients = () => {
       )}
 
       {adding && <ClientForm initial={{}} stylists={stylists} onClose={() => setAdding(false)} onSaved={(c) => { setAdding(false); refresh(); setParams({ c: c.customer_id }); }} />}
-      {openId && <ClientModal id={openId} stylists={stylists} canEdit={canEdit} canAdjust={can('settings')} onClose={() => setParams({})} onChanged={refresh} />}
+      {openId && <ClientModal id={openId} stylists={stylists} canEdit={canEdit} onClose={() => setParams({})} onChanged={refresh} />}
     </div>
   );
 };
