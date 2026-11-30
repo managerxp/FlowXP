@@ -5,7 +5,8 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { newKey } from '../lib/api.ts';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
-import { allowed } from '../lib/access.ts';
+import { allowed, hasFeature } from '../lib/access.ts';
+import QuickAddForm, { useBarcodeName } from '../lib/QuickAddForm.tsx';
 import { useScope } from '../lib/local.ts';
 import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
@@ -13,7 +14,7 @@ import { qty } from '../lib/money.ts';
 import { Page } from '../lib/responsive.tsx';
 import { pname, type Product } from '../lib/catalog.ts';
 import {
-  QUICK_GST, QUICK_UNITS, appliedText, applyText, canCount, canQuickAdd, emptyQuick, quickBody, quickProblem, itemSub, scanEntry, scanNote, scopeText, signed, statusLabel, typedEntry, varianceText,
+  appliedText, applyText, canCount, canQuickAdd, emptyQuick, quickBody, quickProblem, itemSub, scanEntry, scanNote, scopeText, signed, statusLabel, typedEntry, varianceText,
   type CountDetail, type CountEntry, type CountedBack, type CountItem, type QuickForm
 } from '../lib/stockCount.ts';
 import { syncAll } from '../lib/sync.ts';
@@ -43,6 +44,7 @@ export default function StockCount() {
   const [quickBusy, setQuickBusy] = useState(false);
   const [quickError, setQuickError] = useState('');
   const canAdd = canQuickAdd((p) => allowed(me, p));
+  const foundName = useBarcodeName(unknown, hasFeature(me, 'barcode_name_lookup'));
 
   const load = useCallback(async () => {
     try { setCount(await api.get<CountDetail>(`/retail/counts/${id}?limit=500${onlyDiff ? '&variance=true' : ''}`)); setError(''); } catch (e) { setError(e instanceof Error ? e.message : t('Could not load.')); }
@@ -117,23 +119,7 @@ export default function StockCount() {
       <View style={{ flex: 1, backgroundColor: '#000' }}>
         <CameraView style={{ flex: 1 }} facing="back" onBarcodeScanned={onCode} barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39'] }} />
         {unknown ? (
-          <ScrollView style={{ maxHeight: '70%', backgroundColor: color.card }} contentContainerStyle={{ padding: 16, gap: 8 }} keyboardShouldPersistTaps="handled">
-            <Text style={{ fontWeight: '700', color: color.ink }}>{t('Add this product')}</Text>
-            <Soft>{t('{code} is not in your products. Check the code, or add it under Products.', { code: unknown })}</Soft>
-            <Soft>{t('Barcode {code} will be attached to the new product.', { code: unknown })}</Soft>
-            <TextInput style={s.input} value={quick.name} onChangeText={(v) => setQuick((q) => ({ ...q, name: v }))} placeholder={t('Product name')} maxLength={160} accessibilityLabel={t('Product name')} />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
-              <TextInput style={[s.input, { flex: 1 }]} value={quick.selling_price} onChangeText={(v) => setQuick((q) => ({ ...q, selling_price: v.replace(/[^\d.]/g, '') }))} keyboardType="decimal-pad" placeholder={t('Selling price (₹)')} accessibilityLabel={t('Selling price (₹)')} />
-              <TextInput style={[s.input, { flex: 1 }]} value={quick.mrp} onChangeText={(v) => setQuick((q) => ({ ...q, mrp: v.replace(/[^\d.]/g, '') }))} keyboardType="decimal-pad" placeholder={t('MRP (₹)')} accessibilityLabel={t('MRP (₹)')} />
-            </View>
-            <Text style={{ color: color.soft, fontSize: 13 }}>{t('GST')}</Text>
-            <Chips items={QUICK_GST.map((g) => ({ id: g, label: `${g}%` }))} value={quick.tax_rate} onChange={(g) => setQuick((q) => ({ ...q, tax_rate: g }))} />
-            <Text style={{ color: color.soft, fontSize: 13 }}>{t('Sold in')}</Text>
-            <Chips items={QUICK_UNITS.map((u) => ({ id: u, label: u }))} value={quick.unit} onChange={(u) => setQuick((q) => ({ ...q, unit: u }))} />
-            <ErrorText>{quickError}</ErrorText>
-            <Button title="Create and count it" onPress={() => { void createQuick(); }} busy={quickBusy} />
-            <Button title="Cancel" kind="quiet" onPress={() => setUnknown(null)} />
-          </ScrollView>
+          <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={foundName.name} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={() => { void createQuick(); }} onCancel={() => setUnknown(null)} />
         ) : (
           <View style={{ padding: 16, gap: 10, backgroundColor: color.card }}>
             <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: color.ink }}>{note || t('Point the camera at the barcode')}</Text>

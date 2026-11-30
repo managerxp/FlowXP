@@ -3688,6 +3688,13 @@ export const HI: Record<string, string> = {
   'stamped or earned by scanning the bill': 'बिल स्कैन करके स्टैम्प या पॉइंट मिले',
   '{tier} member, earns {x}x points': '{tier} सदस्य, {x}x पॉइंट कमाता है',
   '{n} more points to reach {tier}': '{tier} तक पहुँचने के लिए {n} पॉइंट और',
+  'Add and put on the bill': 'जोड़ें और बिल में डालें',
+  'Looking up the name…': 'नाम खोजा जा रहा है…',
+  'Name from Open Food Facts. Check it before saving.': 'नाम Open Food Facts से है। सेव करने से पहले जाँच लें।',
+  '{name} added to the bill. Scan the next one, or tap Done.': '{name} बिल में जुड़ गया। अगला स्कैन करें, या Done दबाएँ।',
+  '{name} is saved. It will show on this phone after the next update.': '{name} सेव हो गया। अगले अपडेट के बाद इस फ़ोन पर दिखेगा।',
+  'Added {name}. Scan the next one, or tap Done.': '{name} जोड़ा गया। अगला स्कैन करें, या Done दबाएँ।',
+  '{name} is not available at this outlet': '{name} इस आउटलेट पर उपलब्ध नहीं है',
 };
 
 /** Languages that have a dictionary. */

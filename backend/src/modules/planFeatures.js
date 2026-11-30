@@ -23,6 +23,7 @@ export const PLAN_FEATURES = [
   ['reservations', 'Reservations & waitlist', 'Table bookings and the walk-in waitlist'],
   ['purchases', 'Purchasing & suppliers', 'Purchase orders, supplier price lists, debit notes'],
   ['expenses', 'Expenses', 'Recording and reporting business expenses'],
+  ['barcode_name_lookup', 'Fill the name from a barcode', 'On the phone, a scanned barcode the shop does not sell yet gets its name filled in from the free Open Food Facts database'],
   ['barcode_labels', 'Barcode labels', 'Print barcode price tags for any product and give products without a barcode one of your own'],
   ['other_income', 'Other income', 'Money received that is not a sale (interest, rent, commission), counted in profit and loss'],
   ['money_accounts', 'Cash, bank and loan accounts', 'Where money sits: cash, bank accounts and loans, with bank and loan statements, a trial balance and a balance sheet'],

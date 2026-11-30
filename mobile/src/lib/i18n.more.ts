@@ -3567,6 +3567,14 @@ export const ML: Record<string, string> = {
   'stamped or earned by scanning the bill': 'ബിൽ സ്കാൻ ചെയ്ത് സ്റ്റാമ്പ് അല്ലെങ്കിൽ പോയിന്റ് നേടി',
   '{tier} member, earns {x}x points': '{tier} അംഗം, {x}x പോയിന്റ് നേടുന്നു',
   '{n} more points to reach {tier}': '{tier} എത്താൻ {n} പോയിന്റ് കൂടി',
+  'Skip': 'ഒഴിവാക്കുക',
+  'Add and put on the bill': 'ചേർത്ത് ബില്ലിൽ ഇടുക',
+  'Looking up the name…': 'പേര് തിരയുന്നു…',
+  'Name from Open Food Facts. Check it before saving.': 'പേര് Open Food Facts-ൽ നിന്നാണ്. സേവ് ചെയ്യുന്നതിന് മുമ്പ് പരിശോധിക്കുക.',
+  '{name} added to the bill. Scan the next one, or tap Done.': '{name} ബില്ലിൽ ചേർത്തു. അടുത്തത് സ്കാൻ ചെയ്യുക, അല്ലെങ്കിൽ Done അമർത്തുക.',
+  '{name} is saved. It will show on this phone after the next update.': '{name} സേവ് ചെയ്തു. അടുത്ത അപ്‌ഡേറ്റിന് ശേഷം ഈ ഫോണിൽ കാണാം.',
+  'Added {name}. Scan the next one, or tap Done.': '{name} ചേർത്തു. അടുത്തത് സ്കാൻ ചെയ്യുക, അല്ലെങ്കിൽ Done അമർത്തുക.',
+  '{name} is not available at this outlet': '{name} ഈ ഔട്ട്‌ലെറ്റിൽ ലഭ്യമല്ല',
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7136,6 +7144,14 @@ export const TA: Record<string, string> = {
   'stamped or earned by scanning the bill': 'பில்லை ஸ்கேன் செய்து முத்திரை அல்லது புள்ளிகள் பெற்றனர்',
   '{tier} member, earns {x}x points': '{tier} உறுப்பினர், {x}x புள்ளிகள் ஈட்டுகிறார்',
   '{n} more points to reach {tier}': '{tier} அடைய இன்னும் {n} புள்ளிகள்',
+  'Skip': 'தவிர்',
+  'Add and put on the bill': 'சேர்த்து பில்லில் போடு',
+  'Looking up the name…': 'பெயர் தேடப்படுகிறது…',
+  'Name from Open Food Facts. Check it before saving.': 'பெயர் Open Food Facts-இலிருந்து வந்தது. சேமிக்கும் முன் சரிபாருங்கள்.',
+  '{name} added to the bill. Scan the next one, or tap Done.': '{name} பில்லில் சேர்க்கப்பட்டது. அடுத்ததை ஸ்கேன் செய்யுங்கள், அல்லது Done அழுத்துங்கள்.',
+  '{name} is saved. It will show on this phone after the next update.': '{name} சேமிக்கப்பட்டது. அடுத்த புதுப்பிப்புக்குப் பிறகு இந்த ஃபோனில் தெரியும்.',
+  'Added {name}. Scan the next one, or tap Done.': '{name} சேர்க்கப்பட்டது. அடுத்ததை ஸ்கேன் செய்யுங்கள், அல்லது Done அழுத்துங்கள்.',
+  '{name} is not available at this outlet': '{name} இந்தக் கிளையில் கிடைக்காது',
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -10705,6 +10721,14 @@ export const BN: Record<string, string> = {
   'stamped or earned by scanning the bill': 'বিল স্ক্যান করে স্ট্যাম্প বা পয়েন্ট পেয়েছেন',
   '{tier} member, earns {x}x points': '{tier} সদস্য, {x}x পয়েন্ট আয় করেন',
   '{n} more points to reach {tier}': '{tier} পেতে আরও {n} পয়েন্ট',
+  'Skip': 'বাদ দিন',
+  'Add and put on the bill': 'যোগ করে বিলে রাখুন',
+  'Looking up the name…': 'নাম খোঁজা হচ্ছে…',
+  'Name from Open Food Facts. Check it before saving.': 'নামটি Open Food Facts থেকে নেওয়া। সেভ করার আগে দেখে নিন।',
+  '{name} added to the bill. Scan the next one, or tap Done.': '{name} বিলে যোগ হয়েছে। পরেরটি স্ক্যান করুন, বা Done চাপুন।',
+  '{name} is saved. It will show on this phone after the next update.': '{name} সেভ হয়েছে। পরের আপডেটের পর এই ফোনে দেখা যাবে।',
+  'Added {name}. Scan the next one, or tap Done.': '{name} যোগ হয়েছে। পরেরটি স্ক্যান করুন, বা Done চাপুন।',
+  '{name} is not available at this outlet': '{name} এই আউটলেটে পাওয়া যায় না',
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -14274,6 +14298,14 @@ export const TE: Record<string, string> = {
   'stamped or earned by scanning the bill': 'బిల్లు స్కాన్ చేసి స్టాంప్ లేదా పాయింట్లు పొందారు',
   '{tier} member, earns {x}x points': '{tier} సభ్యుడు, {x}x పాయింట్లు సంపాదిస్తారు',
   '{n} more points to reach {tier}': '{tier} చేరడానికి ఇంకా {n} పాయింట్లు',
+  'Skip': 'వదిలేయండి',
+  'Add and put on the bill': 'చేర్చి బిల్లులో పెట్టండి',
+  'Looking up the name…': 'పేరు వెతుకుతున్నాం…',
+  'Name from Open Food Facts. Check it before saving.': 'ఈ పేరు Open Food Facts నుంచి వచ్చింది. సేవ్ చేసే ముందు సరిచూడండి.',
+  '{name} added to the bill. Scan the next one, or tap Done.': '{name} బిల్లులో చేరింది. తర్వాతది స్కాన్ చేయండి, లేదా Done నొక్కండి.',
+  '{name} is saved. It will show on this phone after the next update.': '{name} సేవ్ అయింది. తర్వాతి అప్‌డేట్ తర్వాత ఈ ఫోన్‌లో కనిపిస్తుంది.',
+  'Added {name}. Scan the next one, or tap Done.': '{name} చేర్చబడింది. తర్వాతది స్కాన్ చేయండి, లేదా Done నొక్కండి.',
+  '{name} is not available at this outlet': '{name} ఈ అవుట్‌లెట్‌లో అందుబాటులో లేదు',
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -17843,4 +17875,12 @@ export const KN: Record<string, string> = {
   'stamped or earned by scanning the bill': 'ಬಿಲ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಸ್ಟ್ಯಾಂಪ್ ಅಥವಾ ಪಾಯಿಂಟ್ ಪಡೆದರು',
   '{tier} member, earns {x}x points': '{tier} ಸದಸ್ಯ, {x}x ಪಾಯಿಂಟ್ ಗಳಿಸುತ್ತಾರೆ',
   '{n} more points to reach {tier}': '{tier} ತಲುಪಲು ಇನ್ನೂ {n} ಪಾಯಿಂಟ್',
+  'Skip': 'ಬಿಟ್ಟುಬಿಡಿ',
+  'Add and put on the bill': 'ಸೇರಿಸಿ ಬಿಲ್‌ಗೆ ಹಾಕಿ',
+  'Looking up the name…': 'ಹೆಸರನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…',
+  'Name from Open Food Facts. Check it before saving.': 'ಹೆಸರು Open Food Facts ನಿಂದ ಬಂದಿದೆ. ಸೇವ್ ಮಾಡುವ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.',
+  '{name} added to the bill. Scan the next one, or tap Done.': '{name} ಬಿಲ್‌ಗೆ ಸೇರಿದೆ. ಮುಂದಿನದನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಥವಾ Done ಒತ್ತಿ.',
+  '{name} is saved. It will show on this phone after the next update.': '{name} ಸೇವ್ ಆಗಿದೆ. ಮುಂದಿನ ಅಪ್‌ಡೇಟ್ ನಂತರ ಈ ಫೋನ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.',
+  'Added {name}. Scan the next one, or tap Done.': '{name} ಸೇರಿಸಲಾಗಿದೆ. ಮುಂದಿನದನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಥವಾ Done ಒತ್ತಿ.',
+  '{name} is not available at this outlet': '{name} ಈ ಔಟ್‌ಲೆಟ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ',
 };
