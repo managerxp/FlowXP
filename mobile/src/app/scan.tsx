@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, Vibration, View } from 'react-native';
 import { goBack } from '../lib/nav.ts';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -52,6 +52,7 @@ export default function Scan() {
     const now = Date.now();
     if (data === last.current.code && now - last.current.at < 1500) return;
     last.current = { code: data, at: now };
+    Vibration.vibrate(60);   // felt even in a noisy shop: the code was read
     if (capture) { setCaptured(data.trim()); goBack(); return; }   // for a form: hand the code back and close
     const code = data.trim();
     const product = await scope?.catalog.findByBarcode(code);

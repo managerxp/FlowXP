@@ -6,7 +6,7 @@
  */
 import { PermissionsAndroid, Platform } from 'react-native';
 import { kvGet, kvSet } from './local.ts';
-import { escposBytes, toBase64, type EscposOptions } from './escpos.ts';
+import { DRAWER_PULSE, escposBytes, toBase64, type EscposOptions } from './escpos.ts';
 import { addJob, cleanJobs, newJobId, removeJob, type FailedJob } from './printQueue.ts';
 import { chunks, cleanPrinters, colsFor, inLane, laneOf, linkProblem, printerFor, pushedOut, type SavedPrinter } from './printerSetup.ts';
 
@@ -133,6 +133,12 @@ export const sendToPrinter = (printer: SavedPrinter, bytes: Uint8Array): Promise
 });
 
 /** The customer's receipt, straight to the printer set for receipts. */
+export const openDrawer = async (): Promise<void> => {
+  const printer = printerFor(await readPrinters(), 'receipt');
+  if (!printer) throw new Error('No printer is set for receipts.');
+  await sendToPrinter(printer, Uint8Array.from(DRAWER_PULSE));
+};
+
 export const printReceiptDirect = async (text: string, options: EscposOptions = {}): Promise<void> => {
   const printer = printerFor(await readPrinters(), 'receipt');
   if (!printer) throw new Error('No printer is set for receipts.');

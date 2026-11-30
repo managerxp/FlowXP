@@ -35,12 +35,18 @@ export default function PrinterSettings({ paper }: { paper: Paper }) {
     } catch (e) { setProblem(e instanceof Error ? e.message : t('Could not print.')); } finally { setBusy(false); }
   };
 
+  const drawer = async () => {
+    setProblem(''); setNote('');
+    try { await (await import('./printerLink.ts')).openDrawer(); } catch (e) { setProblem(e instanceof Error ? e.message : t('Could not print.')); }
+  };
+
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ fontWeight: '700', color: color.ink }}>{t('Receipt printer')}</Text>
       <Soft>{saved ? t('Printing to {name}.', { name: saved }) : mode === 'rawbt' ? t('Printing straight to your thermal printer through the RawBT app.') : t('No thermal printer set up yet.')}</Soft>
       <Button title={t('Set up my printer')} onPress={() => router.push('/printers')} />
       <Button title={t('Print a test receipt')} kind="quiet" onPress={() => { void test(); }} busy={busy} />
+      {saved ? <Button title={t('Open drawer')} kind="quiet" onPress={() => { void drawer(); }} /> : null}
       <ErrorText>{problem}</ErrorText>
       {note ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok }}>{note}</Text> : null}
       {more ? (

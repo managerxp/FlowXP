@@ -3634,7 +3634,8 @@ export const ML: Record<string, string> = {
   'Photo: Open Food Facts (CC BY-SA)': 'ഫോട്ടോ: Open Food Facts (CC BY-SA)',
   'Use this photo': 'ഈ ഫോട്ടോ ഉപയോഗിക്കുക',
   'No photo': 'ഫോട്ടോ വേണ്ട',
-  'Product photo': 'ഉൽപ്പന്ന ഫോട്ടോ'
+  'Product photo': 'ഉൽപ്പന്ന ഫോട്ടോ',
+  'Open drawer': 'ഡ്രോയർ തുറക്കുക'
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7271,7 +7272,8 @@ export const TA: Record<string, string> = {
   'Photo: Open Food Facts (CC BY-SA)': 'படம்: Open Food Facts (CC BY-SA)',
   'Use this photo': 'இந்தப் படத்தைப் பயன்படுத்து',
   'No photo': 'படம் வேண்டாம்',
-  'Product photo': 'பொருளின் படம்'
+  'Product photo': 'பொருளின் படம்',
+  'Open drawer': 'டிராயரைத் திற'
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -10908,7 +10910,8 @@ export const BN: Record<string, string> = {
   'Photo: Open Food Facts (CC BY-SA)': 'ছবি: Open Food Facts (CC BY-SA)',
   'Use this photo': 'এই ছবি ব্যবহার করুন',
   'No photo': 'ছবি নয়',
-  'Product photo': 'পণ্যের ছবি'
+  'Product photo': 'পণ্যের ছবি',
+  'Open drawer': 'ড্রয়ার খুলুন'
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -14545,7 +14548,8 @@ export const TE: Record<string, string> = {
   'Photo: Open Food Facts (CC BY-SA)': 'ఫోటో: Open Food Facts (CC BY-SA)',
   'Use this photo': 'ఈ ఫోటో వాడండి',
   'No photo': 'ఫోటో వద్దు',
-  'Product photo': 'ఉత్పత్తి ఫోటో'
+  'Product photo': 'ఉత్పత్తి ఫోటో',
+  'Open drawer': 'డ్రాయర్ తెరవండి'
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -18182,5 +18186,6 @@ export const KN: Record<string, string> = {
   'Photo: Open Food Facts (CC BY-SA)': 'ಫೋಟೋ: Open Food Facts (CC BY-SA)',
   'Use this photo': 'ಈ ಫೋಟೋ ಬಳಸಿ',
   'No photo': 'ಫೋಟೋ ಬೇಡ',
-  'Product photo': 'ಉತ್ಪನ್ನದ ಫೋಟೋ'
+  'Product photo': 'ಉತ್ಪನ್ನದ ಫೋಟೋ',
+  'Open drawer': 'ಡ್ರಾಯರ್ ತೆರೆಯಿರಿ'
 };

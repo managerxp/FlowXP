@@ -3748,7 +3748,8 @@ export const HI: Record<string, string> = {
   'Photo: Open Food Facts (CC BY-SA)': 'फ़ोटो: Open Food Facts (CC BY-SA)',
   'Use this photo': 'यह फ़ोटो लगाएँ',
   'No photo': 'फ़ोटो नहीं',
-  'Product photo': 'प्रोडक्ट की फ़ोटो'
+  'Product photo': 'प्रोडक्ट की फ़ोटो',
+  'Open drawer': 'ड्रॉअर खोलें'
 };
 
 /** Languages that have a dictionary. */
