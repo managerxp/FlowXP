@@ -570,7 +570,7 @@ const APP_POINTS = [
   ['Bills are never lost.', 'With no signal, bills wait on the phone and go out once when the internet is back. A bill is never made twice.'],
   ['Tables and the kitchen.', 'Open a table, send the order, and the cook sees it on a large kitchen screen and taps each dish when it is done.'],
   ['Customers and stock on the phone.', 'Find a customer, change a price or count stock with no signal. The change is sent later, in order.'],
-  ['English and Hindi.', 'Short plain words, big buttons, and a tour for someone who has never used billing software.']
+  ['Seven languages.', 'English, Hindi, Tamil, Telugu, Kannada, Malayalam and Bengali, with short plain words and big buttons.']
 ];
 
 const PhoneApp = () => (
@@ -580,12 +580,12 @@ const PhoneApp = () => (
         <p className="inline-flex rounded-full bg-surface-3 px-2.5 py-0.5 text-caption font-medium text-ink-500">Android app: in testing</p>
         <H2>The counter in your pocket, even with no signal.</H2>
         <p className="mt-4 text-lead text-ink-500">
-          The FlowXP app is built for the phone or tablet at the counter. Today it works in any mobile browser;
-          the Android app is being tested with real shops and is not on the Play Store yet. Install the web app from your browser now: it opens full screen and keeps billing with no signal.
+          The FlowXP app is built for the phone or tablet at the counter. FlowXP works in any mobile browser today;
+          the Android app is being tested with real shops and is not on the Play Store yet. On a computer, you can install FlowXP from Chrome or Edge so it opens in its own window.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           {ANDROID_APP_URL && <Button href={ANDROID_APP_URL} {...(ANDROID_IS_PLAY ? {} : { download: true })} variant="primary" size="lg">{ANDROID_IS_PLAY ? 'Get it on Google Play' : 'Download for Android (APK)'}</Button>}
-          <InstallButton label="Install the app on this device" variant={ANDROID_APP_URL ? 'secondary' : 'primary'} />
+          <InstallButton label="Install on this computer" variant={ANDROID_APP_URL ? 'secondary' : 'primary'} />
           {!ANDROID_APP_URL && <TextLink to="/contact">Ask to join the Android test</TextLink>}
         </div>
         {ANDROID_APP_URL && !ANDROID_IS_PLAY && <p className="mt-3 max-w-prose text-caption text-ink-500">This is the test build. Open the downloaded file and allow installs from your browser when Android asks. Updates come as a new download.</p>}

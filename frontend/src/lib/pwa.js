@@ -1,9 +1,10 @@
 /*
- * FlowXP as an app on a phone or tablet: the service worker (public/sw.js) that keeps the shell and the
- * menu available offline, and the "install" prompt. Nothing here runs in development, where a worker
+ * FlowXP as an installed app on a computer: the service worker (public/sw.js) that keeps the shell and the
+ * menu available offline, and the "install" prompt. Phones and tablets are never offered it (lib/device.js). The worker does not run in development, where a worker
  * caching your half-edited files would only confuse.
  */
 import { useSyncExternalStore } from 'react';
+import { isHandheld } from './device.js';
 
 export const registerServiceWorker = () => {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
@@ -24,20 +25,21 @@ const notify = () => listeners.forEach((l) => l());
 const subscribe = (l) => { listeners.add(l); return () => listeners.delete(l); };
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); deferred = event; notify(); });
+  const handheld = isHandheld();
+  // the manifest is what makes a site installable, so only a computer is given it
+  if (!handheld) document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'manifest', href: '/manifest.webmanifest' }));
+  window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); if (!handheld) { deferred = event; notify(); } });
   window.addEventListener('appinstalled', () => { deferred = null; notify(); });
 }
 
 const standalone = () => typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
-const isIOS = () => typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
 
-/** { canInstall, install, showIosHint }: Android/desktop Chrome offer a real prompt; iPhones need "Add to Home Screen". */
+/** { installed, canInstall, install }: desktop Chrome and Edge offer a real prompt. */
 export const useInstall = () => {
   const available = useSyncExternalStore(subscribe, () => deferred !== null);
   return {
     installed: standalone(),
     canInstall: available && !standalone(),
-    showIosHint: isIOS() && !standalone(),
     install: async () => {
       if (!deferred) return;
       deferred.prompt();
