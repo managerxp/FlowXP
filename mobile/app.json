@@ -92,8 +92,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "FlowXP uses your photos only to choose your business logo.",
-          "cameraPermission": "FlowXP uses the camera to read a vehicle number plate. The photo is deleted straight after.",
+          "photosPermission": "FlowXP uses your photos only for what you choose: your logo, or a photo of a supplier bill.",
+          "cameraPermission": "FlowXP uses the camera to read a vehicle number plate or a supplier bill. The photo is not kept.",
           "microphonePermission": false
         }
       ],

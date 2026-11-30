@@ -176,6 +176,7 @@ export default function More() {
       { left: 'Stock counts', sub: 'Scan the shelf and see what differs', icon: 'clipboard-outline', go: '/stock-counts', show: retail && can('inventory') },
       { left: 'Use-by dates', sub: 'What is expiring, and what has expired', icon: 'time-outline', go: '/expiry', show: retail },
       { left: 'Suppliers and stock coming in', sub: 'Who you buy from, and receive a delivery', icon: 'people-outline', go: '/suppliers', show: can('suppliers', 'purchases', 'inventory') },
+      { left: "Scan a supplier's bill", sub: 'Photo or PDF: the items are read and added to stock', icon: 'scan-outline', go: '/receive', show: retail && can('inventory') },
       { left: 'Stock requests', sub: 'Ask another outlet for stock, or send what it asked for', icon: 'git-pull-request-outline', go: '/stock-requests', show: several && can('inventory') }
     ] },
     { title: 'Customers', icon: 'people-outline', items: [
