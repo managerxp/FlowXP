@@ -12,6 +12,7 @@ import { toRupees } from '../utils/money.js';
 import PDFDocument from 'pdfkit';
 import { render } from '../modules/messaging/templates.js';
 import { deliver, channelsAvailable } from '../modules/messaging/provider.js';
+import { indiaDate } from '../utils/indiaDate.js';
 
 const bad = (res, message, code = 400) => res.status(code).json({ success: false, message });
 const KINDS = {
@@ -113,7 +114,7 @@ export const markPaid = async (req, res) => {
   if (!PAY_METHODS.includes(method)) return bad(res, 'Choose how it was paid: UPI, bank transfer, cash, cheque, card or other.');
   const paidOn = req.body?.paid_on ? String(req.body.paid_on).slice(0, 10) : null;
   if (paidOn && (!/^\d{4}-\d{2}-\d{2}$/.test(paidOn) || Number.isNaN(Date.parse(paidOn)))) return bad(res, 'That payment date is not a date.');
-  if (paidOn && paidOn > new Date().toISOString().slice(0, 10)) return bad(res, 'The payment date cannot be in the future.');
+  if (paidOn && paidOn > indiaDate()) return bad(res, 'The payment date cannot be in the future.');
   const manual = { method, paidOn, note: String(req.body?.note || '').trim().slice(0, 200) || null, by: req.auth.userId };
   const done = await (kind === 'addon' ? activateAddon : activateSubscription)(req, { orderId }, manual);
   if (!done) return bad(res, 'This payment was just marked paid.', 409);

@@ -1,12 +1,13 @@
 /*
  * The garage's day at a glance: what the owner opens the app to see. Counts of vehicles by stage, what came in and went out today, what customers still owe, and the vehicles in the garage now.
- * It reads the job cards, bills, expenses and payments the garage already keeps; "today" is the server's calendar day for the outlet scope.
+ * It reads the job cards, bills, expenses and payments the garage already keeps; "today" is the shop's own calendar day.
  * Cash in hand here is today's cash in minus today's cash out; the opening balance joins it when Close Today exists.
  */
+import { businessToday } from '../../utils/dates.js';
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export const today = async (db, tenant, now = new Date()) => {
-  const day = iso(now);
+export const today = async (db, tenant, now = null) => {
+  const day = now ? iso(now) : await businessToday(tenant.businessId, db);
   const scoped = tenant.scopeBranchId != null;
   const scope = scoped ? ' AND j.branch_id = $3' : '';
   const args = [tenant.businessId, day]; if (scoped) args.push(tenant.scopeBranchId);

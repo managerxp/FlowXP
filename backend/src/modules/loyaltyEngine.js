@@ -10,6 +10,7 @@
  */
 import crypto from 'node:crypto';
 import { multiplierFor as tierMultiplier, standing as tierStanding } from './loyaltyTiers.js';
+import { indiaDate } from '../utils/indiaDate.js';
 
 export class LoyaltyError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
@@ -112,7 +113,7 @@ export const getProgramme = async (db, businessId, programmeId) => {
 /** A programme is usable now when it is on, within its dates, and offered at this outlet. */
 export const programmeOpen = (p, { branchId = null, on = new Date() } = {}) => {
   if (!p.is_active) throw new LoyaltyError('This programme is switched off');
-  const d = on.toISOString().slice(0, 10);
+  const d = indiaDate(on);
   if (p.starts_on && d < String(p.starts_on).slice(0, 10)) throw new LoyaltyError('This programme has not started yet');
   if (p.ends_on && d > String(p.ends_on).slice(0, 10)) throw new LoyaltyError('This programme has ended');
   if (p.branch_ids && branchId && !p.branch_ids.includes(Number(branchId))) throw new LoyaltyError('This programme is not offered at this outlet');
@@ -398,7 +399,7 @@ export const redeemReward = async (db, { businessId, membershipId, rewardId, bra
   const earlier = (await db.query(`SELECT d.* FROM loyalty_redemptions d JOIN points_ledger l ON l.entry_id = d.ledger_entry_id WHERE l.business_id = $1 AND l.idempotency_key = $2`, [businessId, key])).rows[0];
   if (earlier) return { redemption: earlier, duplicate: true, balance: (await balanceOf(db, membershipId)).balance };
   if (!reward.is_active) throw new LoyaltyError('This reward is switched off', 409);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = indiaDate();
   if (reward.valid_from && today < String(reward.valid_from).slice(0, 10)) throw new LoyaltyError('This reward has not started yet', 409);
   if (reward.valid_to && today > String(reward.valid_to).slice(0, 10)) throw new LoyaltyError('This reward has ended', 409);
   if (reward.max_per_member) {

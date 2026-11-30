@@ -9,6 +9,7 @@ import { recordInvoiceCreated } from '../modules/billing.js';
 import * as master from '../modules/mechanic/vehicleMaster.js';
 import { today as garageToday } from '../modules/mechanic/today.js';
 import { book as moneyBook } from '../modules/mechanic/money.js';
+import { businessToday } from '../utils/dates.js';
 
 const id = (req, label = 'Id') => int(req.params.id, label, { min: 1, required: true });
 const uid = (req) => req.auth?.userId ?? req.tenant?.userId ?? null;
@@ -19,8 +20,7 @@ export default wrapAll({
   due: async (req, res) => ok(res, await jobs.dueServices(pool, req.tenant, { days: Math.min(90, Math.max(0, Number(req.query.days) || 14)) })),
   mechanics: async (req, res) => ok(res, await jobs.mechanics(pool, req.tenant)),
   garageMoney: async (req, res) => {
-    const d = new Date(); const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-    const from = req.query.from ? isoDate(req.query.from, 'From') : iso(d); const to = req.query.to ? isoDate(req.query.to, 'To') : from;
+    const from = req.query.from ? isoDate(req.query.from, 'From') : await businessToday(req.tenant.businessId); const to = req.query.to ? isoDate(req.query.to, 'To') : from;
     ok(res, await moneyBook(pool, req.tenant, { from, to }));
   },
   garageToday: async (req, res) => ok(res, await garageToday(pool, req.tenant)),
@@ -36,9 +36,9 @@ export default wrapAll({
   saveService: async (req, res) => ok(res, await inTx((db) => jobs.saveService(db, req.tenant, req.body || {})), 201),
   removeService: async (req, res) => ok(res, await inTx((db) => jobs.removeService(db, req.tenant, id(req)))),
   report: async (req, res) => {
-    const now = new Date(); const iso = (d) => d.toISOString().slice(0, 10);
-    const from = req.query.from ? isoDate(req.query.from, 'From') : iso(new Date(now.getFullYear(), now.getMonth(), 1));
-    const to = req.query.to ? isoDate(req.query.to, 'To') : iso(now);
+    const today = await businessToday(req.tenant.businessId);
+    const from = req.query.from ? isoDate(req.query.from, 'From') : `${today.slice(0, 8)}01`;
+    const to = req.query.to ? isoDate(req.query.to, 'To') : today;
     ok(res, await jobs.workshopReport(pool, req.tenant, { from, to }));
   },
   get: async (req, res) => ok(res, await jobs.getJob(pool, req.tenant, id(req))),

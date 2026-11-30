@@ -20,6 +20,7 @@ import { deliverMail, mailConfigured } from '../modules/mailer.js';
 import { render } from '../modules/messaging/templates.js';
 import { deliver, channelsAvailable } from '../modules/messaging/provider.js';
 import { toRupees } from '../utils/money.js';
+import { indiaDate } from '../utils/indiaDate.js';
 
 export const DOC_LINK_PREFIX = 'flowxp-doc-';
 
@@ -153,7 +154,7 @@ export const setStatus = async (req, res) => {
   if (method && !PAY_METHODS.includes(method)) return bad(res, 'Choose how it was paid: UPI, bank transfer, cash, cheque, card or other.');
   const paidOn = req.body?.paid_on ? String(req.body.paid_on).slice(0, 10) : null;
   if (paidOn && (!/^\d{4}-\d{2}-\d{2}$/.test(paidOn) || Number.isNaN(Date.parse(paidOn)))) return bad(res, 'That payment date is not a date.');
-  if (paidOn && paidOn > new Date().toISOString().slice(0, 10)) return bad(res, 'The payment date cannot be in the future.');
+  if (paidOn && paidOn > indiaDate()) return bad(res, 'The payment date cannot be in the future.');
   const row = to === 'PAID'
     ? await markPaid(id, { note, method, paidOn, userId: req.auth.userId })
     : (await pool.query(`UPDATE admin_documents SET status=$2::varchar, updated_at=CURRENT_TIMESTAMP WHERE doc_id=$1 RETURNING *`, [id, to])).rows[0];

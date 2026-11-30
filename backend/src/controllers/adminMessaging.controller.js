@@ -10,14 +10,15 @@
 import pool from '../config/database.js';
 import { adjust, balanceOf, categoryOf, walletSettings } from '../modules/messaging/wallet.js';
 import { recordAudit } from '../modules/events.js';
+import { indiaDate } from '../utils/indiaDate.js';
 
 // ponytail: fixed India rates; move to a platform setting when the rate card changes often or other countries are billed
 export const RATES = { UTILITY: 0.115, AUTHENTICATION: 0.115, MARKETING: 0.86 };
 
 
 const range = (q) => {
-  const to = /^\d{4}-\d{2}-\d{2}$/.test(q.to || '') ? q.to : new Date().toISOString().slice(0, 10);
-  const from = /^\d{4}-\d{2}-\d{2}$/.test(q.from || '') ? q.from : new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
+  const to = /^\d{4}-\d{2}-\d{2}$/.test(q.to || '') ? q.to : indiaDate();
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(q.from || '') ? q.from : indiaDate(new Date(Date.now() - 29 * 864e5));
   return { from, to };
 };
 

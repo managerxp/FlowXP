@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setupTestDb } from './helpers/db.js';
 import { fakeRes, makeShop } from './helpers/autoparts.js';
+import { dayFromNow } from './helpers/dates.js';
 
 const { pool, skip, cleanup } = await setupTestDb();
 const { runMigrations } = await import('../src/config/migrate.js');
@@ -69,7 +70,7 @@ test('activity log filters by business, action and date', { skip }, async () => 
   const all = ok(await send(sup.auditLog, { query: { business_id: String(S.businessId), action: 'trial' } }));
   assert.equal(all.total, 2); assert.equal(all.events[0].business_name, `Shop ${S.tag}`);
   assert.equal(ok(await send(sup.auditLog, { query: { business_id: String(S.businessId), action: 'nothing-like-this' } })).total, 0);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dayFromNow();
   assert.ok(ok(await send(sup.auditLog, { query: { business_id: String(S.businessId), from: today, to: today } })).total >= 2);
 });
 

@@ -14,6 +14,7 @@ import { PartsError, int, isoDate, money, num, oneOf, text, withRupees } from '.
 import * as sales from './sales.js';
 import { createInvoiceInTransaction } from '../billing.js';
 import { hasPermission } from '../../middleware/auth.js';
+import { addDaysISO, businessToday } from '../../utils/dates.js';
 
 /** SAC 998714: maintenance and repair services of motor vehicles. ponytail: one code for all labour; a per-service code if a shop bills other kinds of service. */
 export const LABOUR_SAC = '998714';
@@ -123,7 +124,7 @@ export const dueServices = async (db, tenant, { days = 14 }) => {
        FROM job_cards j LEFT JOIN customers c ON c.customer_id = j.customer_id
       WHERE j.business_id = $1 AND j.status = 'BILLED' AND j.next_service_on IS NOT NULL${scope}
       ORDER BY upper(replace(j.vehicle_reg, ' ', '')), j.billed_at DESC`, args)).rows;
-  const today = new Date().toISOString().slice(0, 10); const limit = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+  const today = await businessToday(tenant.businessId, db); const limit = addDaysISO(today, days);
   return rows.filter((r) => r.next_service_on <= limit).map((r) => ({ ...r, overdue: r.next_service_on < today })).sort((a, b) => a.next_service_on.localeCompare(b.next_service_on));
 };
 

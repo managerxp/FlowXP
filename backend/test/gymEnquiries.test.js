@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setupTestDb } from './helpers/db.js';
 import { makeGym } from './helpers/gym.js';
+import { dayFromNow } from './helpers/dates.js';
 
 const { pool, skip, cleanup } = await setupTestDb();
 const { runMigrations } = await import('../src/config/migrate.js');
@@ -11,7 +12,7 @@ const api = (await import('../src/controllers/gymEnquiries.controller.js')).defa
 test.after(cleanup);
 let A; let B; let id1; let id2;
 const okBody = (res, status = 200) => { assert.equal(res.code, status, JSON.stringify(res.body)); return res.body.data; };
-const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const day = dayFromNow;
 
 test('setup', { skip }, async () => { await runMigrations(pool); A = await makeGym(pool, 'enqA'); B = await makeGym(pool, 'enqB'); });
 

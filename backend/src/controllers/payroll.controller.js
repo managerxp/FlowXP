@@ -6,10 +6,11 @@ import pool from '../config/database.js';
 import { withTransaction } from '../modules/wholesale/common.js';
 import { HrError, audit, bool, int, isoDate, money, num, ok, oneOf, text, withRupees, wrapAll } from '../modules/hr/common.js';
 import * as pay from '../modules/payroll/payroll.js';
+import { indiaDate } from '../utils/indiaDate.js';
 
 const out = (res, data, status = 200) => ok(res, withRupees(data), status);
 const month = (v) => { const m = String(v ?? '').slice(0, 7); if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)) throw new HrError(400, 'Choose a month'); return m; };
-const when = (v) => isoDate(v, 'Date') || new Date().toISOString().slice(0, 10);
+const when = (v) => isoDate(v, 'Date') || indiaDate();
 const upper = (v, label, max) => { const t = text(v, label, { max }); return t ? t.toUpperCase().replace(/\s+/g, '') : t; };
 
 export default wrapAll({

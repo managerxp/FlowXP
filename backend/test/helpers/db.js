@@ -30,6 +30,8 @@ export const setupTestDb = async () => {
   process.env.JWT_SECRET ||= 'test-secret-not-used-for-signing-anything-real';
 
   const { default: pool } = await import('../../src/config/database.js');
+  // a test file with a static import that reaches config/database.js opens the pool before this point, on the developer's own database
+  if (pool.options.connectionString !== url.toString()) throw new Error('The database pool was opened before the test database was set up. Import that code with await import() after setupTestDb().');
   const cleanup = async () => {
     await pool.end().catch(() => {});
     if (admin) {

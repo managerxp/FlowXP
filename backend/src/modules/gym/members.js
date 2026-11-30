@@ -14,6 +14,7 @@ import { GymError, MEMBER_STATUSES, SQL_PHONE_KEY, bool, isoDate, like, localPar
 import { revokeAll, listCredentials } from './credentials.js';
 import { endMemberSessions } from './portal.js';
 import { viewsFor } from './memberships.js';
+import { indiaDate } from '../../utils/indiaDate.js';
 
 const bad = (message) => new GymError(400, message);
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -64,7 +65,7 @@ const cleanFields = (b, { creating }) => {
   if (creating || has('name')) out.name = text(b.name, 'Name', { max: 160, required: true });
   if (creating || has('phone')) out.phone = cleanPhone(b.phone);
   if (has('email')) { out.email = text(b.email, 'Email', { max: 160 }); if (out.email && !EMAIL.test(out.email)) throw bad('Enter a valid email address'); }
-  if (has('dob')) { out.dob = isoDate(b.dob, 'Date of birth'); if (out.dob && out.dob > new Date().toISOString().slice(0, 10)) throw bad('The date of birth cannot be in the future'); }
+  if (has('dob')) { out.dob = isoDate(b.dob, 'Date of birth'); if (out.dob && out.dob > indiaDate()) throw bad('The date of birth cannot be in the future'); }
   if (has('gender')) out.gender = oneOf(b.gender, 'Gender', ['FEMALE', 'MALE', 'OTHER']);
   if (has('emergency_name')) out.emergency_name = text(b.emergency_name, 'Emergency contact', { max: 120 });
   if (has('emergency_phone')) out.emergency_phone = cleanPhone(b.emergency_phone, 'Emergency phone');
