@@ -1017,7 +1017,7 @@ const BillingPage = () => {
             <p className="py-10 text-center text-small text-ink-500">{query ? <>Nothing matches “{query}”.{!orderMode && <> <button type="button" onClick={addCustomLine} className="font-medium text-brand-600">{tr('Add it as a custom item')}</button></>}</> : tr('No styles yet.')}</p>
           ) : products === null || (clothing && styles === null) ? (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-2">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="h-[88px] animate-pulse rounded-(--radius-card) bg-surface-3" />)}</div>
-          ) : products.length === 0 ? (
+          ) : products.length === 0 && !query ? (
             <div className="rounded-(--radius-card) border border-dashed border-line-strong p-10 text-center">
               <p className="text-body font-medium text-ink-900">{tr('No items to sell yet')}</p>
               <p className="mt-1 text-small text-ink-500">{tr('Add your products or menu, then bill them here.')}</p>
