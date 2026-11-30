@@ -38,7 +38,7 @@ export default {
     {
       id: 'money', title: 'Money in, money out',
       body: 'Two buttons and two lists. Money In is what customers paid and any other money received. Money Out is what the garage spent: tea and food, spare parts bought, tools, rent, electricity, salary. Pick the reason from a list, type the amount, choose cash, UPI, card or bank. Done.',
-      points: ['Today, the last 7 days or this month', 'What is left over, and how much of it is cash', 'Customer payments from bills show up by themselves; nothing is entered twice', 'Entries flow to your reports and to FlowBook'],
+      points: ['Today, the last 7 days or this month', 'What is left over, and how much of it is cash', 'Customer payments from bills show up by themselves; nothing is entered twice', 'Entries flow to your reports'],
       shots: [{ src: p('mechanic-money'), alt: 'FlowXP Money In and Out: customer payments and other money in on one side, spending on the other, with what is left over.' }]
     },
     {

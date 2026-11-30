@@ -488,8 +488,8 @@ const AppShell = () => {
   const BOOK_PAGES = ['/app/books', '/app/settings', '/app/security', '/app/onboarding'];
   const bookPage = (item) => !bookOnly || BOOK_PAGES.some((p) => item.to === p || item.to.startsWith(`${p}/`));
   if (bookOnly && !BOOK_PAGES.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`))) return <Navigate to="/app/books" replace />;
-  // FlowBook (accounting) is part of the app: it is the offer of a business that signed up for it, and any other business has it once it is paying and its plan includes it
-  const hasBooks = hasFeature('flowbook_app') && (bookOnly || (business.subscription?.status === 'ACTIVE' && hasFeature('flowbook')));
+  // FlowBook is a separate product for now: only a business that signed up as FlowBook sees it
+  const hasBooks = bookOnly && hasFeature('flowbook_app');
   const allowed = (item) => bookPage(item) && (!item.books || hasBooks) && (!item.full || booksMode === 'full' || (booksMode === 'builder' && item.build)) && (!item.types || item.types.includes(business.business_type))
     && (!item.distributor || business.distributor_enabled)
     && (!item.notTypes || !item.notTypes.includes(business.business_type))

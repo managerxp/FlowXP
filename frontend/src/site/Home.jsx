@@ -358,19 +358,6 @@ const OUTLET_FACTS = [
   ['Each outlet its own', 'Stock, prices, invoice series and staff, kept per outlet.']
 ];
 
-const FlowBookBand = () => (
-  <Section className="border-y border-line bg-surface" title="FlowBook: your whole business in one place."
-           lead="FlowBook is our business management app, and you can try it free for 7 days. Every bill, return and payment you make in FlowXP reaches it by itself, so your customers, stock, money in and out, and GST are in one place without typing anything twice.">
-    <CellGrid items={[
-      { title: 'Everything in one place', body: 'Sales, returns and payments from FlowXP arrive by themselves, once.' },
-      { title: 'Reports you can trust', body: 'Profit and loss, who owes you and what your stock is worth, each tied back to the bill behind it.' },
-      { title: 'Bank and GST ready', body: 'Import bank statements, match them to bills, and prepare GST returns for your accountant.' },
-      { title: 'Easy for you, complete for your accountant', body: 'A simple view with help on every page and an assistant that explains your reports in plain words. Switch to the full view for everything else.' }
-    ]} />
-    <p className="mt-6"><Link to="/flowbook" className="inline-flex items-center gap-1.5 font-semibold text-brand-600 transition-colors hover:text-brand-700">See FlowBook and start your free trial <ArrowRight aria-hidden="true" className="size-4" /></Link></p>
-  </Section>
-);
-
 const Outlets = () => (
   <Section className="border-t border-line">
     <div className="grid gap-x-12 gap-y-8 lg:grid-cols-12">
@@ -707,7 +694,6 @@ const Home = () => (
     <OneBill />
     <ForYourBusiness />
     <Insights />
-    <FlowBookBand />
     <Outlets />
     <HowItWorks />
     <Bento />

@@ -2,13 +2,14 @@
  * Expenses. The plainest module in the product — no transaction, no linked
  * ledger, because nothing else in the system needs to react to an expense
  * being logged. That is also why it is the one place a business genuinely
- * needs delete rather than archive: an expense entered twice by mistake has
+ * needs delete (into the recycle bin) rather than archive: an expense entered twice by mistake has
  * no invoice pointing at it and nothing breaks by removing it outright.
  */
 import pool from '../config/database.js';
 import { recordAudit } from '../modules/events.js';
 import { toPaise, toRupees } from '../utils/money.js';
 import { branchFilter } from '../utils/scope.js';
+import { binDelete } from './recycleBin.controller.js';
 
 const METHODS = ['CASH', 'UPI', 'CARD', 'BANK_TRANSFER', 'OTHER'];
 // a real calendar day: 2026-02-31 would roll over in JavaScript but is refused by the database
@@ -134,9 +135,7 @@ export const update = async (req, res) => {
 };
 
 export const remove = async (req, res) => {
-  const values = [req.tenant.businessId, req.params.id];
-  const { rowCount } = await pool.query(`DELETE FROM expenses WHERE business_id = $1 AND expense_id = $2${branchFilter(req.tenant, 'branch_id', values)}`, values);
-  if (!rowCount) return res.status(404).json({ success: false, message: 'Not found' });
+  if (!(await binDelete(req, 'EXPENSE'))) return res.status(404).json({ success: false, message: 'Not found' });
   recordAudit(req, { action: 'expense.deleted', resource_type: 'expense', resource_id: req.params.id });
   res.json({ success: true });
 };

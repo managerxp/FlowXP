@@ -21,7 +21,6 @@ import { GAMING_TYPES } from '../../lib/gaming.ts';
 import { GYM_TYPES } from '../../lib/gym.ts';
 import { allowed, hasFeature } from '../../lib/access.ts';
 import { gstView } from '../../lib/gst.ts';
-import { hasBooks } from '../../lib/flowbook.ts';
 import { useSyncState } from '../../lib/sync.ts';
 import { appVersion } from '../../lib/crash.ts';
 import { SyncBadge } from '../../lib/SyncBadge.tsx';
@@ -78,6 +77,7 @@ export default function More() {
     ] },
     { title: 'Your business', icon: 'stats-chart-outline', items: [
       { left: 'What we earned', sub: 'Labour and parts earned, by day and mechanic', icon: 'stats-chart-outline', go: '/job-earnings', show: can('billing') },
+      { left: 'Day Book', sub: 'End of Day, profit, cash and bank in one place', icon: 'book-outline', go: '/day-book', main: true, show: can('billing', 'reports', 'expenses') },
       { left: 'Reports', sub: 'How much you earned, and download it', icon: 'stats-chart-outline', go: '/reports', main: true, show: can('reports') },
       { left: 'Expenses', sub: 'Rent, salary, electricity: what you spent', icon: 'receipt-outline', go: '/expenses', show: can('expenses') },
       { left: 'Estimates', sub: 'A price before the sale: share it, then make the invoice', icon: 'document-text-outline', go: '/estimates', show: can('billing') && hasFeature(business, 'estimates') },
@@ -191,12 +191,12 @@ export default function More() {
     ] },
     { title: 'Business', icon: 'stats-chart-outline', items: [
       { left: 'Payroll', sub: 'Salary from attendance, PF, ESI and tax', icon: 'wallet-outline', go: '/payroll', show: can('payroll') && hasFeature(business, 'payroll') },
+      { left: 'Day Book', sub: 'End of Day, profit, cash and bank in one place', icon: 'book-outline', go: '/day-book', main: true, show: can('billing', 'reports', 'expenses') },
       { left: 'Reports', sub: 'How much you sold, and what sells best', icon: 'stats-chart-outline', go: '/reports', main: true, show: can('reports') },
       { left: 'More reports', sub: gstOn ? 'Day Book, profit and loss, GST, stock, who owes you' : 'Day Book, profit and loss, stock, who owes you', icon: 'document-text-outline', go: '/biz-reports', show: can('reports', 'gst', 'inventory') },
       { left: 'Ask Flow AI', sub: 'Questions about your business, in plain words', icon: 'sparkles-outline', go: '/flow-ai', show: can('ai') },
       { left: 'Expenses', sub: 'Rent, salary, electricity: what you spent', icon: 'receipt-outline', go: '/expenses', show: can('expenses') },
       { left: 'Other income', sub: 'Interest, rent received, scrap: money in that is not from a bill', icon: 'cash-outline', go: '/other-income', show: can('expenses') && hasFeature(business, 'other_income') },
-      { left: 'FlowBook', sub: 'Your accounts at a glance', icon: 'book-outline', go: '/flowbook', show: can('reports') && hasBooks(business) },
       { left: 'GST filing', sub: 'GSTR-1 file, GSTR-3B figures, e-invoice', icon: 'document-attach-outline', go: '/gst-filing', show: gstOn && canManageTeam(business?.role) && can('gst') },
       { left: 'Accountant pack', sub: 'A ZIP of your books for the accountant', icon: 'briefcase-outline', go: '/accountant-pack', show: can('export') },
       { left: 'Profitability', sub: 'What your sales leave after food cost, fees and commission', icon: 'trending-up-outline', go: '/profitability', show: food && can('reports') },

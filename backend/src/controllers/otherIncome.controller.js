@@ -6,6 +6,7 @@ import pool from '../config/database.js';
 import { recordAudit } from '../modules/events.js';
 import { toPaise, toRupees } from '../utils/money.js';
 import { branchFilter } from '../utils/scope.js';
+import { binDelete } from './recycleBin.controller.js';
 
 const METHODS = ['CASH', 'UPI', 'CARD', 'BANK_TRANSFER', 'OTHER'];
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === String(v);
@@ -52,9 +53,7 @@ export const create = async (req, res) => {
 };
 
 export const remove = async (req, res) => {
-  const values = [req.tenant.businessId, req.params.id];
-  const { rowCount } = await pool.query(`DELETE FROM other_income WHERE business_id = $1 AND income_id = $2${branchFilter(req.tenant, 'branch_id', values)}`, values);
-  if (!rowCount) return res.status(404).json({ success: false, message: 'Not found' });
+  if (!(await binDelete(req, 'OTHER_INCOME'))) return res.status(404).json({ success: false, message: 'Not found' });
   recordAudit(req, { action: 'other_income.deleted', resource_type: 'other_income', resource_id: req.params.id });
   res.json({ success: true });
 };

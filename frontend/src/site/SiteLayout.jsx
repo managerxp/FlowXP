@@ -23,7 +23,6 @@ import CookieNotice from './CookieNotice.jsx';
    separately in both the desktop nav and the mobile panel below. */
 const NAV = [   // text: site:header.<key>
   { to: '/features', key: 'product' },
-  { to: '/flowbook', key: 'flowbook' },
   { to: '/ai', key: 'aiManager' },
   { to: '/pricing', key: 'pricing' },
   { to: '/about', key: 'about' },
@@ -131,7 +130,6 @@ const FOOTER_GROUPS = [   // text: site:footer.<heading> and site:footer.<key>
     { to: '/features', key: 'features' },
     { to: '/industries', key: 'whoFor' },
     { to: '/ai', key: 'aiManager' },
-    { to: '/flowbook', key: 'flowbook' },
     { to: '/guide', key: 'guide' },
     { to: '/pricing', key: 'pricing' }
   ]},

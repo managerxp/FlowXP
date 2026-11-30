@@ -147,7 +147,7 @@ const useFinishAuth = () => {
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const next = params.get('next');   // where the sign-in was asked for from, e.g. the website's FlowBook page; only places inside the app
+  const next = params.get('next');   // where the sign-in was asked for from; only places inside the app
   return (data) => {
     signIn(data.token, data.user, data.businesses);
     const first = data.businesses[0];
@@ -231,10 +231,9 @@ const EmailCodeStep = ({ challenge: initialChallenge, email, aside, onDone, onBa
 export const Signup = () => {
   const { t } = useTranslation('auth');
   const finish = useFinishAuth();
-  const [params] = useSearchParams();   // the website's FlowBook page links here with ?type=FLOWBOOK so that choice is already ticked
   const { busy, error, submit } = useSubmit();
   const [form, setForm] = useState({
-    name: '', email: '', phone: '', password: '', business_name: '', business_type: params.get('type') === 'FLOWBOOK' ? 'FLOWBOOK' : ''
+    name: '', email: '', phone: '', password: '', business_name: '', business_type: ''
   });
   const [agreed, setAgreed] = useState(false);
   const [challenge, setChallenge] = useState(null);   // set once the account exists and a code has been emailed
@@ -293,7 +292,7 @@ export const Signup = () => {
             <p id="type-label" className="text-sm font-medium text-ink-700">{t('signup.kindQ')}</p>
             <p id="type-hint" className="mt-1 text-xs text-ink-500">{t('signup.kindHint')}</p>
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {[...BUSINESS_TYPES, 'FLOWBOOK'].map((value) => (
+              {BUSINESS_TYPES.map((value) => (
                 <label
                   key={value}
                   className={`flex cursor-pointer items-center justify-center rounded-lg border px-3 py-2.5 text-center text-small font-medium transition-colors duration-(--duration-fast) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-500 ${form.business_type === value ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line-strong text-ink-700 hover:border-ink-400'}`}

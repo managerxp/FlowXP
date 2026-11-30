@@ -29,6 +29,8 @@ export const PLAN_FEATURES = [
   ['shared_barcode_names', 'Shared barcode list', 'Shops that join share product names by barcode (never prices or stock), so a new barcode fills its own name'],
   ['barcode_labels', 'Barcode labels', 'Print barcode price tags for any product and give products without a barcode one of your own'],
   ['other_income', 'Other income', 'Money received that is not a sale (interest, rent, commission), counted in profit and loss'],
+  ['day_close', 'End of Day', 'Count the cash drawer and close the day: what should be in it, what was counted, cash in and cash out'],
+  ['recycle_bin', 'Recycle bin', 'Put back a deleted expense or other income for 30 days, and bring back archived products'],
   ['money_accounts', 'Cash, bank and loan accounts', 'Where money sits: cash, bank accounts and loans, with bank and loan statements, a trial balance and a balance sheet'],
   ['estimates', 'Estimates & quotations', 'Priced offers with a valid-until date that turn into an invoice in one tap'],
   ['ai', 'Flow AI', 'The AI manager chat, briefings and menu-photo import'],

@@ -91,12 +91,16 @@ export const profitLoss = async (req, res) => {
   const income = (await pool.query(
     `SELECT category, COALESCE(SUM(amount_paise), 0) AS paise FROM other_income WHERE business_id = $1 AND income_date BETWEEN $2 AND $3${scope} GROUP BY category ORDER BY paise DESC`, args)).rows;
   const earned = income.reduce((s, e) => s + Number(e.paise), 0);
+  const noCost = bills.length ? (await pool.query(
+    `SELECT COUNT(*)::int AS lines, COALESCE(SUM(line_total_paise - tax_amount_paise), 0) AS paise FROM invoice_items
+     WHERE invoice_id = ANY($1::int[]) AND COALESCE(unit_cost_paise, 0) = 0 AND product_id IS NOT NULL`, [bills.map(({ inv }) => inv.invoice_id)])).rows[0] : { lines: 0, paise: 0 };
   const given = Number((await pool.query(
     `SELECT COALESCE(SUM(amount_paise), 0) AS paise FROM invoice_discounts WHERE business_id = $1 AND given_on BETWEEN $2 AND $3${scope}`, args)).rows[0].paise);
   res.json({
     success: true,
     data: {
       range: { from, to }, bills: bills.length, uncosted_bills: bills.filter((b) => b.meta?.uncosted).length,
+      uncosted_items: noCost.lines, uncosted_sales: R(noCost.paise),
       gross_sales: R(gross), discounts: R(discount), returns: R(returns), net_sales: R(net), cost_of_goods: R(cogs),
       gross_profit: R(net - cogs), gross_margin_pct: pct(net - cogs, net),
       expenses: expenses.map((e) => ({ category: e.category, amount: R(e.paise) })), total_expenses: R(spent),
