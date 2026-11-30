@@ -3753,7 +3753,8 @@ export const HI: Record<string, string> = {
   'Some things sold have no cost price, so the real profit is lower.': 'कुछ बिके सामान की लागत कीमत नहीं है, इसलिए असली मुनाफ़ा कम है।',
   'Recently sold': 'हाल में बिके',
   'Add {name} to the bill': '{name} बिल में जोड़ें',
-  '{name} added to the bill.': '{name} बिल में जुड़ गया।'
+  '{name} added to the bill.': '{name} बिल में जुड़ गया।',
+  'Kitchen tickets are not printed from this phone. To print them, switch Kitchen ticket on for a printer.': 'इस फ़ोन से किचन टिकट नहीं छपते। छापने के लिए किसी प्रिंटर पर किचन टिकट चालू करें।'
 };
 
 /** Languages that have a dictionary. */

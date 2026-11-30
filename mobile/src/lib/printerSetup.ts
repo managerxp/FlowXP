@@ -53,10 +53,11 @@ export const cleanPrinters = (raw: unknown): SavedPrinter[] => {
   return out;
 };
 
-/** Add a printer, or replace the one with the same id. The first printer added does the receipts. A printer already saved at that address is updated, not doubled. */
+/** Add a printer, or replace the one with the same id. The first printer added does the receipts and the kitchen tickets (one printer is all many small shops have). A printer already saved at that address is updated, not doubled. */
 export const upsertPrinter = (list: SavedPrinter[], p: SavedPrinter): SavedPrinter[] => {
   const same = list.find((x) => x.id === p.id || (x.kind === p.kind && x.address.toLowerCase() === p.address.toLowerCase() && x.port === p.port));
-  const next = same ? list.map((x) => (x === same ? { ...p, id: same.id, jobs: p.jobs.length || list.length === 0 ? p.jobs : same.jobs } : x)) : [...list, p];
+  const first: SavedPrinter = list.length ? p : { ...p, jobs: ['receipt', 'kot'] };
+  const next = same ? list.map((x) => (x === same ? { ...first, id: same.id, jobs: first.jobs.length ? first.jobs : same.jobs } : x)) : [...list, first];
   const withJob = next.length && !next.some((x) => x.jobs.includes('receipt')) ? next.map((x, i) => (i === 0 ? { ...x, jobs: [...x.jobs, 'receipt' as Job] } : x)) : next;
   return cleanPrinters(withJob);
 };
@@ -65,8 +66,10 @@ export const removePrinter = (list: SavedPrinter[], id: string): SavedPrinter[] 
 export const setJob = (list: SavedPrinter[], id: string, job: Job, on: boolean): SavedPrinter[] =>
   list.map((x) => (x.id === id ? { ...x, jobs: on ? [...x.jobs.filter((j) => j !== job), job] : x.jobs.filter((j) => j !== job) } : { ...x, jobs: on ? x.jobs.filter((j) => j !== job) : x.jobs }));
 export const setPaper = (list: SavedPrinter[], id: string, paper: Paper): SavedPrinter[] => list.map((x) => (x.id === id ? { ...x, paper } : x));
-/** The printer that does a job. A kitchen ticket with no kitchen printer goes to the receipt printer, as one printer is all many small shops have. */
-export const printerFor = (list: SavedPrinter[], job: Job): SavedPrinter | null => list.find((x) => x.jobs.includes(job)) ?? (job === 'kot' ? list.find((x) => x.jobs.includes('receipt')) ?? null : null);
+/** The printer that does a job: only one whose switch is on. With no kitchen printer chosen, this phone prints no kitchen tickets (they never come out at the counter on their own). */
+export const printerFor = (list: SavedPrinter[], job: Job): SavedPrinter | null => list.find((x) => x.jobs.includes(job)) ?? null;
+/** For a list saved before the switch ruled: a kitchen ticket with no kitchen printer used to come out of the receipt printer, so that printer's switch is turned on and nobody's tickets stop. */
+export const withSharedKot = (list: SavedPrinter[]): SavedPrinter[] => (list.some((x) => x.jobs.includes('kot')) ? list : list.map((x) => (x.jobs.includes('receipt') ? { ...x, jobs: [...x.jobs, 'kot' as Job] } : x)));
 export const newId = (): string => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 /** What the Printers screen says under a printer: how it connects and what it does. */
 export const printerLine = (p: SavedPrinter): string => [p.kind === 'bluetooth' ? p.address : `${p.address}:${p.port}`, `${p.paper} mm`, p.jobs.map((j) => JOBS.find((x) => x.id === j)?.label ?? j).join(', ')].filter(Boolean).join(' · ');
@@ -116,5 +119,6 @@ export const PRINTER_TEXTS: string[] = [
   'Could not reach the printer. Check that it is switched on, on the same Wi-Fi as this phone, and that the address is right.', 'You can keep up to {n} printers.',
   'Receipts go straight to a connected printer. If it cannot be reached, the bill goes to the phone print screen so printing is never stuck.', 'Straight to my printers', 'Phone print screen', 'Through RawBT',
   'Waiting to print', 'These did not print. Print them again when the printer is ready.', 'Print again', 'Check the connection', 'The printer answered. It is ready.', 'Receipt', 'Bill before payment', 'Printed.',
+  'Kitchen tickets are not printed from this phone. To print them, switch Kitchen ticket on for a printer.',
   'Kitchen ticket sent to the printer.', 'Could not print the kitchen ticket. The order was still sent to the kitchen.'
 ];

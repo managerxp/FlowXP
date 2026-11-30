@@ -8,10 +8,13 @@ import { PermissionsAndroid, Platform } from 'react-native';
 import { kvGet, kvSet } from './local.ts';
 import { DRAWER_PULSE, escposBytes, toBase64, type EscposOptions } from './escpos.ts';
 import { addJob, cleanJobs, newJobId, removeJob, type FailedJob } from './printQueue.ts';
-import { chunks, cleanPrinters, colsFor, inLane, laneOf, linkProblem, printerFor, pushedOut, type SavedPrinter } from './printerSetup.ts';
+import { chunks, cleanPrinters, colsFor, inLane, laneOf, linkProblem, printerFor, pushedOut, withSharedKot, type SavedPrinter } from './printerSetup.ts';
 
-export const readPrinters = async (): Promise<SavedPrinter[]> => { try { return cleanPrinters(JSON.parse((await kvGet('printers_list')) || '[]')); } catch { return []; } };
-export const savePrinters = async (list: SavedPrinter[]): Promise<void> => { await kvSet('printers_list', JSON.stringify(list)).catch(() => {}); };
+// 'printers_kot_by_switch' marks a list saved since the Kitchen ticket switch decides alone; an older list is carried over so its tickets keep printing
+export const readPrinters = async (): Promise<SavedPrinter[]> => {
+  try { const list = cleanPrinters(JSON.parse((await kvGet('printers_list')) || '[]')); return (await kvGet('printers_kot_by_switch')) ? list : withSharedKot(list); } catch { return []; }
+};
+export const savePrinters = async (list: SavedPrinter[]): Promise<void> => { await kvSet('printers_list', JSON.stringify(list)).then(() => kvSet('printers_kot_by_switch', '1')).catch(() => {}); };
 
 /* ── prints that failed, kept to print again ── */
 export const readFailed = async (): Promise<FailedJob[]> => { try { return cleanJobs(JSON.parse((await kvGet('print_failed')) || '[]'), Date.now()); } catch { return []; } };

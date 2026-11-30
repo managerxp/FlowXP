@@ -1,7 +1,7 @@
 /* Printers on the phone: the saved list, which printer does which job, the address checks, the byte chunks, and the six-language coverage. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PRINTER_TEXTS, inLane, laneOf, chunks, cleanPrinters, colsFor, hostProblem, isMac, linkProblem, portProblem, printerFor, printerLine, removePrinter, setJob, setPaper, upsertPrinter, type SavedPrinter } from '../src/lib/printerSetup.ts';
+import { PRINTER_TEXTS, withSharedKot, inLane, laneOf, chunks, cleanPrinters, colsFor, hostProblem, isMac, linkProblem, portProblem, printerFor, printerLine, removePrinter, setJob, setPaper, upsertPrinter, type SavedPrinter } from '../src/lib/printerSetup.ts';
 import { HI } from '../src/lib/i18n.ts';
 import { BN, KN, ML, TA, TE } from '../src/lib/i18n.more.ts';
 
@@ -21,18 +21,20 @@ test('the saved list is cleaned: broken entries dropped, a job kept by one print
 });
 
 test('adding: the first printer does the receipts; the same address is updated, not doubled', () => {
-  let list = upsertPrinter([], bt('a')); assert.deepEqual(list[0].jobs, ['receipt']);
-  list = upsertPrinter(list, net('b')); assert.deepEqual(list.map((p) => p.jobs), [['receipt'], []]);
-  list = upsertPrinter(list, { ...bt('zzz'), name: 'Renamed', paper: '80' }); assert.equal(list.length, 2); assert.equal(list[0].id, 'a'); assert.equal(list[0].name, 'Renamed'); assert.equal(list[0].paper, '80'); assert.deepEqual(list[0].jobs, ['receipt'], 'jobs are kept');
+  let list = upsertPrinter([], bt('a')); assert.deepEqual(list[0].jobs, ['receipt', 'kot']);
+  list = upsertPrinter(list, net('b')); assert.deepEqual(list.map((p) => p.jobs), [['receipt', 'kot'], []]);
+  list = upsertPrinter(list, { ...bt('zzz'), name: 'Renamed', paper: '80' }); assert.equal(list.length, 2); assert.equal(list[0].id, 'a'); assert.equal(list[0].name, 'Renamed'); assert.equal(list[0].paper, '80'); assert.deepEqual(list[0].jobs, ['receipt', 'kot'], 'jobs are kept');
   assert.deepEqual(removePrinter(list, 'a').map((p) => p.id), ['b']);
 });
 
-test('jobs: giving one to a printer takes it from the other; the kitchen falls back to the receipt printer', () => {
+test('jobs: giving one to a printer takes it from the other; the kitchen ticket follows its switch only', () => {
   let list = [bt('a', undefined, ['receipt']), net('b')];
-  assert.equal(printerFor(list, 'receipt')?.id, 'a'); assert.equal(printerFor(list, 'kot')?.id, 'a', 'one printer does both when no kitchen printer is set');
+  assert.equal(printerFor(list, 'receipt')?.id, 'a'); assert.equal(printerFor(list, 'kot'), null, 'no switch on, no kitchen ticket at the counter');
+  assert.deepEqual(withSharedKot(list).map((p) => p.jobs), [['receipt', 'kot'], []], 'an older saved list keeps printing where it did');
   list = setJob(list, 'b', 'kot', true); assert.equal(printerFor(list, 'kot')?.id, 'b'); assert.equal(printerFor(list, 'receipt')?.id, 'a');
   list = setJob(list, 'b', 'receipt', true); assert.equal(printerFor(list, 'receipt')?.id, 'b'); assert.deepEqual(list[0].jobs, []);
-  list = setJob(list, 'b', 'kot', false); assert.equal(printerFor(list, 'kot')?.id, 'b', 'falls back to the receipt printer');
+  list = setJob(list, 'b', 'kot', false); assert.equal(printerFor(list, 'kot'), null, 'switched off means off');
+  assert.deepEqual(withSharedKot([bt('a', undefined, ['receipt']), net('b', undefined, ['kot'])]).map((p) => p.jobs), [['receipt'], ['kot']], 'a chosen kitchen printer is left alone');
   assert.equal(printerFor([], 'receipt'), null); assert.equal(printerFor([bt('a')], 'receipt'), null);
   assert.equal(setPaper(list, 'a', '80')[0].paper, '80');
 });

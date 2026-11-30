@@ -13,7 +13,7 @@ import { hasFeature } from '../lib/access.ts';
 import { KIND_LABEL, type FailedJob } from '../lib/printQueue.ts';
 import { checkPrinter, dropFailed, printBillDirect, printKitchenDirect, printReceiptDirect, readFailed, readPrinters, savePrinters, pairedPrinters, printingAvailable, scanPrinters, sendToPrinter, type Found } from '../lib/printerLink.ts';
 import {
-  DEFAULT_PORT, JOBS, MAX_PRINTERS, hostProblem, nameOf, newId, portProblem, printerLine, removePrinter, setJob, setPaper, upsertPrinter, type SavedPrinter
+  DEFAULT_PORT, JOBS, MAX_PRINTERS, hostProblem, nameOf, newId, portProblem, printerFor, printerLine, removePrinter, setJob, setPaper, upsertPrinter, type SavedPrinter
 } from '../lib/printerSetup.ts';
 import { Button, Chips, ErrorText, Line, Loading, SectionTitle, Soft, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
 
@@ -98,6 +98,7 @@ export default function Printers() {
             ) : null}
 
             {list.length === 0 ? <Soft>{t('No printers yet.')}</Soft> : null}
+            {kitchen && list.length && !printerFor(list, 'kot') ? <Text style={{ color: color.warn, fontWeight: '600' }}>{t('Kitchen tickets are not printed from this phone. To print them, switch Kitchen ticket on for a printer.')}</Text> : null}
             {list.map((p) => (
               <View key={p.id} style={[s.card, { gap: 8 }]}>
                 <Line left={p.name} sub={printerLine(p)} icon={p.kind === 'bluetooth' ? 'bluetooth-outline' : 'wifi-outline'} />

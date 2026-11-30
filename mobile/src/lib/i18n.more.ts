@@ -3639,7 +3639,8 @@ export const ML: Record<string, string> = {
   'Some things sold have no cost price, so the real profit is lower.': 'വിറ്റ ചില സാധനങ്ങൾക്ക് വാങ്ങിയ വില ഇല്ല, അതിനാൽ യഥാർത്ഥ ലാഭം കുറവാണ്.',
   'Recently sold': 'അടുത്തിടെ വിറ്റവ',
   'Add {name} to the bill': '{name} ബില്ലിൽ ചേർക്കുക',
-  '{name} added to the bill.': '{name} ബില്ലിൽ ചേർത്തു.'
+  '{name} added to the bill.': '{name} ബില്ലിൽ ചേർത്തു.',
+  'Kitchen tickets are not printed from this phone. To print them, switch Kitchen ticket on for a printer.': 'ഈ ഫോണിൽ നിന്ന് കിച്ചൻ ടിക്കറ്റ് പ്രിന്റ് ചെയ്യുന്നില്ല. ചെയ്യാൻ ഒരു പ്രിന്ററിൽ കിച്ചൻ ടിക്കറ്റ് ഓണാക്കുക.'
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7281,7 +7282,8 @@ export const TA: Record<string, string> = {
   'Some things sold have no cost price, so the real profit is lower.': 'விற்ற சில பொருட்களுக்கு அடக்க விலை இல்லை, எனவே உண்மையான லாபம் குறைவு.',
   'Recently sold': 'சமீபத்தில் விற்றவை',
   'Add {name} to the bill': '{name} பில்லில் சேர்',
-  '{name} added to the bill.': '{name} பில்லில் சேர்க்கப்பட்டது.'
+  '{name} added to the bill.': '{name} பில்லில் சேர்க்கப்பட்டது.',
+  'Kitchen tickets are not printed from this phone. To print them, switch Kitchen ticket on for a printer.': 'இந்த ஃபோனில் இருந்து கிச்சன் டிக்கெட் அச்சாகாது. அச்சிட ஒரு பிரிண்டரில் கிச்சன் டிக்கெட்டை இயக்கவும்.'
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -10923,7 +10925,8 @@ export const BN: Record<string, string> = {
   'Some things sold have no cost price, so the real profit is lower.': 'বিক্রি হওয়া কিছু জিনিসের কেনা দাম নেই, তাই আসল লাভ কম।',
   'Recently sold': 'সম্প্রতি বিক্রি',
   'Add {name} to the bill': '{name} বিলে যোগ করুন',
-  '{name} added to the bill.': '{name} বিলে যোগ হয়েছে।'
+  '{name} added to the bill.': '{name} বিলে যোগ হয়েছে।',
+  'Kitchen tickets are not printed from this phone. To print them, switch Kitchen ticket on for a printer.': 'এই ফোন থেকে কিচেন টিকিট ছাপা হয় না। ছাপতে কোনো প্রিন্টারে কিচেন টিকিট চালু করুন।'
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -14565,7 +14568,8 @@ export const TE: Record<string, string> = {
   'Some things sold have no cost price, so the real profit is lower.': 'అమ్మిన కొన్ని వస్తువులకు కొన్న ధర లేదు, కాబట్టి అసలు లాభం తక్కువ.',
   'Recently sold': 'ఇటీవల అమ్మినవి',
   'Add {name} to the bill': '{name} బిల్లులో చేర్చండి',
-  '{name} added to the bill.': '{name} బిల్లులో చేర్చబడింది.'
+  '{name} added to the bill.': '{name} బిల్లులో చేర్చబడింది.',
+  'Kitchen tickets are not printed from this phone. To print them, switch Kitchen ticket on for a printer.': 'ఈ ఫోన్ నుండి కిచెన్ టికెట్ ప్రింట్ కాదు. ప్రింట్ చేయడానికి ఒక ప్రింటర్‌లో కిచెన్ టికెట్‌ను ఆన్ చేయండి.'
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -18207,5 +18211,6 @@ export const KN: Record<string, string> = {
   'Some things sold have no cost price, so the real profit is lower.': 'ಮಾರಾಟವಾದ ಕೆಲವು ವಸ್ತುಗಳಿಗೆ ಕೊಂಡ ಬೆಲೆ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನಿಜವಾದ ಲಾಭ ಕಡಿಮೆ.',
   'Recently sold': 'ಇತ್ತೀಚೆಗೆ ಮಾರಿದವು',
   'Add {name} to the bill': '{name} ಬಿಲ್‌ಗೆ ಸೇರಿಸಿ',
-  '{name} added to the bill.': '{name} ಬಿಲ್‌ಗೆ ಸೇರಿಸಲಾಗಿದೆ.'
+  '{name} added to the bill.': '{name} ಬಿಲ್‌ಗೆ ಸೇರಿಸಲಾಗಿದೆ.',
+  'Kitchen tickets are not printed from this phone. To print them, switch Kitchen ticket on for a printer.': 'ಈ ಫೋನ್‌ನಿಂದ ಕಿಚನ್ ಟಿಕೆಟ್ ಮುದ್ರಣವಾಗುವುದಿಲ್ಲ. ಮುದ್ರಿಸಲು ಒಂದು ಪ್ರಿಂಟರ್‌ನಲ್ಲಿ ಕಿಚನ್ ಟಿಕೆಟ್ ಆನ್ ಮಾಡಿ.'
 };
