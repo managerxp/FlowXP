@@ -25,4 +25,6 @@ const beep = async () => {
 };
 
 export const playBeep = (): void => { void beep(); };
-export const scanFeedback = (): void => { void load().then(() => { if (prefs.vibrate) Vibration.vibrate(60); if (prefs.sound) void beep(); }); };
+/* Long enough to be felt: at 60 ms many phone motors barely start. */
+export const buzz = (): void => Vibration.vibrate(180);
+export const scanFeedback = (): void => { void load().then(() => { if (prefs.vibrate) buzz(); if (prefs.sound) void beep(); }); };

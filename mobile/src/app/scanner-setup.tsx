@@ -7,7 +7,7 @@ import { setCaptured, useCaptured } from '../lib/capture.ts';
 import { Ionicons } from '../lib/icons.tsx';
 import { Page } from '../lib/responsive.tsx';
 import { Row, Section, SwitchRow, cardStyle } from '../lib/hardwareUi.tsx';
-import { playBeep, readFeedback, saveFeedback, scanFeedback, soundAvailable, type FeedbackPrefs } from '../lib/scanFeedback.ts';
+import { buzz, playBeep, readFeedback, saveFeedback, scanFeedback, soundAvailable, type FeedbackPrefs } from '../lib/scanFeedback.ts';
 import { verdictOf, type Verdict } from '../lib/scannerRules.ts';
 import { t } from '../lib/i18n.ts';
 import { api, currentBusiness, loadMe, useSession } from '../lib/session.ts';
@@ -68,7 +68,7 @@ export default function ScannerSetup() {
           )}
           <Section title="When a code is read">
             <SwitchRow icon="volume-high-outline" title="Beep" sub="A short sound for each code read" value={prefs.sound} onChange={(sound) => { change({ sound }); if (sound) playBeep(); }} />
-            <SwitchRow icon="vibrate-outline" title="Vibrate" sub="A short buzz for each code read. Many tablets cannot vibrate." value={prefs.vibrate} onChange={(vibrate) => change({ vibrate })} />
+            <SwitchRow icon="vibrate-outline" title="Vibrate" sub="A short buzz for each code read. Many tablets cannot vibrate." value={prefs.vibrate} onChange={(vibrate) => { change({ vibrate }); if (vibrate) buzz(); }} />
             <Row icon="volume-high-outline" title="Play the sound" onPress={playBeep} />
           </Section>
 
