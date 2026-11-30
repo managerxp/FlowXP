@@ -5539,5 +5539,7 @@
   "Added to bills by itself": "ബില്ലുകളിൽ തനിയെ ചേർക്കും",
   "The cashier adds it when needed": "ആവശ്യമുള്ളപ്പോൾ കാഷ്യർ ചേർക്കും",
   "Add ₹{{amount}} to bills by itself": "ബില്ലുകളിൽ ₹{{amount}} തനിയെ ചേർക്കുക",
-  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "കൗണ്ടർ, ടേക്ക്‌എവേ, ഡെലിവറി ബില്ലുകളിൽ ആദ്യമേ ടിക്ക് ചെയ്തിരിക്കും, ഡൈൻ-ഇൻ ടേബിളിൽ ടിക്ക് ഉണ്ടാവില്ല. കാഷ്യർക്ക് ഏത് ബില്ലിലും ഇത് മാറ്റാം."
+  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "കൗണ്ടർ, ടേക്ക്‌എവേ, ഡെലിവറി ബില്ലുകളിൽ ആദ്യമേ ടിക്ക് ചെയ്തിരിക്കും, ഡൈൻ-ഇൻ ടേബിളിൽ ടിക്ക് ഉണ്ടാവില്ല. കാഷ്യർക്ക് ഏത് ബില്ലിലും ഇത് മാറ്റാം.",
+  "Made when you save": "സേവ് ചെയ്യുമ്പോൾ ഉണ്ടാക്കും",
+  "Picked from the name. Change it if it is wrong.": "പേരിൽ നിന്ന് തിരഞ്ഞെടുത്തത്. തെറ്റാണെങ്കിൽ മാറ്റുക."
 }

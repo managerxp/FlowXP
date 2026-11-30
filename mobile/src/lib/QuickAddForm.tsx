@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { QUICK_GST, QUICK_UNITS, type QuickForm } from './stockCount.ts';
 import { lookupName } from './barcodeName.ts';
+import CategoryPick, { useCategory } from './CategoryPick.tsx';
 import { t } from './i18n.ts';
 import { Button, Chips, ErrorText, Soft, TextInput, color, s } from './ui.tsx';
 
@@ -21,8 +22,9 @@ export const useBarcodeName = (code: string | null, on: boolean): { name: string
 /* A product that is not in the system yet, made while scanning: name (filled from the barcode when it is known), price, MRP, GST, unit. */
 export default function QuickAddForm({ code, form, onChange, found, looking, gstOn, error, busy, submitLabel, onSubmit, onCancel }: {
   code: string; form: QuickForm; onChange: (f: QuickForm) => void; found: string; looking: boolean; gstOn: boolean;
-  error: string; busy: boolean; submitLabel: string; onSubmit: () => void; onCancel: () => void;
+  error: string; busy: boolean; submitLabel: string; onSubmit: (category: { category_id?: number; category_name?: string }) => void; onCancel: () => void;
 }) {
+  const category = useCategory(form.name, code);
   const latest = useRef(form);
   latest.current = form;
   // fill the name once it arrives, never over something already typed
@@ -38,6 +40,7 @@ export default function QuickAddForm({ code, form, onChange, found, looking, gst
       <Soft>{t('Barcode {code} will be attached to the new product.', { code })}</Soft>
       <TextInput style={s.input} value={form.name} onChangeText={(name) => set({ name })} placeholder={t('Product name')} maxLength={160} accessibilityLabel={t('Product name')} />
       {looking ? <Soft>{t('Looking up the name…')}</Soft> : found && form.name === found ? <Soft>{t('Name from Open Food Facts. Check it before saving.')}</Soft> : null}
+      <CategoryPick cat={category} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <TextInput style={[s.input, { flex: 1 }]} value={form.selling_price} onChangeText={(v) => set({ selling_price: money(v) })} keyboardType="decimal-pad" placeholder={t('Selling price (₹)')} accessibilityLabel={t('Selling price (₹)')} />
         <TextInput style={[s.input, { flex: 1 }]} value={form.mrp} onChangeText={(v) => set({ mrp: money(v) })} keyboardType="decimal-pad" placeholder={t('MRP (₹)')} accessibilityLabel={t('MRP (₹)')} />
@@ -51,7 +54,7 @@ export default function QuickAddForm({ code, form, onChange, found, looking, gst
       <Text style={{ color: color.soft, fontSize: 13 }}>{t('Sold in')}</Text>
       <Chips items={QUICK_UNITS.map((u) => ({ id: u, label: u }))} value={form.unit} onChange={(unit) => set({ unit })} />
       <ErrorText>{error}</ErrorText>
-      <Button title={submitLabel} onPress={onSubmit} busy={busy} />
+      <Button title={submitLabel} onPress={() => onSubmit(category.body)} busy={busy} />
       <Button title="Cancel" kind="quiet" onPress={onCancel} />
     </ScrollView>
   );

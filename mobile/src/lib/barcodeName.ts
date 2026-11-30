@@ -41,5 +41,6 @@ export const lookupName = async (code: string, get: typeof fetch = fetch, timeou
 export const SCAN_ADD_TEXTS: string[] = [
   'New product', 'Add', 'Skip', 'Add and put on the bill', 'Looking up the name…', 'Name from Open Food Facts. Check it before saving.',
   '{name} added to the bill. Scan the next one, or tap Done.', '{name} is saved. It will show on this phone after the next update.',
-  'Added {name}. Scan the next one, or tap Done.', '{name} is not available at this outlet', '{code} is not in your products. Check the code, or add it under Products.', 'Point the camera at the barcode'
+  'Added {name}. Scan the next one, or tap Done.', '{name} is not available at this outlet', '{code} is not in your products. Check the code, or add it under Products.', 'Point the camera at the barcode',
+  'Category', 'None', 'More categories', 'Picked from the name. Tap another to change it.'
 ];

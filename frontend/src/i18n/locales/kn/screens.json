@@ -5539,5 +5539,7 @@
   "Added to bills by itself": "ಬಿಲ್‌ಗಳಿಗೆ ತಾನಾಗಿಯೇ ಸೇರುತ್ತದೆ",
   "The cashier adds it when needed": "ಬೇಕಾದಾಗ ಕ್ಯಾಷಿಯರ್ ಇದನ್ನು ಸೇರಿಸುತ್ತಾರೆ",
   "Add ₹{{amount}} to bills by itself": "ಬಿಲ್‌ಗಳಿಗೆ ₹{{amount}} ತಾನಾಗಿಯೇ ಸೇರಿಸಿ",
-  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "ಕೌಂಟರ್, ಟೇಕ್‌ಅವೇ ಮತ್ತು ಡೆಲಿವರಿ ಬಿಲ್‌ಗಳಲ್ಲಿ ಮೊದಲೇ ಟಿಕ್ ಆಗಿರುತ್ತದೆ, ಡೈನ್-ಇನ್ ಟೇಬಲ್‌ಗೆ ಟಿಕ್ ಇರುವುದಿಲ್ಲ. ಕ್ಯಾಷಿಯರ್ ಯಾವುದೇ ಬಿಲ್‌ನಲ್ಲಿ ಇದನ್ನು ಬದಲಿಸಬಹುದು."
+  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "ಕೌಂಟರ್, ಟೇಕ್‌ಅವೇ ಮತ್ತು ಡೆಲಿವರಿ ಬಿಲ್‌ಗಳಲ್ಲಿ ಮೊದಲೇ ಟಿಕ್ ಆಗಿರುತ್ತದೆ, ಡೈನ್-ಇನ್ ಟೇಬಲ್‌ಗೆ ಟಿಕ್ ಇರುವುದಿಲ್ಲ. ಕ್ಯಾಷಿಯರ್ ಯಾವುದೇ ಬಿಲ್‌ನಲ್ಲಿ ಇದನ್ನು ಬದಲಿಸಬಹುದು.",
+  "Made when you save": "ಸೇವ್ ಮಾಡಿದಾಗ ರಚಿಸಲಾಗುತ್ತದೆ",
+  "Picked from the name. Change it if it is wrong.": "ಹೆಸರಿನಿಂದ ಆರಿಸಲಾಗಿದೆ. ತಪ್ಪಾಗಿದ್ದರೆ ಬದಲಿಸಿ."
 }

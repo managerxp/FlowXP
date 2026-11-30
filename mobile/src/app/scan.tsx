@@ -66,13 +66,13 @@ export default function Scan() {
   };
 
   const close = () => { setUnknown(null); setAdding(false); setError(''); };
-  const create = async () => {
+  const create = async (category: object) => {
     const bad = quickProblem(quick);
     if (bad) { setError(t(bad)); return; }
     setBusy(true); setError('');
     try {
       const code = unknown ?? '';
-      await api.post('/products/quick', quickBody(quick, code), { idempotencyKey: newKey() });
+      await api.post('/products/quick', { ...quickBody(quick, code), ...category }, { idempotencyKey: newKey() });
       await syncAll();
       let product = await scope?.catalog.findByBarcode(code);
       if (!product) { await syncAll(); product = await scope?.catalog.findByBarcode(code); }   // a sync already running had started before the save
@@ -87,7 +87,7 @@ export default function Scan() {
     <View style={{ flex: 1, backgroundColor: '#000' }}>
       <CameraView style={{ flex: 1 }} facing="back" onBarcodeScanned={onCode} barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39', 'qr'] }} />
       {unknown && adding ? (
-        <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={found.name} looking={found.looking} gstOn={Boolean(me?.gst_enabled)} error={error} busy={busy} submitLabel={t('Add and put on the bill')} onSubmit={() => { void create(); }} onCancel={close} />
+        <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={found.name} looking={found.looking} gstOn={Boolean(me?.gst_enabled)} error={error} busy={busy} submitLabel={t('Add and put on the bill')} onSubmit={(category) => { void create(category); }} onCancel={close} />
       ) : unknown ? (
         <View accessibilityLiveRegion="polite" style={{ padding: 16, gap: 10, backgroundColor: color.card }}>
           <Text style={{ fontSize: 18, fontWeight: '800', color: color.ink }}>{found.name || t('New product')}</Text>

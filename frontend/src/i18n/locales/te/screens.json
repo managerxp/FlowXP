@@ -5539,5 +5539,7 @@
   "Added to bills by itself": "బిల్లులకు దానంతట అదే చేరుతుంది",
   "The cashier adds it when needed": "అవసరమైనప్పుడు క్యాషియర్ చేరుస్తారు",
   "Add ₹{{amount}} to bills by itself": "బిల్లులకు ₹{{amount}} దానంతట అదే చేర్చండి",
-  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "కౌంటర్, టేక్‌అవే, డెలివరీ బిల్లుల్లో ముందే టిక్ ఉంటుంది, డైన్-ఇన్ టేబుల్‌కు ఉండదు. క్యాషియర్ ఏ బిల్లులోనైనా దీన్ని మార్చవచ్చు."
+  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "కౌంటర్, టేక్‌అవే, డెలివరీ బిల్లుల్లో ముందే టిక్ ఉంటుంది, డైన్-ఇన్ టేబుల్‌కు ఉండదు. క్యాషియర్ ఏ బిల్లులోనైనా దీన్ని మార్చవచ్చు.",
+  "Made when you save": "సేవ్ చేసినప్పుడు తయారవుతుంది",
+  "Picked from the name. Change it if it is wrong.": "పేరు నుంచి ఎంచుకోబడింది. తప్పైతే మార్చండి."
 }

@@ -3695,6 +3695,8 @@ export const HI: Record<string, string> = {
   '{name} is saved. It will show on this phone after the next update.': '{name} सेव हो गया। अगले अपडेट के बाद इस फ़ोन पर दिखेगा।',
   'Added {name}. Scan the next one, or tap Done.': '{name} जोड़ा गया। अगला स्कैन करें, या Done दबाएँ।',
   '{name} is not available at this outlet': '{name} इस आउटलेट पर उपलब्ध नहीं है',
+  'More categories': 'और श्रेणियाँ',
+  'Picked from the name. Tap another to change it.': 'नाम से चुनी गई है। बदलने के लिए कोई और दबाएँ।',
 };
 
 /** Languages that have a dictionary. */

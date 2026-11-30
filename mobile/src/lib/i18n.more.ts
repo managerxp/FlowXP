@@ -3575,6 +3575,8 @@ export const ML: Record<string, string> = {
   '{name} is saved. It will show on this phone after the next update.': '{name} സേവ് ചെയ്തു. അടുത്ത അപ്‌ഡേറ്റിന് ശേഷം ഈ ഫോണിൽ കാണാം.',
   'Added {name}. Scan the next one, or tap Done.': '{name} ചേർത്തു. അടുത്തത് സ്കാൻ ചെയ്യുക, അല്ലെങ്കിൽ Done അമർത്തുക.',
   '{name} is not available at this outlet': '{name} ഈ ഔട്ട്‌ലെറ്റിൽ ലഭ്യമല്ല',
+  'More categories': 'കൂടുതൽ വിഭാഗങ്ങൾ',
+  'Picked from the name. Tap another to change it.': 'പേരിൽ നിന്ന് തിരഞ്ഞെടുത്തത്. മാറ്റാൻ മറ്റൊന്ന് അമർത്തുക.',
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7152,6 +7154,8 @@ export const TA: Record<string, string> = {
   '{name} is saved. It will show on this phone after the next update.': '{name} சேமிக்கப்பட்டது. அடுத்த புதுப்பிப்புக்குப் பிறகு இந்த ஃபோனில் தெரியும்.',
   'Added {name}. Scan the next one, or tap Done.': '{name} சேர்க்கப்பட்டது. அடுத்ததை ஸ்கேன் செய்யுங்கள், அல்லது Done அழுத்துங்கள்.',
   '{name} is not available at this outlet': '{name} இந்தக் கிளையில் கிடைக்காது',
+  'More categories': 'மேலும் வகைகள்',
+  'Picked from the name. Tap another to change it.': 'பெயரிலிருந்து தேர்ந்தெடுக்கப்பட்டது. மாற்ற வேறொன்றை அழுத்துங்கள்.',
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -10729,6 +10733,8 @@ export const BN: Record<string, string> = {
   '{name} is saved. It will show on this phone after the next update.': '{name} সেভ হয়েছে। পরের আপডেটের পর এই ফোনে দেখা যাবে।',
   'Added {name}. Scan the next one, or tap Done.': '{name} যোগ হয়েছে। পরেরটি স্ক্যান করুন, বা Done চাপুন।',
   '{name} is not available at this outlet': '{name} এই আউটলেটে পাওয়া যায় না',
+  'More categories': 'আরও বিভাগ',
+  'Picked from the name. Tap another to change it.': 'নাম থেকে বেছে নেওয়া। বদলাতে অন্যটি চাপুন।',
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -14306,6 +14312,8 @@ export const TE: Record<string, string> = {
   '{name} is saved. It will show on this phone after the next update.': '{name} సేవ్ అయింది. తర్వాతి అప్‌డేట్ తర్వాత ఈ ఫోన్‌లో కనిపిస్తుంది.',
   'Added {name}. Scan the next one, or tap Done.': '{name} చేర్చబడింది. తర్వాతది స్కాన్ చేయండి, లేదా Done నొక్కండి.',
   '{name} is not available at this outlet': '{name} ఈ అవుట్‌లెట్‌లో అందుబాటులో లేదు',
+  'More categories': 'మరిన్ని వర్గాలు',
+  'Picked from the name. Tap another to change it.': 'పేరు నుంచి ఎంచుకోబడింది. మార్చడానికి మరొకటి నొక్కండి.',
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -17883,4 +17891,6 @@ export const KN: Record<string, string> = {
   '{name} is saved. It will show on this phone after the next update.': '{name} ಸೇವ್ ಆಗಿದೆ. ಮುಂದಿನ ಅಪ್‌ಡೇಟ್ ನಂತರ ಈ ಫೋನ್‌ನಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.',
   'Added {name}. Scan the next one, or tap Done.': '{name} ಸೇರಿಸಲಾಗಿದೆ. ಮುಂದಿನದನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ, ಅಥವಾ Done ಒತ್ತಿ.',
   '{name} is not available at this outlet': '{name} ಈ ಔಟ್‌ಲೆಟ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ',
+  'More categories': 'ಇನ್ನಷ್ಟು ವರ್ಗಗಳು',
+  'Picked from the name. Tap another to change it.': 'ಹೆಸರಿನಿಂದ ಆರಿಸಲಾಗಿದೆ. ಬದಲಿಸಲು ಬೇರೊಂದನ್ನು ಒತ್ತಿ.',
 };

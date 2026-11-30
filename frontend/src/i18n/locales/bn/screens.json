@@ -5539,5 +5539,7 @@
   "Added to bills by itself": "বিলে নিজে থেকেই যোগ হবে",
   "The cashier adds it when needed": "দরকার হলে ক্যাশিয়ার যোগ করবেন",
   "Add ₹{{amount}} to bills by itself": "বিলে নিজে থেকেই ₹{{amount}} যোগ করুন",
-  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "কাউন্টার, টেকঅ্যাওয়ে ও ডেলিভারি বিলে আগে থেকেই টিক থাকে, আর ডাইন-ইন টেবিলে থাকে না। ক্যাশিয়ার যেকোনো বিলে এটি বদলাতে পারেন।"
+  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "কাউন্টার, টেকঅ্যাওয়ে ও ডেলিভারি বিলে আগে থেকেই টিক থাকে, আর ডাইন-ইন টেবিলে থাকে না। ক্যাশিয়ার যেকোনো বিলে এটি বদলাতে পারেন।",
+  "Made when you save": "সেভ করলে তৈরি হবে",
+  "Picked from the name. Change it if it is wrong.": "নাম থেকে বেছে নেওয়া। ভুল হলে বদলান।"
 }

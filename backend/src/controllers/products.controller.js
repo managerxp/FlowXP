@@ -261,6 +261,9 @@ export const create = async (req, res) => {
 
   const refProblem = await ownsRefs(pool, req.tenant.businessId, body);
   if (refProblem) return fail(res, 400, refProblem);
+  // a category given by name (the suggestion from the item's name) is the shop's own of that name, or is made with the product
+  const newCategory = !body.category_id && body.category_name != null ? String(body.category_name).replace(/\s+/g, ' ').trim() : '';
+  if (newCategory && checkName(newCategory, 'Category name')) return fail(res, 400, checkName(newCategory, 'Category name'));
   let mrpPaise = null;
   if (body.mrp != null && body.mrp !== '') {
     try { mrpPaise = toPaise(body.mrp); } catch { return fail(res, 400, 'MRP must be a number'); }
@@ -282,7 +285,7 @@ export const create = async (req, res) => {
   const settings = isRetail(req.tenant) ? await getRetailSettings(pool, req.tenant.businessId) : null;
   if (settings?.require_barcode && !barcode) return fail(res, 400, 'Add a barcode: your product settings ask for one on every product.', { code: 'BARCODE_REQUIRED' });
   const generate = !sku && settings && autoSkuOn(req.tenant, settings);
-  const categoryName = body.category_id ? (await pool.query(`SELECT name FROM categories WHERE category_id = $1`, [body.category_id])).rows[0]?.name : null;
+  const categoryName = body.category_id ? (await pool.query(`SELECT name FROM categories WHERE category_id = $1`, [body.category_id])).rows[0]?.name : newCategory || null;
 
   const client = await pool.connect();
   // the connection goes back as soon as the product is saved: what follows uses the pool, and holding one while
@@ -295,6 +298,12 @@ export const create = async (req, res) => {
     for (let attempt = 0; ; attempt++) {
       await client.query('BEGIN');
       try {
+        let categoryId = body.category_id || null;
+        if (newCategory) {
+          await client.query(`SELECT pg_advisory_xact_lock(7311, $1)`, [req.tenant.businessId]);   // two tills adding at once make one category
+          const have = await client.query(`SELECT category_id FROM categories WHERE business_id = $1 AND lower(name) = lower($2) ORDER BY category_id LIMIT 1`, [req.tenant.businessId, newCategory]);
+          categoryId = (have.rows[0] || (await client.query(`INSERT INTO categories (business_id, name) VALUES ($1,$2) RETURNING category_id`, [req.tenant.businessId, newCategory])).rows[0]).category_id;
+        }
         const made = generate ? await generateSku(client, { businessId: req.tenant.businessId, categoryName, name: body.name }) : sku;
         const { rows } = await client.query(
           `INSERT INTO products
@@ -305,7 +314,7 @@ export const create = async (req, res) => {
            RETURNING product_id`,
           [
             req.tenant.businessId,
-            body.category_id || null,
+            categoryId,
             body.supplier_id || null,
             String(body.name).trim(),
             made,
@@ -458,7 +467,7 @@ export const quickCreate = async (req, res) => {
   const counted = b.opening_stock != null && String(b.opening_stock).trim() !== '';
   if (counted && !(Number(b.opening_stock) >= 0)) return fail(res, 400, 'Stock on hand must be zero or more');
   req.body = {
-    name: b.name, category_id: b.category_id, selling_price: b.selling_price, mrp: b.mrp, tax_rate: b.tax_rate, unit: b.unit, barcode: b.barcode,
+    name: b.name, category_id: b.category_id, category_name: b.category_name, selling_price: b.selling_price, mrp: b.mrp, tax_rate: b.tax_rate, unit: b.unit, barcode: b.barcode,
     ...(typeof b.price_includes_tax === 'boolean' ? { price_includes_tax: b.price_includes_tax } : {}),
     track_inventory: counted, ...(counted ? { opening_stock: Number(b.opening_stock) } : {}), _via: 'till'
   };

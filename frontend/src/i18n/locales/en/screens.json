@@ -5539,5 +5539,7 @@
   "Added to bills by itself": "Added to bills by itself",
   "The cashier adds it when needed": "The cashier adds it when needed",
   "Add ₹{{amount}} to bills by itself": "Add ₹{{amount}} to bills by itself",
-  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill."
+  "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.",
+  "Made when you save": "Made when you save",
+  "Picked from the name. Change it if it is wrong.": "Picked from the name. Change it if it is wrong."
 }

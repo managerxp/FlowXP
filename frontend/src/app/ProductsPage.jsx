@@ -21,6 +21,7 @@ import { Alert, Button, Field, Input, Modal, Select, Textarea, useToast, useDial
 import { useT } from '../i18n/useT.js';
 import { pnameNow } from '../i18n/productName.js';
 import { GST_RATES } from '../lib/customItems.js';
+import { SHOP_TYPES, categoryBody, missingStandard, suggestedChoice } from '../lib/categorySuggest.js';
 
 const KIND_LABELS = { DISH: 'Sold item', INGREDIENT: 'Ingredient', PACKAGING: 'Packaging' };
 const UNITS = ['pc', 'plate', 'kg', 'g', 'litre', 'ml', 'box', 'pack', 'dozen', 'hour', 'service'];
@@ -100,7 +101,7 @@ const NAME_LANGS = [['hi', 'Hindi'], ['ml', 'Malayalam'], ['ta', 'Tamil'], ['bn'
 
 const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail, autoSku, onSaved, onClose, onCreateCategory, onCreateBrand }) => {
   const tr = useT();
-  const { business: shop } = useAuth();
+  const { business: shop, hasFeature } = useAuth();
   const gstOn = Boolean(shop?.gst_enabled);   // a shop not registered for GST sees no GST or HSN boxes, and its items carry none
   const cessOn = Boolean(shop?.gst_enabled && shop?.gst_options?.cess);   // Settings > GST options
   const [form, setForm] = useState(initial);
@@ -116,6 +117,11 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
   const [newBrand, setNewBrand] = useState('');
   const [addingBrand, setAddingBrand] = useState(false);
   const isEdit = Boolean(initial.product_id);
+  // a new item in a retail shop gets its category picked from its name, until the person chooses one
+  const suggests = !isEdit && SHOP_TYPES.includes(shop?.business_type) && hasFeature('category_suggest');
+  const [categoryPicked, setCategoryPicked] = useState(Boolean(initial.category_id));
+  const suggested = suggests && !categoryPicked ? suggestedChoice(form.name, categories) : '';
+  const categoryValue = suggested || form.category_id;
   const [names, setNames] = useState(initial.name_i18n || {});
   const [namesTouched, setNamesTouched] = useState(false);
   const sold = !isRestaurant || form.kind === 'DISH';
@@ -125,7 +131,7 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
     if (!newCategory.trim()) return;
     try {
       const created = await onCreateCategory(newCategory.trim());
-      setForm((f) => ({ ...f, category_id: String(created.category_id) }));
+      setForm((f) => ({ ...f, category_id: String(created.category_id) })); setCategoryPicked(true);
       setNewCategory(''); setAddingCategory(false);
     } catch (caught) { setError(caught.message); }
   };
@@ -143,7 +149,7 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
     setError(''); setBusy(true);
     try {
       const body = {
-        name: form.name, category_id: form.category_id || null,
+        name: form.name, ...(isEdit ? { category_id: form.category_id || null } : categoryBody(categoryValue)),
         // a retail SKU is made by FlowXP: only a typed one is sent, so a blank box can never wipe the generated one
         ...(retail ? (form.sku.trim() && form.sku.trim() !== (initial.sku || '') ? { sku: form.sku.trim() } : {}) : { sku: form.sku || null }),
         // a retail product's barcodes are managed on its own screen once it exists
@@ -214,13 +220,15 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
               </div>
             ) : (
               <div className="flex gap-2">
-                <Select id="category_id" value={form.category_id} onChange={set('category_id')} className="flex-1">
+                <Select id="category_id" value={categoryValue} onChange={(e) => { set('category_id')(e); setCategoryPicked(true); }} className="flex-1">
                   <option value="">{tr('No category')}</option>
                   {categories.map((c) => <option key={c.category_id} value={c.category_id}>{c.name}</option>)}
+                  {suggests && <optgroup label={tr('Made when you save')}>{missingStandard(categories).map((n) => <option key={n} value={`new:${n}`}>{n}</option>)}</optgroup>}
                 </Select>
                 <Button type="button" variant="secondary" onClick={() => setAddingCategory(true)}>{tr('New')}</Button>
               </div>
             )}
+            {suggested && !addingCategory && <p className="mt-1 text-caption text-ink-500">{tr('Picked from the name. Change it if it is wrong.')}</p>}
           </Field>
           {brands && (
             <Field id="brand_id" label={tr('Brand')}>

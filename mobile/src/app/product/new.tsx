@@ -1,3 +1,4 @@
+import CategoryPick, { useCategory } from '../../lib/CategoryPick.tsx';
 import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -14,7 +15,6 @@ import { Page } from '../../lib/responsive.tsx';
 import { Button, Chips, ErrorText, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
 
 const GST = ['0', '5', '12', '18', '28'];
-type Category = { category_id: number; name: string };
 type TaxRate = { tax_rate_id: number; name: string; rate: number; kind: string };
 
 /* A new product: the few things a till needs. More (brand, recipe, photos) is on the FlowXP website. */
@@ -33,8 +33,7 @@ export default function NewProduct() {
   const [barcode, setBarcode] = useState('');
   const [count, setCount] = useState(false);
   const [stock, setStock] = useState('');
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [categoryId, setCategoryId] = useState('0');
+  const category = useCategory(name);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [key] = useState(newKey());   // one key for this form: saving twice (a double tap, a retry) makes one product
@@ -43,7 +42,6 @@ export default function NewProduct() {
   const [rates, setRates] = useState<TaxRate[]>([]);
   const [rateId, setRateId] = useState('');
   useEffect(() => {
-    void api.get<Category[]>('/categories').then(setCategories).catch(() => {});
     void api.get<TaxRate[]>('/tax-rates').then((r) => { setRates(r); const five = r.find((x) => x.kind === 'TAXABLE' && x.rate === 5); if (five) setRateId(String(five.tax_rate_id)); }).catch(() => {});
   }, []);
   const pickRate = (id: string) => { setRateId(id); const r = rates.find((x) => String(x.tax_rate_id) === id); if (r) setGst(String(r.rate)); };
@@ -61,7 +59,7 @@ export default function NewProduct() {
         body: {
           name: name.trim(), selling_price: Number(price), tax_rate: Number(gst), ...(rateId ? { tax_rate_id: Number(rateId) } : {}), price_includes_tax: inclusive, ...(cessOn && Number(cess) > 0 ? { cess_rate: Number(cess) } : {}), unit: unit.trim() || 'pc',
           ...(mrp.trim() ? { mrp: Number(mrp) } : {}), ...(barcode.trim() ? { barcode: barcode.trim() } : {}),
-          ...(categoryId !== '0' ? { category_id: Number(categoryId) } : {}),
+          ...category.body,
           track_inventory: count, ...(count && stock.trim() ? { opening_stock: Number(stock) } : {})
         }
       });
@@ -97,12 +95,7 @@ export default function NewProduct() {
                 <Button title="Scan" kind="quiet" onPress={() => router.push({ pathname: '/scan', params: { capture: '1' } })} />
             </View>
           )}
-          {categories.length ? (
-            <>
-              <Soft>Category</Soft>
-              <Chips items={[{ id: '0', label: 'None' }, ...categories.map((c) => ({ id: String(c.category_id), label: c.name }))]} value={categoryId} onChange={setCategoryId} />
-            </>
-          ) : null}
+          <CategoryPick cat={category} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
             <Text style={{ color: color.ink }}>Count the stock of this product</Text>
             <Switch value={count} onValueChange={setCount} accessibilityLabel="Count the stock" />

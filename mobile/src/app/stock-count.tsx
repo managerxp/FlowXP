@@ -76,12 +76,12 @@ export default function StockCount() {
     }
     try { const [back] = await record(scanEntry(product.product_id)); setNote(scanNote(product.name, back)); } catch (e) { setNote(e instanceof Error ? e.message : ''); }
   };
-  const createQuick = async () => {
+  const createQuick = async (category: object) => {
     const bad = quickProblem(quick);
     if (bad) { setQuickError(t(bad)); return; }
     setQuickBusy(true); setQuickError('');
     try {
-      const made = await api.post<{ product_id: number; name: string }>('/products/quick', quickBody(quick, unknown ?? ''), { idempotencyKey: newKey() });
+      const made = await api.post<{ product_id: number; name: string }>('/products/quick', { ...quickBody(quick, unknown ?? ''), ...category }, { idempotencyKey: newKey() });
       const [back] = await record(scanEntry(made.product_id));
       setNote(scanNote(made.name, back)); setUnknown(null); void syncAll();
     } catch (e) { setQuickError(e instanceof Error ? e.message : t('Could not save. Check the connection and try again.')); } finally { setQuickBusy(false); }
@@ -119,7 +119,7 @@ export default function StockCount() {
       <View style={{ flex: 1, backgroundColor: '#000' }}>
         <CameraView style={{ flex: 1 }} facing="back" onBarcodeScanned={onCode} barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39'] }} />
         {unknown ? (
-          <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={foundName.name} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={() => { void createQuick(); }} onCancel={() => setUnknown(null)} />
+          <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={foundName.name} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={(category) => { void createQuick(category); }} onCancel={() => setUnknown(null)} />
         ) : (
           <View style={{ padding: 16, gap: 10, backgroundColor: color.card }}>
             <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: color.ink }}>{note || t('Point the camera at the barcode')}</Text>

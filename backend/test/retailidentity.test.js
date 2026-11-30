@@ -428,6 +428,17 @@ test('a missing product can be made from the till by someone allowed to, and onl
   await pool.query(`UPDATE business_users SET permissions = '{}' WHERE business_id = $1 AND user_id = $2`, [A.biz, cashier]);
 });
 
+test('a category given by name is the shop\'s own of that name, or is made once, in that shop only', { skip }, async () => {
+  const [one, two] = await Promise.all(['Peanut butter', 'Mango jam'].map((name, i) => call(A.MANAGER, 'POST', '/products/quick', { name, selling_price: 90, category_name: i ? 'sauces & spreads' : 'Sauces & spreads' }, { 'idempotency-key': `cat-${i}` })));
+  assert.deepEqual([one.status, two.status], [201, 201]);
+  const made = (await pool.query(`SELECT category_id, business_id FROM categories WHERE lower(name) = 'sauces & spreads'`)).rows;
+  assert.equal(made.length, 1);
+  assert.equal(made[0].business_id, A.biz);
+  assert.equal(one.body.data.category_id, made[0].category_id);
+  assert.equal(two.body.data.category_id, made[0].category_id);
+  assert.equal((await add(A, { name: 'Bad category', category_name: 'x'.repeat(500) })).status, 400);
+});
+
 test('the till\'s product form is checked the same way the catalogue is', { skip }, async () => {
   const ok = { name: 'Check Item', selling_price: 40 };
   assert.equal((await call(A.MANAGER, 'POST', '/products/quick', { name: 'No Price' }, { 'idempotency-key': 'q-3' })).status, 400);
