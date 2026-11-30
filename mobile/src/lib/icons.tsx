@@ -24,6 +24,8 @@ import Car from 'lucide-react-native/icons/car';
 import ChartColumn from 'lucide-react-native/icons/chart-column';
 import ChartLine from 'lucide-react-native/icons/chart-line';
 import Check from 'lucide-react-native/icons/check';
+import Square from 'lucide-react-native/icons/square';
+import SquareCheck from 'lucide-react-native/icons/square-check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -138,6 +140,8 @@ const MAP = {
   'cash-outline': Banknote,
   'chatbubble-outline': MessageCircle,
   'chatbubbles-outline': MessagesSquare,
+  'checkbox': SquareCheck,
+  'square-outline': Square,
   'checkmark': Check,
   'checkmark-circle': CircleCheck,
   'chevron-back': ChevronLeft,

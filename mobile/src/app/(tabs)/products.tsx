@@ -13,6 +13,7 @@ import { Page, ColumnList } from '../../lib/responsive.tsx';
 import { Hint } from '../../lib/learn.tsx';
 import { SearchBox } from '../../lib/SearchBox.tsx';
 import { t } from '../../lib/i18n.ts';
+import { canUseStarterList } from '../../lib/starterList.ts';
 import { Button, Chips, Empty, Line, Title, s, color } from '../../lib/ui.tsx';
 
 const PAGE = 60;
@@ -41,6 +42,7 @@ export default function Products() {
   const pharmacy = currentBusiness(useSession())?.business_type === 'PHARMACY';
   const food = KITCHEN_TYPES.includes(currentBusiness(useSession())?.business_type ?? '');
   const sync = useSyncState();
+  const starter = canUseStarterList(currentBusiness(useSession()));
   const [text, setText] = useState('');
   const [categories, setCategories] = useState<{ name: string; count: number }[]>([]);
   const [category, setCategory] = useState('__all__');
@@ -77,13 +79,14 @@ export default function Products() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
             {food ? <ToolLink label="Menu on / off" go="/menu-availability" icon="restaurant-outline" /> : null}
             {food ? <ToolLink label="Options & add-ons" go="/option-groups" icon="options-outline" /> : null}
+            {starter ? <ToolLink label="Ready-made list" go="/starter-items" icon="list-outline" /> : null}
             {!food && !pharmacy ? <ToolLink label="Print labels" go="/labels" icon="print-outline" /> : null}
           </View>
         ) : null}
         {categories.length > 1 ? <Chips items={[{ id: '__all__', label: `All ${sync.products}` }, ...categories.map((c) => ({ id: c.name, label: `${c.name || 'Other'} ${c.count}` }))]} value={category} onChange={setCategory} /> : null}
         <ColumnList
           style={{ flex: 1, marginTop: 8 }} data={rows} keyExtractor={(p) => String(p.product_id)} onEndReached={loadMore} onEndReachedThreshold={0.5} keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={<Empty>{sync.products === 0 ? 'No products on this phone yet. Open Sell while you have internet and they download by themselves.' : 'No product matches.'}</Empty>}
+          ListEmptyComponent={<View><Empty>{sync.products === 0 ? 'No products on this phone yet. Open Sell while you have internet and they download by themselves.' : 'No product matches.'}</Empty>{starter && sync.products === 0 ? <View style={{ paddingHorizontal: 16 }}><Button title="Ready-made list" onPress={() => router.push('/starter-items')} /></View> : null}</View>}
           renderItem={renderProduct}
         />
         <Text style={{ textAlign: 'center', color: color.soft, fontSize: 12, padding: 6 }}>{sync.products} products on this phone</Text>

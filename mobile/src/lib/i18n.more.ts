@@ -3577,6 +3577,17 @@ export const ML: Record<string, string> = {
   '{name} is not available at this outlet': '{name} ഈ ഔട്ട്‌ലെറ്റിൽ ലഭ്യമല്ല',
   'More categories': 'കൂടുതൽ വിഭാഗങ്ങൾ',
   'Picked from the name. Tap another to change it.': 'പേരിൽ നിന്ന് തിരഞ്ഞെടുത്തത്. മാറ്റാൻ മറ്റൊന്ന് അമർത്തുക.',
+  'Ready-made list': 'തയ്യാറായ പട്ടിക',
+  'Ready-made grocery list': 'തയ്യാറായ പലചരക്ക് പട്ടിക',
+  'Tick what you sell and type your price. Prices include GST.': 'വിൽക്കുന്നവ ടിക്ക് ചെയ്ത് വില ടൈപ്പ് ചെയ്യുക. വിലയിൽ GST ഉൾപ്പെടുന്നു.',
+  'Search the list': 'പട്ടികയിൽ തിരയുക',
+  'Already in your items': 'ഇതിനകം നിങ്ങളുടെ സാധനങ്ങളിലുണ്ട്',
+  'per kg': 'കിലോയ്ക്ക്',
+  'Enter your price for: {names}': 'ഇവയുടെ വില ടൈപ്പ് ചെയ്യുക: {names}',
+  'Add items ({count})': 'സാധനങ്ങൾ ചേർക്കുക ({count})',
+  'Items added: {count}': 'ചേർത്ത സാധനങ്ങൾ: {count}',
+  'Check the GST rates with your accountant. You can change them later.': 'GST നിരക്കുകൾ അക്കൗണ്ടന്റുമായി ഉറപ്പാക്കുക. പിന്നീട് മാറ്റാം.',
+  'Nothing matches.': 'ഒന്നും യോജിക്കുന്നില്ല.',
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7156,6 +7167,17 @@ export const TA: Record<string, string> = {
   '{name} is not available at this outlet': '{name} இந்தக் கிளையில் கிடைக்காது',
   'More categories': 'மேலும் வகைகள்',
   'Picked from the name. Tap another to change it.': 'பெயரிலிருந்து தேர்ந்தெடுக்கப்பட்டது. மாற்ற வேறொன்றை அழுத்துங்கள்.',
+  'Ready-made list': 'தயார் பட்டியல்',
+  'Ready-made grocery list': 'தயார் மளிகைப் பட்டியல்',
+  'Tick what you sell and type your price. Prices include GST.': 'நீங்கள் விற்பவற்றைத் தேர்ந்து விலையை இடுங்கள். விலையில் GST அடங்கும்.',
+  'Search the list': 'பட்டியலில் தேடுங்கள்',
+  'Already in your items': 'ஏற்கெனவே உங்கள் பொருட்களில் உள்ளது',
+  'per kg': 'ஒரு கிலோ',
+  'Enter your price for: {names}': 'இவற்றின் விலையை இடுங்கள்: {names}',
+  'Add items ({count})': 'பொருட்களைச் சேர் ({count})',
+  'Items added: {count}': 'சேர்த்த பொருட்கள்: {count}',
+  'Check the GST rates with your accountant. You can change them later.': 'GST விகிதங்களை உங்கள் கணக்காளருடன் சரிபாருங்கள். பிறகு மாற்றலாம்.',
+  'Nothing matches.': 'எதுவும் பொருந்தவில்லை.',
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -10735,6 +10757,17 @@ export const BN: Record<string, string> = {
   '{name} is not available at this outlet': '{name} এই আউটলেটে পাওয়া যায় না',
   'More categories': 'আরও বিভাগ',
   'Picked from the name. Tap another to change it.': 'নাম থেকে বেছে নেওয়া। বদলাতে অন্যটি চাপুন।',
+  'Ready-made list': 'তৈরি তালিকা',
+  'Ready-made grocery list': 'তৈরি মুদি তালিকা',
+  'Tick what you sell and type your price. Prices include GST.': 'যা বিক্রি করেন তাতে টিক দিন আর দাম লিখুন। দামের মধ্যে GST ধরা আছে।',
+  'Search the list': 'তালিকায় খুঁজুন',
+  'Already in your items': 'আপনার জিনিসে আগেই আছে',
+  'per kg': 'প্রতি কেজি',
+  'Enter your price for: {names}': 'এগুলোর দাম লিখুন: {names}',
+  'Add items ({count})': 'জিনিস যোগ করুন ({count})',
+  'Items added: {count}': 'যোগ হওয়া জিনিস: {count}',
+  'Check the GST rates with your accountant. You can change them later.': 'GST হার আপনার হিসাবরক্ষকের সঙ্গে মিলিয়ে নিন। পরে বদলানো যায়।',
+  'Nothing matches.': 'কিছু মেলেনি।',
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -14314,6 +14347,17 @@ export const TE: Record<string, string> = {
   '{name} is not available at this outlet': '{name} ఈ అవుట్‌లెట్‌లో అందుబాటులో లేదు',
   'More categories': 'మరిన్ని వర్గాలు',
   'Picked from the name. Tap another to change it.': 'పేరు నుంచి ఎంచుకోబడింది. మార్చడానికి మరొకటి నొక్కండి.',
+  'Ready-made list': 'సిద్ధ జాబితా',
+  'Ready-made grocery list': 'సిద్ధ కిరాణా జాబితా',
+  'Tick what you sell and type your price. Prices include GST.': 'మీరు అమ్మేవాటికి టిక్ పెట్టి మీ ధర టైప్ చేయండి. ధరలో GST కలిసి ఉంది.',
+  'Search the list': 'జాబితాలో వెతకండి',
+  'Already in your items': 'ఇప్పటికే మీ వస్తువుల్లో ఉంది',
+  'per kg': 'కిలోకు',
+  'Enter your price for: {names}': 'వీటి ధర నమోదు చేయండి: {names}',
+  'Add items ({count})': 'వస్తువులు చేర్చండి ({count})',
+  'Items added: {count}': 'చేర్చిన వస్తువులు: {count}',
+  'Check the GST rates with your accountant. You can change them later.': 'GST రేట్లను మీ అకౌంటెంట్‌తో సరిచూసుకోండి. తర్వాత మార్చవచ్చు.',
+  'Nothing matches.': 'ఏదీ సరిపోలలేదు.',
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -17893,4 +17937,15 @@ export const KN: Record<string, string> = {
   '{name} is not available at this outlet': '{name} ಈ ಔಟ್‌ಲೆಟ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ',
   'More categories': 'ಇನ್ನಷ್ಟು ವರ್ಗಗಳು',
   'Picked from the name. Tap another to change it.': 'ಹೆಸರಿನಿಂದ ಆರಿಸಲಾಗಿದೆ. ಬದಲಿಸಲು ಬೇರೊಂದನ್ನು ಒತ್ತಿ.',
+  'Ready-made list': 'ಸಿದ್ಧ ಪಟ್ಟಿ',
+  'Ready-made grocery list': 'ಸಿದ್ಧ ದಿನಸಿ ಪಟ್ಟಿ',
+  'Tick what you sell and type your price. Prices include GST.': 'ನೀವು ಮಾರುವುದನ್ನು ಟಿಕ್ ಮಾಡಿ ಮತ್ತು ನಿಮ್ಮ ಬೆಲೆ ಬರೆಯಿರಿ. ಬೆಲೆಯಲ್ಲಿ GST ಸೇರಿದೆ.',
+  'Search the list': 'ಪಟ್ಟಿಯಲ್ಲಿ ಹುಡುಕಿ',
+  'Already in your items': 'ಈಗಾಗಲೇ ನಿಮ್ಮ ವಸ್ತುಗಳಲ್ಲಿದೆ',
+  'per kg': 'ಪ್ರತಿ ಕೆಜಿ',
+  'Enter your price for: {names}': 'ಇವುಗಳ ಬೆಲೆ ಬರೆಯಿರಿ: {names}',
+  'Add items ({count})': 'ವಸ್ತುಗಳನ್ನು ಸೇರಿಸಿ ({count})',
+  'Items added: {count}': 'ಸೇರಿಸಿದ ವಸ್ತುಗಳು: {count}',
+  'Check the GST rates with your accountant. You can change them later.': 'GST ದರಗಳನ್ನು ನಿಮ್ಮ ಅಕೌಂಟೆಂಟ್ ಜೊತೆ ಪರಿಶೀಲಿಸಿ. ನಂತರ ಬದಲಿಸಬಹುದು.',
+  'Nothing matches.': 'ಏನೂ ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ.',
 };

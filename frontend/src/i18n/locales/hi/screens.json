@@ -5541,5 +5541,18 @@
   "Add ₹{{amount}} to bills by itself": "बिल में ₹{{amount}} अपने आप जोड़ें",
   "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "काउंटर, टेकअवे और डिलीवरी बिल पर पहले से टिक रहता है, और डाइन-इन टेबल पर बिना टिक। कैशियर किसी भी बिल पर इसे बदल सकता है।",
   "Made when you save": "सेव करने पर बनेगी",
-  "Picked from the name. Change it if it is wrong.": "नाम से चुनी गई है। गलत हो तो बदलें।"
+  "Picked from the name. Change it if it is wrong.": "नाम से चुनी गई है। गलत हो तो बदलें।",
+  "Pick from a ready-made list": "तैयार सूची से चुनें",
+  "Ready-made grocery list": "तैयार किराना सूची",
+  "Tick what you sell and type your price. Only ticked items are added.": "जो बेचते हैं उस पर टिक करें और अपना दाम लिखें। सिर्फ़ टिक किया सामान जुड़ेगा।",
+  "Prices include GST. Check the GST rates with your accountant; you can change any rate here or later.": "दाम में GST शामिल है। GST दरें अपने अकाउंटेंट से जाँच लें; कोई भी दर यहाँ या बाद में बदल सकते हैं।",
+  "Search the list": "सूची में खोजें",
+  "Back to products": "प्रोडक्ट पर वापस",
+  "Already in your items": "आपके सामान में पहले से है",
+  "per kg": "प्रति किलो",
+  "Ticked:": "टिक किए:",
+  "without a price:": "बिना दाम:",
+  "Enter your price for:": "इनका दाम लिखें:",
+  "Items added:": "जोड़े गए आइटम:",
+  "The ready-made list is not available for your account.": "तैयार सूची आपके अकाउंट के लिए उपलब्ध नहीं है।"
 }

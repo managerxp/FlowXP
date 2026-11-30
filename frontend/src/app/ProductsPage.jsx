@@ -22,6 +22,7 @@ import { useT } from '../i18n/useT.js';
 import { pnameNow } from '../i18n/productName.js';
 import { GST_RATES } from '../lib/customItems.js';
 import { SHOP_TYPES, categoryBody, missingStandard, suggestedChoice } from '../lib/categorySuggest.js';
+import { canUseStarterList } from '../lib/starterList.js';
 
 const KIND_LABELS = { DISH: 'Sold item', INGREDIENT: 'Ingredient', PACKAGING: 'Packaging' };
 const UNITS = ['pc', 'plate', 'kg', 'g', 'litre', 'ml', 'box', 'pack', 'dozen', 'hour', 'service'];
@@ -800,6 +801,7 @@ const ProductsPage = () => {
   const selectedId = params.get('p') ? Number(params.get('p')) : null;
   useEffect(() => { if (params.get('add')) { setEditing({}); setParams({}, { replace: true }); } }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const { business, outlets, outletId, hasFeature, can } = useAuth();
+  const starterList = canUseStarterList({ business, can, hasFeature });
   const isRestaurant = RESTAURANT_TYPES.includes(business?.business_type);
   const retail = RETAIL_TYPES.includes(business?.business_type);
   const [autoSku, setAutoSku] = useState(false);
@@ -956,7 +958,8 @@ const ProductsPage = () => {
               <p className="mt-1 text-small text-ink-500">{isRestaurant ? tr('Have a printed menu? Take a photo of each page: FlowXP reads the dishes and prices, you check them.') : tr('Add what you sell, with its price and GST.')}</p>
               <div className="mt-4 flex justify-center gap-2">
                 {isRestaurant && <Button onClick={() => setAction('import')}>{tr('Menu from a photo')}</Button>}
-                <Button variant={isRestaurant ? 'secondary' : 'primary'} onClick={() => setEditing({})}>{tr('Add one by hand')}</Button>
+                {starterList && <Button to="/app/add-items/starter">{tr('Pick from a ready-made list')}</Button>}
+                <Button variant={isRestaurant || starterList ? 'secondary' : 'primary'} onClick={() => setEditing({})}>{tr('Add one by hand')}</Button>
               </div>
             </div>
           )}

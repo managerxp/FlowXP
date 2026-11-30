@@ -23,6 +23,7 @@ export const PLAN_FEATURES = [
   ['reservations', 'Reservations & waitlist', 'Table bookings and the walk-in waitlist'],
   ['purchases', 'Purchasing & suppliers', 'Purchase orders, supplier price lists, debit notes'],
   ['expenses', 'Expenses', 'Recording and reporting business expenses'],
+  ['starter_catalogue', 'Ready-made grocery list', 'In retail shops and supermarkets, tick the items you sell from a built-in Indian grocery list, type your prices and add them all at once'],
   ['category_suggest', 'Suggest a category from the item name', 'In retail shops and supermarkets, a new item gets its likely category picked from its name (Peanut butter: Sauces, spreads & pickles)'],
   ['barcode_name_lookup', 'Fill the name from a barcode', 'On the phone, a scanned barcode the shop does not sell yet gets its name filled in from the free Open Food Facts database'],
   ['barcode_labels', 'Barcode labels', 'Print barcode price tags for any product and give products without a barcode one of your own'],

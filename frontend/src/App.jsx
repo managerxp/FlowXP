@@ -195,6 +195,7 @@ const GymEnquiries = lazy(() => import('./app/gym/GymEnquiries.jsx'));
 const ClothingStyles = lazy(() => import('./app/clothing/ClothingStyles.jsx'));
 const ClothingInsights = lazy(() => import('./app/clothing/ClothingInsights.jsx'));
 const AddItemsPage = lazy(() => import('./app/AddItemsPage.jsx'));
+const StarterItemsPage = lazy(() => import('./app/StarterItemsPage.jsx'));
 const ProductLabels = lazy(() => import('./app/ProductLabels.jsx'));
 const ClothingLabels = lazy(() => import('./app/clothing/ClothingLabels.jsx'));
 const PartsHome = lazy(() => import('./app/autoparts/PartsHome.jsx'));
@@ -338,6 +339,7 @@ const App = () => (
       <Route path="inventory" element={<InventoryPage />} />
       <Route path="stock" element={<RetailStockPage />} />
       <Route path="add-items" element={<AddItemsPage />} />
+      <Route path="add-items/starter" element={<StarterItemsPage />} />
       <Route path="products/labels" element={<ProductLabels />} />
       <Route path="barcodes" element={<ProductLabels />} />
       <Route path="stock/receive" element={<ReceiveStockPage />} />

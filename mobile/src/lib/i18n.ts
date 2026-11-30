@@ -3697,6 +3697,17 @@ export const HI: Record<string, string> = {
   '{name} is not available at this outlet': '{name} इस आउटलेट पर उपलब्ध नहीं है',
   'More categories': 'और श्रेणियाँ',
   'Picked from the name. Tap another to change it.': 'नाम से चुनी गई है। बदलने के लिए कोई और दबाएँ।',
+  'Ready-made list': 'तैयार सूची',
+  'Ready-made grocery list': 'तैयार किराना सूची',
+  'Tick what you sell and type your price. Prices include GST.': 'जो बेचते हैं उस पर टिक करें और अपना दाम लिखें। दाम में GST शामिल है।',
+  'Search the list': 'सूची में खोजें',
+  'Already in your items': 'आपके सामान में पहले से है',
+  'per kg': 'प्रति किलो',
+  'Enter your price for: {names}': 'इनका दाम लिखें: {names}',
+  'Add items ({count})': 'आइटम जोड़ें ({count})',
+  'Items added: {count}': 'जोड़े गए आइटम: {count}',
+  'Check the GST rates with your accountant. You can change them later.': 'GST दरें अपने अकाउंटेंट से जाँच लें। बाद में बदल सकते हैं।',
+  'Nothing matches.': 'कुछ नहीं मिला।',
 };
 
 /** Languages that have a dictionary. */

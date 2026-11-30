@@ -5541,5 +5541,18 @@
   "Add ₹{{amount}} to bills by itself": "বিলে নিজে থেকেই ₹{{amount}} যোগ করুন",
   "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "কাউন্টার, টেকঅ্যাওয়ে ও ডেলিভারি বিলে আগে থেকেই টিক থাকে, আর ডাইন-ইন টেবিলে থাকে না। ক্যাশিয়ার যেকোনো বিলে এটি বদলাতে পারেন।",
   "Made when you save": "সেভ করলে তৈরি হবে",
-  "Picked from the name. Change it if it is wrong.": "নাম থেকে বেছে নেওয়া। ভুল হলে বদলান।"
+  "Picked from the name. Change it if it is wrong.": "নাম থেকে বেছে নেওয়া। ভুল হলে বদলান।",
+  "Pick from a ready-made list": "তৈরি তালিকা থেকে বাছুন",
+  "Ready-made grocery list": "তৈরি মুদি তালিকা",
+  "Tick what you sell and type your price. Only ticked items are added.": "যা বিক্রি করেন তাতে টিক দিন আর দাম লিখুন। শুধু টিক দেওয়া জিনিস যোগ হবে।",
+  "Prices include GST. Check the GST rates with your accountant; you can change any rate here or later.": "দামের মধ্যে GST ধরা আছে। GST হার আপনার হিসাবরক্ষকের সঙ্গে মিলিয়ে নিন; যেকোনো হার এখানে বা পরে বদলাতে পারেন।",
+  "Search the list": "তালিকায় খুঁজুন",
+  "Back to products": "পণ্যে ফিরুন",
+  "Already in your items": "আপনার জিনিসে আগেই আছে",
+  "per kg": "প্রতি কেজি",
+  "Ticked:": "টিক দেওয়া:",
+  "without a price:": "দাম ছাড়া:",
+  "Enter your price for:": "এগুলোর দাম লিখুন:",
+  "Items added:": "যোগ হওয়া জিনিস:",
+  "The ready-made list is not available for your account.": "তৈরি তালিকা আপনার অ্যাকাউন্টে পাওয়া যায় না।"
 }

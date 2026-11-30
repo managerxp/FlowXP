@@ -3,17 +3,20 @@
  * Each card opens the screen that does it, already in the right place (the add form open, the import open).
  */
 import { Link } from 'react-router-dom';
-import { Barcode, FileSpreadsheet, PackagePlus, Plus } from 'lucide-react';
+import { Barcode, FileSpreadsheet, ListChecks, PackagePlus, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { RETAIL_TYPES } from '../lib/business.js';
+import { canUseStarterList } from '../lib/starterList.js';
 import { PageHeader } from '../components/ui.jsx';
 import { useT } from '../i18n/useT.js';
 
 const AddItemsPage = () => {
   const tr = useT();
-  const { business, can, hasFeature } = useAuth();
+  const auth = useAuth();
+  const { business, can, hasFeature } = auth;
   const retail = RETAIL_TYPES.includes(business?.business_type);
   const cards = [
+    canUseStarterList(auth) && { to: '/app/add-items/starter', icon: ListChecks, title: 'Pick from a ready-made list', body: 'Common Indian grocery items with their GST rates. Tick what you sell and type your price.' },
     can('products') && { to: '/app/products?add=1', icon: Plus, title: 'Add one new item', body: 'A product you have not entered before: name, price, GST and how many you have.' },
     can('inventory') && { to: '/app/stock/receive', icon: PackagePlus, title: 'Stock has arrived', body: 'Scan the barcodes or pick the items, enter how many came in and what you paid. Items you have never entered can be made right there.' },
     retail && can('inventory') && { to: '/app/stock?import=1', icon: FileSpreadsheet, title: 'Many items at once', body: 'Bring in your whole list from Excel, Tally or Vyapar.' },

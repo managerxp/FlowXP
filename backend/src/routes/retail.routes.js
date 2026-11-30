@@ -6,7 +6,7 @@
  * (A product's barcodes, aliases and codes are on /api/products/:id/..., available to every business type.)
  */
 import { Router } from 'express';
-import { requireAnyPermission, requireAuth, requireOutlet, requirePermission, withBusiness } from '../middleware/auth.js';
+import { requirePlanFeature, requireAnyPermission, requireAuth, requireOutlet, requirePermission, withBusiness } from '../middleware/auth.js';
 import { idempotent } from '../middleware/idempotency.js';
 import * as identity from '../controllers/productIdentity.controller.js';
 import * as stock from '../controllers/retailStock.controller.js';
@@ -17,6 +17,7 @@ import rateLimit from 'express-rate-limit';
 import { importLimiter } from '../middleware/limits.js';
 import { uploadBillFiles } from '../middleware/upload.js';
 import { isRetail } from '../modules/retailSettings.js';
+import { STARTER_TYPES } from '../modules/starterCatalogue.js';
 
 const router = Router();
 const retailOnly = (req, res, next) => (isRetail(req.tenant) ? next() : res.status(404).json({ success: false, message: 'Not found' }));
@@ -68,5 +69,10 @@ router.delete('/promotions/:id', ...offersWrite, promotions.remove);
 
 router.post('/import/products', ...write, importLimiter, requirePermission('products'), requireOutlet, stock.importProductRows);
 router.post('/import/stock', ...write, importLimiter, requireOutlet, stock.importStockRows);
+
+/* The ready-made grocery list (retail shops and supermarkets): tick, price, add. */
+const starter = [(req, res, next) => (STARTER_TYPES.includes(req.tenant?.businessType) ? next() : res.status(404).json({ success: false, message: 'Not found' })), requirePlanFeature('starter_catalogue'), requirePermission('products')];
+router.get('/starter-items', ...read, ...starter, stock.starterItems);
+router.post('/starter-items', ...write, importLimiter, ...starter, requireOutlet, stock.addStarter);
 
 export default router;

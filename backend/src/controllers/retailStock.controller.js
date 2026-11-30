@@ -10,6 +10,7 @@ import {
   StockError, applyCount, cancelCount, countDetail, createCount, expiryList, listCounts, movements, recordCounts, stockCenter, writeOffBatch
 } from '../modules/retailStock.js';
 import { importProducts, importStock } from '../modules/retailImport.js';
+import { addStarterItems, starterList } from '../modules/starterCatalogue.js';
 import { toRupees } from '../utils/money.js';
 
 const fail = (res, error) => {
@@ -152,6 +153,14 @@ export const importProductRows = handle(async (req, res) => {
   const { rows, mode, apply } = req.body || {};
   const run = (db) => importProducts(db, { tenant: req.tenant, userId: req.auth.userId, rows, mode, apply: apply === true });
   importResult(res, req, 'products', apply === true ? await inTransaction(run) : await run(pool));
+});
+
+/* GET /api/retail/starter-items, POST /api/retail/starter-items { items: [{ name, price, stock?, tax_rate? }] } */
+export const starterItems = handle(async (req, res) => res.json({ success: true, data: await starterList(pool, req.tenant.businessId) }));
+export const addStarter = handle(async (req, res) => {
+  const data = await inTransaction((db) => addStarterItems(db, { tenant: req.tenant, userId: req.auth.userId, picks: req.body?.items }));
+  recordAudit(req, { action: 'products.starter_added', resource_type: 'product', metadata: data });
+  res.status(201).json({ success: true, data });
 });
 
 /* POST /api/retail/import/stock { rows, mode: 'add'|'set', apply? } */

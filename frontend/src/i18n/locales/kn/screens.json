@@ -5541,5 +5541,18 @@
   "Add ₹{{amount}} to bills by itself": "ಬಿಲ್‌ಗಳಿಗೆ ₹{{amount}} ತಾನಾಗಿಯೇ ಸೇರಿಸಿ",
   "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "ಕೌಂಟರ್, ಟೇಕ್‌ಅವೇ ಮತ್ತು ಡೆಲಿವರಿ ಬಿಲ್‌ಗಳಲ್ಲಿ ಮೊದಲೇ ಟಿಕ್ ಆಗಿರುತ್ತದೆ, ಡೈನ್-ಇನ್ ಟೇಬಲ್‌ಗೆ ಟಿಕ್ ಇರುವುದಿಲ್ಲ. ಕ್ಯಾಷಿಯರ್ ಯಾವುದೇ ಬಿಲ್‌ನಲ್ಲಿ ಇದನ್ನು ಬದಲಿಸಬಹುದು.",
   "Made when you save": "ಸೇವ್ ಮಾಡಿದಾಗ ರಚಿಸಲಾಗುತ್ತದೆ",
-  "Picked from the name. Change it if it is wrong.": "ಹೆಸರಿನಿಂದ ಆರಿಸಲಾಗಿದೆ. ತಪ್ಪಾಗಿದ್ದರೆ ಬದಲಿಸಿ."
+  "Picked from the name. Change it if it is wrong.": "ಹೆಸರಿನಿಂದ ಆರಿಸಲಾಗಿದೆ. ತಪ್ಪಾಗಿದ್ದರೆ ಬದಲಿಸಿ.",
+  "Pick from a ready-made list": "ಸಿದ್ಧ ಪಟ್ಟಿಯಿಂದ ಆರಿಸಿ",
+  "Ready-made grocery list": "ಸಿದ್ಧ ದಿನಸಿ ಪಟ್ಟಿ",
+  "Tick what you sell and type your price. Only ticked items are added.": "ನೀವು ಮಾರುವುದನ್ನು ಟಿಕ್ ಮಾಡಿ ಮತ್ತು ನಿಮ್ಮ ಬೆಲೆ ಬರೆಯಿರಿ. ಟಿಕ್ ಮಾಡಿದವು ಮಾತ್ರ ಸೇರುತ್ತವೆ.",
+  "Prices include GST. Check the GST rates with your accountant; you can change any rate here or later.": "ಬೆಲೆಯಲ್ಲಿ GST ಸೇರಿದೆ. GST ದರಗಳನ್ನು ನಿಮ್ಮ ಅಕೌಂಟೆಂಟ್ ಜೊತೆ ಪರಿಶೀಲಿಸಿ; ಯಾವ ದರವನ್ನಾದರೂ ಇಲ್ಲಿ ಅಥವಾ ನಂತರ ಬದಲಿಸಬಹುದು.",
+  "Search the list": "ಪಟ್ಟಿಯಲ್ಲಿ ಹುಡುಕಿ",
+  "Back to products": "ಉತ್ಪನ್ನಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+  "Already in your items": "ಈಗಾಗಲೇ ನಿಮ್ಮ ವಸ್ತುಗಳಲ್ಲಿದೆ",
+  "per kg": "ಪ್ರತಿ ಕೆಜಿ",
+  "Ticked:": "ಟಿಕ್ ಮಾಡಿದವು:",
+  "without a price:": "ಬೆಲೆ ಇಲ್ಲದವು:",
+  "Enter your price for:": "ಇವುಗಳ ಬೆಲೆ ಬರೆಯಿರಿ:",
+  "Items added:": "ಸೇರಿಸಿದ ವಸ್ತುಗಳು:",
+  "The ready-made list is not available for your account.": "ಸಿದ್ಧ ಪಟ್ಟಿ ನಿಮ್ಮ ಖಾತೆಗೆ ಲಭ್ಯವಿಲ್ಲ."
 }

@@ -5541,5 +5541,18 @@
   "Add ₹{{amount}} to bills by itself": "బిల్లులకు ₹{{amount}} దానంతట అదే చేర్చండి",
   "Starts ticked on counter, takeaway and delivery bills, and unticked for a dine-in table. The cashier can change it on any bill.": "కౌంటర్, టేక్‌అవే, డెలివరీ బిల్లుల్లో ముందే టిక్ ఉంటుంది, డైన్-ఇన్ టేబుల్‌కు ఉండదు. క్యాషియర్ ఏ బిల్లులోనైనా దీన్ని మార్చవచ్చు.",
   "Made when you save": "సేవ్ చేసినప్పుడు తయారవుతుంది",
-  "Picked from the name. Change it if it is wrong.": "పేరు నుంచి ఎంచుకోబడింది. తప్పైతే మార్చండి."
+  "Picked from the name. Change it if it is wrong.": "పేరు నుంచి ఎంచుకోబడింది. తప్పైతే మార్చండి.",
+  "Pick from a ready-made list": "సిద్ధంగా ఉన్న జాబితా నుంచి ఎంచుకోండి",
+  "Ready-made grocery list": "సిద్ధ కిరాణా జాబితా",
+  "Tick what you sell and type your price. Only ticked items are added.": "మీరు అమ్మేవాటికి టిక్ పెట్టి మీ ధర టైప్ చేయండి. టిక్ చేసినవి మాత్రమే చేరతాయి.",
+  "Prices include GST. Check the GST rates with your accountant; you can change any rate here or later.": "ధరలో GST కలిసి ఉంది. GST రేట్లను మీ అకౌంటెంట్‌తో సరిచూసుకోండి; ఏ రేటునైనా ఇక్కడ లేదా తర్వాత మార్చవచ్చు.",
+  "Search the list": "జాబితాలో వెతకండి",
+  "Back to products": "ఉత్పత్తులకు తిరిగి",
+  "Already in your items": "ఇప్పటికే మీ వస్తువుల్లో ఉంది",
+  "per kg": "కిలోకు",
+  "Ticked:": "టిక్ చేసినవి:",
+  "without a price:": "ధర లేనివి:",
+  "Enter your price for:": "వీటి ధర నమోదు చేయండి:",
+  "Items added:": "చేర్చిన వస్తువులు:",
+  "The ready-made list is not available for your account.": "సిద్ధ జాబితా మీ ఖాతాకు అందుబాటులో లేదు."
 }

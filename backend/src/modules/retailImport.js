@@ -139,8 +139,10 @@ const parseProduct = (raw) => {
 /**
  * mode: 'create' (a product that already exists is a mistake) or 'upsert' (it is updated: only the columns you fill in
  * change). Opening stock applies to new products only; changing stock of an existing one is a stock count or a stock import.
+ * shelfPrice (the ready-made list): the price typed is what the customer pays, GST included, and a new item given no stock is not
+ * counted yet, so the till can sell it at once.
  */
-export const importProducts = async (db, { tenant, userId, rows, mode = 'create', apply = false }) => {
+export const importProducts = async (db, { tenant, userId, rows, mode = 'create', apply = false, shelfPrice = false }) => {
   rowsOf(rows);
   const businessId = tenant.businessId;
   const upsert = mode === 'upsert';
@@ -196,9 +198,9 @@ export const importProducts = async (db, { tenant, userId, rows, mode = 'create'
     if (!existing) {
       const sku = p.sku || (generate ? await generateSku(db, { businessId, categoryName: p.category, name: p.name }) : null);
       const id = (await db.query(
-        `INSERT INTO products (business_id, category_id, brand_id, name, sku, barcode, unit, selling_price_paise, purchase_price_paise, tax_rate, hsn_sac, track_inventory, current_stock, min_stock, kind, mrp_paise, erp_code, track_expiry)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,TRUE,0,$12,'DISH',$13,$14,$15) RETURNING product_id`,
-        [businessId, categoryId, brandId, p.name, sku, p.barcode || null, p.unit || 'pc', selling ?? 0, p.purchase ?? 0, p.tax ?? 0, p.hsn || null, p.min_stock ?? 0, p.mrp, p.erp_code || null, Boolean(p.track_expiry)])).rows[0].product_id;
+        `INSERT INTO products (business_id, category_id, brand_id, name, sku, barcode, unit, selling_price_paise, purchase_price_paise, tax_rate, hsn_sac, track_inventory, current_stock, min_stock, kind, mrp_paise, erp_code, track_expiry, price_includes_tax)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$16,0,$12,'DISH',$13,$14,$15,$17) RETURNING product_id`,
+        [businessId, categoryId, brandId, p.name, sku, p.barcode || null, p.unit || 'pc', selling ?? 0, p.purchase ?? 0, p.tax ?? 0, p.hsn || null, p.min_stock ?? 0, p.mrp, p.erp_code || null, Boolean(p.track_expiry), !shelfPrice || p.opening > 0, shelfPrice])).rows[0].product_id;
       for (const a of p.aliases) await addAlias(db, { businessId, productId: id, alias: a, userId });
       if (p.opening > 0) {
         await moveStock(db, { businessId, branchId: tenant.branchId, productId: id, delta: p.opening });
