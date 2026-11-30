@@ -3629,6 +3629,7 @@ export const ML: Record<string, string> = {
   "Take a photo": "ഫോട്ടോ എടുക്കുക",
   "Product saved": "ഉൽപ്പന്നം സേവ് ചെയ്തു",
   "The photo did not upload. Add it from the product page.": "ഫോട്ടോ അപ്‌ലോഡ് ആയില്ല. ഉൽപ്പന്ന പേജിൽ നിന്ന് ചേർക്കുക.",
+  "Add “{name}” as a new item": "“{name}” പുതിയ ഇനമായി ചേർക്കുക",
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7260,6 +7261,7 @@ export const TA: Record<string, string> = {
   "Take a photo": "படம் எடு",
   "Product saved": "பொருள் சேமிக்கப்பட்டது",
   "The photo did not upload. Add it from the product page.": "படம் பதிவேறவில்லை. பொருளின் பக்கத்தில் சேர்க்கவும்.",
+  "Add “{name}” as a new item": "“{name}” புதிய பொருளாகச் சேர்",
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -10891,6 +10893,7 @@ export const BN: Record<string, string> = {
   "Take a photo": "ছবি তুলুন",
   "Product saved": "পণ্য সেভ হয়েছে",
   "The photo did not upload. Add it from the product page.": "ছবি আপলোড হয়নি। পণ্যের পাতা থেকে যোগ করুন।",
+  "Add “{name}” as a new item": "“{name}” নতুন আইটেম হিসেবে যোগ করুন",
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -14522,6 +14525,7 @@ export const TE: Record<string, string> = {
   "Take a photo": "ఫోటో తీయండి",
   "Product saved": "ఉత్పత్తి సేవ్ అయింది",
   "The photo did not upload. Add it from the product page.": "ఫోటో అప్‌లోడ్ కాలేదు. ఉత్పత్తి పేజీ నుండి జోడించండి.",
+  "Add “{name}” as a new item": "“{name}” కొత్త వస్తువుగా జోడించండి",
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -18153,4 +18157,5 @@ export const KN: Record<string, string> = {
   "Take a photo": "ಫೋಟೋ ತೆಗೆಯಿರಿ",
   "Product saved": "ಉತ್ಪನ್ನ ಉಳಿಸಲಾಗಿದೆ",
   "The photo did not upload. Add it from the product page.": "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಉತ್ಪನ್ನದ ಪುಟದಿಂದ ಸೇರಿಸಿ.",
+  "Add “{name}” as a new item": "“{name}” ಹೊಸ ವಸ್ತುವಾಗಿ ಸೇರಿಸಿ",
 };

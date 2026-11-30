@@ -45,6 +45,8 @@ import { UsualSizes } from '../clothing/CustomerSizes.jsx';
 import UpiCollect from '../../components/UpiCollect.jsx';
 import BarcodeScanner from '../../components/BarcodeScanner.jsx';
 import QuickProductModal from '../../components/QuickProductModal.jsx';
+import AddFromSearch from '../../components/AddFromSearch.jsx';
+import { newFromSearch } from '../../lib/newFromSearch.js';
 import { catalogInfo, loadCatalog, localLookup, localSearch, subscribeCatalog, syncCatalog, upsertLocal } from '../../lib/posCatalog.js';
 import { useT, T } from '../../i18n/useT.js';
 import { customPresets, slabRate, GST_RATES } from '../../lib/customItems.js';
@@ -432,6 +434,7 @@ const BillingPage = () => {
   useEffect(() => { if (offersOn) api('/retail/promotions/active').then((d) => setPromoCount(d.count || 0)).catch(() => {}); }, [offersOn]);
   const [scanning, setScanning] = useState(false);
   const [quickFor, setQuickFor] = useState(null);       // the barcode being made into a product ('' = none scanned)
+  const [quickName, setQuickName] = useState('');       // the name typed in the search, when the new product starts from there
   const [resumeScan, setResumeScan] = useState(false);  // go back to the camera after making the product
   const [justMade, setJustMade] = useState(null);       // its barcode: not to be counted again if the item is still in view
   const [cats, setCats] = useState([]);
@@ -1030,6 +1033,10 @@ const BillingPage = () => {
               {(retail ? shown.length >= limitN && limitN < 500 : shown.length > limitN) && <div className="mt-3 text-center"><button type="button" onClick={() => setLimitN((n) => n + TILE_LIMIT)} className="rounded-lg border border-line px-4 py-2 text-small font-medium text-brand-600 hover:bg-surface-2 pointer-coarse:min-h-11">{tr('Show more')}</button></div>}
             </>
           )}
+          {query && !orderMode && can('product_quick_add') && (clothing || products !== null) && (
+            <AddFromSearch typed={newFromSearch(query, clothing && styles?.length ? styles : shown || [])}
+                           onAdd={({ name, barcode }) => { setQuickName(name); setQuickFor(barcode); }} />
+          )}
         </div>
       </section>
 
@@ -1044,9 +1051,9 @@ const BillingPage = () => {
                         onCreate={(code) => { setScanning(false); setResumeScan(true); setJustMade(null); setQuickFor(code); }} />
       )}
       {quickFor !== null && (
-        <QuickProductModal barcode={quickFor} categories={cats}
-                           onCancel={() => { setQuickFor(null); resumeCamera(); }}
-                           onCreated={(p) => { upsertLocal(p); addProduct(p); setJustMade(p.barcode || null); setQuickFor(null); toast.success(`${p.name} added, SKU ${p.sku || 'made'}`); resumeCamera(); }}
+        <QuickProductModal barcode={quickFor} initialName={quickName} categories={cats}
+                           onCancel={() => { setQuickFor(null); setQuickName(''); resumeCamera(); }}
+                           onCreated={(p) => { upsertLocal(p); addProduct(p); setJustMade(p.barcode || null); setQuickFor(null); if (quickName) { setQuery(''); setQuickName(''); } toast.success(`${p.name} added, SKU ${p.sku || 'made'}`); resumeCamera(); }}
                            onUseExisting={async (c) => { setQuickFor(null); try { addProduct(await api(`/products/${c.product_id}`)); } catch (caught) { setError(caught.message); } resumeCamera(); }} />
       )}
 

@@ -23,6 +23,8 @@ import { pnameNow } from '../i18n/productName.js';
 import { GST_RATES } from '../lib/customItems.js';
 import { SHOP_TYPES, categoryBody, missingStandard, suggestedChoice } from '../lib/categorySuggest.js';
 import { canUseStarterList } from '../lib/starterList.js';
+import AddFromSearch from '../components/AddFromSearch.jsx';
+import { newFromSearch } from '../lib/newFromSearch.js';
 
 const KIND_LABELS = { DISH: 'Sold item', INGREDIENT: 'Ingredient', PACKAGING: 'Packaging' };
 const UNITS = ['pc', 'plate', 'kg', 'g', 'litre', 'ml', 'box', 'pack', 'dozen', 'hour', 'service'];
@@ -921,7 +923,7 @@ const ProductsPage = () => {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const selectedId = params.get('p') ? Number(params.get('p')) : null;
-  useEffect(() => { if (params.get('add')) { setEditing({}); setParams({}, { replace: true }); } }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (params.get('add')) { setEditing({ typed: { name: params.get('name') || '', barcode: params.get('barcode') || '' } }); setParams({}, { replace: true }); } }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const { business, outlets, outletId, hasFeature, can } = useAuth();
   const starterList = canUseStarterList({ business, can, hasFeature });
   const isRestaurant = RESTAURANT_TYPES.includes(business?.business_type);
@@ -1092,6 +1094,7 @@ const ProductsPage = () => {
               {shown.map((p) => <ProductRow key={p.product_id} p={p} active={p.product_id === selectedId} isRestaurant={isRestaurant} onOpen={() => open(p.product_id)} />)}
             </ul>
           )}
+          {products && q && tab !== 'archived' && <AddFromSearch typed={newFromSearch(search, shown)} onAdd={(typed) => setEditing({ typed })} />}
         </div>
       </section>
 
@@ -1108,7 +1111,7 @@ const ProductsPage = () => {
       </section>
 
       {editing && (
-        <ProductForm initial={editing.product_id ? formInitial(editing) : { ...emptyForm, brand_id: '', price_includes_tax: MRP_TYPES.includes(business?.business_type), kind: isRestaurant && ['INGREDIENT', 'PACKAGING'].includes(tab) ? tab : 'DISH' }}
+        <ProductForm initial={editing.product_id ? formInitial(editing) : { ...emptyForm, brand_id: '', price_includes_tax: MRP_TYPES.includes(business?.business_type), kind: isRestaurant && ['INGREDIENT', 'PACKAGING'].includes(tab) ? tab : 'DISH', ...editing.typed }}
                      categories={categories} groups={groups} brands={brands} isRestaurant={isRestaurant} retail={retail} autoSku={autoSku} onCreateCategory={createCategory} onCreateBrand={createBrand} onClose={() => setEditing(null)}
                      onSaved={(p, isNew) => { setEditing(null); toast.success(isNew ? `${p.name} added` : tr('Saved')); changed(); if (isNew) open(p.product_id); }} />
       )}

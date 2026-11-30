@@ -1,7 +1,7 @@
 import CategoryPick, { useCategory } from '../../lib/CategoryPick.tsx';
 import { useEffect, useState } from 'react';
 import { Alert, Image, ScrollView, Switch, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../../lib/api.ts';
 import { api, currentBusiness, useSession } from '../../lib/session.ts';
@@ -23,7 +23,8 @@ type TaxRate = { tax_rate_id: number; name: string; rate: number; kind: string }
 export default function NewProduct() {
   const captured = useCaptured();
   const food = ['GYM', ...KITCHEN_TYPES].includes(currentBusiness(useSession())?.business_type ?? '');   // a menu item has no barcode to scan
-  const [name, setName] = useState('');
+  const typed = useLocalSearchParams<{ name?: string; barcode?: string }>();   // what a search did not find
+  const [name, setName] = useState(typed.name ?? '');
   const [price, setPrice] = useState('');
   const [mrp, setMrp] = useState('');
   const [gst, setGst] = useState('5');
@@ -32,7 +33,7 @@ export default function NewProduct() {
   const { on: gstOn, cess: cessOn } = gstView(currentBusiness(useSession()));   // GST off: no GST boxes, and the item carries none
   const [cess, setCess] = useState('');
   const [unit, setUnit] = useState('pc');
-  const [barcode, setBarcode] = useState('');
+  const [barcode, setBarcode] = useState(typed.barcode ?? '');
   const [cost, setCost] = useState('');
   const [stock, setStock] = useState('');   // a number here means: count this product's stock
   const [photo, setPhoto] = useState('');

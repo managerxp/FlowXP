@@ -3743,6 +3743,7 @@ export const HI: Record<string, string> = {
   "Cost price (optional)": "ख़रीद कीमत (वैकल्पिक)",
   "Product saved": "आइटम सेव हो गया",
   "The photo did not upload. Add it from the product page.": "फ़ोटो अपलोड नहीं हुई। आइटम के पेज से जोड़ें।",
+  "Add “{name}” as a new item": "“{name}” को नए आइटम के रूप में जोड़ें",
 };
 
 /** Languages that have a dictionary. */

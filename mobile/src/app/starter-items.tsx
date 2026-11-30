@@ -1,5 +1,8 @@
 /* The ready-made grocery list: tick what you sell (typing a price ticks it), then add them all at once. Needs internet. */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { router } from 'expo-router';
+import AddFromSearch from '../lib/AddFromSearch.tsx';
+import { newFromSearch } from '../lib/newFromSearch.ts';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
@@ -100,7 +103,7 @@ export default function StarterItems() {
               <SearchBox value={text} onChange={setText} placeholder="Search the list" label="Search the list" />
             </View>
             {words.length ? null : <Chips items={categories.map((c) => ({ id: c, label: c }))} value={current} onChange={setCategory} />}
-            <FlatList style={{ flex: 1, marginTop: 6 }} data={shown} keyExtractor={(i) => i.name} renderItem={row} extraData={picks} keyboardShouldPersistTaps="handled" ListEmptyComponent={<Empty>{t('Nothing matches.')}</Empty>} />
+            <FlatList style={{ flex: 1, marginTop: 6 }} data={shown} keyExtractor={(i) => i.name} renderItem={row} extraData={picks} keyboardShouldPersistTaps="handled" ListEmptyComponent={<Empty>{t('Nothing matches.')}</Empty>} ListFooterComponent={<AddFromSearch typed={words.length ? newFromSearch(text, shown) : null} onPress={(params) => router.push({ pathname: '/product/new', params })} />} />
             <View style={{ padding: 12, gap: 6 }}>
               {done ? <Text accessibilityRole="alert" style={{ color: color.ink, textAlign: 'center' }}>{done}</Text> : null}
               <ErrorText>{error}</ErrorText>

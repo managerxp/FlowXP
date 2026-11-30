@@ -14,10 +14,10 @@ import { Alert, Button, Field, Input, Modal, Select } from './ui.jsx';
 
 const UNITS = ['pc', 'kg', 'g', 'litre', 'ml', 'pack', 'box', 'dozen'];
 
-const QuickProductModal = ({ barcode, categories, onCreated, onCancel, onUseExisting }) => {
+const QuickProductModal = ({ barcode, initialName = '', submitLabel = 'Create and add to bill', categories, onCreated, onCancel, onUseExisting }) => {
   const gstOn = useGstOn();
   const idem = useIdempotencyKey();
-  const [form, setForm] = useState({ name: '', category_id: '', selling_price: '', mrp: '', tax_rate: '5', unit: 'pc', opening_stock: '' });
+  const [form, setForm] = useState({ name: initialName, category_id: '', selling_price: '', mrp: '', tax_rate: '5', unit: 'pc', opening_stock: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [clash, setClash] = useState(null);
@@ -68,7 +68,7 @@ const QuickProductModal = ({ barcode, categories, onCreated, onCancel, onUseExis
         <Field id="qp-stock" label="On the shelf now (optional)" hint="Leave blank to start counting stock later. It can be sold either way."><Input id="qp-stock" type="number" inputMode="decimal" min="0" step="0.001" value={form.opening_stock} onChange={set('opening_stock')} /></Field>
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Create and add to bill'}</Button>
+          <Button type="submit" disabled={busy}>{busy ? 'Saving…' : submitLabel}</Button>
         </div>
       </form>
     </Modal>

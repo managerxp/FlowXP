@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { QUICK_GST, QUICK_UNITS, type QuickForm } from './stockCount.ts';
+import { QUICK_GST, type QuickForm } from './stockCount.ts';
+import { unitChips } from './units.ts';
 import { lookupName } from './barcodeName.ts';
 import CategoryPick, { useCategory } from './CategoryPick.tsx';
 import { t } from './i18n.ts';
@@ -20,11 +21,12 @@ export const useBarcodeName = (code: string | null, on: boolean): { name: string
 };
 
 /* A product that is not in the system yet, made while scanning: name (filled from the barcode when it is known), price, MRP, GST, unit. */
-export default function QuickAddForm({ code, form, onChange, found, looking, gstOn, error, busy, submitLabel, onSubmit, onCancel }: {
+export default function QuickAddForm({ code, form, onChange, found, looking, gstOn, error, busy, submitLabel, onSubmit, onCancel, fill = false }: {
   code: string; form: QuickForm; onChange: (f: QuickForm) => void; found: string; looking: boolean; gstOn: boolean;
-  error: string; busy: boolean; submitLabel: string; onSubmit: (category: { category_id?: number; category_name?: string }) => void; onCancel: () => void;
+  error: string; busy: boolean; submitLabel: string; onSubmit: (category: { category_id?: number; category_name?: string }) => void; onCancel: () => void; fill?: boolean;   // fill: inside a pop-up box that sets its own height
 }) {
   const category = useCategory(form.name, code);
+  const [allUnits, setAllUnits] = useState(false);
   const latest = useRef(form);
   latest.current = form;
   // fill the name once it arrives, never over something already typed
@@ -35,9 +37,9 @@ export default function QuickAddForm({ code, form, onChange, found, looking, gst
   const money = (v: string) => v.replace(/[^\d.]/g, '');
 
   return (
-    <ScrollView style={{ maxHeight: '70%', backgroundColor: color.card }} contentContainerStyle={{ padding: 16, gap: 8 }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ maxHeight: fill ? undefined : '70%', flexGrow: 0, backgroundColor: color.card }} contentContainerStyle={{ padding: 16, gap: 8 }} keyboardShouldPersistTaps="handled">
       <Text style={{ fontWeight: '700', color: color.ink }}>{t('Add this product')}</Text>
-      <Soft>{t('Barcode {code} will be attached to the new product.', { code })}</Soft>
+      {code ? <Soft>{t('Barcode {code} will be attached to the new product.', { code })}</Soft> : null}
       <TextInput style={s.input} value={form.name} onChangeText={(name) => set({ name })} placeholder={t('Product name')} maxLength={160} accessibilityLabel={t('Product name')} />
       {looking ? <Soft>{t('Looking up the name…')}</Soft> : found && form.name === found ? <Soft>{t('Name from Open Food Facts. Check it before saving.')}</Soft> : null}
       <CategoryPick cat={category} />
@@ -52,7 +54,7 @@ export default function QuickAddForm({ code, form, onChange, found, looking, gst
         </>
       ) : null}
       <Text style={{ color: color.soft, fontSize: 13 }}>{t('Sold in')}</Text>
-      <Chips items={QUICK_UNITS.map((u) => ({ id: u, label: u }))} value={form.unit} onChange={(unit) => set({ unit })} />
+      <Chips items={unitChips(form.unit, allUnits)} value={form.unit} onChange={(unit) => { if (unit === 'more') setAllUnits(true); else set({ unit }); }} />
       <ErrorText>{error}</ErrorText>
       <Button title={submitLabel} onPress={() => onSubmit(category.body)} busy={busy} />
       <Button title="Cancel" kind="quiet" onPress={onCancel} />

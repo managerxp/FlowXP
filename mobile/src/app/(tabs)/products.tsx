@@ -12,6 +12,8 @@ import { qty, rupees, toPaise } from '../../lib/money.ts';
 import { Page, ColumnList } from '../../lib/responsive.tsx';
 import { Hint } from '../../lib/learn.tsx';
 import { SearchBox } from '../../lib/SearchBox.tsx';
+import AddFromSearch from '../../lib/AddFromSearch.tsx';
+import { newFromSearch } from '../../lib/newFromSearch.ts';
 import { t } from '../../lib/i18n.ts';
 import { canUseStarterList } from '../../lib/starterList.ts';
 import { Button, Chips, Empty, Line, Title, s, color } from '../../lib/ui.tsx';
@@ -88,6 +90,7 @@ export default function Products() {
           style={{ flex: 1, marginTop: 8 }} data={rows} keyExtractor={(p) => String(p.product_id)} onEndReached={loadMore} onEndReachedThreshold={0.5} keyboardShouldPersistTaps="handled"
           ListEmptyComponent={<View><Empty>{sync.products === 0 ? 'No products on this phone yet. Open Sell while you have internet and they download by themselves.' : 'No product matches.'}</Empty>{starter && sync.products === 0 ? <View style={{ paddingHorizontal: 16 }}><Button title="Ready-made list" onPress={() => router.push('/starter-items')} /></View> : null}</View>}
           renderItem={renderProduct}
+          ListFooterComponent={pharmacy || more ? null : <AddFromSearch typed={newFromSearch(text, rows)} onPress={(params) => router.push({ pathname: '/product/new', params })} />}
         />
         <Text style={{ textAlign: 'center', color: color.soft, fontSize: 12, padding: 6 }}>{sync.products} products on this phone</Text>
       </Page>

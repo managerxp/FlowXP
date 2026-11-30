@@ -6,6 +6,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import AddFromSearch from '../components/AddFromSearch.jsx';
+import QuickProductModal from '../components/QuickProductModal.jsx';
+import { newFromSearch } from '../lib/newFromSearch.js';
 import { canUseStarterList } from '../lib/starterList.js';
 import { Alert, Button, Input, PageHeader, PageLoader, Select, useToast } from '../components/ui.jsx';
 import { useT } from '../i18n/useT.js';
@@ -23,6 +26,8 @@ const StarterItemsPage = () => {
   const [picks, setPicks] = useState({});   // name -> { price, stock, tax_rate }: present = ticked
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [making, setMaking] = useState(null);   // something searched for that the list does not have: added here, so the ticks are kept
+  const [cats, setCats] = useState([]);
 
   const load = () => api('/retail/starter-items').then(setList).catch((e) => setError(e.message));
   useEffect(() => { void load(); }, []);
@@ -101,6 +106,14 @@ const StarterItemsPage = () => {
         })}
         {!shown.length && <li className="px-4 py-6 text-center text-small text-ink-500">{tr('Nothing matches.')}</li>}
       </ul>
+      {words.length > 0 && auth.can('product_quick_add') && (
+        <AddFromSearch typed={newFromSearch(text, shown)} onAdd={(typed) => { setMaking(typed); api('/categories').then(setCats).catch(() => {}); }} />
+      )}
+      {making && (
+        <QuickProductModal barcode={making.barcode} initialName={making.name} categories={cats} submitLabel={tr('Add product')} onCancel={() => setMaking(null)}
+                           onCreated={() => { setMaking(null); setText(''); toast.success(`${tr('Items added:')} 1`); void load(); }}
+                           onUseExisting={() => setMaking(null)} />
+      )}
       {chosen.length > 0 && (
         <div className="sticky bottom-0 mt-4 rounded-xl border border-line bg-surface p-3 shadow-lg">
           <Alert>{error}</Alert>

@@ -25,6 +25,11 @@ import { Ionicons } from '../../lib/icons.tsx';
 import { Button, Chips, ErrorText, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
 import { display, radius, shadow } from '../../lib/theme.ts';
 import CustomItem from '../../lib/CustomItem.tsx';
+import AddFromSearch from '../../lib/AddFromSearch.tsx';
+import QuickAddSheet from '../../lib/QuickAddSheet.tsx';
+import { newFromSearch } from '../../lib/newFromSearch.ts';
+import { allowed } from '../../lib/access.ts';
+import { canQuickAdd } from '../../lib/stockCount.ts';
 import { WholesaleHome } from '../../lib/WholesaleHome.tsx';
 import { SalonTill } from '../../lib/SalonTill.tsx';
 import { PharmacyTill } from '../../lib/PharmacyTill.tsx';
@@ -72,6 +77,7 @@ export default function Sell() {
   const [note, setNote] = useState('');
   const [holding, setHolding] = useState(false);
   const [otherOpen, setOtherOpen] = useState(false);   // the "Add another item" sheet
+  const [making, setMaking] = useState<{ name: string; barcode: string } | null>(null);   // a searched item being added to the products
   const [holdLabel, setHoldLabel] = useState('');
   const [heldCount, setHeldCount] = useState(0);
   const [usage, setUsage] = useState<Usage>({});
@@ -225,11 +231,13 @@ export default function Sell() {
     </View>
   );
 
+  const canAdd = canQuickAdd((p) => allowed(business, p)) && allowed(business, 'billing');
   const SearchResults = (
     <FlatList
       style={{ flex: 1 }} keyboardShouldPersistTaps="handled" data={results} keyExtractor={(p) => String(p.product_id)}
       onEndReachedThreshold={0.5} onEndReached={() => { if (results.length >= resultLimit) setResultLimit((n) => n + 40); }}
       ListEmptyComponent={<Soft style={{ padding: 16 }}>{empty ? 'No products yet.' : 'No product matches.'}</Soft>}
+      ListFooterComponent={canAdd ? <AddFromSearch typed={newFromSearch(text, results)} onPress={setMaking} /> : null}
       renderItem={({ item }) => (
         <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}, ${rupees(toPaise(item.selling_price))}`} onPress={() => pick(item)} style={{ minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: inBill.get(item.product_id) ? color.tint : color.card, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={{ flex: 1, paddingRight: 8 }}>
@@ -321,6 +329,7 @@ export default function Sell() {
 
   const HoldDialog = (
     <>
+    {making ? <QuickAddSheet start={making} gstOn={business?.gst_enabled === true} onClose={() => setMaking(null)} onAdded={(message) => { setMaking(null); setText(''); setNote(message); }} /> : null}
     <CustomItem open={otherOpen} businessType={business?.business_type ?? ''} gstOn={business?.gst_enabled === true} onAdd={(name, paise, quantity, rate) => { addCustomItem(name, paise, quantity, rate); setView('bill'); }} onClose={() => setOtherOpen(false)} />
     <Modal visible={holding} transparent animationType="fade" onRequestClose={() => setHolding(false)}>
       <View style={{ flex: 1, backgroundColor: '#11172f99', justifyContent: 'center', padding: 24 }}>
