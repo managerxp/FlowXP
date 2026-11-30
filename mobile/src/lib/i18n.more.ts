@@ -3635,7 +3635,15 @@ export const ML: Record<string, string> = {
   'Use this photo': 'ഈ ഫോട്ടോ ഉപയോഗിക്കുക',
   'No photo': 'ഫോട്ടോ വേണ്ട',
   'Product photo': 'ഉൽപ്പന്ന ഫോട്ടോ',
-  'Open drawer': 'ഡ്രോയർ തുറക്കുക'
+  'Open drawer': 'ഡ്രോയർ തുറക്കുക',
+  'Profit today': 'ഇന്നത്തെ ലാഭം',
+  'Items sold': 'വിറ്റ സാധനങ്ങൾ',
+  'Not known': 'അറിയില്ല',
+  'Add cost prices to your products to see profit.': 'ലാഭം കാണാൻ ഉൽപ്പന്നങ്ങളിൽ വാങ്ങിയ വില ചേർക്കുക.',
+  'Some things sold have no cost price, so the real profit is lower.': 'വിറ്റ ചില സാധനങ്ങൾക്ക് വാങ്ങിയ വില ഇല്ല, അതിനാൽ യഥാർത്ഥ ലാഭം കുറവാണ്.',
+  'Recently sold': 'അടുത്തിടെ വിറ്റവ',
+  'Add {name} to the bill': '{name} ബില്ലിൽ ചേർക്കുക',
+  '{name} added to the bill.': '{name} ബില്ലിൽ ചേർത്തു.'
 };
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -7273,7 +7281,15 @@ export const TA: Record<string, string> = {
   'Use this photo': 'இந்தப் படத்தைப் பயன்படுத்து',
   'No photo': 'படம் வேண்டாம்',
   'Product photo': 'பொருளின் படம்',
-  'Open drawer': 'டிராயரைத் திற'
+  'Open drawer': 'டிராயரைத் திற',
+  'Profit today': 'இன்றைய லாபம்',
+  'Items sold': 'விற்ற பொருட்கள்',
+  'Not known': 'தெரியவில்லை',
+  'Add cost prices to your products to see profit.': 'லாபத்தைப் பார்க்க பொருட்களில் அடக்க விலையைச் சேர்க்கவும்.',
+  'Some things sold have no cost price, so the real profit is lower.': 'விற்ற சில பொருட்களுக்கு அடக்க விலை இல்லை, எனவே உண்மையான லாபம் குறைவு.',
+  'Recently sold': 'சமீபத்தில் விற்றவை',
+  'Add {name} to the bill': '{name} பில்லில் சேர்',
+  '{name} added to the bill.': '{name} பில்லில் சேர்க்கப்பட்டது.'
 };
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -10911,7 +10927,15 @@ export const BN: Record<string, string> = {
   'Use this photo': 'এই ছবি ব্যবহার করুন',
   'No photo': 'ছবি নয়',
   'Product photo': 'পণ্যের ছবি',
-  'Open drawer': 'ড্রয়ার খুলুন'
+  'Open drawer': 'ড্রয়ার খুলুন',
+  'Profit today': 'আজকের লাভ',
+  'Items sold': 'বিক্রি হওয়া জিনিস',
+  'Not known': 'জানা নেই',
+  'Add cost prices to your products to see profit.': 'লাভ দেখতে পণ্যে কেনা দাম যোগ করুন।',
+  'Some things sold have no cost price, so the real profit is lower.': 'বিক্রি হওয়া কিছু জিনিসের কেনা দাম নেই, তাই আসল লাভ কম।',
+  'Recently sold': 'সম্প্রতি বিক্রি',
+  'Add {name} to the bill': '{name} বিলে যোগ করুন',
+  '{name} added to the bill.': '{name} বিলে যোগ হয়েছে।'
 };
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -14549,7 +14573,15 @@ export const TE: Record<string, string> = {
   'Use this photo': 'ఈ ఫోటో వాడండి',
   'No photo': 'ఫోటో వద్దు',
   'Product photo': 'ఉత్పత్తి ఫోటో',
-  'Open drawer': 'డ్రాయర్ తెరవండి'
+  'Open drawer': 'డ్రాయర్ తెరవండి',
+  'Profit today': 'ఈరోజు లాభం',
+  'Items sold': 'అమ్మిన వస్తువులు',
+  'Not known': 'తెలియదు',
+  'Add cost prices to your products to see profit.': 'లాభం చూడటానికి ఉత్పత్తులకు కొన్న ధర చేర్చండి.',
+  'Some things sold have no cost price, so the real profit is lower.': 'అమ్మిన కొన్ని వస్తువులకు కొన్న ధర లేదు, కాబట్టి అసలు లాభం తక్కువ.',
+  'Recently sold': 'ఇటీవల అమ్మినవి',
+  'Add {name} to the bill': '{name} బిల్లులో చేర్చండి',
+  '{name} added to the bill.': '{name} బిల్లులో చేర్చబడింది.'
 };
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
@@ -18187,5 +18219,13 @@ export const KN: Record<string, string> = {
   'Use this photo': 'ಈ ಫೋಟೋ ಬಳಸಿ',
   'No photo': 'ಫೋಟೋ ಬೇಡ',
   'Product photo': 'ಉತ್ಪನ್ನದ ಫೋಟೋ',
-  'Open drawer': 'ಡ್ರಾಯರ್ ತೆರೆಯಿರಿ'
+  'Open drawer': 'ಡ್ರಾಯರ್ ತೆರೆಯಿರಿ',
+  'Profit today': 'ಇಂದಿನ ಲಾಭ',
+  'Items sold': 'ಮಾರಾಟವಾದ ವಸ್ತುಗಳು',
+  'Not known': 'ತಿಳಿದಿಲ್ಲ',
+  'Add cost prices to your products to see profit.': 'ಲಾಭ ನೋಡಲು ಉತ್ಪನ್ನಗಳಿಗೆ ಕೊಂಡ ಬೆಲೆ ಸೇರಿಸಿ.',
+  'Some things sold have no cost price, so the real profit is lower.': 'ಮಾರಾಟವಾದ ಕೆಲವು ವಸ್ತುಗಳಿಗೆ ಕೊಂಡ ಬೆಲೆ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನಿಜವಾದ ಲಾಭ ಕಡಿಮೆ.',
+  'Recently sold': 'ಇತ್ತೀಚೆಗೆ ಮಾರಿದವು',
+  'Add {name} to the bill': '{name} ಬಿಲ್‌ಗೆ ಸೇರಿಸಿ',
+  '{name} added to the bill.': '{name} ಬಿಲ್‌ಗೆ ಸೇರಿಸಲಾಗಿದೆ.'
 };

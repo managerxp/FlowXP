@@ -12,6 +12,7 @@ import { subscriptionSummary } from '../modules/subscription.js';
 import { toRupees } from '../utils/money.js';
 import { addDaysISO, businessToday } from '../utils/dates.js';
 import { hasPermission } from '../middleware/auth.js';
+import { loadInvoices, profitOfInvoice } from '../modules/profitability.js';
 
 const TREND_DAYS = 14;
 
@@ -63,6 +64,38 @@ const salesDetail = async (businessId, today, branchSql, branchArgs) => {
     }))
   };
 };
+
+/*
+ * Today's gross profit and how many things were sold, by the same arithmetic as the profit report: sales before tax, less discounts and
+ * refunds, less what the goods cost when they were sold. A line with no cost on record counts as free, so `uncosted_lines` says how many
+ * there are (the real profit is then lower), and with no cost known at all the profit is null rather than "everything was profit".
+ * Something sold by weight (1.5 kg) counts as one item.
+ */
+const todayWorth = async (businessId, today, scopeId) => {
+  const [loaded, counted] = await Promise.all([
+    loadInvoices(businessId, today, today, pool, scopeId),
+    pool.query(
+      `SELECT COALESCE(SUM(CASE WHEN ii.quantity = floor(ii.quantity) THEN ii.quantity ELSE 1 END), 0) AS items,
+              COUNT(*)::int AS lines, COUNT(*) FILTER (WHERE ii.unit_cost_paise IS NULL OR ii.unit_cost_paise = 0)::int AS uncosted
+         FROM invoice_items ii JOIN invoices i ON i.invoice_id = ii.invoice_id
+        WHERE i.business_id = $1 AND i.status = 'ISSUED' AND i.invoice_date = $2${scopeId != null ? ' AND i.branch_id = $3' : ''}`,
+      scopeId != null ? [businessId, today, scopeId] : [businessId, today]
+    )
+  ]);
+  const { items, lines, uncosted } = counted.rows[0];
+  const profit = loaded.reduce((sum, { inv, lines: rows }) => { const r = profitOfInvoice(inv, rows); return sum + r.net_revenue - r.cogs; }, 0);
+  return { today_items: Number(items), uncosted_lines: uncosted, today_profit: lines && uncosted === lines ? null : toRupees(Math.round(profit)) };
+};
+
+/* The last few different things sold, newest first, for one-tap selling again. Looks at the latest 200 bill lines only. */
+const recentlySold = async (businessId, scopeId) => (await pool.query(
+  `SELECT product_id FROM (
+     SELECT ii.product_id, i.created_at, ii.invoice_id FROM invoice_items ii JOIN invoices i ON i.invoice_id = ii.invoice_id
+      WHERE i.business_id = $1 AND i.status = 'ISSUED' AND ii.product_id IS NOT NULL${scopeId != null ? ' AND i.branch_id = $2' : ''}
+      ORDER BY i.created_at DESC, ii.invoice_id DESC LIMIT 200) latest
+    GROUP BY product_id ORDER BY MAX(created_at) DESC, MAX(invoice_id) DESC LIMIT 6`,
+  scopeId != null ? [businessId, scopeId] : [businessId]
+)).rows.map((row) => row.product_id);
 
 /*
  * The path from signup to a working till. Each step is a real check against
@@ -158,7 +191,11 @@ export const getDashboard = async (req, res) => {
     ]);
 
     const money = seesRevenue(req.tenant);
-    const detail = hasPermission(req.tenant, 'reports') ? await salesDetail(businessId, todayDate, branchSql, scoped ? [scopeId] : []) : null;
+    const detail = hasPermission(req.tenant, 'reports') ? {
+      ...await salesDetail(businessId, todayDate, branchSql, scoped ? [scopeId] : []),
+      ...await todayWorth(businessId, todayDate, scoped ? scopeId : null)
+    } : null;
+    const recent = hasPermission(req.tenant, 'billing') ? await recentlySold(businessId, scoped ? scopeId : null) : [];
 
     const counts = { products: productCount.rows[0].n, customers: customerCount.rows[0].n, invoices: invoiceCount.rows[0].n };
     const checklist = buildChecklist(business, counts);
@@ -194,7 +231,8 @@ export const getDashboard = async (req, res) => {
           low_stock_count: lowStock.rows[0].n
         },
         // null when this person may not see reports
-        sales: detail
+        sales: detail,
+        recent_product_ids: recent
       }
     });
   } catch (error) {

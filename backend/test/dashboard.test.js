@@ -53,6 +53,17 @@ test('today, yesterday, the trend and best sellers add up to the bills', { skip 
   assert.equal(Math.round(d.metrics.yesterday_sales * 100), Number(on(addDaysISO(today, -1)).t));
   assert.equal(d.metrics.open_orders, 0);
 
+  // 2 rice + 3 soap today; neither has a cost, so no profit is claimed
+  assert.equal(d.sales.today_items, 5);
+  assert.equal(d.sales.uncosted_lines, 2);
+  assert.equal(d.sales.today_profit, null);
+  assert.deepEqual(d.recent_product_ids, [T.soap, T.rice], 'newest first, each once');
+  // with a cost on the soap lines, profit is sales less that cost, and the rice line is still flagged
+  await pool.query(`UPDATE invoice_items SET unit_cost_paise = 3000 WHERE product_id = $1`, [T.soap]);
+  const costed = (await T.call(dashboard.getDashboard, 'OWNER')).body.data.sales;
+  assert.equal(costed.uncosted_lines, 1);
+  assert.equal(costed.today_profit, 400 + 150 - 90);
+
   assert.equal(d.sales.trend.length, 14, 'every one of the 14 days is there, empty ones as zero');
   assert.equal(d.sales.trend.at(-1).date, today);
   assert.equal(d.sales.trend.at(-1).total, d.metrics.today_sales);

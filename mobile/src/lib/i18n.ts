@@ -3749,7 +3749,15 @@ export const HI: Record<string, string> = {
   'Use this photo': 'यह फ़ोटो लगाएँ',
   'No photo': 'फ़ोटो नहीं',
   'Product photo': 'प्रोडक्ट की फ़ोटो',
-  'Open drawer': 'ड्रॉअर खोलें'
+  'Open drawer': 'ड्रॉअर खोलें',
+  'Profit today': 'आज का मुनाफ़ा',
+  'Items sold': 'बिके आइटम',
+  'Not known': 'पता नहीं',
+  'Add cost prices to your products to see profit.': 'मुनाफ़ा देखने के लिए प्रोडक्ट में लागत कीमत डालें।',
+  'Some things sold have no cost price, so the real profit is lower.': 'कुछ बिके सामान की लागत कीमत नहीं है, इसलिए असली मुनाफ़ा कम है।',
+  'Recently sold': 'हाल में बिके',
+  'Add {name} to the bill': '{name} बिल में जोड़ें',
+  '{name} added to the bill.': '{name} बिल में जुड़ गया।'
 };
 
 /** Languages that have a dictionary. */

@@ -5,7 +5,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, currentBusiness, useSession } from '../../lib/session.ts';
 import { useLoad } from '../../lib/useLoad.ts';
 import type { Dashboard } from '../../lib/types.ts';
-import { rupees, toPaise } from '../../lib/money.ts';
+import { qty, rupees, toPaise } from '../../lib/money.ts';
+import RecentlySold from '../../lib/RecentlySold.tsx';
+import { hasScanBar } from '../../lib/scanBar.ts';
+import { SHOP_TYPES } from '../../lib/categorySuggest.ts';
 import { barHeights } from '../../lib/ranges.ts';
 import { SyncBadge } from '../../lib/SyncBadge.tsx';
 import { Page } from '../../lib/responsive.tsx';
@@ -42,8 +45,20 @@ const IconButton = ({ icon, label, go }: { icon: IconName; label: string; go: ()
 );
 
 /* The one figure that matters most: today's sales, large, on deep navy, with how it compares and the bills behind it. */
-const Hero = ({ sales, change, bills, yesterday, go }: { sales: number; change: number | null; bills: number; yesterday: number; go: () => void }) => (
-  <Pressable accessibilityRole="button" accessibilityLabel={`${t("Today's sales")}: ${money(sales)}${change === null ? '' : `, ${change >= 0 ? '+' : ''}${change}% ${t('vs yesterday')}`}`} onPress={go}
+/* One small figure under the day's sales. */
+const Fact = ({ label, value }: { label: string; value: string | number }) => (
+  <View style={{ flex: 1, gap: 2 }}>
+    <Text style={{ color: color.onNavySoft, fontSize: 12 }}>{t(label)}</Text>
+    <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: color.onNavy, fontSize: 20, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{value}</Text>
+  </View>
+);
+
+/* `worth` is today's items and profit, for people who may see reports. */
+type Worth = { items: number; profit: number | null; uncosted: number };
+const worthNote = (w: Worth) => (w.profit === null ? t('Add cost prices to your products to see profit.') : w.uncosted ? t('Some things sold have no cost price, so the real profit is lower.') : '');
+
+const Hero = ({ sales, change, bills, yesterday, worth, go }: { sales: number; change: number | null; bills: number; yesterday: number; worth: Worth | null; go: () => void }) => (
+  <Pressable accessibilityRole="button" accessibilityLabel={`${t("Today's sales")}: ${money(sales)}${change === null ? '' : `, ${change >= 0 ? '+' : ''}${change}% ${t('vs yesterday')}`}${worth ? `. ${t('Profit today')}: ${worth.profit === null ? t('Not known') : money(worth.profit)}. ${t('Items sold')}: ${qty(worth.items)}. ${worthNote(worth)}` : ''}`} onPress={go}
     style={({ pressed }) => ({ marginHorizontal: 16, padding: 20, gap: 18, borderRadius: radius.card + 4, borderCurve: 'continuous', backgroundColor: color.navy, boxShadow: shadow.card, opacity: pressed ? 0.94 : 1 })}>
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <Text style={{ color: color.onNavySoft, fontSize: 14, fontWeight: '500' }}>{t("Today's sales")}</Text>
@@ -55,15 +70,18 @@ const Hero = ({ sales, change, bills, yesterday, go }: { sales: number; change: 
       )}
     </View>
     <Text selectable adjustsFontSizeToFit numberOfLines={1} style={{ color: color.onNavy, fontSize: 40, fontFamily: display.bold, letterSpacing: -1, fontVariant: ['tabular-nums'] }}>{money(sales)}</Text>
-    <View style={{ flexDirection: 'row', gap: 12, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#ffffff22' }}>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ color: color.onNavySoft, fontSize: 12 }}>{t('Bills today')}</Text>
-        <Text style={{ color: color.onNavy, fontSize: 20, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{bills}</Text>
+    <View style={{ gap: 12, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#ffffff22' }}>
+      {worth ? (
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          <Fact label="Profit today" value={worth.profit === null ? t('Not known') : money(worth.profit)} />
+          <Fact label="Items sold" value={qty(worth.items)} />
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <Fact label="Bills today" value={bills} />
+        <Fact label="Yesterday" value={money(yesterday)} />
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ color: color.onNavySoft, fontSize: 12 }}>{t('Yesterday')}</Text>
-        <Text style={{ color: color.onNavy, fontSize: 20, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{money(yesterday)}</Text>
-      </View>
+      {worth && worthNote(worth) ? <Text style={{ color: color.onNavySoft, fontSize: 12 }}>{worthNote(worth)}</Text> : null}
     </View>
   </Pressable>
 );
@@ -181,7 +199,7 @@ function ShopHome() {
           <SavedNote at={savedAt} />
           {error && !data ? <Failed message={error} onRetry={() => { void refresh(); }} /> : null}
 
-          {m ? <Hero sales={m.today_sales} change={change} bills={m.today_invoice_count} yesterday={m.yesterday_sales} go={() => router.navigate('/sales')} /> : null}
+          {m ? <Hero sales={m.today_sales} change={change} bills={m.today_invoice_count} yesterday={m.yesterday_sales} worth={data?.sales?.today_items === undefined ? null : { items: data.sales.today_items, profit: data.sales.today_profit ?? null, uncosted: data.sales.uncosted_lines ?? 0 }} go={() => router.navigate('/sales')} /> : null}
 
           {quick.length ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingVertical: 20 }} style={{ flexGrow: 0 }}>
@@ -196,6 +214,8 @@ function ShopHome() {
               <Tile icon="alert-circle-outline" label="Low on stock" value={String(m.low_stock_count)} tone={m.low_stock_count > 0 ? color.danger : undefined} note={m.low_stock_count ? 'See what to order' : undefined} go={() => router.push('/stock')} />
             </View>
           ) : data ? <Empty>Today's figures are shown to people allowed to see reports.</Empty> : null}
+
+          {hasScanBar(business) && data?.recent_product_ids?.length ? <RecentlySold ids={data.recent_product_ids} shop={SHOP_TYPES.includes(business?.business_type ?? '')} /> : null}
 
           {data?.sales ? (
             <>

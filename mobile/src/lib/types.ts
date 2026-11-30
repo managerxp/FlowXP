@@ -7,7 +7,9 @@ export type Dashboard = {
     trend: { date: string; invoice_count: number; total: number }[];
     top_products: { product_id: number; name: string; quantity: number; revenue: number }[];
     recent_invoices: { invoice_id: number; invoice_number: string; customer_name: string | null; total: number; payment_status: string; created_at: string }[];
+    today_items?: number; today_profit?: number | null; uncosted_lines?: number;   // missing from an older server, or an older saved copy
   } | null;
+  recent_product_ids?: number[];   // the last different things sold, newest first (people who may bill)
 };
 export type InvoiceRow = {
   invoice_id: number; invoice_number: string; invoice_date: string; customer_name: string | null; customer_phone: string | null;
