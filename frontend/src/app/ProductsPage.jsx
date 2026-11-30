@@ -63,7 +63,6 @@ const ImageUploader = ({ product, onUploaded, large = false }) => {
         <span className={`absolute inset-x-0 bottom-0 bg-ink-900/60 px-2 py-1 text-center text-caption font-medium text-white ${product.image_url ? 'opacity-0 group-hover:opacity-100' : 'hidden'}`}>{busy ? tr('Uploading…') : tr('Change photo')}</span>
         <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={pick} disabled={busy} aria-label={product.image_url ? tr('Change photo') : tr('Add a photo')} />
       </label>
-      {large && product.image_url?.includes('facts.org/images/products/') && <p className="mt-1 text-caption text-ink-500">{tr('Photo: Open Food Facts (CC BY-SA)')}</p>}
       {busy && !product.image_url && <p className="mt-1 text-caption text-ink-500">{tr('Uploading…')}</p>}
       {error && <p className="mt-1 text-caption text-danger">{error}</p>}
     </div>

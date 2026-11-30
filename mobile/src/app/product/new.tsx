@@ -14,7 +14,6 @@ import { setCaptured, useCaptured } from '../../lib/capture.ts';
 import { pickPhoto, uploadPhoto } from '../../lib/ProductPhoto.tsx';
 import { unitChips } from '../../lib/units.ts';
 import { useBarcodeName } from '../../lib/QuickAddForm.tsx';
-import PackPhoto from '../../lib/PackPhoto.tsx';
 import { hasFeature } from '../../lib/access.ts';
 import { Page } from '../../lib/responsive.tsx';
 import { Button, Chips, ErrorText, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
@@ -42,12 +41,10 @@ export default function NewProduct() {
   const [photo, setPhoto] = useState('');
   const [more, setMore] = useState(false);
   const [allUnits, setAllUnits] = useState(false);
-  // a scanned barcode (from here or from a search) is looked up once: it fills an empty name box and offers the pack photo
+  // a scanned barcode (from here or from a search) is looked up once: it fills an empty name box
   const [scanned, setScanned] = useState(typed.barcode ?? '');
   const lookupOn = hasFeature(currentBusiness(useSession()), 'barcode_name_lookup');
   const found = useBarcodeName(scanned && !food ? scanned : null, lookupOn);
-  const [noPack, setNoPack] = useState(false);
-  const packPhoto = scanned === barcode && !photo ? found.photo : '';   // the person's own photo wins
   useEffect(() => { if (found.name) setName((n) => (n.trim() ? n : found.name)); }, [found.name]);
   const category = useCategory(name);
   const [busy, setBusy] = useState(false);
@@ -61,7 +58,7 @@ export default function NewProduct() {
     void api.get<TaxRate[]>('/tax-rates').then((r) => { setRates(r); const five = r.find((x) => x.kind === 'TAXABLE' && x.rate === 5); if (five) setRateId(String(five.tax_rate_id)); }).catch(() => {});
   }, []);
   const pickRate = (id: string) => { setRateId(id); const r = rates.find((x) => String(x.tax_rate_id) === id); if (r) setGst(String(r.rate)); };
-  useEffect(() => { if (captured) { setBarcode(captured); setScanned(captured); setNoPack(false); setCaptured(null); } }, [captured]);
+  useEffect(() => { if (captured) { setBarcode(captured); setScanned(captured); setCaptured(null); } }, [captured]);
 
   const save = async () => {
     setError('');
@@ -76,7 +73,7 @@ export default function NewProduct() {
         body: {
           name: name.trim(), selling_price: Number(price), ...(gstOn ? { tax_rate: Number(gst), ...(rateId ? { tax_rate_id: Number(rateId) } : {}), price_includes_tax: inclusive } : {}), ...(cessOn && Number(cess) > 0 ? { cess_rate: Number(cess) } : {}), unit,
           ...(mrp.trim() ? { mrp: Number(mrp) } : {}), ...(cost.trim() ? { purchase_price: Number(cost) } : {}), ...(barcode.trim() ? { barcode: barcode.trim() } : {}),
-          ...category.body, ...(packPhoto && !noPack ? { photo_url: packPhoto } : {}),
+          ...category.body,
           track_inventory: !!stock.trim(), ...(stock.trim() ? { opening_stock: Number(stock) } : {})
         }
       });
@@ -121,8 +118,7 @@ export default function NewProduct() {
               <Button title="Scan" kind="quiet" onPress={() => router.push({ pathname: '/scan', params: { capture: '1' } })} />
             </View>
           )}
-          {found.looking ? <Soft>{t('Looking up the name…')}</Soft> : found.name && name === found.name ? <Soft>{t('Name from Open Food Facts. Check it before saving.')}</Soft> : null}
-          {packPhoto ? <PackPhoto url={packPhoto} use={!noPack} onUse={(use) => setNoPack(!use)} /> : null}
+          {found.looking ? <Soft>{t('Looking up the name…')}</Soft> : found.name && name === found.name ? <Soft>{t('Name from Open Food Facts (ODbL). Check it before saving.')}</Soft> : null}
           <Button title={more ? 'Hide details' : 'More details'} kind="quiet" onPress={() => setMore((m) => !m)} />
           {more ? <>
             <TextInput style={s.input} value={cost} onChangeText={setCost} keyboardType="decimal-pad" placeholder="Cost price (optional)" accessibilityLabel="Cost price" />

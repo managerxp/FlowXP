@@ -40,7 +40,7 @@ export default function QuickAddSheet({ start, gstOn, onAdded, onClose }: { star
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: '#11172f99', justifyContent: 'center', padding: 16 }}>
         <View style={{ maxHeight: '100%', width: '100%', maxWidth: 520, alignSelf: 'center', borderRadius: radius.card, overflow: 'hidden', backgroundColor: color.card }}>
-          <QuickAddForm fill code={start.barcode} form={form} onChange={setForm} found={found.name} photo={found.photo} looking={found.looking} gstOn={gstOn} error={error} busy={busy} submitLabel={t('Add and put on the bill')} onSubmit={(category) => { void create(category); }} onCancel={onClose} />
+          <QuickAddForm fill code={start.barcode} form={form} onChange={setForm} found={found.name} looking={found.looking} gstOn={gstOn} error={error} busy={busy} submitLabel={t('Add and put on the bill')} onSubmit={(category) => { void create(category); }} onCancel={onClose} />
         </View>
       </View>
     </Modal>

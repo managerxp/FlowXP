@@ -11,12 +11,7 @@ export const isMakerBarcode = (code: string): boolean => /^(\d{8}|\d{12,14})$/.t
 /** What a new product's barcode may be (the server's rule): printable, no spaces, up to 64. */
 export const fitsBarcode = (code: string): boolean => /^[\x21-\x7E]{1,64}$/.test(code);
 
-type Found = { product_name?: unknown; brands?: unknown; quantity?: unknown; image_front_url?: unknown };
-
-/** Pack photos are CC BY-SA: wherever one is offered, and on the product's page, this credit goes with it. The same address rule as the server's. */
-export const PHOTO_CREDIT = 'Photo: Open Food Facts (CC BY-SA)';
-export const isOpenFoodPhoto = (url: unknown): url is string => typeof url === 'string' && url.length <= 300 && !url.includes('..')
-  && /^https:\/\/images\.open(food|beauty|products|petfood)facts\.org\/images\/products\/[A-Za-z0-9_\-/]+(\.[A-Za-z0-9_-]+)*\.jpg$/.test(url);
+type Found = { product_name?: unknown; brands?: unknown; quantity?: unknown };
 
 /** "Brand Name Size", without saying anything twice. '' when the database has no name for it. */
 export const nameFrom = (p: Found | null | undefined): string => {
@@ -32,26 +27,20 @@ export const nameFrom = (p: Found | null | undefined): string => {
   return (real ? `${withBrand} ${size}` : withBrand).slice(0, 160);
 };
 
-export const lookupProduct = async (code: string, get: typeof fetch = fetch, timeoutMs = 5000): Promise<{ name: string; photo: string }> => {
-  const nothing = { name: '', photo: '' };
-  if (!isMakerBarcode(code)) return nothing;
+export const lookupName = async (code: string, get: typeof fetch = fetch, timeoutMs = 5000): Promise<string> => {
+  if (!isMakerBarcode(code)) return '';
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), timeoutMs);
   try {
-    const res = await get(`https://world.openfoodfacts.org/api/v3/product/${code}?fields=product_name,brands,quantity,image_front_url&product_type=all`, { headers: { 'User-Agent': 'FlowXP-App/1.0' }, signal: stop.signal });
-    if (!res.ok) return nothing;
-    const p = ((await res.json()) as { product?: Found }).product;
-    return { name: nameFrom(p), photo: isOpenFoodPhoto(p?.image_front_url) ? p.image_front_url : '' };
-  } catch { return nothing; } finally { clearTimeout(timer); }
+    const res = await get(`https://world.openfoodfacts.org/api/v3/product/${code}?fields=product_name,brands,quantity&product_type=all`, { headers: { 'User-Agent': 'FlowXP-App/1.0' }, signal: stop.signal });
+    return res.ok ? nameFrom(((await res.json()) as { product?: Found }).product) : '';
+  } catch { return ''; } finally { clearTimeout(timer); }
 };
-
-export const lookupName = async (code: string, get: typeof fetch = fetch, timeoutMs = 5000): Promise<string> => (await lookupProduct(code, get, timeoutMs)).name;
 
 /** Every fixed text this adds to the screens, so the language tests can check each is translated. */
 export const SCAN_ADD_TEXTS: string[] = [
-  'New product', 'Add', 'Skip', 'Add and put on the bill', 'Looking up the name…', 'Name from Open Food Facts. Check it before saving.',
+  'New product', 'Add', 'Skip', 'Add and put on the bill', 'Looking up the name…', 'Name from Open Food Facts (ODbL). Check it before saving.',
   '{name} added to the bill. Scan the next one, or tap Done.', '{name} is saved. It will show on this phone after the next update.',
   'Added {name}. Scan the next one, or tap Done.', '{name} is not available at this outlet', '{code} is not in your products. Check the code, or add it under Products.', 'Point the camera at the barcode',
-  'Category', 'None', 'More categories', 'Picked from the name. Tap another to change it.',
-  PHOTO_CREDIT, 'Use this photo', 'No photo', 'Product photo'
+  'Category', 'None', 'More categories', 'Picked from the name. Tap another to change it.'
 ];
