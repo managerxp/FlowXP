@@ -49,3 +49,10 @@ Key facts:
 - [Terms of service](https://flowxp.in/terms)
 - [Cookie policy](https://flowxp.in/cookies): no advertising or tracking cookies; what is kept in the browser and why
 - [Sitemap](https://flowxp.in/sitemap.xml)
+
+## Free tools
+
+- GST calculator: https://flowxp.in/tools/gst-calculator
+- HSN codes for common shop items: https://flowxp.in/tools/hsn-codes
+- GSTIN checker (pattern and check digit): https://flowxp.in/tools/gstin-checker
+- Margin and markup calculator: https://flowxp.in/tools/margin-calculator

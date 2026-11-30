@@ -131,6 +131,7 @@ const FOOTER_GROUPS = [   // text: site:footer.<heading> and site:footer.<key>
     { to: '/industries', key: 'whoFor' },
     { to: '/ai', key: 'aiManager' },
     { to: '/guide', key: 'guide' },
+    { to: '/tools', key: 'freeTools' },
     { to: '/pricing', key: 'pricing' }
   ]},
   { heading: 'company', links: [

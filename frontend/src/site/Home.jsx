@@ -573,6 +573,21 @@ const APP_POINTS = [
   ['Seven languages.', 'English, Hindi, Tamil, Telugu, Kannada, Malayalam and Bengali, with short plain words and big buttons.']
 ];
 
+const FreeTools = () => (
+  <Section id="tools" className="border-t border-line bg-surface" title="Free tools, no sign-up." lead="Work out GST, find an HSN code or check a GST number. What you type stays in your browser.">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {[['gst-calculator', 'GST calculator', 'Add GST or take it out, with CGST and SGST.'], ['hsn-codes', 'HSN code guide', 'The usual heading for everyday shop items.'], ['gstin-checker', 'GSTIN checker', 'Catch a mistyped GST number.'], ['margin-calculator', 'Margin calculator', 'Profit on an item, or the price to charge.']].map(([slug, name, body], i) => (
+        <Reveal as="li" key={slug} index={i}>
+          <Link to={`/tools/${slug}`} className="lift block h-full rounded-(--radius-card) border border-line bg-page p-5">
+            <span className="block text-title font-semibold text-ink-900">{name}</span>
+            <span className="mt-1.5 block text-small text-ink-500">{body}</span>
+          </Link>
+        </Reveal>
+      ))}
+    </ul>
+  </Section>
+);
+
 const PhoneApp = () => (
   <Section id="app" className="border-t border-line">
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-12">
@@ -700,6 +715,7 @@ const Home = () => (
     <BeforeAfter />
     <WorksWith />
     <PhoneApp />
+    <FreeTools />
     <Trust />
     <Reviews />
     <PricingSection />

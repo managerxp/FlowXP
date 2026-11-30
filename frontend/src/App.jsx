@@ -71,6 +71,7 @@ const AdminRoot = () => (
  * page should not download the dashboard, and the landing page is the one that
  * has to be fast.
  */
+const ToolsPage = lazy(() => import('./site/ToolsPage.jsx'));
 const AppShell = lazy(() => import('./app/AppShell.jsx'));
 const Dashboard = lazy(() => import('./app/Dashboard.jsx'));
 const Onboarding = lazy(() => import('./app/Onboarding.jsx'));
@@ -287,6 +288,7 @@ const App = () => (
       <Route path="integrations" element={<Navigate to="/" replace />} />
       <Route path="flowbook" element={<Navigate to="/" replace />} />
       <Route path="guide" element={<GuidePage />} />
+      <Route path="tools/:tool?" element={<Suspense fallback={<PageLoader />}><ToolsPage /></Suspense>} />
       <Route path="about" element={<AboutPage />} />
       <Route path="contact" element={<ContactPage />} />
       <Route path="delete-account" element={<Suspense fallback={<PageLoader />}><DeleteAccountPage /></Suspense>} />
