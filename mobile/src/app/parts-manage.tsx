@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {  } from 'react-native';
-import { currentBusiness, useSession, api } from '../lib/session.ts';
+import { currentBusiness, useSession, api, useGstOn } from '../lib/session.ts';
 import { allowed } from '../lib/access.ts';
 import { t } from '../lib/i18n.ts';
 import { Card, Field, Input, Msg, Multi, Panel, Row, SetupShell, confirm, useAct, useList } from '../lib/formKit.tsx';
@@ -89,6 +89,7 @@ const PartCard = ({ id, edit, onClose, onChanged }: { id: number; edit: boolean;
 };
 
 const PartsTab = ({ edit }: { edit: boolean }) => {
+  const gstOn = useGstOn();
   const [text, setText] = useState(''); const [q, setQ] = useState('');
   useEffect(() => { const timer = setTimeout(() => setQ(text.trim()), 300); return () => clearTimeout(timer); }, [text]);
   const list = useList<(PartRow & { has_profile?: boolean; stock?: number })[]>(`/autoparts/parts?limit=40${q ? `&search=${encodeURIComponent(q)}` : ''}`);
@@ -109,7 +110,7 @@ const PartsTab = ({ edit }: { edit: boolean }) => {
               <Input label="Name" value={form.name} onChange={(v) => set({ name: v })} max={160} placeholder="Front brake pad set, Swift 1.2" />
               <Input label="Item code" hint="Left blank, one is made for you" value={form.sku} onChange={(v) => set({ sku: v })} max={64} />
               <Input label="Barcode" value={form.barcode} onChange={(v) => set({ barcode: v })} max={64} />
-              <Input label="HSN code" value={form.hsn_sac} onChange={(v) => set({ hsn_sac: v })} max={16} />
+              {gstOn ? <Input label="HSN code" value={form.hsn_sac} onChange={(v) => set({ hsn_sac: v })} max={16} /> : null}
               <Input label="OEM part number" value={form.oem_part_no} onChange={(v) => set({ oem_part_no: v })} max={64} />
               <Input label="Manufacturer part number" value={form.mfr_part_no} onChange={(v) => set({ mfr_part_no: v })} max={64} />
               <Field label="Type of part"><Chips items={tr(CLASS_CHOICES)} value={form.classification} onChange={(v) => set({ classification: v })} /></Field>
@@ -117,7 +118,7 @@ const PartsTab = ({ edit }: { edit: boolean }) => {
               <Input label="Selling price" numeric value={form.selling_price} onChange={(v) => set({ selling_price: v })} max={9} />
               <Input label="Buying price" numeric value={form.purchase_price} onChange={(v) => set({ purchase_price: v })} max={9} />
               <Input label="MRP" numeric value={form.mrp} onChange={(v) => set({ mrp: v })} max={9} />
-              <Input label="GST (%)" numeric value={form.tax_rate} onChange={(v) => set({ tax_rate: v })} max={5} />
+              {gstOn ? <Input label="GST (%)" numeric value={form.tax_rate} onChange={(v) => set({ tax_rate: v })} max={5} /> : null}
               <Input label="Reorder level" numeric value={form.reorder_level} onChange={(v) => set({ reorder_level: v })} max={9} />
               <Input label="Opening stock" hint="Counted into the outlet you are in" numeric value={form.opening_stock} onChange={(v) => set({ opening_stock: v })} max={9} />
               <Msg a={a} />

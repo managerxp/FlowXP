@@ -4,7 +4,8 @@ import { Linking, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../../lib/api.ts';
-import { api, useSession } from '../../lib/session.ts';
+import { api, currentBusiness, useSession } from '../../lib/session.ts';
+import { gstView } from '../../lib/gst.ts';
 import { METHOD_ORDER } from '../../lib/billing.ts';
 import { paymentBody, paymentProblem, since, type PayMethod } from '../../lib/customers.ts';
 import { goBack } from '../../lib/nav.ts';
@@ -23,6 +24,7 @@ type Bill = { invoice_id: number; invoice_number: string; invoice_date: string; 
 /* One customer: what they have bought, what they owe, their recent bills. Start a bill for them with one tap. */
 export default function CustomerDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const gstOn = gstView(currentBusiness(useSession())).on;
   const session = useSession();
   const customer = useLoad<Customer>(`customer:${session.businessId}:${id}`, () => api.get<Customer>(`/customers/${id}`));
   const bills = useLoad<Bill[]>(`customer-bills:${session.businessId}:${id}`, () => api.get<Bill[]>(`/customers/${id}/invoices`));
@@ -85,7 +87,7 @@ export default function CustomerDetail() {
                 </View>
               ) : null}
               {c.email ? <Line left="Email" right={c.email} /> : null}
-              {c.gstin ? <Line left="GSTIN" right={c.gstin} /> : null}
+              {c.gstin && gstOn ? <Line left="GSTIN" right={c.gstin} /> : null}
               {c.last_bill_date ? <Line left="Last bill" right={since(c.last_bill_date)} sub={c.first_bill_date ? `Customer since ${formatDate(c.first_bill_date)}` : undefined} /> : null}
             </>
           ) : null}

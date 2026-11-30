@@ -95,7 +95,7 @@ export default function StarterItems() {
         ) : (
           <>
             <View style={{ paddingHorizontal: 16, paddingBottom: 8, gap: 6 }}>
-              <Soft>{t('Tick what you sell and type your price. Prices include GST.')}</Soft>
+              <Soft>{data.gst_enabled ? t('Tick what you sell and type your price. Prices include GST.') : t('Tick what you sell and type your price.')}</Soft>
               {data.gst_enabled ? <Soft>{t('Check the GST rates with your accountant. You can change them later.')}</Soft> : null}
               <SearchBox value={text} onChange={setText} placeholder="Search the list" label="Search the list" />
             </View>

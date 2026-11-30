@@ -36,6 +36,7 @@ const span = (o) => (o.starts_on || o.ends_on ? `${o.starts_on ? `from ${o.start
 const blank = { name: '', kind: 'PERCENT_OFF', target: 'product', product: null, products: [], days: [], start_time: '', end_time: '', category_id: '', percent: '10', min_qty: '1', buy_qty: '1', get_qty: '1', bundle_qty: '3', bundle_price: '', members_only: false, starts_on: '', ends_on: '' };
 
 const OfferForm = ({ categories, onClose, onSaved }) => {
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const { business, outletId } = useAuth();
   const catalog = usePosCatalog(`${business?.business_id}-${outletId}`);
   const [f, setF] = useState(blank);
@@ -124,7 +125,7 @@ const OfferForm = ({ categories, onClose, onSaved }) => {
         {(f.kind === 'BUNDLE_PRICE' || mix) && (
           <div className="grid gap-3 sm:grid-cols-2">
             <Field id="of-bq" label="Units in the bundle"><Input id="of-bq" inputMode="numeric" value={f.bundle_qty} onChange={set('bundle_qty')} required /></Field>
-            <Field id="of-bp" label="Bundle price (₹)" hint="With GST, as on the shelf."><Input id="of-bp" inputMode="decimal" value={f.bundle_price} onChange={set('bundle_price')} required /></Field>
+            <Field id="of-bp" label="Bundle price (₹)" hint={gstOn ? 'With GST, as on the shelf.' : 'As on the shelf.'}><Input id="of-bp" inputMode="decimal" value={f.bundle_price} onChange={set('bundle_price')} required /></Field>
           </div>
         )}
 

@@ -110,7 +110,7 @@ export default function NewWholesaleOrder() {
             <View style={{ padding: 16, gap: 6 }}>
               {preview.schemes.length ? <Soft>{`Offers applied: ${preview.schemes.map((x) => x.scheme).join(', ')}`}</Soft> : null}
               {(preview.scheme_hints ?? []).map((h) => <Soft key={h}>{h}</Soft>)}
-              <Soft>{`Items ${money(preview.subtotal)} · GST ${money(preview.tax)}`}</Soft>
+              <Soft>{`Items ${money(preview.subtotal)}${preview.tax > 0 ? ` · GST ${money(preview.tax)}` : ''}`}</Soft>
               <Text accessibilityLiveRegion="polite" style={{ fontSize: 28, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink }}>{money(preview.total)}</Text>
               {credit && credit.text ? <Text style={{ color: credit.tone === 'bad' ? color.danger : credit.tone === 'warn' ? color.warn : color.soft, fontWeight: '600' }}>{credit.text}</Text> : null}
               {preview.credit.limit > 0 ? <Soft>{`Owes ${money(preview.credit.outstanding)} of a ${money(preview.credit.limit)} limit`}</Soft> : null}

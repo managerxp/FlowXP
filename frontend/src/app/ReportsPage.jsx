@@ -172,6 +172,7 @@ const hourLabel = (h) => new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: 
 /* ── Reports ──────────────────────────────────────────────────────────── */
 
 const SalesReport = ({ d, prev, period }) => {
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const tr = useT();
   const avg = d.invoice_count ? d.total_sales / d.invoice_count : 0;
   const prevAvg = prev?.invoice_count ? prev.total_sales / prev.invoice_count : prev ? 0 : null;
@@ -187,10 +188,12 @@ const SalesReport = ({ d, prev, period }) => {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        <Tile label={tr('Sales')} value={formatCurrency(d.total_sales)} change={<Change now={d.total_sales} before={prev?.total_sales} vs={period.vs} />} note="incl. GST" />
+        <Tile label={tr('Sales')} value={formatCurrency(d.total_sales)} change={<Change now={d.total_sales} before={prev?.total_sales} vs={period.vs} />} note={gstOn ? 'incl. GST' : undefined} />
         <Tile label={tr('Bills')} value={d.invoice_count} change={<Change now={d.invoice_count} before={prev?.invoice_count} vs={period.vs} />} />
         <Tile label={tr('Average bill')} value={formatCurrency(avg)} change={<Change now={avg} before={prevAvg} vs={period.vs} />} />
-        <Tile label={tr('GST collected')} value={formatCurrency(d.total_tax)} note={d.outstanding > 0 ? `${formatCurrency(d.outstanding)} of these bills still unpaid` : 'all bills paid'} />
+        {gstOn
+          ? <Tile label={tr('GST collected')} value={formatCurrency(d.total_tax)} note={d.outstanding > 0 ? `${formatCurrency(d.outstanding)} of these bills still unpaid` : 'all bills paid'} />
+          : <Tile label={tr('Still unpaid')} value={formatCurrency(d.outstanding)} />}
       </div>
 
       {dayPoints.length > 0 && (
@@ -604,12 +607,13 @@ const PROFIT_COLS = {
 
 /* profit by bill, item or party: one row each, sales (ex-tax), cost, profit and margin */
 const ProfitListReport = ({ d, period, kind }) => {
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const tr = useT();
   const col = PROFIT_COLS[kind];
   return (
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label={tr('Sales')} value={formatCurrency(d.totals.sales)} note={tr('Without tax')} />
+        <Tile label={tr('Sales')} value={formatCurrency(d.totals.sales)} note={gstOn ? tr('Without tax') : undefined} />
         <Tile label={tr('Cost')} value={formatCurrency(d.totals.cost)} />
         <Tile label={tr('Profit')} value={formatCurrency(d.totals.profit)} />
         <Tile label={tr('Margin')} value={marginText(d.totals.margin_pct) || '–'} />
@@ -641,6 +645,7 @@ const ProfitListReport = ({ d, period, kind }) => {
 
 /* Profit & Loss: the period as a statement */
 const ProfitLossReport = ({ d, period }) => {
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const tr = useT();
   const line = (label, value, { strong, minus, tone } = {}) => (
     <tr className={strong ? 'border-t border-line font-semibold' : ''}>
@@ -656,7 +661,7 @@ const ProfitLossReport = ({ d, period }) => {
   return (
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
-        <Tile label={tr('Net sales')} value={formatCurrency(d.net_sales)} note={tr('Without tax')} />
+        <Tile label={tr('Net sales')} value={formatCurrency(d.net_sales)} note={gstOn ? tr('Without tax') : undefined} />
         <Tile label={tr('Gross profit')} value={formatCurrency(d.gross_profit)} note={marginText(d.gross_margin_pct)} />
         <Tile label={tr('Net profit')} value={formatCurrency(d.net_profit)} note={marginText(d.net_margin_pct)} />
       </div>
@@ -1057,6 +1062,7 @@ const StockLedgerReport = ({ period }) => {
 
 /* Sales or purchases by item category, without tax */
 const CategorySalesReport = ({ period }) => {
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const tr = useT();
   const [kind, setKind] = useState('sales');
   const { data: d, error } = useLedger(`/reports/category-sales?kind=${kind}&from=${period.from}&to=${period.to}`);
@@ -1072,19 +1078,19 @@ const CategorySalesReport = ({ period }) => {
       {!d ? <div className="h-40 animate-pulse rounded-(--radius-card) bg-surface-3" /> : <>
         <div className="grid gap-3 sm:grid-cols-3">
           <Tile label={tr('Quantity')} value={qtyFmt(d.totals.qty)} />
-          <Tile label={tr('Taxable value')} value={formatCurrency(d.totals.taxable)} note={tr('Without tax')} />
+          <Tile label={gstOn ? tr('Taxable value') : tr('Amount')} value={formatCurrency(d.totals.taxable)} note={gstOn ? tr('Without tax') : undefined} />
           <Tile label={tr('Total')} value={formatCurrency(d.totals.total)} />
         </div>
         <Section title={tr('Sales and purchases by category')} action={<CsvButton name={`${kind}-by-category-${period.from}-to-${period.to}`} head={['Category', 'Quantity', 'Taxable', 'Tax', 'Total']} rows={d.rows.map((r) => [r.category, r.qty, r.taxable, r.tax, r.total])} />}>
           {d.rows.length ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[480px] text-small">
-                <thead><tr className="border-b border-line"><th className={TH}>{tr('Category')}</th><th className={`${TH} text-right`}>{tr('Quantity')}</th><th className={`${TH} text-right`}>{tr('Taxable value')}</th><th className={`${TH} text-right`}>{tr('Tax')}</th><th className={`${TH} text-right`}>{tr('Total')}</th></tr></thead>
+                <thead><tr className="border-b border-line"><th className={TH}>{tr('Category')}</th><th className={`${TH} text-right`}>{tr('Quantity')}</th><th className={`${TH} text-right`}>{gstOn ? tr('Taxable value') : tr('Amount')}</th>{gstOn && <th className={`${TH} text-right`}>{tr('Tax')}</th>}<th className={`${TH} text-right`}>{tr('Total')}</th></tr></thead>
                 <tbody className="divide-y divide-line">
                   {d.rows.map((r) => (
                     <tr key={r.category}>
                       <td className="px-2 py-2 text-ink-900">{r.category}</td><td className="tabular px-2 py-2 text-right text-ink-500">{qtyFmt(r.qty)}</td>
-                      <td className="tabular px-2 py-2 text-right text-ink-700">{formatCurrency(r.taxable)}</td><td className="tabular px-2 py-2 text-right text-ink-500">{formatCurrency(r.tax)}</td>
+                      <td className="tabular px-2 py-2 text-right text-ink-700">{formatCurrency(r.taxable)}</td>{gstOn && <td className="tabular px-2 py-2 text-right text-ink-500">{formatCurrency(r.tax)}</td>}
                       <td className="tabular px-2 py-2 text-right font-medium text-ink-900">{formatCurrency(r.total)}</td>
                     </tr>
                   ))}
@@ -1104,6 +1110,7 @@ const ASK_EXAMPLES = [T('What was my profit this month?'), T('Which items lose m
 
 const AskReports = () => {
   const tr = useT();
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const [status, setStatus] = useState(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1132,7 +1139,7 @@ const AskReports = () => {
       </form>
       {!answer && !busy && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {ASK_EXAMPLES.map((q) => <button key={q} type="button" onClick={() => void ask(tr(q))} className="rounded-full border border-line px-3 py-1 text-caption text-ink-700 hover:border-brand-500 hover:text-brand-700">{tr(q)}</button>)}
+          {ASK_EXAMPLES.filter((q) => gstOn || !q.includes('GST')).map((q) => <button key={q} type="button" onClick={() => void ask(tr(q))} className="rounded-full border border-line px-3 py-1 text-caption text-ink-700 hover:border-brand-500 hover:text-brand-700">{tr(q)}</button>)}
         </div>
       )}
       {error && <div className="mt-3"><Alert>{error}</Alert></div>}
@@ -1339,6 +1346,7 @@ const AllPartiesReport = ({ period }) => {
 
 /* what one party bought, or who bought one item */
 const PartyItemsReport = ({ period }) => {
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const tr = useT();
   const [kind, setKind] = useState('customers');
   const [by, setBy] = useState('party');
@@ -1366,14 +1374,14 @@ const PartyItemsReport = ({ period }) => {
         {!shown ? <div className="h-40 animate-pulse rounded-(--radius-card) bg-surface-3" /> : <>
           <div className="grid gap-3 sm:grid-cols-3">
             <Tile label={tr('Quantity')} value={qtyFmt(shown.totals.qty)} />
-            <Tile label={tr('Taxable value')} value={formatCurrency(shown.totals.taxable)} note={tr('Without tax')} />
+            <Tile label={gstOn ? tr('Taxable value') : tr('Amount')} value={formatCurrency(shown.totals.taxable)} note={gstOn ? tr('Without tax') : undefined} />
             <Tile label={tr('Total')} value={formatCurrency(shown.totals.total)} />
           </div>
           <Section title={shown.subject || tr('Party report by items')} action={<CsvButton name={`party-items-${(shown.subject || 'report').replace(/\W+/g, '-')}-${period.from}-to-${period.to}`} head={['Name', 'Quantity', 'Taxable', 'Total', 'Bills', 'Last']} rows={shown.rows.map((r) => [r.name, r.qty, r.taxable, r.total, r.docs, r.last_date])} />}>
             {shown.rows.length ? (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] text-small">
-                  <thead><tr className="border-b border-line"><th className={TH}>{by === 'party' ? tr('Item') : tr('Party')}</th><th className={`${TH} text-right`}>{tr('Quantity')}</th><th className={`${TH} text-right`}>{tr('Taxable value')}</th><th className={`${TH} text-right`}>{tr('Total')}</th><th className={`${TH} text-right`}>{tr('Bills')}</th><th className={`${TH} text-right`}>{tr('Last bill')}</th></tr></thead>
+                  <thead><tr className="border-b border-line"><th className={TH}>{by === 'party' ? tr('Item') : tr('Party')}</th><th className={`${TH} text-right`}>{tr('Quantity')}</th><th className={`${TH} text-right`}>{gstOn ? tr('Taxable value') : tr('Amount')}</th><th className={`${TH} text-right`}>{tr('Total')}</th><th className={`${TH} text-right`}>{tr('Bills')}</th><th className={`${TH} text-right`}>{tr('Last bill')}</th></tr></thead>
                   <tbody className="divide-y divide-line">
                     {shown.rows.map((r) => (
                       <tr key={`${r.ref_id ?? ''}|${r.name}`}>
@@ -1519,7 +1527,8 @@ const ReportsPage = () => {
   const tr = useT();
   const { business, outletId, activeOutlet } = useAuth();
   const isRestaurant = RESTAURANT_TYPES.includes(business?.business_type);
-  const reports = REPORTS.filter((r) => !r.restaurant || isRestaurant);
+  // a business that charges no GST sees none of the GST reports
+  const reports = REPORTS.filter((r) => (!r.restaurant || isRestaurant) && (business?.gst_enabled || !r.key.startsWith('gst')));
   const [tab, setTab] = useState('sales');
   const [periodKey, setPeriodKey] = useState('7d');
   const [custom, setCustom] = useState({ from: plusDays(localISO(), -6), to: localISO() });

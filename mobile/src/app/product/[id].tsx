@@ -11,6 +11,7 @@ import { goBack } from '../../lib/nav.ts';
 import { useLoad } from '../../lib/useLoad.ts';
 import type { ProductFull } from '../../lib/types.ts';
 import { qty, rupees, toPaise } from '../../lib/money.ts';
+import { gstView } from '../../lib/gst.ts';
 import { Page } from '../../lib/responsive.tsx';
 import ProductPhoto from '../../lib/ProductPhoto.tsx';
 import { Button, ErrorText, Failed, Line, Loading, SavedNote, SectionTitle, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
@@ -21,6 +22,7 @@ const money = (r: number) => rupees(toPaise(r));
 export default function ProductDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const session = useSession();
+  const gst = gstView(currentBusiness(session));
   const scope = useScope();
   const loaded = useLoad<ProductFull>(`product:${session.businessId}:${session.branchId}:${id}`, () => api.get<ProductFull>(`/products/${id}`));
   const { savedAt, error, refresh } = loaded;
@@ -101,7 +103,7 @@ export default function ProductDetail() {
                 <ProductPhoto productId={p.product_id} url={photo ?? p.image_url} onChange={setPhoto} />
                 <Button title="Edit all details" onPress={() => router.push({ pathname: '/product/edit', params: { id: String(id) } })} />
               </View>
-              <Line left="Selling price" right={money(p.selling_price)} sub={`GST ${p.tax_rate}%${p.cess_rate ? ` · Cess ${p.cess_rate}%` : ""}${p.mrp ? ` · MRP ${money(p.mrp)}` : ''}`} />
+              <Line left="Selling price" right={money(p.selling_price)} sub={[gst.on ? `GST ${p.tax_rate}%` : '', gst.cess && p.cess_rate ? `Cess ${p.cess_rate}%` : '', p.mrp ? `MRP ${money(p.mrp)}` : ''].filter(Boolean).join(' · ') || undefined} />
               {p.purchase_price > 0 ? <Line left="Cost price" right={money(p.purchase_price)} /> : null}
               {p.track_inventory ? <Line left="In stock here" right={`${qty(p.current_stock)} ${p.unit ?? ''}`} sub={`Reorder level ${qty(p.min_stock)}`} /> : <Line left="Stock" right="Not counted" />}
               {p.barcode ? <Line left="Barcode" right={p.barcode} /> : null}

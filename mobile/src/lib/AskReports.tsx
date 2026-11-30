@@ -6,6 +6,7 @@ import { allowed } from './access.ts';
 import { useLoad } from './useLoad.ts';
 import { friendlyError, type AiChat, type AiStatus } from './flowai.ts';
 import { REPORT_EXAMPLES, cleanQuestion } from './askReports.ts';
+import { gstView } from './gst.ts';
 import AiAnswer from './AiAnswer.tsx';
 import { t } from './i18n.ts';
 import { Button, ErrorText, Soft, color, s, TextInput } from './ui.tsx';
@@ -14,12 +15,14 @@ import { Button, ErrorText, Soft, color, s, TextInput } from './ui.tsx';
 export default function AskReports({ suggested }: { suggested?: string }) {
   const session = useSession();
   const business = currentBusiness(session);
+  const gstOn = gstView(business).on;
   const status = useLoad<AiStatus>(`ai-status:${session.businessId}`, () => api.get<AiStatus>('/ai/status'), allowed(business, 'ai'));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [answer, setAnswer] = useState<{ question: string; text: string; conversation: number; tools: string[] } | null>(null);
   if (!status.data?.can_ask) return null;
+  const examples = REPORT_EXAMPLES.filter((q) => gstOn || !q.includes('GST'));
 
   const ask = async (q: string) => {
     const question = cleanQuestion(q);
@@ -32,7 +35,7 @@ export default function AskReports({ suggested }: { suggested?: string }) {
     } catch (e) { setError(friendlyError(e)); }
     finally { setBusy(false); }
   };
-  const chips = [...(suggested ? [suggested] : []), ...REPORT_EXAMPLES.map((q) => t(q))];
+  const chips = [...(suggested ? [suggested] : []), ...examples.map((q) => t(q))];
 
   return (
     <View style={[s.card, { margin: 16, gap: 10 }]} accessibilityLabel={t('Ask your reports')}>

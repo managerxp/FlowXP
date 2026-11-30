@@ -8,7 +8,7 @@ import { reportNetwork } from './net.ts';
 import { createStore, useStore } from './store.ts';
 import { closeScope, kvGet, kvSet, openScope } from './local.ts';
 import { applyAccountLanguage } from './langpref.ts';
-import type { GstOptions } from './gst.ts';
+import { gstView, type GstOptions } from './gst.ts';
 
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:5100').replace(/\/$/, '');   // 10.0.2.2 = the computer, seen from an Android emulator
 const KEY = 'flowxp.session';
@@ -99,4 +99,7 @@ export const signOut = async () => {
 export const adoptToken = (token: string | undefined | null) => { if (token) { sessionStore.set({ token }); save(); } };
 
 export const useSession = () => useStore(sessionStore);
+/** Whether this business charges GST. Screens show nothing about GST when it does not. */
+export const useGstOn = (): boolean => gstView(currentBusiness(useSession())).on;
+
 export const currentBusiness = (s: State) => s.businesses.find((b) => b.business_id === s.businessId) ?? null;

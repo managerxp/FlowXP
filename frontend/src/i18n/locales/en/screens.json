@@ -1917,7 +1917,6 @@
   "GST %": "GST %",
   "GST % (optional)": "GST % (optional)",
   "GST collected": "GST collected",
-  "GST details": "GST details",
   "GST filing": "GST filing",
   "GST included": "GST included",
   "GST is added on top": "GST is added on top",
@@ -5554,5 +5553,14 @@
   "without a price:": "without a price:",
   "Enter your price for:": "Enter your price for:",
   "Items added:": "Items added:",
-  "The ready-made list is not available for your account.": "The ready-made list is not available for your account."
+  "The ready-made list is not available for your account.": "The ready-made list is not available for your account.",
+  "Still unpaid": "Still unpaid",
+  "More details (address, credit limit)": "More details (address, credit limit)",
+  "Name, mobile or email": "Name, mobile or email",
+  "Add what you sell, with its price.": "Add what you sell, with its price.",
+  "Set it once. It is printed on the bill as “Packaging charge”.": "Set it once. It is printed on the bill as “Packaging charge”.",
+  "Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.": "Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.",
+  "Switch on only if you are registered. After saving, add your GSTIN above.": "Switch on only if you are registered. After saving, add your GSTIN above.",
+  "Bank details and terms": "Bank details and terms",
+  "Returns and corrections issued against invoices. They reduce revenue.": "Returns and corrections issued against invoices. They reduce revenue."
 }

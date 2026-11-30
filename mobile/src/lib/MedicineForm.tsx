@@ -3,7 +3,7 @@ import { Alert, ScrollView, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from './api.ts';
-import { api } from './session.ts';
+import { api, useGstOn } from './session.ts';
 import { goBack } from './nav.ts';
 import { setCaptured, useCaptured } from './capture.ts';
 import { useLoad } from './useLoad.ts';
@@ -16,6 +16,7 @@ type Category = { category_id: number; name: string };
 /* One form for a new medicine and for changing one: name, strength, form, salt, maker, schedule, prices, GST, and how it is tracked (batches, use-by dates, prescription).
    Stock is not typed in here: it comes in with Receive medicines, batch by batch, so every strip has its date. */
 export function MedicineForm({ id }: { id: string | null }) {
+  const gstOn = useGstOn();
   const captured = useCaptured();
   const loaded = useLoad<MedicineFull>(`medicine:${id}`, () => api.get<MedicineFull>(`/pharmacy/products/${id}`), id != null);
   const cats = useLoad<Category[]>('pharmacy-categories', () => api.get<Category[]>('/pharmacy/categories'));
@@ -102,8 +103,7 @@ export function MedicineForm({ id }: { id: string | null }) {
             {field('Selling price', 'price', { keyboard: 'decimal-pad' })}
             {field('MRP', 'mrp', { keyboard: 'decimal-pad', placeholder: 'Printed on the pack' })}
             {field('Cost price', 'cost', { keyboard: 'decimal-pad', placeholder: 'What you pay (optional)' })}
-            <Soft>GST rate</Soft>
-            <Chips items={GST.map((g) => ({ id: g, label: `${g}%` }))} value={d.gst} onChange={(g) => set({ gst: g })} />
+            {gstOn ? <><Soft>GST rate</Soft><Chips items={GST.map((g) => ({ id: g, label: `${g}%` }))} value={d.gst} onChange={(g) => set({ gst: g })} /></> : null}
             {field('Sold by', 'unit', { placeholder: 'strip, bottle, piece', caps: 'none' })}
 
             <SectionTitle>Rules</SectionTitle>
@@ -118,7 +118,7 @@ export function MedicineForm({ id }: { id: string | null }) {
               <View style={{ flex: 1 }}>{field('Barcode', 'barcode', { keyboard: 'number-pad', caps: 'none' })}</View>
               <Button title="Scan" kind="quiet" onPress={() => router.push({ pathname: '/scan', params: { capture: '1' } })} />
             </View>
-            {field('HSN code', 'hsn', { keyboard: 'number-pad', caps: 'none' })}
+            {gstOn ? field('HSN code', 'hsn', { keyboard: 'number-pad', caps: 'none' }) : null}
             {field('Tell me when stock falls to', 'reorder', { keyboard: 'decimal-pad', placeholder: 'Reorder level (optional)' })}
             {cats.data && cats.data.length ? (
               <>

@@ -1509,7 +1509,6 @@
   "GST (estimate)": "ஜிஎஸ்டி (மதிப்பீடு)",
   "GST %": "ஜிஎஸ்டி %",
   "GST collected": "வசூலித்த ஜிஎஸ்டி",
-  "GST details": "ஜிஎஸ்டி விவரங்கள்",
   "GST filing": "ஜிஎஸ்டி தாக்கல்",
   "GST is added on top": "GST மேலே சேர்க்கப்படுகிறது",
   "GST is added on top of the price you type.": "நீங்கள் தட்டச்சு செய்யும் விலைக்கு மேல் GST சேர்க்கப்படுகிறது.",
@@ -5554,5 +5553,14 @@
   "without a price:": "விலை இல்லாதவை:",
   "Enter your price for:": "இவற்றின் விலையை இடுங்கள்:",
   "Items added:": "சேர்த்த பொருட்கள்:",
-  "The ready-made list is not available for your account.": "தயார் பட்டியல் உங்கள் கணக்கிற்குக் கிடைக்காது."
+  "The ready-made list is not available for your account.": "தயார் பட்டியல் உங்கள் கணக்கிற்குக் கிடைக்காது.",
+  "Still unpaid": "இன்னும் நிலுவை",
+  "More details (address, credit limit)": "மேலும் விவரங்கள் (முகவரி, கடன் வரம்பு)",
+  "Name, mobile or email": "பெயர், மொபைல் அல்லது மின்னஞ்சல்",
+  "Add what you sell, with its price.": "நீங்கள் விற்பதை விலையுடன் சேர்க்கவும்.",
+  "Set it once. It is printed on the bill as “Packaging charge”.": "ஒருமுறை அமைக்கவும். பில்லில் “Packaging charge” என அச்சாகும்.",
+  "Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.": "GST பதிவு இல்லையெனில் இதை அணைத்தே வையுங்கள். அணைந்திருக்கும்போது GST பற்றி எதுவும் காட்டப்படாது.",
+  "Switch on only if you are registered. After saving, add your GSTIN above.": "பதிவு செய்திருந்தால் மட்டும் இயக்கவும். சேமித்த பிறகு மேலே உங்கள் GSTIN-ஐச் சேர்க்கவும்.",
+  "Bank details and terms": "வங்கி விவரங்களும் விதிமுறைகளும்",
+  "Returns and corrections issued against invoices. They reduce revenue.": "இன்வாய்ஸ்களுக்கு எதிராக வழங்கிய திரும்பப்பெறுதல்களும் திருத்தங்களும். இவை வருவாயைக் குறைக்கும்."
 }

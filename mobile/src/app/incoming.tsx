@@ -3,7 +3,8 @@ import { Alert, ScrollView, Text, Vibration, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
-import { api, useSession } from '../lib/session.ts';
+import { api, currentBusiness, useSession } from '../lib/session.ts';
+import { gstView } from '../lib/gst.ts';
 import { goBack } from '../lib/nav.ts';
 import { useLoad } from '../lib/useLoad.ts';
 import { rupees, toPaise } from '../lib/money.ts';
@@ -15,6 +16,7 @@ import { Button, Empty, ErrorText, Failed, Loading, SavedNote, Soft, Title, colo
    Checks every few seconds while open and buzzes when a new one arrives. */
 export default function Incoming() {
   const session = useSession();
+  const beforeGst = gstView(currentBusiness(session)).on ? ' before GST' : '';
   const list = useLoad<PendingOrder[]>(`incoming:${session.businessId}:${session.branchId}`, () => api.get<PendingOrder[]>('/orders/pending-deliveries'));
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(0);
@@ -43,7 +45,7 @@ export default function Incoming() {
       void list.refresh();   // already accepted or turned down elsewhere: the list shows what is really waiting
     } finally { setBusy(0); }
   };
-  const accept = (o: PendingOrder) => Alert.alert(`Accept ${o.order_number}?`, `${platformLabel(o.platform)} · ${rupees(toPaise(pendingTotal(o)))} before GST. It goes to the kitchen now.`, [{ text: 'Not yet', style: 'cancel' }, { text: 'Accept', onPress: () => { void act(o, 'accept'); } }]);
+  const accept = (o: PendingOrder) => Alert.alert(`Accept ${o.order_number}?`, `${platformLabel(o.platform)} · ${rupees(toPaise(pendingTotal(o)))}${beforeGst}. It goes to the kitchen now.`, [{ text: 'Not yet', style: 'cancel' }, { text: 'Accept', onPress: () => { void act(o, 'accept'); } }]);
 
   return (
     <SafeAreaView style={s.screen}>
@@ -67,7 +69,7 @@ export default function Incoming() {
               <Soft>{[o.customer_name || 'Customer not given', o.customer_phone, o.external_order_number ? `their order ${o.external_order_number}` : null].filter(Boolean).join(' · ')}</Soft>
               {o.items.map((i) => <Text key={i.order_item_id} style={{ color: color.ink, fontSize: 15 }}>{i.quantity} x {i.description}</Text>)}
               {o.notes ? <Text style={{ color: color.warn }}>{o.notes}</Text> : null}
-              <Text style={{ fontWeight: '700', color: color.ink }}>{rupees(toPaise(pendingTotal(o)))} before GST</Text>
+              <Text style={{ fontWeight: '700', color: color.ink }}>{rupees(toPaise(pendingTotal(o)))}{beforeGst}</Text>
               {rejecting === o.order_id ? (
                 <View style={{ gap: 8 }}>
                   <TextInput style={s.input} value={reason} onChangeText={setReason} placeholder="Why? (optional, for your records)" accessibilityLabel="Reason for turning it down" />

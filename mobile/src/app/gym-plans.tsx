@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, currentBusiness, useSession } from '../lib/session.ts';
+import { api, currentBusiness, useSession, useGstOn } from '../lib/session.ts';
 import { allowed } from '../lib/access.ts';
 import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
@@ -12,6 +12,7 @@ import { Button, Empty, ErrorText, Failed, Line, Loading, Soft, Title, s } from 
 
 /* The gym's plans: what it sells, for how long and for how much. Each membership keeps the rules it was sold with. */
 export default function GymPlans() {
+  const gstOn = useGstOn();
   const me = currentBusiness(useSession());
   const ok = canGymSetup((p) => allowed(me, p));
   const [plans, setPlans] = useState<Plan[] | null>(null);
@@ -45,7 +46,7 @@ export default function GymPlans() {
             {plans.length === 0 ? <View style={{ padding: 16, gap: 8 }}><Empty>No plans yet.</Empty><Soft>{t('Add a monthly plan to start selling memberships.')}</Soft></View> : null}
             {plans.map((p) => (
               <View key={p.plan_id} style={{ opacity: p.is_active ? 1 : 0.7 }}>
-                <Line left={p.name} right={p.is_active ? planPriceText(p) : t('Off sale')} sub={planSub(p, settings?.branches ?? [])} onPress={() => router.push({ pathname: '/gym-plan-edit', params: { id: String(p.plan_id) } })} />
+                <Line left={p.name} right={p.is_active ? planPriceText(p, gstOn) : t('Off sale')} sub={planSub(p, settings?.branches ?? [])} onPress={() => router.push({ pathname: '/gym-plan-edit', params: { id: String(p.plan_id) } })} />
                 <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}><Button title={p.is_active ? 'Take off sale' : 'Put back on sale'} kind="quiet" onPress={() => { void archive(p); }} /></View>
               </View>
             ))}

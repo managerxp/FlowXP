@@ -29,7 +29,7 @@ export default function Receive() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [made, setMade] = useState('');
-  const canReverse = gstView(currentBusiness(useSession())).reverseCharge;   // only when the owner switched it on in the GST options
+  const { on: gstOn, reverseCharge: canReverse } = gstView(currentBusiness(useSession()));   // only when the owner switched it on in the GST options
   const [reverse, setReverse] = useState(false);
   const [key] = useState(newKey());   // one key for this delivery: a double tap records it once
 
@@ -93,7 +93,7 @@ export default function Receive() {
             ))}
             {lines.length ? (
               <View style={{ padding: 16, gap: 10 }}>
-                <Soft>About {rupees(receiveTotalPaise(lines))} before GST.</Soft>
+                <Soft>About {rupees(receiveTotalPaise(lines))}{gstOn ? ' before GST' : ''}.</Soft>
                 {canReverse ? <Button title={t('Tax payable on reverse charge')} kind="quiet" selected={reverse} onPress={() => setReverse((v) => !v)} /> : null}
                 <TextInput style={s.input} value={paid} onChangeText={setPaid} keyboardType="decimal-pad" placeholder="Paid now, in cash (optional)" accessibilityLabel="Paid now" />
                 <ErrorText>{problem}</ErrorText>

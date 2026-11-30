@@ -3,7 +3,7 @@ import { Alert, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { newKey } from '../../lib/api.ts';
-import { api, useSession } from '../../lib/session.ts';
+import { api, useSession, useGstOn } from '../../lib/session.ts';
 import { goBack } from '../../lib/nav.ts';
 import { useLoad } from '../../lib/useLoad.ts';
 import { manualBody } from '../../lib/gym.ts';
@@ -22,6 +22,7 @@ const day = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDa
 
 /* One member: their current membership, selling or renewing it (pick a plan, say how it was paid), freezing it, letting them in, and their latest visits. The server works out price, dates and rules. */
 export default function GymMember() {
+  const gstOn = useGstOn();
   const { id } = useLocalSearchParams<{ id: string }>();
   const session = useSession();
   const scope = `${session.businessId}:${session.branchId}`;
@@ -109,7 +110,7 @@ export default function GymMember() {
                       <Chips items={[{ id: 'FULL', label: 'All paid' }, { id: 'PART', label: 'Part paid' }, { id: 'LATER', label: 'Pay later' }]} value={pay} onChange={(v) => setPay(v as Pay)} />
                       {pay === 'PART' ? <TextInput style={s.input} value={part} onChangeText={(v) => setPart(v.replace(/[^\d.]/g, ''))} keyboardType="decimal-pad" placeholder={t('Amount paid now (₹)')} accessibilityLabel={t('Amount paid now (₹)')} /> : null}
                       {pay !== 'LATER' ? <Chips items={METHODS} value={method} onChange={setMethod} /> : null}
-                      <Soft>The price, GST and dates are worked out when you save.</Soft>
+                      <Soft>{gstOn ? 'The price, GST and dates are worked out when you save.' : 'The price and dates are worked out when you save.'}</Soft>
                     </>
                   ) : null}
                   <ErrorText>{error}</ErrorText>

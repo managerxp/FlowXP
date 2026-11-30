@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, currentBusiness, useSession } from '../lib/session.ts';
+import { api, currentBusiness, useSession, useGstOn } from '../lib/session.ts';
 import { goBack } from '../lib/nav.ts';
 import { useLoad } from '../lib/useLoad.ts';
 import { rupees } from '../lib/money.ts';
@@ -37,6 +37,7 @@ const Stat = ({ label, value, note }: { label: string; value: string; note?: str
 );
 
 export default function ClothingInsights() {
+  const gstOn = useGstOn();
   const session = useSession();
   const type = currentBusiness(session)?.business_type ?? '';
   const [days, setDays] = useState<'7' | '30' | '90'>('30');
@@ -59,7 +60,7 @@ export default function ClothingInsights() {
           <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <Stat label={t('Pieces sold')} value={String(d.totals.pieces)} note={t('{n} bills', { n: d.bills })} />
-              <Stat label={t('Sales before GST')} value={rupees(d.totals.revenue_paise)} />
+              <Stat label={gstOn ? t('Sales before GST') : t('Sales')} value={rupees(d.totals.revenue_paise)} />
               <Stat label={t('Margin')} value={d.totals.margin_pct == null ? '—' : `${d.totals.margin_pct}%`} note={rupees(d.totals.margin_paise)} />
               <Stat label={t('Stock at cost')} value={rupees(d.totals.stock_value_paise)} note={t('{n} pieces', { n: d.totals.stock })} />
             </View>

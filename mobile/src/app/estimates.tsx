@@ -6,6 +6,7 @@ import { SearchBox } from '../lib/SearchBox.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
+import { gstView } from '../lib/gst.ts';
 import { goBack } from '../lib/nav.ts';
 import { useLoad } from '../lib/useLoad.ts';
 import { rupees, toPaise } from '../lib/money.ts';
@@ -18,6 +19,7 @@ import { Button, Empty, ErrorText, Failed, Line, Loading, SavedNote, Soft, Title
 import { Field } from '../lib/formKit.tsx';
 export default function Estimates() {
   const session = useSession();
+  const gstOn = gstView(currentBusiness(session)).on;
   const shop = currentBusiness(session)?.name ?? '';
   const list = useLoad<Estimate[]>(`estimates:${session.businessId}:${session.branchId}`, () => api.get<Estimate[]>('/estimates'));
   const [adding, setAdding] = useState(false);
@@ -44,7 +46,7 @@ export default function Estimates() {
     try {
       const biz = await api.get<EstimateBusiness>('/businesses/current');
       const Print = await import('expo-print');
-      await Print.printAsync({ html: estimateHtml(e, biz, proforma) });
+      await Print.printAsync({ html: estimateHtml(e, { ...biz, gst_off: !gstOn }, proforma) });
     } catch (err) { setProblem(err instanceof Error ? err.message : t('Could not print')); }
   };
   const askPrint = (e: Estimate) => Alert.alert(t('Print'), e.estimate_number, [
@@ -101,7 +103,7 @@ export default function Estimates() {
               ))}
               <Button title="Add another item" kind="quiet" onPress={() => setLines((ls) => [...ls, blankLine()])} />
               <Field label="Discount"><TextInput style={s.input} value={discount} onChangeText={(v) => setDiscount(v.replace(/[^\d.]/g, ''))} keyboardType="decimal-pad" placeholder={t('Discount (optional)')} accessibilityLabel={t('Discount')} /></Field>
-              <Soft>{`${t('Total before GST')}: ${rupees(draftTotalPaise(lines, discount))}`}</Soft>
+              <Soft>{`${gstOn ? t('Total before GST') : t('Total')}: ${rupees(draftTotalPaise(lines, discount))}`}</Soft>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Button title="Save" onPress={() => { void save(); }} busy={busy} style={{ flex: 1 }} />
                 <Button title="Cancel" kind="quiet" onPress={() => { setAdding(false); setProblem(''); }} />

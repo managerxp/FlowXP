@@ -1509,7 +1509,6 @@
   "GST (estimate)": "जीएसटी (अनुमान)",
   "GST %": "जीएसटी %",
   "GST collected": "वसूला गया जीएसटी",
-  "GST details": "जीएसटी विवरण",
   "GST filing": "जीएसटी फ़ाइलिंग",
   "GST is added on top": "GST ऊपर से जुड़ता है",
   "GST is added on top of the price you type.": "आपके टाइप किए मूल्य के ऊपर GST जुड़ता है।",
@@ -5554,5 +5553,14 @@
   "without a price:": "बिना दाम:",
   "Enter your price for:": "इनका दाम लिखें:",
   "Items added:": "जोड़े गए आइटम:",
-  "The ready-made list is not available for your account.": "तैयार सूची आपके अकाउंट के लिए उपलब्ध नहीं है।"
+  "The ready-made list is not available for your account.": "तैयार सूची आपके अकाउंट के लिए उपलब्ध नहीं है।",
+  "Still unpaid": "अभी बकाया",
+  "More details (address, credit limit)": "और जानकारी (पता, उधार सीमा)",
+  "Name, mobile or email": "नाम, मोबाइल या ईमेल",
+  "Add what you sell, with its price.": "जो बेचते हैं, उसे दाम के साथ जोड़ें।",
+  "Set it once. It is printed on the bill as “Packaging charge”.": "एक बार सेट करें। बिल पर “Packaging charge” के नाम से छपता है।",
+  "Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.": "GST में रजिस्टर नहीं हैं तो इसे बंद रखें। बंद रहने पर GST की कोई बात नहीं दिखती।",
+  "Switch on only if you are registered. After saving, add your GSTIN above.": "सिर्फ़ रजिस्टर हों तो चालू करें। सेव करने के बाद ऊपर अपना GSTIN जोड़ें।",
+  "Bank details and terms": "बैंक विवरण और शर्तें",
+  "Returns and corrections issued against invoices. They reduce revenue.": "बिल के बदले दी गई वापसी और सुधार। इनसे आय घटती है।"
 }

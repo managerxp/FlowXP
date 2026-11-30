@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
-import { currentBusiness, useSession } from '../lib/session.ts';
+import { currentBusiness, useSession, useGstOn } from '../lib/session.ts';
 import { allowed } from '../lib/access.ts';
 import { t } from '../lib/i18n.ts';
 import { Card, Panel, SetupShell, useList } from '../lib/formKit.tsx';
@@ -13,6 +13,7 @@ const localDay = (d = new Date()): string => `${d.getFullYear()}-${String(d.getM
 
 /* What the workshop earned on the bills made from job cards: labour and parts, by day and by mechanic. These bills are ordinary bills, so they are in the shop's sales too. */
 export default function JobEarningsScreen() {
+  const gstOn = useGstOn();
   const me = currentBusiness(useSession());
   const [span, setSpan] = useState<'today' | 'month'>('month');
   const today = localDay();
@@ -22,7 +23,7 @@ export default function JobEarningsScreen() {
     <Panel>
       <Soft>{t('Labour and parts on the bills made from job cards. These bills are also in your sales.')}</Soft>
       <Chips items={[{ id: 'today', label: t('Today') }, { id: 'month', label: t('This month') }]} value={span} onChange={setSpan} />
-      <Card>{earningStats(d).map(([k, v]) => <Text key={k} style={{ color: color.ink }}>{`${k}: ${v}`}</Text>)}</Card>
+      <Card>{earningStats(d, gstOn).map(([k, v]) => <Text key={k} style={{ color: color.ink }}>{`${k}: ${v}`}</Text>)}</Card>
       {d.days.length === 0 ? <Soft>{t('No job card was billed in these dates.')}</Soft> : <SectionTitle>Day by day</SectionTitle>}
       <Group>{d.days.map((x) => <Line key={x.day} left={x.day} right={rupees(x.total_paise)} sub={dayLine(x)} />)}</Group>
       {d.mechanics.length ? <SectionTitle>By mechanic</SectionTitle> : null}

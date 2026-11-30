@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api } from '../lib/session.ts';
+import { api, useGstOn } from '../lib/session.ts';
 import { useScope } from '../lib/local.ts';
 import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
@@ -20,6 +20,7 @@ const Field = ({ label, hint, children }: { label: string; hint?: string; childr
 
 /* A new offer. Products are found in the till's own copy of the catalogue, so this works without a connection until it is saved. */
 export default function OfferEdit() {
+  const gstOn = useGstOn();
   const scope = useScope();
   const [f, setF] = useState<OfferForm>(emptyOffer());
   const [categories, setCategories] = useState<Category[]>([]);
@@ -95,7 +96,7 @@ export default function OfferEdit() {
 
           {f.kind === 'PERCENT_OFF' ? <>{input('percent', 'Percent off', { keyboard: 'decimal-pad' })}{input('min_qty', 'From quantity', { keyboard: 'decimal-pad', hint: '1 means every sale.' })}</> : null}
           {f.kind === 'BUY_X_GET_Y' ? <>{input('buy_qty', 'Customer buys', { keyboard: 'numeric' })}{input('get_qty', 'And gets free', { keyboard: 'numeric' })}</> : null}
-          {f.kind === 'BUNDLE_PRICE' || mix ? <>{input('bundle_qty', 'Units in the bundle', { keyboard: 'numeric' })}{input('bundle_price', 'Bundle price (₹)', { keyboard: 'decimal-pad', hint: 'With GST, as on the shelf.' })}</> : null}
+          {f.kind === 'BUNDLE_PRICE' || mix ? <>{input('bundle_qty', 'Units in the bundle', { keyboard: 'numeric' })}{input('bundle_price', 'Bundle price (₹)', { keyboard: 'decimal-pad', hint: gstOn ? 'With GST, as on the shelf.' : 'As on the shelf.' })}</> : null}
 
           {input('starts_on', 'Starts', { hint: 'Optional.', placeholder: '2026-10-31' })}
           {input('ends_on', 'Ends', { hint: 'Optional. The last day it applies.', placeholder: '2026-10-31' })}

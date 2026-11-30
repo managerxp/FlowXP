@@ -37,7 +37,7 @@ export const jobCardHtml = (j: JobFull, biz: JobPrintBusiness, now: Date = new D
       </table>
       <div class="box"><b>Work to be done</b><br>${esc(j.complaint || 'As discussed at the counter')}</div>
       ${j.lines.length ? lines(j, true) : ''}
-      ${j.lines.length ? `<p class="total">Estimate (with GST): ${esc(rupees(j.estimate.total_paise))}</p>` : '<p class="none">The estimate will be shared after the inspection.</p>'}
+      ${j.lines.length ? `<p class="total">Estimate${j.estimate.tax_paise > 0 ? ' (with GST)' : ''}: ${esc(rupees(j.estimate.total_paise))}</p>` : '<p class="none">The estimate will be shared after the inspection.</p>'}
       <p class="small">Please keep this slip and show it when you collect your vehicle. The final bill may differ if more work is needed; we will tell you first.</p>
     </section>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>

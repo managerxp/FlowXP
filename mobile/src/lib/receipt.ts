@@ -131,7 +131,7 @@ export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH, 
     if (packing > 0) out.push(row(PACKAGING, money(packing)));
     if (!inv.bill_of_supply) {
       if (split.some(([, v]) => (v ?? 0) > 0)) for (const [label, v] of split) { if ((v ?? 0) > 0) out.push(row(label, money(v as number))); }
-      else out.push(row('GST', money(inv.tax)));   // a bill that came without the split
+      else if (inv.tax > 0) out.push(row('GST', money(inv.tax)));   // a bill that came without the split
     }
   }
   if (!showTax && packing > 0) out.push(row(PACKAGING, money(packing)));
@@ -167,7 +167,7 @@ export const pendingReceiptLines = (e: { local_no: string; taken_at: number; pre
   const centred = (l: string) => wordWrap(l, width).map((r) => ' '.repeat(Math.floor((width - r.length) / 2)) + r);
   // with this phone's own series the number below IS the bill number; without one it is provisional and the amounts are the phone's working
   const numbered = isBillNumber(e); const about = numbered ? '' : ' (about)';
-  const out: string[] = [...[businessName, '*** PENDING BILL ***', numbered ? 'Made offline. It reaches FlowXP when the connection is back.' : 'Not final. The real bill number and GST come when it reaches FlowXP.', 'No kitchen ticket was made: tell them.'].flatMap(centred), '-'.repeat(width)];
+  const out: string[] = [...[businessName, '*** PENDING BILL ***', numbered ? 'Made offline. It reaches FlowXP when the connection is back.' : 'Not final. The real bill number comes when it reaches FlowXP.', 'No kitchen ticket was made: tell them.'].flatMap(centred), '-'.repeat(width)];
   out.push(row(e.local_no, new Date(e.taken_at).toISOString().slice(0, 10) + clock(e.taken_at)));
   if (biller) out.push(...wordWrap(`Biller: ${biller}`, width));
   out.push('-'.repeat(width));
@@ -187,7 +187,7 @@ export const pendingReceiptLines = (e: { local_no: string; taken_at: number; pre
   out.push(row(`Items: ${goods.length}`, `Total Qty: ${qty(totalQty)}`));
   out.push(row('Subtotal', bare(e.preview.subtotalPaise - packing)));
   if (packing > 0) out.push(row(PACKAGING, bare(packing)));
-  out.push(row(`GST${about}`, bare(e.preview.taxPaise)));
+  if (e.preview.taxPaise) out.push(row(`GST${about}`, bare(e.preview.taxPaise)));
   if (e.preview.cessPaise) out.push(row(`Cess${about}`, bare(e.preview.cessPaise)));
   if (e.preview.tcsPaise) out.push(row(`TCS${about}`, bare(e.preview.tcsPaise)));
   out.push(row(`TOTAL${about}`, rupees(e.preview.totalPaise)));

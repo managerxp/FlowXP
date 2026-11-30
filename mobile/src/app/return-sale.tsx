@@ -4,7 +4,8 @@ import { ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
-import { api } from '../lib/session.ts';
+import { api, currentBusiness, useSession } from '../lib/session.ts';
+import { gstView } from '../lib/gst.ts';
 import { goBack } from '../lib/nav.ts';
 import { useSale } from '../lib/sale.ts';
 import { useLoad } from '../lib/useLoad.ts';
@@ -18,6 +19,7 @@ const DISPOSITIONS: Disposition[] = ['RESTOCK', 'DAMAGED', 'EXPIRED', 'NONE'];
 
 /* A shop sends goods back. Choose the shop and the bill, say how many of each item and why, and where the goods go (back on the shelf, damaged, expired, or not coming back). FlowXP makes the credit note, reverses the GST exactly, reduces what they owe, and updates stock. */
 export default function ReturnSale() {
+  const gstOn = gstView(currentBusiness(useSession())).on;
   const { invoice: invoiceParam } = useLocalSearchParams<{ invoice?: string }>();
   const { customer } = useSale();
   const [invoiceId, setInvoiceId] = useState<number | null>(invoiceParam ? Number(invoiceParam) : null);
@@ -93,7 +95,7 @@ export default function ReturnSale() {
                   </View>
                 ))}
                 <View style={{ padding: 16, gap: 10 }}>
-                  {creditEstimatePaise(shown) > 0 ? <Soft>{`About ${money(creditEstimatePaise(shown) / 100)} comes off their bill. The exact amount, with discounts and GST, is worked out when you confirm.`}</Soft> : null}
+                  {creditEstimatePaise(shown) > 0 ? <Soft>{`About ${money(creditEstimatePaise(shown) / 100)} comes off their bill. The exact amount, with discounts${gstOn ? ' and GST' : ''}, is worked out when you confirm.`}</Soft> : null}
                   <Soft>If they have already paid</Soft>
                   <Chips items={REFUNDS} value={refund} onChange={setRefund} />
                   <TextInput style={s.input} value={notes} onChangeText={setNotes} placeholder="A note (optional)" accessibilityLabel="Note" />

@@ -20,6 +20,7 @@ import { workshopOn } from '../../lib/workshopExtras.ts';
 import { GAMING_TYPES } from '../../lib/gaming.ts';
 import { GYM_TYPES } from '../../lib/gym.ts';
 import { allowed, hasFeature } from '../../lib/access.ts';
+import { gstView } from '../../lib/gst.ts';
 import { hasBooks } from '../../lib/flowbook.ts';
 import { useSyncState } from '../../lib/sync.ts';
 import { appVersion } from '../../lib/crash.ts';
@@ -37,6 +38,7 @@ export default function More() {
   const session = useSession();
   const sync = useSyncState();
   const business = currentBusiness(session);
+  const gstOn = gstView(business).on;   // GST off: no GST pages and no GST wording
   const type = business?.business_type ?? '';
   const outlet = business?.outlets.find((o) => o.branch_id === session.branchId);
   const several = (session.businesses.flatMap((b) => b.outlets).length) > 1;
@@ -187,12 +189,12 @@ export default function More() {
     { title: 'Business', icon: 'stats-chart-outline', items: [
       { left: 'Payroll', sub: 'Salary from attendance, PF, ESI and tax', icon: 'wallet-outline', go: '/payroll', show: can('payroll') && hasFeature(business, 'payroll') },
       { left: 'Reports', sub: 'How much you sold, and what sells best', icon: 'stats-chart-outline', go: '/reports', main: true, show: can('reports') },
-      { left: 'More reports', sub: 'Day Book, profit and loss, GST, stock, who owes you', icon: 'document-text-outline', go: '/biz-reports', show: can('reports', 'gst', 'inventory') },
+      { left: 'More reports', sub: gstOn ? 'Day Book, profit and loss, GST, stock, who owes you' : 'Day Book, profit and loss, stock, who owes you', icon: 'document-text-outline', go: '/biz-reports', show: can('reports', 'gst', 'inventory') },
       { left: 'Ask Flow AI', sub: 'Questions about your business, in plain words', icon: 'sparkles-outline', go: '/flow-ai', show: can('ai') },
       { left: 'Expenses', sub: 'Rent, salary, electricity: what you spent', icon: 'receipt-outline', go: '/expenses', show: can('expenses') },
       { left: 'Other income', sub: 'Interest, rent received, scrap: money in that is not from a bill', icon: 'cash-outline', go: '/other-income', show: can('expenses') && hasFeature(business, 'other_income') },
       { left: 'FlowBook', sub: 'Your accounts at a glance', icon: 'book-outline', go: '/flowbook', show: can('reports') && hasBooks(business) },
-      { left: 'GST filing', sub: 'GSTR-1 file, GSTR-3B figures, e-invoice', icon: 'document-attach-outline', go: '/gst-filing', show: canManageTeam(business?.role) && can('gst') },
+      { left: 'GST filing', sub: 'GSTR-1 file, GSTR-3B figures, e-invoice', icon: 'document-attach-outline', go: '/gst-filing', show: gstOn && canManageTeam(business?.role) && can('gst') },
       { left: 'Accountant pack', sub: 'A ZIP of your books for the accountant', icon: 'briefcase-outline', go: '/accountant-pack', show: can('export') },
       { left: 'Profitability', sub: 'What your sales leave after food cost, fees and commission', icon: 'trending-up-outline', go: '/profitability', show: food && can('reports') },
       { left: 'Forecast', sub: 'The week ahead, and what to buy for it', icon: 'analytics-outline', go: '/forecast', show: food && can('reports') },
@@ -208,7 +210,7 @@ export default function More() {
 
   /* Settings, help, team logins and switching outlet are always at the bottom, outside the grid. */
   const foot = ([
-    { left: 'Settings', sub: 'Business and GST, printers and Bluetooth, language, alerts, security, backup, your plan', icon: 'settings-outline', go: '/settings' },
+    { left: 'Settings', sub: gstOn ? 'Business and GST, printers and Bluetooth, language, alerts, security, backup, your plan' : 'Business, printers and Bluetooth, language, alerts, security, backup, your plan', icon: 'settings-outline', go: '/settings' },
     { left: 'Help and support', sub: 'Find things, how to do them, ask a question, report a problem', icon: 'help-buoy-outline', go: '/help-center' },
     { left: 'Team logins', sub: 'Who can sign in, their role and outlet', icon: 'people-circle-outline', go: '/staff', show: business?.business_type === 'MECHANIC' && canManageTeam(business?.role) },
     { left: 'Switch outlet', sub: outlet?.name ?? '', icon: 'swap-vertical-outline', go: '/choose', show: several }

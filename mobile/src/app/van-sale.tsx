@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { untaxed } from '../lib/gst.ts';
 import { ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
-import { api } from '../lib/session.ts';
+import { api, useGstOn } from '../lib/session.ts';
 import { goBack } from '../lib/nav.ts';
 import { kvGet, kvSet, useScope } from '../lib/local.ts';
 import { useSale } from '../lib/sale.ts';
@@ -32,7 +33,9 @@ export default function VanSale() {
   const [text, setText] = useState('');
   const [products, setProducts] = useState<Map<number, Product>>(new Map());
   const [pending, setPending] = useState<Map<number, number>>(new Map());
-  const [lines, setLines] = useState<FLine[]>([]);
+  const [picked, setLines] = useState<FLine[]>([]);
+  const gstOn = useGstOn();
+  const lines = useMemo(() => untaxed(picked, gstOn), [picked, gstOn]);
   const [mode, setMode] = useState<PayMode>('FULL');
   const [method, setMethod] = useState('CASH');
   const [reference, setReference] = useState('');
@@ -142,7 +145,7 @@ export default function VanSale() {
 
             {lines.length ? (
               <View style={{ padding: 16, gap: 8 }}>
-                {preview ? <Soft>{`Items ${money(preview.subtotal)} · GST ${money(preview.tax)}`}</Soft> : <Soft>{`About: items ${money(est.subtotalPaise / 100)} · GST ${money(est.taxPaise / 100)}. FlowXP works out the exact bill, with this shop's price list and offers, when it is sent.`}</Soft>}
+                {preview ? <Soft>{`Items ${money(preview.subtotal)}${preview.tax > 0 ? ` · GST ${money(preview.tax)}` : ''}`}</Soft> : <Soft>{`About: items ${money(est.subtotalPaise / 100)}${est.taxPaise > 0 ? ` · GST ${money(est.taxPaise / 100)}` : ''}. FlowXP works out the exact bill, with this shop's price list and offers, when it is sent.`}</Soft>}
                 <Text accessibilityLiveRegion="polite" style={{ fontSize: 28, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink }}>{`${preview ? '' : 'about '}${money(total)}`}</Text>
                 {credit && credit.text ? <Text style={{ color: credit.tone === 'bad' ? color.danger : credit.tone === 'warn' ? color.warn : color.soft, fontWeight: '600' }}>{credit.text}</Text> : null}
                 <Soft>How is it paid?</Soft>

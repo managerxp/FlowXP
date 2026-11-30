@@ -257,13 +257,14 @@ const SilentPrinting = () => {
 };
 
 /* A restaurant, cafe or cloud kitchen prints a till receipt, never an A4 tax invoice, so the invoice settings are for every other kind of business. */
-const InvoiceSettingsUnlessFood = ({ initial }) => { const { hasFeature } = useAuth(); return hasFeature('kitchen') ? null : <InvoicePrintSettings initial={initial} />; };
+const InvoiceSettingsUnlessFood = ({ initial }) => { const { business, hasFeature } = useAuth(); return hasFeature('kitchen') || !business?.gst_enabled ? null : <InvoicePrintSettings initial={initial} />; };   // the A4 tax invoice: GST businesses only
 
 /* What every receipt and kitchen slip looks like (business-wide), and what THIS device does automatically. */
 const ReceiptSettings = ({ initial, biz }) => {
   const tr = useT();
   const toast = useToast();
-  const { hasFeature } = useAuth();
+  const { business, hasFeature } = useAuth();
+  const gstOn = Boolean(business?.gst_enabled);
   const kitchen = hasFeature('kitchen');
   const [s, setS] = useState(initial);
   const [device, setDevice] = useState(getDevicePrefs);
@@ -298,8 +299,8 @@ const ReceiptSettings = ({ initial, biz }) => {
         <Field id="header_text" label={tr('Line under the business name')} hint={tr('For example "Pure Veg" or a slogan. Leave empty for none.')}><Input id="header_text" value={s.header_text ?? ''} onChange={(e) => setS((x) => ({ ...x, header_text: e.target.value }))} maxLength={80} /></Field>
         <LogoSetting logoUrl={s.logo_url} onChange={(url) => setS((x) => ({ ...x, logo_url: url }))} />
         {[
-          [tr('Top of the bill'), [flag('show_logo', 'Print the logo at the top of receipts'), flag('show_phone', T('Show the phone number on receipts')), flag('show_gstin', 'Show the GSTIN on receipts')]],
-          [tr('Items and totals'), [flag('show_total_qty', T('Show the total quantity on receipts')), flag('show_tax_lines', T('Show the tax lines (CGST and SGST, UTGST or IGST) on receipts')), flag('show_amount_words', T('Print the amount in words under the total'))]],
+          [tr('Top of the bill'), [flag('show_logo', 'Print the logo at the top of receipts'), flag('show_phone', T('Show the phone number on receipts')), gstOn && flag('show_gstin', 'Show the GSTIN on receipts')]],
+          [tr('Items and totals'), [flag('show_total_qty', T('Show the total quantity on receipts')), gstOn && flag('show_tax_lines', T('Show the tax lines (CGST and SGST, UTGST or IGST) on receipts')), flag('show_amount_words', T('Print the amount in words under the total'))]],
           [tr('Payment and customer'), [flag('show_upi_qr', 'Show a UPI QR for any unpaid balance'), flag('show_loyalty', T('Print loyalty on receipts (stamp QR and card line)'))]],
           [tr('Bottom of the bill'), [!kitchen && flag('show_terms', T('Print the terms and conditions at the bottom')), flag('show_powered_by', 'Print “Powered by FlowXP” at the bottom')]],
           [tr('Printer'), [flag('auto_cut', T('Cut the paper after each receipt')), kitchen && hasFeature('counter_token') && flag('print_token', 'Print a daily token slip after the bill for orders without a table'), kitchen && flag('kitchen_screen', T('The kitchen uses the kitchen screen (switch off if it only uses printed tickets)'))]]
@@ -311,10 +312,10 @@ const ReceiptSettings = ({ initial, biz }) => {
           <Field id="extra_lines" label={tr('Blank lines after the receipt')}><Select id="extra_lines" value={s.extra_lines ?? 3} onChange={(e) => setS((x) => ({ ...x, extra_lines: Number(e.target.value) }))}>{[0, 1, 2, 3, 4, 5, 6, 8, 10].map((n) => <option key={n} value={n}>{n}</option>)}</Select></Field>
         </div>
         {!kitchen && <details className="border-t border-line pt-4">
-          <summary className="cursor-pointer text-sm font-semibold text-ink-900">{tr('Printed on tax invoices')}</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-ink-900">{gstOn ? tr('Printed on tax invoices') : tr('Bank details and terms')}</summary>
           <div className="mt-4 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="pan" label={tr('PAN')}><Input id="pan" maxLength={10} value={s.pan ?? ''} onChange={(e) => setS((x) => ({ ...x, pan: e.target.value.toUpperCase() }))} /></Field>
+            {gstOn && <Field id="pan" label={tr('PAN')}><Input id="pan" maxLength={10} value={s.pan ?? ''} onChange={(e) => setS((x) => ({ ...x, pan: e.target.value.toUpperCase() }))} /></Field>}
             <Field id="bank_name" label={tr('Bank name')}><Input id="bank_name" maxLength={80} value={s.bank_name ?? ''} onChange={(e) => setS((x) => ({ ...x, bank_name: e.target.value }))} /></Field>
             <Field id="bank_account" label={tr('Account number')}><Input id="bank_account" maxLength={24} value={s.bank_account ?? ''} onChange={(e) => setS((x) => ({ ...x, bank_account: e.target.value }))} /></Field>
             <Field id="bank_ifsc" label={tr('IFSC')}><Input id="bank_ifsc" maxLength={11} value={s.bank_ifsc ?? ''} onChange={(e) => setS((x) => ({ ...x, bank_ifsc: e.target.value.toUpperCase() }))} /></Field>
@@ -325,7 +326,7 @@ const ReceiptSettings = ({ initial, biz }) => {
         </details>}
         <Button type="submit" disabled={busy}>{busy ? tr('Saving…') : tr('Save receipt settings')}</Button>
       </form>
-      <aside className="lg:sticky lg:top-4 lg:self-start"><ReceiptPreview s={s} biz={biz} /></aside>
+      <aside className="lg:sticky lg:top-4 lg:self-start"><ReceiptPreview gstOn={gstOn} s={s} biz={biz} /></aside>
       </div>
       <div className="mt-6 border-t border-line pt-4">
         <p className="text-sm font-semibold text-ink-900">{tr('This device')}</p>
@@ -362,7 +363,7 @@ const PACKAGING_PICKS = [0, 5, 10, 15, 20];
 const PackagingSetting = ({ initial, initialAuto }) => {
   const tr = useT();
   const toast = useToast();
-  const { refresh } = useAuth();
+  const { business, refresh } = useAuth();
   const [amount, setAmount] = useState(Number(initial) || 0);
   const [other, setOther] = useState(PACKAGING_PICKS.includes(Number(initial) || 0) ? '' : String(initial));
   const [auto, setAuto] = useState(initialAuto !== false);
@@ -376,7 +377,7 @@ const PackagingSetting = ({ initial, initialAuto }) => {
   return (
     <Card className="mt-6">
       <h2 className="text-base font-bold text-ink-900">{tr('Packaging charge')}</h2>
-      <p className="mt-1 text-xs text-ink-500">{tr('Set it once. It is printed on the bill as “Packaging charge”, and its GST is the same as the biggest item on that bill.')}</p>
+      <p className="mt-1 text-xs text-ink-500">{business?.gst_enabled ? tr('Set it once. It is printed on the bill as “Packaging charge”, and its GST is the same as the biggest item on that bill.') : tr('Set it once. It is printed on the bill as “Packaging charge”.')}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={tr('Packaging charge')}>
         {PACKAGING_PICKS.map((v) => <Button key={v} type="button" size="sm" variant={amount === v ? 'primary' : 'secondary'} aria-pressed={amount === v} onClick={() => { setOther(''); pick(v); }}>{v ? `₹${v}` : tr('No charge')}</Button>)}
         <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (other !== '') pick(Number(other)); }}>
@@ -442,7 +443,8 @@ const LanguageSetting = ({ businessDefault }) => {
 
 const BusinessSettings = () => {
   const tr = useT();
-  const { refresh } = useAuth();
+  const { business, refresh } = useAuth();
+  const shownFields = FIELDS.filter(([key]) => key !== 'gstin' || business?.gst_enabled);   // the saved number is kept while hidden
   const toast = useToast();
   const [form, setForm] = useState(null);
   const [error, setError] = useState('');
@@ -481,13 +483,13 @@ const BusinessSettings = () => {
       <Card>
         <form onSubmit={save} className="space-y-4">
           <Alert>{error}</Alert>
-          {FIELDS.slice(0, 3).map(([key, label, hint]) => (
+          {shownFields.filter((f) => FIELDS.indexOf(f) < 3).map(([key, label, hint]) => (
             <Field key={key} id={key} label={tr(label)} hint={tr(hint)}>
               <Input id={key} value={form[key] || ''} onChange={set(key)} />
             </Field>
           ))}
           <AddressFields form={form} set={set} setForm={setForm} />
-          {FIELDS.slice(3).map(([key, label, hint]) => (
+          {shownFields.filter((f) => FIELDS.indexOf(f) >= 3).map(([key, label, hint]) => (
             <Field key={key} id={key} label={tr(label)} hint={tr(hint)}>
               <Input id={key} value={form[key] || ''} onChange={set(key)} />
             </Field>

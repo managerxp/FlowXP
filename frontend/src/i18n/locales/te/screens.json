@@ -1509,7 +1509,6 @@
   "GST (estimate)": "జీఎస్టీ (అంచనా)",
   "GST %": "జీఎస్టీ %",
   "GST collected": "వసూలు చేసిన జీఎస్టీ",
-  "GST details": "జీఎస్టీ వివరాలు",
   "GST filing": "జీఎస్టీ దాఖలు",
   "GST is added on top": "GST పైన కలుపుతారు",
   "GST is added on top of the price you type.": "మీరు టైప్ చేసిన ధరపై GST కలుపుతారు.",
@@ -5554,5 +5553,14 @@
   "without a price:": "ధర లేనివి:",
   "Enter your price for:": "వీటి ధర నమోదు చేయండి:",
   "Items added:": "చేర్చిన వస్తువులు:",
-  "The ready-made list is not available for your account.": "సిద్ధ జాబితా మీ ఖాతాకు అందుబాటులో లేదు."
+  "The ready-made list is not available for your account.": "సిద్ధ జాబితా మీ ఖాతాకు అందుబాటులో లేదు.",
+  "Still unpaid": "ఇంకా బాకీ",
+  "More details (address, credit limit)": "మరిన్ని వివరాలు (చిరునామా, అప్పు పరిమితి)",
+  "Name, mobile or email": "పేరు, మొబైల్ లేదా ఈమెయిల్",
+  "Add what you sell, with its price.": "మీరు అమ్మేవాటిని ధరతో చేర్చండి.",
+  "Set it once. It is printed on the bill as “Packaging charge”.": "ఒకసారి సెట్ చేయండి. బిల్లుపై “Packaging charge” అని ముద్రితమవుతుంది.",
+  "Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.": "GST నమోదు లేకపోతే దీన్ని ఆఫ్‌లో ఉంచండి. ఆఫ్‌లో ఉన్నప్పుడు GST గురించి ఏదీ కనిపించదు.",
+  "Switch on only if you are registered. After saving, add your GSTIN above.": "నమోదై ఉంటేనే ఆన్ చేయండి. సేవ్ చేశాక పైన మీ GSTIN చేర్చండి.",
+  "Bank details and terms": "బ్యాంక్ వివరాలు, నిబంధనలు",
+  "Returns and corrections issued against invoices. They reduce revenue.": "ఇన్వాయిస్‌లపై ఇచ్చిన రిటర్న్‌లు, సవరణలు. ఇవి ఆదాయాన్ని తగ్గిస్తాయి."
 }

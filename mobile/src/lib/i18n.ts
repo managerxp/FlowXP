@@ -32,6 +32,26 @@ export const t = (text: string, vars?: Record<string, string | number>): string 
 export const tx = <T,>(v: T): T => (typeof v === 'string' ? (t(v) as unknown as T) : v);
 
 export const HI: Record<string, string> = {
+  'Price (₹)': 'दाम (₹)',
+  'Sales value': 'बिक्री मूल्य',
+  'Payments': 'भुगतान',
+  '{n} item': '{n} आइटम',
+  'These print on your bills.': 'ये आपके बिल पर छपते हैं।',
+  'The business name, address, logo and invoice numbering are in Business settings.': 'व्यवसाय का नाम, पता, लोगो और बिल नंबर बिज़नेस सेटिंग में हैं।',
+  'About.': 'लगभग।',
+  'As on the shelf.': 'जैसा शेल्फ़ पर है।',
+  'The price and dates are worked out when you save.': 'सेव करने पर दाम और तारीखें अपने आप तय होती हैं।',
+  'The exact total is worked out when you save.': 'सेव करने पर पूरा सही जोड़ निकलता है।',
+  'Name and price; then receive its stock': 'नाम और दाम; फिर उसका स्टॉक लें',
+  'Name, address, printers': 'नाम, पता, प्रिंटर',
+  'Your accounts at a glance. Make invoices on the website.': 'आपका हिसाब एक नज़र में। बिल वेबसाइट पर बनाएँ।',
+  'Tick what you sell and type your price.': 'जो आप बेचते हैं उस पर निशान लगाएँ और अपना दाम लिखें।',
+  'Day Book, profit and loss, stock, who owes you': 'डे बुक, लाभ-हानि, स्टॉक, किस पर बकाया है',
+  'Business, printers and Bluetooth, language, alerts, security, backup, your plan': 'व्यवसाय, प्रिंटर और ब्लूटूथ, भाषा, अलर्ट, सुरक्षा, बैकअप, आपका प्लान',
+  'Name, address, contact': 'नाम, पता, संपर्क',
+  'Receipt details': 'रसीद का विवरण',
+  'What prints on receipts, and your bank details and terms.': 'रसीद पर क्या छपता है, और आपकी बैंक जानकारी और शर्तें।',
+  'One ZIP of CSV files for the period: sales and purchases, profit and loss, expenses, every transaction, and what is owed each way.': 'इस अवधि की CSV फ़ाइलों की एक ZIP: बिक्री और खरीद, लाभ-हानि, खर्च, हर लेन-देन, और दोनों ओर का बकाया।',
   // Mechanic garage
   'Mechanic garage (bike, car)': 'मैकेनिक गैराज (बाइक, कार)',
   'What do you repair?': 'आप क्या ठीक करते हैं?',

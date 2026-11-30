@@ -1509,7 +1509,6 @@
   "GST (estimate)": "ജിഎസ്ടി (കണക്ക്)",
   "GST %": "ജിഎസ്ടി %",
   "GST collected": "പിരിച്ച ജിഎസ്ടി",
-  "GST details": "ജിഎസ്ടി വിശദാംശങ്ങൾ",
   "GST filing": "ജിഎസ്ടി ഫയലിംഗ്",
   "GST is added on top": "GST മുകളിൽ ചേർക്കുന്നു",
   "GST is added on top of the price you type.": "നിങ്ങൾ ടൈപ്പ് ചെയ്യുന്ന വിലയ്ക്ക് മുകളിൽ GST ചേർക്കുന്നു.",
@@ -5554,5 +5553,14 @@
   "without a price:": "വിലയില്ലാത്തത്:",
   "Enter your price for:": "ഇവയുടെ വില ടൈപ്പ് ചെയ്യുക:",
   "Items added:": "ചേർത്ത സാധനങ്ങൾ:",
-  "The ready-made list is not available for your account.": "തയ്യാറായ പട്ടിക നിങ്ങളുടെ അക്കൗണ്ടിൽ ലഭ്യമല്ല."
+  "The ready-made list is not available for your account.": "തയ്യാറായ പട്ടിക നിങ്ങളുടെ അക്കൗണ്ടിൽ ലഭ്യമല്ല.",
+  "Still unpaid": "ഇനിയും കിട്ടാനുള്ളത്",
+  "More details (address, credit limit)": "കൂടുതൽ വിവരങ്ങൾ (വിലാസം, കടപരിധി)",
+  "Name, mobile or email": "പേര്, മൊബൈൽ അല്ലെങ്കിൽ ഇമെയിൽ",
+  "Add what you sell, with its price.": "നിങ്ങൾ വിൽക്കുന്നത് വിലയോടെ ചേർക്കുക.",
+  "Set it once. It is printed on the bill as “Packaging charge”.": "ഒരിക്കൽ സെറ്റ് ചെയ്യുക. ബില്ലിൽ “Packaging charge” എന്ന് അച്ചടിക്കും.",
+  "Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.": "GST രജിസ്ട്രേഷൻ ഇല്ലെങ്കിൽ ഇത് ഓഫ് ആക്കി വയ്ക്കുക. ഓഫ് ആയിരിക്കുമ്പോൾ GST സംബന്ധിച്ച് ഒന്നും കാണിക്കില്ല.",
+  "Switch on only if you are registered. After saving, add your GSTIN above.": "രജിസ്ട്രേഷൻ ഉണ്ടെങ്കിൽ മാത്രം ഓണാക്കുക. സേവ് ചെയ്ത ശേഷം മുകളിൽ GSTIN ചേർക്കുക.",
+  "Bank details and terms": "ബാങ്ക് വിവരങ്ങളും നിബന്ധനകളും",
+  "Returns and corrections issued against invoices. They reduce revenue.": "ഇൻവോയ്സുകളിൽ നൽകിയ റിട്ടേണുകളും തിരുത്തലുകളും. ഇവ വരുമാനം കുറയ്ക്കുന്നു."
 }

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { SearchBox } from '../lib/SearchBox.tsx';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, useSession } from '../lib/session.ts';
+import { api, useSession, useGstOn } from '../lib/session.ts';
 import { goBack } from '../lib/nav.ts';
 import { useLoad } from '../lib/useLoad.ts';
 import type { WCustomer } from '../lib/wholesale.ts';
@@ -16,6 +16,7 @@ const money = (n: number) => rupees(toPaise(n));
 
 /* The customers who buy on credit: what each owes, what is overdue, and their limit. Tap one for their account. */
 export default function WholesaleCustomers() {
+  const gstOn = useGstOn();
   const session = useSession();
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
@@ -33,7 +34,7 @@ export default function WholesaleCustomers() {
           <Button title="Back" kind="quiet" onPress={() => goBack()} />
         </View>
         <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-          <SearchBox value={text} onChange={setText} placeholder="Search by name, phone or GST number" label="Search customers" />
+          <SearchBox value={text} onChange={setText} placeholder={gstOn ? 'Search by name, phone or GST number' : 'Search by name or phone'} label="Search customers" />
         </View>
         <Chips<Show> items={[{ id: 'all', label: 'Everyone' }, { id: 'owing', label: 'Owe money' }, { id: 'overdue', label: 'Overdue' }]} value={show} onChange={setShow} />
         <SavedNote at={list.savedAt} />

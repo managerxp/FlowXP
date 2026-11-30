@@ -10,7 +10,7 @@ export type Estimate = {
 };
 /** product_id set = a catalogue item (its name and price filled in, the price can still be changed); unset = a line typed by hand */
 export type DraftLine = { description: string; quantity: string; price: string; product_id?: number; tax_rate?: number };
-export type EstimateBusiness = { name: string; address?: string | null; phone?: string | null; gstin?: string | null };
+export type EstimateBusiness = { name: string; address?: string | null; phone?: string | null; gstin?: string | null; gst_off?: boolean };
 
 export const blankLine = (): DraftLine => ({ description: '', quantity: '1', price: '' });
 export const productLine = (p: { product_id: number; name: string; selling_price: number; tax_rate: number }): DraftLine =>
@@ -72,7 +72,7 @@ export const estimateHtml = (e: Estimate, biz: EstimateBusiness, proforma = fals
   const span = gst ? 5 : 4;
   const sum = (label: string, v: string) => `<tr><td colspan="${span}" class="r">${label}</td><td class="r">${v}</td></tr>`;
   const rows = e.items.map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.description)}</td><td class="r">${i.quantity}</td><td class="r">${rupees(toPaise(i.unit_price))}</td>${gst ? `<td class="r">${Number(i.tax_rate) || 0}%</td>` : ''}<td class="r">${rupees(lineAmount(i))}</td></tr>`).join('');
-  const from = [biz.address, biz.phone, biz.gstin ? `GSTIN ${biz.gstin}` : ''].filter(Boolean).map(esc).join(' &middot; ');
+  const from = [biz.address, biz.phone, biz.gstin && (gst || !biz.gst_off) ? `GSTIN ${biz.gstin}` : ''].filter(Boolean).map(esc).join(' &middot; ');
   const forWho = [e.customer_name ? `For ${esc(e.customer_name)}` : '', e.valid_until ? `Valid until ${esc(e.valid_until)}` : ''].filter(Boolean).join(' &middot; ');
   return `<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><style>
 body{font:14px sans-serif;margin:32px;color:#111}h1{font-size:20px;margin:0}h2{font-size:16px;margin:20px 0 4px}p{margin:4px 0}
@@ -81,5 +81,5 @@ table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border-bottom:1p
 <h2>${proforma ? 'Proforma invoice' : 'Estimate'} ${esc(e.estimate_number)}</h2>${forWho ? `<p>${forWho}</p>` : ''}
 <table><tr><th>#</th><th>Item</th><th class="r">Qty</th><th class="r">Price</th>${gst ? '<th class="r">GST</th>' : ''}<th class="r">Amount</th></tr>${rows}
 ${gst ? sum('Subtotal', rupees(toPaise(e.subtotal ?? 0))) + sum('GST', rupees(toPaise(e.tax ?? 0))) : ''}${e.discount > 0 ? sum('Discount', `- ${rupees(toPaise(e.discount))}`) : ''}<tr class="t"><td colspan="${span}" class="r">Total</td><td class="r">${rupees(toPaise(e.total))}</td></tr></table>
-${e.notes ? `<p>${esc(e.notes)}</p>` : ''}<p class="m">${proforma ? 'This is a proforma invoice, not a tax invoice. The tax invoice is issued on payment or delivery.' : 'This is an estimate, not a bill.'}</p></body></html>`;
+${e.notes ? `<p>${esc(e.notes)}</p>` : ''}<p class="m">${!proforma ? 'This is an estimate, not a bill.' : biz.gst_off && !gst ? 'This is a proforma invoice, not a bill. The bill is issued on payment or delivery.' : 'This is a proforma invoice, not a tax invoice. The tax invoice is issued on payment or delivery.'}</p></body></html>`;
 };

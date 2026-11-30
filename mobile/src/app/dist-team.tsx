@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { currentBusiness, useSession, api } from '../lib/session.ts';
+import { currentBusiness, useSession, api, useGstOn } from '../lib/session.ts';
 import { allowed } from '../lib/access.ts';
 import { t } from '../lib/i18n.ts';
 import { Card, Field, Input, Msg, Panel, Row, SetupShell, confirm, useAct, useList } from '../lib/formKit.tsx';
@@ -61,6 +61,7 @@ const TeamTab = ({ edit }: { edit: boolean }) => {
 };
 
 const TargetsTab = ({ edit }: { edit: boolean }) => {
+  const gstOn = useGstOn();
   const [on] = useState(today());
   const list = useList<Target[]>(`/distributor/targets?on=${on}`);
   const [form, setForm] = useState<TargetForm | null>(null);
@@ -90,7 +91,7 @@ const TargetsTab = ({ edit }: { edit: boolean }) => {
           {form.scope_type !== 'BUSINESS' ? <Field label="Choose"><Chips items={choices} value={form.scope_id} onChange={(v) => set({ scope_id: v })} /></Field> : null}
           <Field label="Period"><Chips items={PERIOD_CHOICES} value={form.period_type} onChange={(v) => set({ period_type: v })} /></Field>
           <Input label="Any day in the period" hint="Like 2026-11-01" value={form.date} onChange={(v) => set({ date: v })} max={10} />
-          <Field label="Measured in"><Chips items={[{ id: 'VALUE', label: 'Sales value (before GST)' }, { id: 'QTY', label: 'Quantity sold' }]} value={form.metric} onChange={(v) => set({ metric: v })} /></Field>
+          <Field label="Measured in"><Chips items={[{ id: 'VALUE', label: gstOn ? 'Sales value (before GST)' : 'Sales value' }, { id: 'QTY', label: 'Quantity sold' }]} value={form.metric} onChange={(v) => set({ metric: v })} /></Field>
           <Input label="Target" numeric value={form.target} onChange={(v) => set({ target: v })} max={12} />
           <Msg a={a} />
           <Button title="Save target" busy={a.busy} onPress={() => { void a.run(targetProblem(form), async () => { await api.post('/distributor/targets', targetBody(form)); setForm(null); list.reload(); }, 'Target saved'); }} />

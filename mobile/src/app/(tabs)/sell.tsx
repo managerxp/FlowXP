@@ -9,6 +9,7 @@ import { kvGet, kvSet, useScope } from '../../lib/local.ts';
 import { bump, parseUsage, popular, trim, type Usage } from '../../lib/billing.ts';
 import { startAutoSync, syncAll, useSyncState } from '../../lib/sync.ts';
 import { add, addCustomItem, clearSale, setCustomer, setKitchen, setOffers, setQty, useSale } from '../../lib/sale.ts';
+import { gstView } from '../../lib/gst.ts';
 import { KITCHEN_TYPES, lineName, linePricePaise, totals, type Line } from '../../lib/cart.ts';
 import { noOffers, previewOffers } from '../../lib/offers.ts';
 import { qty, rupees, toPaise } from '../../lib/money.ts';
@@ -58,6 +59,7 @@ export default function Sell() {
   const sync = useSyncState();
   const wide = useWide();
   const business = currentBusiness(session);
+  const gst = gstView(business);
   const outlet = business?.outlets.find((o) => o.branch_id === session.branchId);
   const { cart, kitchen, offers, customer } = useSale();
   const [text, setText] = useState('');
@@ -147,14 +149,14 @@ export default function Sell() {
   const hold = async () => {
     if (!scope || !cart.lines.length) return;
     try {
-      const where = await holdBill({ api, held: scope.held, bill: toSnapshot(cart, customer), label: holdLabel.trim() || null, estimate: estimateOf(cart), key: holdKey.current }); holdKey.current = newKey();
+      const where = await holdBill({ api, held: scope.held, bill: toSnapshot(cart, customer), label: holdLabel.trim() || null, estimate: estimateOf(cart, gst), key: holdKey.current }); holdKey.current = newKey();
       markDone('first_hold'); setHolding(false); setHoldLabel(''); clearSale();
       setNote(where === 'server' ? 'Bill held. Any till at this outlet can carry on with it.' : 'No internet: the bill is held on this phone only.');
       countHeld();
     } catch (e) { setHolding(false); setNote(e instanceof ApiError ? e.message : 'Could not hold the bill'); }
   };
 
-  const sum = totals(cart, offers.byKey);
+  const sum = totals(cart, offers.byKey, gst);
   const inBill = useMemo(() => { const m = new Map<number, number>(); for (const l of cart.lines) m.set(l.product.product_id, (m.get(l.product.product_id) ?? 0) + l.quantity); return m; }, [cart]);
   // an item added or changed lights up in the bill for a moment, and the bill scrolls to it, so a tap is always seen
   useEffect(() => {
@@ -298,7 +300,7 @@ export default function Sell() {
   const Footer = (
     <View style={{ padding: 16, gap: 10, backgroundColor: color.card, borderTopWidth: 1, borderColor: color.line, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card, borderCurve: 'continuous', boxShadow: '0 -6px 24px rgba(17, 23, 47, 0.06)' }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Soft>{t(sum.itemCount === 1 ? '{n} item · GST {gst}' : '{n} items · GST {gst}', { n: qty(sum.itemCount), gst: rupees(sum.taxPaise) })}</Soft>
+        <Soft>{gst.on ? t(sum.itemCount === 1 ? '{n} item · GST {gst}' : '{n} items · GST {gst}', { n: qty(sum.itemCount), gst: rupees(sum.taxPaise) }) : t(sum.itemCount === 1 ? '{n} item' : '{n} items', { n: qty(sum.itemCount) })}</Soft>
         <Text accessibilityLabel={`About ${rupees(sum.totalPaise)}`} style={{ fontSize: 28, fontFamily: display.bold, letterSpacing: -0.6, color: color.ink, fontVariant: ['tabular-nums'] }}>≈ {rupees(sum.totalPaise)}</Text>
       </View>
       {offers.savingPaise > 0 ? <Text style={{ color: color.ok, fontWeight: '600' }}>{t('Offer')}: −{rupees(offers.savingPaise)} · {offers.names.join(', ')}</Text> : null}

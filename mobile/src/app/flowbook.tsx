@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, currentBusiness, useSession } from '../lib/session.ts';
+import { api, currentBusiness, useSession, useGstOn } from '../lib/session.ts';
 import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
 import { formatDate } from '../lib/display.ts';
@@ -16,6 +16,7 @@ const settle = <T,>(p: Promise<T>): Promise<T | null> => p.then((v) => v, () => 
 
 /* FlowBook on the phone: the books at a glance. Invoices, payments and GST returns are made on the website. */
 export default function FlowBookScreen() {
+  const gstOn = useGstOn();
   const me = currentBusiness(useSession());
   const open = hasBooks(me);
   const [data, setData] = useState<Books | null>(null);
@@ -44,7 +45,7 @@ export default function FlowBookScreen() {
     <SafeAreaView style={s.screen}>
       <Page max={640}>
         <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <View style={{ flex: 1 }}><Title>FlowBook</Title><Soft>Your accounts at a glance. Make invoices and file GST on the website.</Soft></View>
+          <View style={{ flex: 1 }}><Title>FlowBook</Title><Soft>{gstOn ? 'Your accounts at a glance. Make invoices and file GST on the website.' : 'Your accounts at a glance. Make invoices on the website.'}</Soft></View>
           <Button title="Back" kind="quiet" onPress={() => goBack()} />
         </View>
         {!open ? <Empty>FlowBook is not switched on for this business.</Empty> : error ? <Failed message={error} onRetry={load} /> : !data ? <Loading /> : (

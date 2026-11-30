@@ -11,6 +11,7 @@ import { addCustom, addProduct, emptyCart, linePricePaise, lineKey, lineName, to
 import type { Product } from './catalog.ts';
 import type { Db } from './db.ts';
 import type { Group } from './options.ts';
+import type { GstView } from './gst.ts';
 import { toPaise } from './money.ts';
 import { picked as pickedOf } from './options.ts';
 
@@ -31,7 +32,7 @@ export const toSnapshot = (cart: Cart, customer: { id: number; name: string } | 
   customer_id: customer?.id ?? null, customer_name: customer?.name ?? null, coupon_code: null, discount: 0, notes: null
 });
 
-export const estimateOf = (cart: Cart): number => totals(cart).totalPaise / 100;
+export const estimateOf = (cart: Cart, gst?: GstView): number => totals(cart, undefined, gst).totalPaise / 100;
 
 export type Resolved = { cart: Cart; customer: { id: number; name: string } | null; skipped: string[] };
 

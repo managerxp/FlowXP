@@ -11,11 +11,11 @@ const Row = ({ left, right, bold }) => <div className={`flex justify-between gap
 
 const ITEMS = [['Masala dosa', 2, 80, 160], ['Filter coffee', 1, 40, 40]];
 
-const ReceiptPreview = ({ s, biz }) => {
+const ReceiptPreview = ({ s, biz, gstOn }) => {
   const tr = useT();
   const width = Number(s.paper_width) === 58 ? 58 : 80;
   const gstin = biz?.gstin || '29ABCDE1234F1Z5';
-  const showTax = s.show_tax_lines !== false;
+  const showTax = gstOn && s.show_tax_lines !== false;
   const totalQty = ITEMS.reduce((n, i) => n + i[1], 0);
   const lines = Math.max(0, Math.min(10, Number(s.extra_lines ?? 3)));
   return (
@@ -29,7 +29,7 @@ const ReceiptPreview = ({ s, biz }) => {
             {biz?.address && <p>{[biz.address, biz.city].filter(Boolean).join(', ')}</p>}
             {s.header_text && <p>{s.header_text}</p>}
             {s.show_phone !== false && <p>Ph: {biz?.phone || '98765 43210'}</p>}
-            {s.show_gstin && <p>GSTIN: {gstin}</p>}
+            {gstOn && s.show_gstin && <p>GSTIN: {gstin}</p>}
           </div>
           <Rule />
           <Row left="Bill INV-0042" right="20 Nov 2026" />
@@ -39,7 +39,7 @@ const ReceiptPreview = ({ s, biz }) => {
           <Rule />
           {ITEMS.map(([name, qty, rate, amount]) => (
             <div key={name} className={`mt-1 grid ${ROWS}`}>
-              <span className="break-words">{name}{s.show_hsn === true && <span className="block text-[0.9em]">HSN 9963</span>}</span>
+              <span className="break-words">{name}{gstOn && s.show_hsn === true && <span className="block text-[0.9em]">HSN 9963</span>}</span>
               <span className="text-right">{qty}</span><span className="text-right">{rate.toFixed(2)}</span><span className="text-right">{amount.toFixed(2)}</span>
             </div>))}
           <Rule />
@@ -47,7 +47,7 @@ const ReceiptPreview = ({ s, biz }) => {
           <Rule />
           {showTax && <><Row left="Subtotal" right="200.00" /><Row left="CGST" right="5.00" /><Row left="SGST" right="5.00" /></>}
           <Rule />
-          <div className="text-sm"><Row left="TOTAL" right="₹210.00" bold /></div>
+          <div className="text-sm"><Row left="TOTAL" right={gstOn ? '₹210.00' : '₹200.00'} bold /></div>
           {s.show_amount_words === true && <p className="mt-1">Two Hundred Ten Rupees Only</p>}
           <Row left="Paid (Cash)" right="210.00" />
           {s.show_upi_qr && (

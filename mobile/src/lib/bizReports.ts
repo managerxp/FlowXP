@@ -124,8 +124,8 @@ export const defOf = (id: string): Def | undefined => DEFS.find((d) => d.id === 
 
 /** The reports a person may open, in groups, in a fixed order. `may` says whether they hold a permission. */
 export const GROUPS = ['Money', 'Profit', 'GST', 'Stock', 'Parties'];
-export const listFor = (may: (perm: string) => boolean): { group: string; defs: Def[] }[] =>
-  GROUPS.map((group) => ({ group, defs: DEFS.filter((d) => d.group === group && may(d.perm)) })).filter((g) => g.defs.length > 0);
+export const listFor = (may: (perm: string) => boolean, gstOn = true): { group: string; defs: Def[] }[] =>
+  GROUPS.filter((group) => gstOn || group !== 'GST').map((group) => ({ group, defs: DEFS.filter((d) => d.group === group && may(d.perm)) })).filter((g) => g.defs.length > 0);
 
 /* Every fixed text a report shows, so the language tests can check each is translated (the lists above reach t() only at run time). */
 export const REPORT_TEXTS: string[] = [

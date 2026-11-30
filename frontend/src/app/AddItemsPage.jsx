@@ -16,8 +16,8 @@ const AddItemsPage = () => {
   const { business, can, hasFeature } = auth;
   const retail = RETAIL_TYPES.includes(business?.business_type);
   const cards = [
-    canUseStarterList(auth) && { to: '/app/add-items/starter', icon: ListChecks, title: 'Pick from a ready-made list', body: 'Common Indian grocery items with their GST rates. Tick what you sell and type your price.' },
-    can('products') && { to: '/app/products?add=1', icon: Plus, title: 'Add one new item', body: 'A product you have not entered before: name, price, GST and how many you have.' },
+    canUseStarterList(auth) && { to: '/app/add-items/starter', icon: ListChecks, title: 'Pick from a ready-made list', body: 'Common Indian grocery items. Tick what you sell and type your price.' },
+    can('products') && { to: '/app/products?add=1', icon: Plus, title: 'Add one new item', body: business?.gst_enabled ? 'A product you have not entered before: name, price, GST and how many you have.' : 'A product you have not entered before: name, price and how many you have.' },
     can('inventory') && { to: '/app/stock/receive', icon: PackagePlus, title: 'Stock has arrived', body: 'Scan the barcodes or pick the items, enter how many came in and what you paid. Items you have never entered can be made right there.' },
     retail && can('inventory') && { to: '/app/stock?import=1', icon: FileSpreadsheet, title: 'Many items at once', body: 'Bring in your whole list from Excel, Tally or Vyapar.' },
     can('products') && hasFeature('barcode_labels') && { to: '/app/barcodes', icon: Barcode, title: 'Print barcode labels', body: 'Give items a barcode of your own and print stickers. Scanning them later finds the right item.' }

@@ -22,10 +22,11 @@ import { pnameNow } from '../i18n/productName.js';
 
 const METHODS = [['CASH', 'Cash'], ['UPI', 'UPI'], ['BANK_TRANSFER', 'Bank'], ['CARD', 'Card'], ['OTHER', 'Other']];
 const num = (v) => (v === '' || v == null ? 0 : Number(v));
-const lineTotal = (l) => Math.round(num(l.qty) * num(l.cost) * (1 + num(l.tax_rate) / 100) * 100) / 100;
+const lineTotal = (l, gstOn) => Math.round(num(l.qty) * num(l.cost) * (1 + (gstOn ? num(l.tax_rate) : 0) / 100) * 100) / 100;
 
 const ReceiveStockPage = () => {
   const { business, outletId, can } = useAuth();
+  const gstOn = Boolean(business?.gst_enabled);   // GST off: no GST box, and nothing is added to what was paid
   const navigate = useNavigate();
   const toast = useToast();
   const idem = useIdempotencyKey();
@@ -120,7 +121,7 @@ const ReceiveStockPage = () => {
     }
   };
 
-  const total = lines.reduce((t, l) => t + lineTotal(l), 0);
+  const total = lines.reduce((t, l) => t + lineTotal(l, gstOn), 0);
   const missingExpiry = lines.filter((l) => l.track_expiry && !l.expiry);
   const invalid = lines.some((l) => !(num(l.qty) > 0));
   const ready = lines.length > 0 && !invalid && !missingExpiry.length && lines.every((l) => l.loaded);
@@ -133,7 +134,7 @@ const ReceiveStockPage = () => {
         body: {
           supplier_id: supplier ? Number(supplier) : undefined, notes: bill.trim() ? `Supplier bill ${bill.trim()}` : undefined,
           supplier_invoice_no: bill.trim() || undefined, supplier_invoice_date: billDate || undefined, ...(allowDup ? { allow_duplicate_bill: true } : {}),
-          items: lines.map((l) => ({ product_id: l.product_id, quantity: num(l.qty), unit_cost: num(l.cost), tax_rate: num(l.tax_rate), ...(l.track_expiry ? { expiry_date: l.expiry, batch_no: l.batch.trim() || undefined } : {}) })),
+          items: lines.map((l) => ({ product_id: l.product_id, quantity: num(l.qty), unit_cost: num(l.cost), tax_rate: gstOn ? num(l.tax_rate) : 0, ...(l.track_expiry ? { expiry_date: l.expiry, batch_no: l.batch.trim() || undefined } : {}) })),
           ...(num(paid) > 0 ? { payment: { amount: num(paid), method } } : {})
         }
       });
@@ -206,8 +207,8 @@ const ReceiveStockPage = () => {
                   </div>
                 </div>
                 <Field id={`cost-${l.product_id}`} label="Cost each (₹)" hint={l.loaded && !(num(l.cost) > 0) ? 'Enter what you paid' : undefined}><Input id={`cost-${l.product_id}`} inputMode="decimal" value={l.cost} onChange={(e) => patch(l.product_id, { cost: e.target.value })} /></Field>
-                <Field id={`gst-${l.product_id}`} label="GST %"><Input id={`gst-${l.product_id}`} inputMode="decimal" value={l.tax_rate} onChange={(e) => patch(l.product_id, { tax_rate: e.target.value })} /></Field>
-                <p className="tabular self-end pb-2.5 text-right text-body font-semibold text-ink-900">{formatCurrency(lineTotal(l))}</p>
+                {gstOn && <Field id={`gst-${l.product_id}`} label="GST %"><Input id={`gst-${l.product_id}`} inputMode="decimal" value={l.tax_rate} onChange={(e) => patch(l.product_id, { tax_rate: e.target.value })} /></Field>}
+                <p className="tabular self-end pb-2.5 text-right text-body font-semibold text-ink-900">{formatCurrency(lineTotal(l, gstOn))}</p>
               </div>
               {l.track_expiry && (
                 <div className="mt-3 grid gap-3 border-t border-line pt-3 sm:grid-cols-2">
@@ -225,7 +226,7 @@ const ReceiveStockPage = () => {
           <div className="mx-auto flex max-w-5xl items-center gap-x-4">
             <div className="min-w-0 flex-1">
               <p className="text-small text-ink-500">{lines.length} item{lines.length === 1 ? '' : 's'} · {fmtQty(lines.reduce((n, l) => n + num(l.qty), 0))} {lines.reduce((n, l) => n + num(l.qty), 0) === 1 ? 'unit' : 'units'}</p>
-              <p className="tabular text-title font-semibold text-ink-900">{formatCurrency(total)} <span className="text-small font-normal text-ink-500">with GST</span></p>
+              <p className="tabular text-title font-semibold text-ink-900">{formatCurrency(total)} {gstOn && <span className="text-small font-normal text-ink-500">with GST</span>}</p>
             </div>
             <Button size="lg" className="min-h-12 shrink-0" onClick={submit} loading={busy} disabled={!ready}>Receive {lines.length} item{lines.length === 1 ? '' : 's'}</Button>
           </div>

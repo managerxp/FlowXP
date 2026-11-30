@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { goBack } from '../lib/nav.ts';
 import { currentBusiness, useSession } from '../lib/session.ts';
+import { gstView } from '../lib/gst.ts';
 import { FadeIn } from '../lib/motion.tsx';
 import { settingsFor } from '../lib/settingsAreas.ts';
 import { Page, Rows } from '../lib/responsive.tsx';
@@ -33,7 +34,7 @@ export default function Settings() {
           {settingsFor(business?.role).map((g) => (
             <View key={g.title}>
               <SectionTitle>{g.title}</SectionTitle>
-              <Group><Rows>{g.items.map((i) => <FadeIn key={i.go} index={n++}><Line icon={i.icon} left={i.left} sub={i.sub} onPress={() => router.push(i.go as never)} /></FadeIn>)}</Rows></Group>
+              <Group><Rows>{g.items.map((i) => <FadeIn key={i.go} index={n++}><Line icon={i.icon} left={i.left} sub={!gstView(business).on && i.go.endsWith('open=gst') ? 'Charge GST' : i.sub} onPress={() => router.push(i.go as never)} /></FadeIn>)}</Rows></Group>
             </View>
           ))}
         </ScrollView>

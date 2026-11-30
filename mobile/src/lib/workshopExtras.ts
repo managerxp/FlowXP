@@ -11,7 +11,7 @@ export const canMechanicMode = (role: string | null | undefined): boolean => rol
 /* ── labour services ────────────────────────────────────────────────────── */
 export type Service = { service_id: number; name: string; price_paise: number; tax_rate: number | null };
 export const serviceLine = (s: Service): string => `${s.name} · ${rupees(s.price_paise)}`;
-export const serviceSub = (s: Service): string => (s.tax_rate == null ? t('Shop GST rate') : t('GST {n}%', { n: s.tax_rate }));
+export const serviceSub = (s: Service, gstOn = true): string => (!gstOn ? '' : s.tax_rate == null ? t('Shop GST rate') : t('GST {n}%', { n: s.tax_rate }));
 export const serviceProblem = (name: string, price: string, tax: string): string => (!name.trim() ? 'Give the service a name'
   : !(price.trim() !== '' && Number.isFinite(Number(price)) && Number(price) >= 0) ? 'Enter the charge'
     : tax.trim() !== '' && !(Number.isFinite(Number(tax)) && Number(tax) >= 0 && Number(tax) <= 100) ? 'GST is a number from 0 to 100' : '');
@@ -26,7 +26,7 @@ export type Earnings = {
   days: { day: string; jobs: number; labour_paise: number; parts_paise: number; total_paise: number }[];
   mechanics: { name: string; jobs: number; labour_paise: number }[];
 };
-export const earningStats = (e: Earnings): [string, string][] => [[t('Jobs billed'), String(e.totals.jobs)], [t('Labour'), rupees(e.totals.labour_paise)], [t('Parts'), rupees(e.totals.parts_paise)], [t('Billed with GST'), rupees(e.totals.total_paise)]];
+export const earningStats = (e: Earnings, gstOn = true): [string, string][] => [[t('Jobs billed'), String(e.totals.jobs)], [t('Labour'), rupees(e.totals.labour_paise)], [t('Parts'), rupees(e.totals.parts_paise)], [gstOn ? t('Billed with GST') : t('Billed'), rupees(e.totals.total_paise)]];
 export const dayLine = (d: Earnings['days'][number]): string => `${t('{n} jobs', { n: d.jobs })} · ${t('Labour')} ${rupees(d.labour_paise)} · ${t('Parts')} ${rupees(d.parts_paise)}`;
 export const mechanicLine = (m: Earnings['mechanics'][number]): string => `${t('{n} jobs', { n: m.jobs })} · ${t('Labour')} ${rupees(m.labour_paise)}`;
 /** The first of the month the date is in, as YYYY-MM-DD. */

@@ -67,6 +67,7 @@ const emptyForm = { name: '', phone: '', email: '', address: '', state: '', pinc
 
 const CustomerForm = ({ initial, onSaved, onClose }) => {
   const tr = useT();
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const [form, setForm] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -101,16 +102,16 @@ const CustomerForm = ({ initial, onSaved, onClose }) => {
           </div>
         </fieldset>
         <details open={isEdit || Boolean(form.gstin || form.address || form.email || form.credit_limit)} className="group space-y-6">
-        <summary className="cursor-pointer text-small font-semibold text-brand-600">{tr('More details (GST, address, credit limit)')}</summary>
+        <summary className="cursor-pointer text-small font-semibold text-brand-600">{gstOn ? tr('More details (GST, address, credit limit)') : tr('More details (address, credit limit)')}</summary>
         <fieldset className="mt-4 space-y-4">
-          <legend className={legend}>{tr('For GST bills')} <span className="font-normal normal-case tracking-normal text-ink-400">{tr('· only for business customers')}</span></legend>
+          <legend className={legend}>{gstOn ? <>{tr('For GST bills')} <span className="font-normal normal-case tracking-normal text-ink-400">{tr('· only for business customers')}</span></> : tr('Address')}</legend>
           <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
-            <Field id="c-gstin" label={tr('GSTIN')}><Input id="c-gstin" value={form.gstin || ''} onChange={set('gstin')} maxLength={15} className="uppercase" /></Field>
+            {gstOn && <Field id="c-gstin" label={tr('GSTIN')}><Input id="c-gstin" value={form.gstin || ''} onChange={set('gstin')} maxLength={15} className="uppercase" /></Field>}
             <Field id="c-pincode" label={tr('Pincode')}><Input id="c-pincode" inputMode="numeric" value={form.pincode || ''} onChange={set('pincode')} maxLength={6} /></Field>
           </div>
           <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
             <Field id="c-address" label={tr('Address')}><Input id="c-address" value={form.address || ''} onChange={set('address')} /></Field>
-            <Field id="c-state" label={tr('State')} hint={tr('Decides CGST + SGST or IGST')}><Input id="c-state" value={form.state || ''} onChange={set('state')} /></Field>
+            <Field id="c-state" label={tr('State')} hint={gstOn ? tr('Decides CGST + SGST or IGST') : undefined}><Input id="c-state" value={form.state || ''} onChange={set('state')} /></Field>
           </div>
         </fieldset>
         <fieldset className="space-y-4">
@@ -261,10 +262,10 @@ const CustomerPanel = ({ customer: c, onEdit, onBack }) => {
         </section>
 
         {(c.gstin || c.address || c.state || c.pincode) && (
-          <section aria-label={tr('GST details')}>
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('For GST bills')}</h3>
+          <section aria-label={tr('Address')}>
+            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{business?.gst_enabled ? tr('For GST bills') : tr('Address')}</h3>
             <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1.5 text-small">
-              {c.gstin && <><dt className="text-ink-500">{tr('GSTIN')}</dt><dd className="font-medium text-ink-900">{c.gstin}</dd></>}
+              {business?.gst_enabled && c.gstin && <><dt className="text-ink-500">{tr('GSTIN')}</dt><dd className="font-medium text-ink-900">{c.gstin}</dd></>}
               {c.address && <><dt className="text-ink-500">{tr('Address')}</dt><dd className="text-ink-900">{c.address}</dd></>}
               {(c.state || c.pincode) && <><dt className="text-ink-500">{tr('State')}</dt><dd className="text-ink-900">{[c.state, c.pincode].filter(Boolean).join(' · ')}</dd></>}
             </dl>
@@ -298,6 +299,7 @@ const CustomerRow = ({ c, active, onOpen }) => {
 };
 
 const CustomersPage = () => {
+  const { business } = useAuth();
   const tr = useT();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
@@ -347,7 +349,7 @@ const CustomersPage = () => {
           <label className="relative min-w-[14rem] flex-1">
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <span className="sr-only">{tr('Search customers')}</span>
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tr('Name, mobile, email or GSTIN')} className="!pl-9" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={business?.gst_enabled ? tr('Name, mobile, email or GSTIN') : tr('Name, mobile or email')} className="!pl-9" />
           </label>
           <Select aria-label={tr('Sort by')} value={sort} onChange={(e) => setSort(e.target.value)} className="!w-auto">
             {Object.entries(SORTS).map(([k, [label]]) => <option key={k} value={k}>{tr(label)}</option>)}

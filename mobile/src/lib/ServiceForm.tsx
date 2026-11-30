@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from './api.ts';
-import { api } from './session.ts';
+import { api, useGstOn } from './session.ts';
 import { goBack } from './nav.ts';
 import { useLoad } from './useLoad.ts';
 import { GST, MINUTES, WHO, blank, changedBody, fromService, serviceBody, serviceProblem, durationText, type MenuService, type ServiceDraft } from './salonMenu.ts';
@@ -13,6 +13,7 @@ type Category = { category_id: number; name: string };
 
 /* One form for a new service and for changing one: name, price, how long it takes, GST, category, who it is for. Removing a service takes it off the till and booking list; its past bills stay. */
 export function ServiceForm({ id }: { id: string | null }) {
+  const gstOn = useGstOn();
   const loaded = useLoad<MenuService>(`salon-service:${id}`, () => api.get<MenuService>(`/salon/services/${id}`), id != null);
   const cats = useLoad<Category[]>('salon-categories', () => api.get<Category[]>('/salon/categories'));
   const settings = useLoad<{ default_service_tax_rate?: number }>('salon-settings-gst', () => api.get('/salon/settings'), id == null);
@@ -68,8 +69,7 @@ export function ServiceForm({ id }: { id: string | null }) {
             <Soft>How long it takes</Soft>
             <Chips items={MINUTES.map((x) => ({ id: x, label: durationText(Number(x)) }))} value={MINUTES.includes(d.minutes) ? d.minutes : ''} onChange={(x) => set({ minutes: x })} />
             {field('Or type the minutes', 'minutes', { keyboard: 'number-pad', caps: 'none' })}
-            <Soft>GST rate</Soft>
-            <Chips items={GST.map((g) => ({ id: g, label: `${g}%` }))} value={d.gst} onChange={(g) => set({ gst: g })} />
+            {gstOn ? <><Soft>GST rate</Soft><Chips items={GST.map((g) => ({ id: g, label: `${g}%` }))} value={d.gst} onChange={(g) => set({ gst: g })} /></> : null}
             <Soft>Who it is for</Soft>
             <Chips items={WHO} value={d.gender} onChange={(g) => set({ gender: g })} />
             {cats.data && cats.data.length ? (

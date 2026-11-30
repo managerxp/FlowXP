@@ -3,7 +3,7 @@ import { ScrollView, Switch, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
-import { api } from '../lib/session.ts';
+import { api, useGstOn } from '../lib/session.ts';
 import { goBack } from '../lib/nav.ts';
 import { useLoad } from '../lib/useLoad.ts';
 import {
@@ -38,6 +38,7 @@ const ServicesEditor = ({ rows, services, onChange, label }: { rows: Row[]; serv
 
 /* One screen for a membership or a package, new or existing: /salon-plan?kind=membership|package&id=. Clients who already hold one keep the terms they bought. */
 export default function SalonPlan() {
+  const gstOn = useGstOn();
   const { kind, id } = useLocalSearchParams<{ kind: 'membership' | 'package'; id?: string }>();
   const isPlan = kind !== 'package';
   const plans = useLoad<Plan[]>('salon-plans-form', () => api.get<Plan[]>('/salon/membership-plans'), Boolean(id) && isPlan);
@@ -108,8 +109,7 @@ export default function SalonPlan() {
                 <Soft>How long it lasts</Soft>
                 <Chips items={DAYS} value={DAYS.some((d) => d.id === pd.days) ? pd.days : ''} onChange={(d) => setP({ days: d })} />
                 {text('Or type the days', pd.days, (v) => setP({ days: v }), { keyboard: 'number-pad', caps: 'none' })}
-                <Soft>GST rate</Soft>
-                <Chips items={GST.map((g) => ({ id: g, label: `${g}%` }))} value={pd.gst} onChange={(g) => setP({ gst: g })} />
+                {gstOn ? <><Soft>GST rate</Soft><Chips items={GST.map((g) => ({ id: g, label: `${g}%` }))} value={pd.gst} onChange={(g) => setP({ gst: g })} /></> : null}
                 <SectionTitle>What members get</SectionTitle>
                 {text('Discount (percent)', pd.discount, (v) => setP({ discount: v }), { keyboard: 'decimal-pad', placeholder: 'For example 10' })}
                 <Soft>The discount applies to</Soft>
@@ -127,8 +127,7 @@ export default function SalonPlan() {
                 <Soft>How long it lasts</Soft>
                 <Chips items={DAYS} value={DAYS.some((d) => d.id === kd.days) ? kd.days : ''} onChange={(d) => setK({ days: d })} />
                 {text('Or type the days', kd.days, (v) => setK({ days: v }), { keyboard: 'number-pad', caps: 'none' })}
-                <Soft>GST rate</Soft>
-                <Chips items={GST.map((g) => ({ id: g, label: `${g}%` }))} value={kd.gst} onChange={(g) => setK({ gst: g })} />
+                {gstOn ? <><Soft>GST rate</Soft><Chips items={GST.map((g) => ({ id: g, label: `${g}%` }))} value={kd.gst} onChange={(g) => setK({ gst: g })} /></> : null}
                 <SectionTitle>What is in it</SectionTitle>
                 <Soft>Each service, and how many visits</Soft>
                 <ServicesEditor rows={kd.items} services={refs} onChange={(items) => setK({ items: items.map((f) => ({ service_id: f.service_id, qty: f.qty })) })} label="Search for a service to add" />

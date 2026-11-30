@@ -280,7 +280,7 @@ const InvoiceDetail = () => {
               <p className="text-title font-semibold text-ink-900">{business?.name}</p>
               <p className="mt-1 text-small text-ink-500">{[outlet && outlet.name !== business?.name && outlet.name, outlet?.address || seller.address, outlet?.city || seller.city].filter(Boolean).join(', ')}</p>
               {(outlet?.phone || seller.phone) && <p className="text-small text-ink-500">{outlet?.phone || seller.phone}</p>}
-              {(outlet?.gstin || seller.gstin) && <p className="text-small text-ink-500">GSTIN {outlet?.gstin || seller.gstin}</p>}
+              {(business?.gst_enabled || invoice.tax > 0) && (outlet?.gstin || seller.gstin) && <p className="text-small text-ink-500">GSTIN {outlet?.gstin || seller.gstin}</p>}
             </div>
             <div className="text-right">
               <p className="text-caption font-semibold uppercase tracking-[0.14em] text-ink-500">{invoice.bill_of_supply ? tr('Bill of supply') : invoice.tax > 0 ? tr('Tax invoice') : tr('Invoice')}</p>
@@ -296,7 +296,7 @@ const InvoiceDetail = () => {
                 <div className="mt-1 text-ink-900">
                   {invoice.customer_id ? <Link to={`/app/customers?c=${invoice.customer_id}`} className="font-medium hover:text-brand-700 print:no-underline">{invoice.customer_name}</Link> : <p className="font-medium">{invoice.customer_name}</p>}
                   {invoice.customer_phone && <p className="text-ink-500">{invoice.customer_phone}</p>}
-                  {invoice.customer_gstin && <p className="text-ink-500">{tr('GSTIN {{customer_gstin}}', { customer_gstin: invoice.customer_gstin })}</p>}
+                  {(business?.gst_enabled || invoice.tax > 0) && invoice.customer_gstin && <p className="text-ink-500">{tr('GSTIN {{customer_gstin}}', { customer_gstin: invoice.customer_gstin })}</p>}
                 </div>
               ) : <p className="mt-1 text-ink-500">{tr('Walk-in customer')}</p>}
             </div>

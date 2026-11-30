@@ -2,7 +2,7 @@ import { Pressable, Text, ScrollView, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '../../lib/icons.tsx';
-import { currentBusiness, useSession } from '../../lib/session.ts';
+import { currentBusiness, useSession, useGstOn } from '../../lib/session.ts';
 import { allowed, hasFeature } from '../../lib/access.ts';
 import { api } from '../../lib/session.ts';
 import { useLoad } from '../../lib/useLoad.ts';
@@ -18,6 +18,7 @@ type Item = { left: string; sub?: string; icon: React.ComponentProps<typeof Ioni
 
 /* The Gym tab: the gym's own details and everything that is set up once (plans, classes, team, settings), grouped as an owner thinks of it. */
 export default function GymHub() {
+  const gstOn = useGstOn();
   const session = useSession();
   const business = currentBusiness(session);
   const outlet = business?.outlets.find((o) => o.branch_id === session.branchId);
@@ -33,7 +34,7 @@ export default function GymHub() {
     { title: 'Shop and supplements', items: [
       { left: 'Sell supplements', sub: 'Protein, shakers and more, to a member or a walk-in', icon: 'cart-outline', go: '/gym-shop', show: can('gym_desk') },
       { left: 'Products', sub: 'Your product list: prices, photos and what is in stock', icon: 'cube-outline', go: '/products', show: can('products', 'inventory') },
-      { left: 'Add a product', sub: 'Name, price and GST; then receive its stock', icon: 'add', go: '/product/new', show: can('products') },
+      { left: 'Add a product', sub: gstOn ? 'Name, price and GST; then receive its stock' : 'Name and price; then receive its stock', icon: 'add', go: '/product/new', show: can('products') },
       { left: 'Receive stock', sub: 'Goods you bought, added to the shelf', icon: 'layers-outline', go: '/receive', show: can('purchases', 'inventory') }
     ] },
     { title: 'Attendance', items: [
@@ -46,7 +47,7 @@ export default function GymHub() {
     ] },
     { title: 'Account and billing', items: [
       { left: 'Staff logins', sub: 'Who can sign in, their role and outlet', icon: 'people-circle-outline', go: '/staff', show: canManageTeam(business?.role) },
-      { left: 'Business and invoice settings', sub: 'Name, GST, address, printers', icon: 'business-outline', go: '/business-settings', show: canManageTeam(business?.role) },
+      { left: 'Business and invoice settings', sub: gstOn ? 'Name, GST, address, printers' : 'Name, address, printers', icon: 'business-outline', go: '/business-settings', show: canManageTeam(business?.role) },
       { left: 'Your FlowXP plan', sub: 'Renew or change your subscription', icon: 'card-outline', go: '/subscription', show: canManageTeam(business?.role) }
     ] },
     { title: 'App and support', items: [

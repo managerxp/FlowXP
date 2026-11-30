@@ -41,12 +41,12 @@ export default function GstOptionsSettings() {
   return (
     <Card className="mt-6">
       <h2 className="text-base font-bold text-ink-900">{tr('GST options')}</h2>
-      <p className="mt-1 text-sm text-ink-500">{tr('Enable only what applies to your business. Everything is disabled until you switch it on, and your bills stay as they are until then.')}</p>
+      <p className="mt-1 text-sm text-ink-500">{gst ? tr('Enable only what applies to your business. Everything is disabled until you switch it on, and your bills stay as they are until then.') : tr('Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.')}</p>
       <form onSubmit={save} className="mt-4 space-y-4">
         <Alert>{error}</Alert>
         <div className="rounded-md border border-line p-3">
           <div className="grid items-end gap-3 sm:grid-cols-[1fr_9rem]">
-            <div><p className="text-small font-medium text-ink-900">{tr('Charge GST')}</p><p className="text-caption text-ink-500">{tr('Switch on only if you are registered. Your GSTIN is set above.')}</p></div>
+            <div><p className="text-small font-medium text-ink-900">{tr('Charge GST')}</p><p className="text-caption text-ink-500">{business?.gst_enabled ? tr('Switch on only if you are registered. Your GSTIN is set above.') : tr('Switch on only if you are registered. After saving, add your GSTIN above.')}</p></div>
             <Field id="gst_charge" label={tr('Status')}>
               <Select id="gst_charge" value={gst ? 'on' : 'off'} onChange={(e) => setGst(e.target.value === 'on')}>
                 <option value="off">{tr('Disabled')}</option><option value="on">{tr('Enabled')}</option>

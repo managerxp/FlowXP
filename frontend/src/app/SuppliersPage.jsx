@@ -51,6 +51,7 @@ const Initials = ({ name, size = 'md' }) => (
 const emptyForm = { name: '', phone: '', email: '', address: '', gstin: '' };
 
 const SupplierForm = ({ initial, onSaved, onClose }) => {
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const [form, setForm] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -82,9 +83,9 @@ const SupplierForm = ({ initial, onSaved, onClose }) => {
           </div>
         </fieldset>
         <fieldset className="space-y-4">
-          <legend className={legend}>For GST</legend>
+          <legend className={legend}>{gstOn ? 'For GST' : 'Address'}</legend>
           <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
-            <Field id="s-gstin" label="GSTIN (optional)"><Input id="s-gstin" value={form.gstin || ''} onChange={set('gstin')} maxLength={15} className="uppercase" /></Field>
+            {gstOn && <Field id="s-gstin" label="GSTIN (optional)"><Input id="s-gstin" value={form.gstin || ''} onChange={set('gstin')} maxLength={15} className="uppercase" /></Field>}
             <Field id="s-address" label="Address (optional)"><Input id="s-address" value={form.address || ''} onChange={set('address')} /></Field>
           </div>
         </fieldset>
@@ -102,6 +103,7 @@ const SupplierForm = ({ initial, onSaved, onClose }) => {
 /* What this supplier charges for each product: fills the price on new orders
    and flags a delivery billed above it (see PurchaseOrderModal / receive). */
 const PriceList = ({ supplier }) => {
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const dialog = useDialog();
   const toast = useToast();
   const [rows, setRows] = useState(null);
@@ -171,7 +173,7 @@ const PriceList = ({ supplier }) => {
                 </Select>
               </Field>
             </div>
-            <Field id="pl-price" label="Price before GST (₹)"><Input id="pl-price" type="number" min="0" step="0.01" value={draft.price} onChange={(e) => setDraft((d) => ({ ...d, price: e.target.value }))} required /></Field>
+            <Field id="pl-price" label={gstOn ? 'Price before GST (₹)' : 'Price (₹)'}><Input id="pl-price" type="number" min="0" step="0.01" value={draft.price} onChange={(e) => setDraft((d) => ({ ...d, price: e.target.value }))} required /></Field>
             <Field id="pl-min" label="Minimum order"><Input id="pl-min" type="number" min="0" step="0.001" value={draft.min_qty} onChange={(e) => setDraft((d) => ({ ...d, min_qty: e.target.value }))} placeholder="1" /></Field>
             <Field id="pl-lead" label="Days to deliver"><Input id="pl-lead" type="number" min="0" max="365" value={draft.lead_time_days} onChange={(e) => setDraft((d) => ({ ...d, lead_time_days: e.target.value }))} /></Field>
           </div>
@@ -284,10 +286,10 @@ const SupplierPanel = ({ supplier: s, onEdit, onBack }) => {
         </section>
 
         {(s.gstin || s.address) && (
-          <section aria-label="GST details">
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">For GST</h3>
+          <section aria-label="Address">
+            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{business?.gst_enabled ? 'For GST' : 'Address'}</h3>
             <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1.5 text-small">
-              {s.gstin && <><dt className="text-ink-500">GSTIN</dt><dd className="font-medium text-ink-900">{s.gstin}</dd></>}
+              {business?.gst_enabled && s.gstin && <><dt className="text-ink-500">GSTIN</dt><dd className="font-medium text-ink-900">{s.gstin}</dd></>}
               {s.address && <><dt className="text-ink-500">Address</dt><dd className="text-ink-900">{s.address}</dd></>}
             </dl>
           </section>
@@ -319,6 +321,7 @@ const SupplierRow = ({ s, active, onOpen }) => (
 );
 
 const SuppliersPage = () => {
+  const { business } = useAuth();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const selectedId = params.get('s') ? Number(params.get('s')) : null;
@@ -361,7 +364,7 @@ const SuppliersPage = () => {
           <label className="relative min-w-[12rem] flex-1">
             <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
             <span className="sr-only">Search suppliers</span>
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Name, mobile or GSTIN" className="!pl-9" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={business?.gst_enabled ? 'Name, mobile or GSTIN' : 'Name or mobile'} className="!pl-9" />
           </label>
           <Select aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)} className="!w-auto">
             {Object.entries(SORTS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}

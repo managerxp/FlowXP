@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { currentBusiness, useSession, api } from '../lib/session.ts';
+import { currentBusiness, useSession, api, useGstOn } from '../lib/session.ts';
 import { allowed } from '../lib/access.ts';
 import { t } from '../lib/i18n.ts';
 import { Card, Field, Input, Msg, Panel, Row, SetupShell, useAct, useList } from '../lib/formKit.tsx';
@@ -10,6 +10,7 @@ import {  } from 'react-native';
 
 /* Medicines and items: the product master of a pharmacy, with prices and the rules each item follows. */
 export default function MedicineAdminScreen() {
+  const gstOn = useGstOn();
   const me = currentBusiness(useSession());
   const ok = canMedicineAdmin((p) => allowed(me, p));
   const [text, setText] = useState('');
@@ -46,8 +47,8 @@ export default function MedicineAdminScreen() {
               <Field label="Category"><Chips items={catChoices} value={form.f.category_id} onChange={(v) => set({ category_id: v })} /></Field>
               <Input label="New category" value={newCat} onChange={setNewCat} max={120} />
               <Button title="Add a category" kind="quiet" busy={a.busy} onPress={() => { void a.run(categoryProblem(newCat), async () => { const c = await api.post<{ category_id: number }>('/pharmacy/categories', { name: newCat.trim() }); setNewCat(''); cats.reload(); set({ category_id: String(c.category_id) }); }, 'Category added'); }} />
-              <Input label="HSN code" value={form.f.hsn_sac} onChange={(v) => set({ hsn_sac: v })} max={16} />
-              <Input label="GST (%)" numeric value={form.f.tax_rate} onChange={(v) => set({ tax_rate: v })} max={5} />
+              {gstOn ? <Input label="HSN code" value={form.f.hsn_sac} onChange={(v) => set({ hsn_sac: v })} max={16} /> : null}
+              {gstOn ? <Input label="GST (%)" numeric value={form.f.tax_rate} onChange={(v) => set({ tax_rate: v })} max={5} /> : null}
               <Input label="Description" multiline value={form.f.description} onChange={(v) => set({ description: v })} max={1000} />
               <SectionTitle>Medicine details</SectionTitle>
               <Field label="Type"><Chips items={TYPE_CHOICES} value={form.f.product_type} onChange={(v) => set({ product_type: v })} /></Field>

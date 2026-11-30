@@ -82,7 +82,7 @@ export const lineText = (l: JobLine): string => (l.quantity === 1 ? `${l.descrip
 export const lineSub = (l: JobLine): string => (l.kind === 'LABOUR' ? t('Labour') : [l.sku || '', l.held ? t('Held for this customer') : t('Not held'), l.fitment && l.fitment !== 'NO_VEHICLE' ? t(FIT_LABEL[l.fitment] ?? l.fitment) : ''].filter(Boolean).join(' · '));
 /** A part marked as not fitting this vehicle: shown as a warning, never hidden. */
 export const misfits = (lines: JobLine[]): string[] => lines.filter((l) => l.fitment === 'NOT_FIT').map((l) => l.description);
-export const estimateLines = (e: JobFull['estimate']): [string, string][] => [[t('Parts'), rupees(e.parts_paise)], [t('Labour'), rupees(e.labour_paise)], [t('GST'), rupees(e.tax_paise)], [t('Estimate'), rupees(e.total_paise)]];
+export const estimateLines = (e: JobFull['estimate']): [string, string][] => [[t('Parts'), rupees(e.parts_paise)], [t('Labour'), rupees(e.labour_paise)], ...(e.tax_paise > 0 ? [[t('GST'), rupees(e.tax_paise)] as [string, string]] : []), [t('Estimate'), rupees(e.total_paise)]];
 
 /* ── moving a card along ─────────────────────────────────────────────────── */
 export const NEXT_STEPS: { status: string; label: string }[] = [{ status: 'CHECKING', label: 'Start checking' }, { status: 'IN_PROGRESS', label: 'Start work' }, { status: 'WAITING_PARTS', label: 'Waiting for parts' }, { status: 'READY', label: 'Mark ready' }];

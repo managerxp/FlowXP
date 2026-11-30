@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api } from '../lib/session.ts';
+import { api, useGstOn } from '../lib/session.ts';
 import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
 import { Page } from '../lib/responsive.tsx';
@@ -11,6 +11,7 @@ import { Button, Chips, ErrorText, Loading, SectionTitle, Soft, Title, color, s,
 
 /* A new plan, or one changed. Changing a plan does not change memberships already sold. */
 export default function GymPlanEdit() {
+  const gstOn = useGstOn();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [plan, setPlan] = useState<Plan | null>(null);
   const [f, setF] = useState<PlanForm>(emptyPlan());
@@ -62,8 +63,8 @@ export default function GymPlanEdit() {
               <Text style={{ color: color.soft, fontSize: 13 }}>{t('Length')}</Text>
               <Chips items={DURATIONS.map(([v, l]) => ({ id: v, label: l }))} value={f.custom ? 'custom' : f.duration_days} onChange={(v) => { if (v === 'custom') set('custom', true); else setF((x) => ({ ...x, custom: false, duration_days: v })); }} />
               {f.custom ? text('duration_days', 'Length in days', { numeric: true, max: 4 }) : null}
-              {text('price', 'Price (₹, before GST)', { numeric: true })}
-              {text('tax_rate', 'GST rate', { numeric: true, hint: 'Gym memberships are usually 18%.', max: 5 })}
+              {text('price', gstOn ? 'Price (₹, before GST)' : 'Price (₹)', { numeric: true })}
+              {gstOn ? text('tax_rate', 'GST rate', { numeric: true, hint: 'Gym memberships are usually 18%.', max: 5 }) : null}
               {text('description', 'Description (optional)', { max: 300 })}
               {f.audience === 'FAMILY' || Number(f.max_members) > 1 ? text('max_members', 'People covered', { numeric: true, hint: 'The person who pays plus the others on the same membership.', max: 2 }) : null}
 

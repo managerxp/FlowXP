@@ -27,7 +27,7 @@ export default function NewProduct() {
   const [gst, setGst] = useState('5');
   // goods with a printed MRP: the price already includes GST (on by default in shops, as on the website)
   const [inclusive, setInclusive] = useState(MRP_TYPES.includes(currentBusiness(useSession())?.business_type ?? ''));
-  const cessOn = gstView(currentBusiness(useSession())).cess;   // the owner switched cess on (website: GST options)
+  const { on: gstOn, cess: cessOn } = gstView(currentBusiness(useSession()));   // GST off: no GST boxes, and the item carries none
   const [cess, setCess] = useState('');
   const [unit, setUnit] = useState('pc');
   const [barcode, setBarcode] = useState('');
@@ -57,7 +57,7 @@ export default function NewProduct() {
       await api.call('/products', {
         method: 'POST', idempotencyKey: key,
         body: {
-          name: name.trim(), selling_price: Number(price), tax_rate: Number(gst), ...(rateId ? { tax_rate_id: Number(rateId) } : {}), price_includes_tax: inclusive, ...(cessOn && Number(cess) > 0 ? { cess_rate: Number(cess) } : {}), unit: unit.trim() || 'pc',
+          name: name.trim(), selling_price: Number(price), ...(gstOn ? { tax_rate: Number(gst), ...(rateId ? { tax_rate_id: Number(rateId) } : {}), price_includes_tax: inclusive } : {}), ...(cessOn && Number(cess) > 0 ? { cess_rate: Number(cess) } : {}), unit: unit.trim() || 'pc',
           ...(mrp.trim() ? { mrp: Number(mrp) } : {}), ...(barcode.trim() ? { barcode: barcode.trim() } : {}),
           ...category.body,
           track_inventory: count, ...(count && stock.trim() ? { opening_stock: Number(stock) } : {})
@@ -77,6 +77,7 @@ export default function NewProduct() {
           <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Name" accessibilityLabel="Name" autoFocus />
           <TextInput style={s.input} value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder="Selling price" accessibilityLabel="Selling price" />
           <TextInput style={s.input} value={mrp} onChangeText={setMrp} keyboardType="decimal-pad" placeholder="MRP (optional)" accessibilityLabel="MRP" />
+          {gstOn ? <>
           <Soft>GST rate</Soft>
           {rates.length
             ? <Chips items={rates.map((r) => ({ id: String(r.tax_rate_id), label: r.name }))} value={rateId} onChange={pickRate} />
@@ -87,6 +88,7 @@ export default function NewProduct() {
               <Switch value={inclusive} onValueChange={setInclusive} accessibilityLabel={t('Price includes GST')} />
             </View>
           ) : null}
+          </> : null}
           {cessOn ? <TextInput style={s.input} value={cess} onChangeText={setCess} keyboardType="decimal-pad" placeholder={t('Cess % (optional)')} accessibilityLabel={t('Cess %')} /> : null}
           <TextInput style={s.input} value={unit} onChangeText={setUnit} placeholder="Unit (pc, kg, litre)" accessibilityLabel="Unit" autoCapitalize="none" />
           {food ? null : (

@@ -1509,7 +1509,6 @@
   "GST (estimate)": "ಜಿಎಸ್‌ಟಿ (ಅಂದಾಜು)",
   "GST %": "ಜಿಎಸ್‌ಟಿ %",
   "GST collected": "ಸಂಗ್ರಹಿಸಿದ ಜಿಎಸ್‌ಟಿ",
-  "GST details": "ಜಿಎಸ್‌ಟಿ ವಿವರಗಳು",
   "GST filing": "ಜಿಎಸ್‌ಟಿ ಸಲ್ಲಿಕೆ",
   "GST is added on top": "GST ಮೇಲೆ ಸೇರಿಸಲಾಗುತ್ತದೆ",
   "GST is added on top of the price you type.": "ನೀವು ಟೈಪ್ ಮಾಡುವ ಬೆಲೆಯ ಮೇಲೆ GST ಸೇರಿಸಲಾಗುತ್ತದೆ.",
@@ -5554,5 +5553,14 @@
   "without a price:": "ಬೆಲೆ ಇಲ್ಲದವು:",
   "Enter your price for:": "ಇವುಗಳ ಬೆಲೆ ಬರೆಯಿರಿ:",
   "Items added:": "ಸೇರಿಸಿದ ವಸ್ತುಗಳು:",
-  "The ready-made list is not available for your account.": "ಸಿದ್ಧ ಪಟ್ಟಿ ನಿಮ್ಮ ಖಾತೆಗೆ ಲಭ್ಯವಿಲ್ಲ."
+  "The ready-made list is not available for your account.": "ಸಿದ್ಧ ಪಟ್ಟಿ ನಿಮ್ಮ ಖಾತೆಗೆ ಲಭ್ಯವಿಲ್ಲ.",
+  "Still unpaid": "ಇನ್ನೂ ಬಾಕಿ",
+  "More details (address, credit limit)": "ಇನ್ನಷ್ಟು ವಿವರ (ವಿಳಾಸ, ಸಾಲದ ಮಿತಿ)",
+  "Name, mobile or email": "ಹೆಸರು, ಮೊಬೈಲ್ ಅಥವಾ ಇಮೇಲ್",
+  "Add what you sell, with its price.": "ನೀವು ಮಾರುವುದನ್ನು ಬೆಲೆಯೊಂದಿಗೆ ಸೇರಿಸಿ.",
+  "Set it once. It is printed on the bill as “Packaging charge”.": "ಒಮ್ಮೆ ಹೊಂದಿಸಿ. ಬಿಲ್‌ನಲ್ಲಿ “Packaging charge” ಎಂದು ಮುದ್ರಿತವಾಗುತ್ತದೆ.",
+  "Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.": "GST ನೋಂದಣಿ ಇಲ್ಲದಿದ್ದರೆ ಇದನ್ನು ಆಫ್ ಇಡಿ. ಆಫ್ ಇರುವಾಗ GST ಕುರಿತು ಏನೂ ಕಾಣುವುದಿಲ್ಲ.",
+  "Switch on only if you are registered. After saving, add your GSTIN above.": "ನೋಂದಾಯಿತರಾಗಿದ್ದರೆ ಮಾತ್ರ ಆನ್ ಮಾಡಿ. ಸೇವ್ ಮಾಡಿದ ನಂತರ ಮೇಲೆ ನಿಮ್ಮ GSTIN ಸೇರಿಸಿ.",
+  "Bank details and terms": "ಬ್ಯಾಂಕ್ ವಿವರ ಮತ್ತು ಷರತ್ತುಗಳು",
+  "Returns and corrections issued against invoices. They reduce revenue.": "ಇನ್‌ವಾಯ್ಸ್‌ಗಳ ವಿರುದ್ಧ ನೀಡಿದ ರಿಟರ್ನ್ ಮತ್ತು ತಿದ್ದುಪಡಿಗಳು. ಇವು ಆದಾಯವನ್ನು ಕಡಿಮೆ ಮಾಡುತ್ತವೆ."
 }

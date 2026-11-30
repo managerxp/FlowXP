@@ -22,7 +22,7 @@ const text = (v: unknown) => (v == null ? '' : String(v));
 export default function EditProduct() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const session = useSession();
-  const cessOn = gstView(currentBusiness(session)).cess;
+  const { on: gstOn, cess: cessOn } = gstView(currentBusiness(session));   // GST off: the saved rate is left alone, for when it is on again
   const loaded = useLoad<ProductFull>(`product:${session.businessId}:${session.branchId}:${id}`, () => api.get<ProductFull>(`/products/${id}`));
   const p = loaded.data;
   const [f, setF] = useState<Record<string, string> | null>(null);
@@ -63,7 +63,7 @@ export default function EditProduct() {
         body: {
           name: f.name.trim(), selling_price: Number(f.selling_price), purchase_price: Number(f.purchase_price || 0),
           mrp: f.mrp.trim() ? Number(f.mrp) : null, unit: f.unit.trim() || 'pc', description: f.description.trim() || null,
-          tax_rate: Number(f.tax_rate || 0), ...(rateId ? { tax_rate_id: Number(rateId) } : {}), price_includes_tax: inclusive,
+          ...(gstOn ? { tax_rate: Number(f.tax_rate || 0), ...(rateId ? { tax_rate_id: Number(rateId) } : {}), price_includes_tax: inclusive } : {}),
           ...(cessOn ? { cess_rate: Number(f.cess_rate || 0) } : {}),
           category_id: categoryId === '0' ? null : Number(categoryId),
           track_inventory: track, min_stock: Number(f.min_stock || 0)
@@ -96,6 +96,7 @@ export default function EditProduct() {
               {field('selling_price', 'Selling price', { keyboard: 'decimal-pad' })}
               {field('mrp', 'MRP (optional)', { keyboard: 'decimal-pad' })}
               {p.purchase_price !== undefined ? field('purchase_price', 'Cost price (what you pay)', { keyboard: 'decimal-pad' }) : null}
+              {gstOn ? <>
               <SectionTitle>GST</SectionTitle>
               {rates.length
                 ? <Chips items={rates.map((r) => ({ id: String(r.tax_rate_id), label: r.name }))} value={rateId} onChange={pickRate} />
@@ -104,6 +105,7 @@ export default function EditProduct() {
                 <Text style={{ color: color.ink, flex: 1 }}>Price includes GST</Text>
                 <Switch value={inclusive} onValueChange={setInclusive} accessibilityLabel="Price includes GST" />
               </View>
+              </> : null}
               {cessOn ? field('cess_rate', 'Cess % (optional)', { keyboard: 'decimal-pad' }) : null}
               {field('unit', 'Unit (pc, kg, litre)')}
               {categories.length ? (

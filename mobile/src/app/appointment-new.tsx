@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
-import { api, useSession } from '../lib/session.ts';
+import { api, useSession, useGstOn } from '../lib/session.ts';
 import { goBack } from '../lib/nav.ts';
 import { setCustomer, useSale } from '../lib/sale.ts';
 import { useLoad } from '../lib/useLoad.ts';
@@ -14,6 +14,7 @@ import { Button, Chips, Empty, ErrorText, Loading, SectionTitle, Soft, Title, co
 
 /* Book an appointment (or, opened with move=<id>, move one): the client, the services, a day, then a time that is really free. The server checks again when you book. */
 export default function NewAppointment() {
+  const gstOn = useGstOn();
   const { move } = useLocalSearchParams<{ move?: string }>();
   const session = useSession();
   const scope = `${session.businessId}:${session.branchId}`;
@@ -96,7 +97,7 @@ export default function NewAppointment() {
                   <Button key={x.service_id} title={`${x.name} · ${x.duration_min} min`} selected={picked.includes(x.service_id)} onPress={() => toggle(x.service_id)} />
                 ))}
               </View>
-              {picked.length ? <Soft style={{ padding: 16 }}>{`${mins} minutes · ${rupees(total)} before GST`}</Soft> : null}
+              {picked.length ? <Soft style={{ padding: 16 }}>{`${mins} minutes · ${rupees(total)}${gstOn ? ' before GST' : ''}`}</Soft> : null}
             </>
           ) : null}
 

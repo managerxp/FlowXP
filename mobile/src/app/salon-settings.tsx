@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { API_URL, api, currentBusiness, useSession } from '../lib/session.ts';
+import { API_URL, api, currentBusiness, useSession, useGstOn } from '../lib/session.ts';
 import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
 import { Page } from '../lib/responsive.tsx';
@@ -53,6 +53,7 @@ const put = (body: object) => api.call('/salon/settings', { method: 'PUT', body 
 
 /* ── profile ─────────────────────────────────────────────────────────────── */
 const Profile = ({ d, reload }: { d: SettingsData; reload: () => void }) => {
+  const gstOn = useGstOn();
   const [f, setF] = useState<ProfileForm>(profileForm(d.settings));
   const [outlets, setOutlets] = useState<SalonBranch[]>(d.branches);
   const sv = useSave(); const ov = useSave();
@@ -60,8 +61,8 @@ const Profile = ({ d, reload }: { d: SettingsData; reload: () => void }) => {
   return (
     <Panel>
       <SectionTitle>Business profile</SectionTitle>
-      <Soft>{t('These print on your tax invoices.')}</Soft>
-      <Soft>{t('The business name, address, GSTIN, logo and invoice numbering are in Business settings.')}</Soft>
+      <Soft>{gstOn ? t('These print on your tax invoices.') : t('These print on your bills.')}</Soft>
+      <Soft>{gstOn ? t('The business name, address, GSTIN, logo and invoice numbering are in Business settings.') : t('The business name, address, logo and invoice numbering are in Business settings.')}</Soft>
       <Input label="PAN" hint="Like ABCDE1234F" value={f.pan} onChange={(v) => setF((x) => ({ ...x, pan: v }))} max={10} upper />
       <Input label="Registration type" hint="e.g. Shops & Establishments" value={f.registration_type} onChange={(v) => setF((x) => ({ ...x, registration_type: v }))} max={60} />
       <Input label="Registration number" value={f.registration_no} onChange={(v) => setF((x) => ({ ...x, registration_no: v }))} max={40} />
@@ -155,11 +156,13 @@ const Hours = ({ d, reload }: { d: SettingsData; reload: () => void }) => {
 
 /* ── tax and payments ────────────────────────────────────────────────────── */
 const Tax = ({ d, reload }: { d: SettingsData; reload: () => void }) => {
+  const gstOn = useGstOn();
   const [f, setF] = useState<TaxForm>(taxForm(d.settings));
   const sv = useSave();
   const set = <K extends keyof TaxForm>(k: K, v: TaxForm[K]) => setF((x) => ({ ...x, [k]: v }));
   return (
     <Panel>
+      {gstOn ? <>
       <SectionTitle>GST</SectionTitle>
       <Soft>{t('Whether GST applies at all is set in Business settings. Rates can be different on each service and product.')}</Soft>
       <Field label="Prices are" hint={f.tax_inclusive ? 'The price you type is what the client pays; GST is worked out from inside it.' : 'GST is added on top of the price you type.'}>
@@ -168,11 +171,12 @@ const Tax = ({ d, reload }: { d: SettingsData; reload: () => void }) => {
       <Input label="New services start at (%)" numeric value={f.default_service_tax_rate} onChange={(v) => set('default_service_tax_rate', v)} max={5} />
       <Input label="New products start at (%)" numeric value={f.default_product_tax_rate} onChange={(v) => set('default_product_tax_rate', v)} max={5} />
       <Input label="Default SAC code" value={f.default_service_sac} onChange={(v) => set('default_service_sac', v)} max={10} />
+      </> : null}
       <SectionTitle>Payment methods at the till</SectionTitle>
       <Soft>{t('Gift cards and pay-later follow what you sell and who the client is.')}</Soft>
       {d.choices.payment_methods.map((m) => <Row key={m} label={METHOD_LABEL[m] ?? m} value={f.payment_methods.includes(m)} onChange={() => set('payment_methods', toggleMethod(f.payment_methods, m))} />)}
       <SectionTitle>Commission rules</SectionTitle>
-      <Field label="Commission is worked out on" hint="Either way, GST is never part of it."><Chips items={[{ id: 'NET', label: 'What the client paid (after discounts)' }, { id: 'GROSS', label: 'The price before discounts' }]} value={f.commission_base} onChange={(v: 'NET' | 'GROSS') => set('commission_base', v)} /></Field>
+      <Field label="Commission is worked out on" hint={gstOn ? 'Either way, GST is never part of it.' : undefined}><Chips items={[{ id: 'NET', label: 'What the client paid (after discounts)' }, { id: 'GROSS', label: 'The price before discounts' }]} value={f.commission_base} onChange={(v: 'NET' | 'GROSS') => set('commission_base', v)} /></Field>
       <Row label="Pay commission when a service is used from a package or membership" hint="Worked out on the service’s list price, since nothing is charged at the time." value={f.commission_on_package_use} onChange={(v) => set('commission_on_package_use', v)} />
       <Saved note={sv.note} error={sv.error} />
       <Button title="Save changes" onPress={() => { void sv.run(taxProblem(f), async () => { await put(taxBody(f)); reload(); }); }} busy={sv.busy} />
@@ -268,6 +272,7 @@ const Messages = () => {
 
 /* Salon settings (owner and admin): how the salon works, in six tabs. */
 export default function SalonSettingsScreen() {
+  const gstOn = useGstOn();
   const me = currentBusiness(useSession());
   const ok = canSalonSetup(me?.role);
   const [d, setD] = useState<SettingsData | null>(null);
@@ -281,7 +286,7 @@ export default function SalonSettingsScreen() {
         <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><View style={{ flex: 1 }}><Title>Salon settings</Title><Soft>How your salon works. Every rule here is yours to change.</Soft></View><Button title="Back" kind="quiet" onPress={() => goBack()} /></View>
         {!ok ? <Empty>Only owners and admins can change salon settings.</Empty> : error && !d ? <Failed message={error} onRetry={load} /> : !d ? <Loading /> : (
           <>
-            <Chips items={[{ id: 'profile', label: 'Profile' }, { id: 'hours', label: 'Hours & booking' }, { id: 'tax', label: 'Tax & payments' }, { id: 'clients', label: 'Clients & stock' }, { id: 'messages', label: 'Messages' }]} value={tab} onChange={setTab} />
+            <Chips items={[{ id: 'profile', label: 'Profile' }, { id: 'hours', label: 'Hours & booking' }, { id: 'tax', label: gstOn ? 'Tax & payments' : 'Payments' }, { id: 'clients', label: 'Clients & stock' }, { id: 'messages', label: 'Messages' }]} value={tab} onChange={setTab} />
             {tab === 'profile' ? <Profile key="p" d={d} reload={load} /> : tab === 'hours' ? <Hours key="h" d={d} reload={load} /> : tab === 'tax' ? <Tax key="t" d={d} reload={load} /> : tab === 'clients' ? <Segments key="c" d={d} reload={load} /> : <Messages />}
           </>
         )}

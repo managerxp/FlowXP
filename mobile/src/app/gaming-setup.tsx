@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, currentBusiness, useSession } from '../lib/session.ts';
+import { api, currentBusiness, useSession, useGstOn } from '../lib/session.ts';
 import { allowed } from '../lib/access.ts';
 import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
@@ -190,6 +190,7 @@ const RatesTab = () => {
 
 /* ── offers and hour packs ───────────────────────────────────────────────── */
 const OffersBlock = ({ pack }: { pack: boolean }) => {
+  const gstOn = useGstOn();
   const list = useList<Offer[]>(`/gaming/bundles?kind=${pack ? 'PACK' : 'SESSION'}`);
   const [of, setOf] = useState<{ id?: number; f: OfferForm } | null>(null);
   const a = useAct();
@@ -206,7 +207,7 @@ const OffersBlock = ({ pack }: { pack: boolean }) => {
         <Card>
           <Input label="Name" value={of.f.name} onChange={(v) => set({ name: v })} max={80} placeholder="3 hours, Weekend special" />
           <Input label="Hours" numeric value={of.f.hours} onChange={(v) => set({ hours: v })} max={5} />
-          <Input label="Price (before GST)" numeric value={of.f.price} onChange={(v) => set({ price: v })} max={8} />
+          <Input label={gstOn ? 'Price (before GST)' : 'Price'} numeric value={of.f.price} onChange={(v) => set({ price: v })} max={8} />
           {pack ? <Input label="Good for (days)" hint="Blank: never expires" numeric value={of.f.valid} onChange={(v) => set({ valid: v })} max={4} /> : <Input label="Players covered" numeric value={of.f.players} onChange={(v) => set({ players: v })} max={2} />}
           <Field label="For which stations" hint="None ticked: any"><Multi items={tr(KIND_CHOICES)} values={of.f.kinds} onToggle={(v) => set({ kinds: of.f.kinds.includes(v) ? of.f.kinds.filter((k) => k !== v) : [...of.f.kinds, v] })} /></Field>
           <Soft>{pack ? t('A pack is prepaid hours the player spends over several visits. Minutes beyond what is left are charged at the rate of the station.') : t('An offer is time sold as a block at one price. Stopping early refunds nothing; time over is charged at the rate of the station.')}</Soft>
@@ -242,6 +243,7 @@ const GamesTab = () => {
 
 /* ── settings ────────────────────────────────────────────────────────────── */
 const SettingsTab = () => {
+  const gstOn = useGstOn();
   const st = useList<GSettings>('/gaming/settings');
   const [f, setF] = useState<GSettingsForm | null>(null);
   const a = useAct();
@@ -251,7 +253,7 @@ const SettingsTab = () => {
   return (
     <Panel>
       <Input label="Warn when this much time is left (minutes)" hint="The tile turns amber and staff get a notification" numeric value={f.alert} onChange={(v) => set({ alert: v })} max={2} />
-      <Input label="GST on gaming time (%)" hint="Usually 18%. Food and drink use their own rates." numeric value={f.gst} onChange={(v) => set({ gst: v })} max={5} />
+      {gstOn ? <Input label="GST on gaming time (%)" hint="Usually 18%. Food and drink use their own rates." numeric value={f.gst} onChange={(v) => set({ gst: v })} max={5} /> : null}
       <Input label="Hold a booked station for (minutes)" hint="Before a booking, the station shows as booked" numeric value={f.hold} onChange={(v) => set({ hold: v })} max={3} />
       <Input label="Mark a no-show after (minutes)" numeric value={f.noshow} onChange={(v) => set({ noshow: v })} max={3} />
       <SectionTitle>Wallet top-up bonus</SectionTitle>

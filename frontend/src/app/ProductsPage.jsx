@@ -271,7 +271,7 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
         <fieldset className="space-y-4">
           <legend className={legend}>{gstOn ? tr('Price and GST') : tr('Price')}</legend>
           <div className={`grid gap-4 ${retail ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
-            {sold && <Field id="selling_price" label={tr('Selling price (₹)')} hint={gstOn && inclusive ? tr('GST included') : tr('Before GST')}><Input id="selling_price" type="number" min="0" step="0.01" value={form.selling_price} onChange={set('selling_price')} required /></Field>}
+            {sold && <Field id="selling_price" label={tr('Selling price (₹)')} hint={gstOn ? (inclusive ? tr('GST included') : tr('Before GST')) : undefined}><Input id="selling_price" type="number" min="0" step="0.01" value={form.selling_price} onChange={set('selling_price')} required /></Field>}
             {retail && <Field id="mrp" label={tr('MRP (₹)')} hint={tr('Printed price, optional')}><Input id="mrp" type="number" min="0" step="0.01" value={form.mrp ?? ''} onChange={set('mrp')} /></Field>}
             <Field id="purchase_price" label={sold ? tr('Cost price (₹)') : tr('What you pay (₹)')} hint={sold && isRestaurant ? tr('For dishes with a recipe, the recipe sets the cost') : `Per ${form.unit}, used for stock value`}>
               <Input id="purchase_price" type="number" min="0" step="0.01" value={form.purchase_price} onChange={set('purchase_price')} />
@@ -612,6 +612,7 @@ const Detail = ({ label, children }) => {
 };
 
 const ProductPanel = ({ product: p, refreshKey, groups, isRestaurant, retail, canEdit, canMove, onChanged, multiOutlet, outletId, onEdit, onAction, onArchive, onRestore, onPhoto, onBack }) => {
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const tr = useT();
   const [recipe, setRecipe] = useState(null);
   const [combo, setCombo] = useState(null);
@@ -659,7 +660,7 @@ const ProductPanel = ({ product: p, refreshKey, groups, isRestaurant, retail, ca
             <div className="rounded-(--radius-card) border border-line bg-surface p-3.5">
               <p className="text-caption text-ink-500">Price{p.price_overridden ? tr('at this outlet') : ''}</p>
               <p className="tabular mt-1 text-title font-semibold text-ink-900">{formatCurrency(p.selling_price)}</p>
-              <p className="tabular mt-0.5 text-caption text-ink-500">{p.tax_rate > 0 ? (p.price_includes_tax ? tr('{{rate}}% GST included', { rate: p.tax_rate }) : `${formatCurrency(withGst)} with ${p.tax_rate}% GST`) : tr('no GST')}{p.price_overridden && ` · shared ${formatCurrency(p.shared_price)}`}</p>
+              <p className="tabular mt-0.5 text-caption text-ink-500">{gstOn && (p.tax_rate > 0 ? (p.price_includes_tax ? tr('{{rate}}% GST included', { rate: p.tax_rate }) : `${formatCurrency(withGst)} with ${p.tax_rate}% GST`) : tr('no GST'))}{p.price_overridden && ` · shared ${formatCurrency(p.shared_price)}`}</p>
             </div>
             <div className="rounded-(--radius-card) border border-line bg-surface p-3.5">
               <p className="text-caption text-ink-500">{tr('Costs you')}</p>
@@ -715,7 +716,7 @@ const ProductPanel = ({ product: p, refreshKey, groups, isRestaurant, retail, ca
             )}
             {!p.track_inventory && <Detail label={tr('Stock')}>{tr('Not counted')}</Detail>}
             {dish && isRestaurant && <Detail label={tr('Options')}>{optionNames.length ? optionNames.join(', ') : <span className="text-ink-500">{tr('None')}</span>}</Detail>}
-            <Detail label={tr('GST')}>{p.tax_rate}%{p.hsn_sac && <span className="text-ink-500">{tr('· HSN {{hsn_sac}}', { hsn_sac: p.hsn_sac })}</span>}</Detail>
+            {gstOn && <Detail label={tr('GST')}>{p.tax_rate}%{p.hsn_sac && <span className="text-ink-500">{tr('· HSN {{hsn_sac}}', { hsn_sac: p.hsn_sac })}</span>}</Detail>}
             <Detail label={dish ? tr('Sold in') : tr('Counted in')}>{p.unit}</Detail>
             {retail && p.mrp != null && <Detail label={tr('MRP')}><span className="tabular">{formatCurrency(p.mrp)}</span></Detail>}
             {retail && (
@@ -955,7 +956,7 @@ const ProductsPage = () => {
           {products && active.length === 0 && tab !== 'archived' && (
             <div className="rounded-(--radius-card) border border-dashed border-line-strong p-10 text-center">
               <p className="text-body font-medium text-ink-900">{isRestaurant ? tr('Your menu is empty') : tr('No products yet')}</p>
-              <p className="mt-1 text-small text-ink-500">{isRestaurant ? tr('Have a printed menu? Take a photo of each page: FlowXP reads the dishes and prices, you check them.') : tr('Add what you sell, with its price and GST.')}</p>
+              <p className="mt-1 text-small text-ink-500">{isRestaurant ? tr('Have a printed menu? Take a photo of each page: FlowXP reads the dishes and prices, you check them.') : business?.gst_enabled ? tr('Add what you sell, with its price and GST.') : tr('Add what you sell, with its price.')}</p>
               <div className="mt-4 flex justify-center gap-2">
                 {isRestaurant && <Button onClick={() => setAction('import')}>{tr('Menu from a photo')}</Button>}
                 {starterList && <Button to="/app/add-items/starter">{tr('Pick from a ready-made list')}</Button>}

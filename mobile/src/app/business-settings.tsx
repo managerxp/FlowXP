@@ -62,13 +62,14 @@ const Card = ({ title, hint, children, save }: { title: string; hint?: string; c
 const patch = async (body: object) => { await api.call('/businesses/current', { method: 'PATCH', body }); };
 
 const Details = ({ rec, reload }: { rec: BusinessRecord; reload: () => Promise<void> }) => {
+  const gstOn = Boolean(rec.gst_enabled);
   const before = profileOf(rec);
   const [p, setP] = useState<Profile>(before);
   const set = (k: keyof Profile) => (v: string) => setP((o) => ({ ...o, [k]: v, ...(k === 'gstin' && stateFromGstin(v) ? { state: stateFromGstin(v) as string } : {}) }));   // a GSTIN fixes the state
   const hints = stateSuggestions(p.state);
   return (
     <Card title="Business details" save={async () => { const d = profilePatch(before, p); if (!d) return t('Nothing changed.'); await patch(d); await reload(); void loadMe(); return null; }}>
-      {PROFILE_FIELDS.map((k) => (
+      {PROFILE_FIELDS.filter((k) => gstOn || k !== 'gstin').map((k) => (
         <View key={k} style={{ gap: 4 }}>
           <TextField label={LABEL[k]} value={p[k]} onChange={set(k)} big={k === 'address'} caps={k === 'gstin'} keyboard={k === 'phone' ? 'phone-pad' : k === 'email' ? 'email-address' : k === 'postal_code' ? 'numeric' : 'default'} max={k === 'gstin' ? 15 : undefined} />
           <Group>{k === 'state' ? hints.map((h) => <Line key={h} left={h} onPress={() => set('state')(h)} />) : null}</Group>
@@ -90,17 +91,18 @@ const RECEIPT_SECTIONS: [string, string[]][] = [
 const ReceiptCard = ({ rec, reload, food, tokenOk }: { rec: BusinessRecord; reload: () => Promise<void>; food: boolean; tokenOk: boolean }) => {
   const before = receiptOf(rec);
   const [r, setR] = useState<Receipt>(before);
+  const gstOn = Boolean(rec.gst_enabled);
   const set = <K extends keyof Receipt>(k: K, v: Receipt[K]) => setR((o) => ({ ...o, [k]: v }));
   const text = (k: keyof Receipt, label: string, extra: { big?: boolean; max?: number; caps?: boolean; keyboard?: 'email-address' } = {}) => <TextField key={k} label={label} value={String(r[k] ?? '')} onChange={(v) => set(k, v as never)} {...extra} />;
   return (
-    <Card title="Receipt and tax invoice details" hint="What prints on receipts, and the PAN, bank details and terms a tax invoice carries." save={async () => { const d = receiptPatch(before, r); if (!d) return t('Nothing changed.'); await patch(d); await reload(); return null; }}>
+    <Card title={gstOn ? 'Receipt and tax invoice details' : 'Receipt details'} hint={gstOn ? 'What prints on receipts, and the PAN, bank details and terms a tax invoice carries.' : 'What prints on receipts, and your bank details and terms.'} save={async () => { const d = receiptPatch(before, r); if (!d) return t('Nothing changed.'); await patch(d); await reload(); return null; }}>
       <LogoSetting url={logoUrlOf(rec.receipt_settings)} onChange={() => { void reload(); }} />
       <Text style={{ color: color.soft, fontSize: 13 }}>{t('Paper width')}</Text>
       <Chips items={[{ id: '58', label: '58 mm' }, { id: '80', label: '80 mm' }]} value={String(r.paper_width)} onChange={(v) => set('paper_width', Number(v) as 58 | 80)} />
       {text('footer', 'Footer message', { max: 200, big: true })}
       {text('header_text', 'Line under the business name', { max: 80 })}
       {RECEIPT_SECTIONS.map(([title, keys]) => {
-        const rows = [...TOGGLES, ...(food ? [KITCHEN_TOGGLE, ...(tokenOk ? [TOKEN_TOGGLE] : [])] : [TERMS_TOGGLE])].filter(([k]) => keys.includes(k));
+        const rows = [...TOGGLES, ...(food ? [KITCHEN_TOGGLE, ...(tokenOk ? [TOKEN_TOGGLE] : [])] : [TERMS_TOGGLE])].filter(([k]) => keys.includes(k) && (gstOn || (k !== 'show_gstin' && k !== 'show_tax_lines')));
         return rows.length ? <View key={title} style={{ gap: 6 }}><Text style={{ color: color.soft, fontSize: 12, fontWeight: '700', textTransform: 'uppercase' }}>{t(title)}</Text>{rows.map(([k, label]) => <Toggle key={k} label={label} value={Boolean(r[k])} onChange={(v) => set(k, v as never)} />)}</View> : null;
       })}
       <Text style={{ color: color.soft, fontSize: 13 }}>{t('Copies of each receipt')}</Text>
@@ -108,7 +110,7 @@ const ReceiptCard = ({ rec, reload, food, tokenOk }: { rec: BusinessRecord; relo
       <Text style={{ color: color.soft, fontSize: 13 }}>{t('Blank lines after the receipt')}</Text>
       <Chips items={['0', '1', '2', '3', '5', '8'].map((n) => ({ id: n, label: n }))} value={String(r.extra_lines)} onChange={(v) => set('extra_lines', Number(v))} />
       {food ? null : <>
-        {text('pan', 'PAN', { max: 10, caps: true })}
+        {gstOn ? text('pan', 'PAN', { max: 10, caps: true }) : null}
         {text('bank_name', 'Bank name', { max: 80 })}
         {text('bank_account', 'Account number', { max: 24 })}
         {text('bank_ifsc', 'IFSC', { max: 11, caps: true })}
@@ -194,10 +196,10 @@ export default function BusinessSettingsScreen() {
   useEffect(() => { if (owner) reload().catch((e: Error) => setError(e.message)); }, [owner]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const sections = rec ? [
-    { id: 'details', title: 'Business details', sub: 'Name, address, GSTIN, contact', icon: 'business-outline' as const, node: <Details key={`d${version}`} rec={rec} reload={reload} /> },
+    { id: 'details', title: 'Business details', sub: rec.gst_enabled ? 'Name, address, GSTIN, contact' : 'Name, address, contact', icon: 'business-outline' as const, node: <Details key={`d${version}`} rec={rec} reload={reload} /> },
     { id: 'receipt', title: 'Receipt', sub: 'What the till receipt says', icon: 'receipt-outline' as const, node: <ReceiptCard key={`r${version}`} rec={rec} reload={reload} food={food} tokenOk={hasFeature(currentBusiness(session), 'counter_token')} /> },
-    { id: 'gst', title: 'GST', sub: 'Charge GST and the options that go with it', icon: 'document-text-outline' as const, node: <GstCard key={`g${version}`} rec={rec} reload={reload} /> },
-    ...(food ? [] : [{ id: 'print', title: 'Invoice print', sub: 'How your A4 and A5 invoices look', icon: 'print-outline' as const, node: <PrintCard key={`p${version}`} rec={rec} reload={reload} trade={trade} /> }]),
+    { id: 'gst', title: 'GST', sub: rec.gst_enabled ? 'Charge GST and the options that go with it' : 'Charge GST', icon: 'document-text-outline' as const, node: <GstCard key={`g${version}`} rec={rec} reload={reload} /> },
+    ...(food || !rec.gst_enabled ? [] : [{ id: 'print', title: 'Invoice print', sub: 'How your A4 and A5 invoices look', icon: 'print-outline' as const, node: <PrintCard key={`p${version}`} rec={rec} reload={reload} trade={trade} /> }]),
     { id: 'numbers', title: 'Document numbers', sub: 'The letters before each number', icon: 'list-outline' as const, node: <NumbersCard key={`n${version}`} rec={rec} reload={reload} /> }
   ] : [];
 

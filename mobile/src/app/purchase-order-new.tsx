@@ -26,7 +26,7 @@ export default function NewPurchaseOrder() {
   const [lines, setLines] = useState<BLine[]>([]);
   const [expected, setExpected] = useState('');
   const [notes, setNotes] = useState('');
-  const canReverse = gstView(currentBusiness(useSession())).reverseCharge;   // only when the owner switched it on in the GST options
+  const { on: gstOn, reverseCharge: canReverse } = gstView(currentBusiness(useSession()));   // only when the owner switched it on in the GST options
   const [reverse, setReverse] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
@@ -87,7 +87,7 @@ export default function NewPurchaseOrder() {
           ))}
           {lines.length ? (
             <View style={{ padding: 16, gap: 10 }}>
-              <Soft>{`About ${money(orderEstimatePaise(lines) / 100)} before GST`}</Soft>
+              <Soft>{`About ${money(orderEstimatePaise(lines) / 100)}${gstOn ? ' before GST' : ''}`}</Soft>
               <TextInput style={s.input} value={expected} onChangeText={setExpected} placeholder="Expected by, like 2026-10-20 (optional)" accessibilityLabel="Expected by" autoCapitalize="none" />
               {canReverse ? <Button title={t('Tax payable on reverse charge')} kind="quiet" selected={reverse} onPress={() => setReverse((v) => !v)} /> : null}
               <TextInput style={s.input} value={notes} onChangeText={setNotes} placeholder="A note for the supplier (optional)" accessibilityLabel="Note" />

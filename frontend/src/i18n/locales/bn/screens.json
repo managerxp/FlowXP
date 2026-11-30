@@ -1509,7 +1509,6 @@
   "GST (estimate)": "জিএসটি (আনুমানিক)",
   "GST %": "জিএসটি %",
   "GST collected": "সংগৃহীত জিএসটি",
-  "GST details": "জিএসটি বিবরণ",
   "GST filing": "জিএসটি ফাইলিং",
   "GST is added on top": "GST ওপরে যোগ হয়",
   "GST is added on top of the price you type.": "আপনি যে দাম লেখেন তার ওপরে GST যোগ হয়।",
@@ -5554,5 +5553,14 @@
   "without a price:": "দাম ছাড়া:",
   "Enter your price for:": "এগুলোর দাম লিখুন:",
   "Items added:": "যোগ হওয়া জিনিস:",
-  "The ready-made list is not available for your account.": "তৈরি তালিকা আপনার অ্যাকাউন্টে পাওয়া যায় না।"
+  "The ready-made list is not available for your account.": "তৈরি তালিকা আপনার অ্যাকাউন্টে পাওয়া যায় না।",
+  "Still unpaid": "এখনও বাকি",
+  "More details (address, credit limit)": "আরও তথ্য (ঠিকানা, বাকির সীমা)",
+  "Name, mobile or email": "নাম, মোবাইল বা ইমেল",
+  "Add what you sell, with its price.": "যা বিক্রি করেন, দাম সহ যোগ করুন।",
+  "Set it once. It is printed on the bill as “Packaging charge”.": "একবার সেট করুন। বিলে “Packaging charge” নামে ছাপা হয়।",
+  "Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.": "GST-তে নথিভুক্ত না হলে এটি বন্ধ রাখুন। বন্ধ থাকলে GST নিয়ে কিছুই দেখা যায় না।",
+  "Switch on only if you are registered. After saving, add your GSTIN above.": "নথিভুক্ত হলে তবেই চালু করুন। সেভ করার পর উপরে আপনার GSTIN যোগ করুন।",
+  "Bank details and terms": "ব্যাংকের বিবরণ ও শর্তাবলি",
+  "Returns and corrections issued against invoices. They reduce revenue.": "ইনভয়েসের বিপরীতে দেওয়া ফেরত ও সংশোধন। এতে আয় কমে।"
 }

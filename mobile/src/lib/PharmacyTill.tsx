@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { untaxed } from './gst.ts';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,7 +7,7 @@ import { ApiError, newKey } from './api.ts';
 import { useScope } from './local.ts';
 import { dayOf, unreachable } from './till.ts';
 import { refreshCounts, syncAll } from './sync.ts';
-import { api } from './session.ts';
+import { api, useGstOn } from './session.ts';
 import { clearSale, setCustomer, useSale } from './sale.ts';
 import { setCaptured, useCaptured } from './capture.ts';
 import {
@@ -35,7 +36,9 @@ export function PharmacyTill() {
   const captured = useCaptured();
   const [text, setText] = useState('');
   const [found, setFound] = useState<Medicine[]>([]);
-  const [lines, setLines] = useState<PLine[]>([]);
+  const [picked, setLines] = useState<PLine[]>([]);
+  const gstOn = useGstOn();
+  const lines = useMemo(() => untaxed(picked, gstOn), [picked, gstOn]);
   const [quote, setQuote] = useState<PharmacyQuote | null>(null);
   const [quoteError, setQuoteError] = useState('');
   const [choosing, setChoosing] = useState<{ key: string; batches: Batch[] } | null>(null);
@@ -206,12 +209,12 @@ export function PharmacyTill() {
             <View style={{ padding: 16, gap: 8 }}>
               {quote ? (
                 <>
-                  <Soft>{`Items ${rupees(toPaise(quote.invoice.subtotal))}${quote.invoice.discount > 0 ? ` · discount ${rupees(toPaise(quote.invoice.discount))}` : ''} · GST ${rupees(toPaise(quote.invoice.tax))}`}</Soft>
+                  <Soft>{`Items ${rupees(toPaise(quote.invoice.subtotal))}${quote.invoice.discount > 0 ? ` · discount ${rupees(toPaise(quote.invoice.discount))}` : ''}${quote.invoice.tax > 0 ? ` · GST ${rupees(toPaise(quote.invoice.tax))}` : ''}`}</Soft>
                   <Text accessibilityLiveRegion="polite" style={{ fontSize: 28, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink }}>{rupees(toPaise(quote.invoice.total))}</Text>
                 </>
               ) : offline ? (
                 <>
-                  <Soft>{`About: items ${rupees(estimate(lines).subtotalPaise)} · GST ${rupees(estimate(lines).taxPaise)}. FlowXP works out the exact bill when it is sent.`}</Soft>
+                  <Soft>{`About: items ${rupees(estimate(lines).subtotalPaise)}${estimate(lines).taxPaise > 0 ? ` · GST ${rupees(estimate(lines).taxPaise)}` : ''}. FlowXP works out the exact bill when it is sent.`}</Soft>
                   <Text style={{ fontSize: 28, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink }}>{`about ${rupees(estimate(lines).totalPaise)}`}</Text>
                 </>
               ) : <Soft>{quoteError || `About ${rupees(roughPaise(lines))}. Working out the exact total…`}</Soft>}

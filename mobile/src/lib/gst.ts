@@ -26,6 +26,9 @@ export const gstView = (b: BusinessGst): GstView => {
   };
 };
 
+/** A till's lines as the phone should add them up: with GST off nothing carries tax, whatever rate the product still holds. */
+export const untaxed = <T extends { product: { tax_rate: number } }>(lines: T[], on: boolean): T[] => (on ? lines : lines.map((l) => ({ ...l, product: { ...l.product, tax_rate: 0 } })));
+
 /** The body fields for the ticks that count (only options that are on). */
 export const leviesBody = (levies: Levies | undefined, gst: GstView | undefined) => ({
   ...(gst?.tcs && levies?.tcs ? { tcs: true } : {}),

@@ -16,7 +16,7 @@ export const unpriced = (picks: Picks): string[] => Object.keys(picks).filter((n
 export const starterBody = (picks: Picks) => ({ items: Object.entries(picks).map(([name, p]) => ({ name, ...p })) });
 
 export const STARTER_TEXTS: string[] = [
-  'Ready-made list', 'Ready-made grocery list', 'Tick what you sell and type your price. Prices include GST.', 'Search the list',
+  'Ready-made list', 'Ready-made grocery list', 'Tick what you sell and type your price. Prices include GST.', 'Tick what you sell and type your price.', 'Search the list',
   'Already in your items', 'per kg', 'Price', 'Stock', 'Enter your price for: {names}', 'Add items ({count})', 'Items added: {count}',
   'Check the GST rates with your accountant. You can change them later.', 'Nothing matches.'
 ];

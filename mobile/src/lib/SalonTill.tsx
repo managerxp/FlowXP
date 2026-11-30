@@ -214,7 +214,7 @@ export function SalonTill() {
             <View style={{ padding: 16, gap: 8 }}>
               {quote ? (
                 <>
-                  <Soft>{`Items ${rupees(toPaise(quote.subtotal))}${quote.discount > 0 ? ` · discount ${rupees(toPaise(quote.discount))}` : ''} · GST ${rupees(toPaise(quote.tax))}`}</Soft>
+                  <Soft>{`Items ${rupees(toPaise(quote.subtotal))}${quote.discount > 0 ? ` · discount ${rupees(toPaise(quote.discount))}` : ''}${quote.tax > 0 ? ` · GST ${rupees(toPaise(quote.tax))}` : ''}`}</Soft>
                   {quote.offers.length ? <Soft>{`Offers applied: ${quote.offers.map((o) => o.name).join(', ')}`}</Soft> : null}
                   <Text accessibilityLiveRegion="polite" style={{ fontSize: 28, fontFamily: display.bold, letterSpacing: -0.4, fontVariant: ['tabular-nums'], color: color.ink }}>{rupees(toPaise(quote.total))}</Text>
                 </>

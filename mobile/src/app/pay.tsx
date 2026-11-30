@@ -271,7 +271,7 @@ export default function Pay() {
       <View style={{ gap: 4, paddingTop: 10, borderTopWidth: 1, borderColor: color.line }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>Items</Soft><Soft>{rupees(summary.subtotalPaise)}</Soft></View>
         {summary.offersPaise > 0 ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: color.ok, fontWeight: '600' }}>{t('Offer')}{offers.names.length && !orderId ? `: ${offers.names.join(', ')}` : ''}</Text><Text style={{ color: color.ok, fontWeight: '600' }}>−{rupees(summary.offersPaise)}</Text></View> : null}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>GST</Soft><Soft>{rupees(summary.taxPaise)}</Soft></View>
+        {gst.on ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>GST</Soft><Soft>{rupees(summary.taxPaise)}</Soft></View> : null}
         {pointsOff > 0 ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: color.ok, fontWeight: '600' }}>{t('Points used')}</Text><Text style={{ color: color.ok, fontWeight: '600' }}>−{rupees(pointsOff)}</Text></View> : null}
         {summary.cessPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>{t('Cess')}</Soft><Soft>{rupees(summary.cessPaise)}</Soft></View> : null}
         {summary.tcsPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>TCS</Soft><Soft>{rupees(summary.tcsPaise)}</Soft></View> : null}
@@ -293,7 +293,7 @@ export default function Pay() {
           <Text style={{ color: color.onNavySoft, fontSize: 14, fontWeight: '500' }}>{t('Total')}</Text>
           <Text selectable accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{ color: color.onNavy, fontSize: 40, fontFamily: display.bold, letterSpacing: -1, fontVariant: ['tabular-nums'] }}>{rupees(total)}</Text>
         </View>
-        <Soft>About, with GST. {lineCount} lines{orderId && order.data ? ` · ${order.data.table_name ?? order.data.order_type} ${order.data.order_number}` : ''}. The final bill comes from FlowXP.</Soft>
+        <Soft>{gst.on ? 'About, with GST.' : 'About.'} {lineCount} lines{orderId && order.data ? ` · ${order.data.table_name ?? order.data.order_type} ${order.data.order_number}` : ''}. The final bill comes from FlowXP.</Soft>
         {controls}
         <Button title="Back to the bill" kind="quiet" onPress={() => goBack()} disabled={busy} />
             </ScrollView>
@@ -311,7 +311,7 @@ export default function Pay() {
           <Text style={{ color: color.onNavySoft, fontSize: 14, fontWeight: '500' }}>{t('Total')}</Text>
           <Text selectable accessibilityRole="header" adjustsFontSizeToFit numberOfLines={1} style={{ color: color.onNavy, fontSize: 40, fontFamily: display.bold, letterSpacing: -1, fontVariant: ['tabular-nums'] }}>{rupees(total)}</Text>
         </View>
-        <Soft>About, with GST. {lineCount} lines{orderId && order.data ? ` · ${order.data.table_name ?? order.data.order_type} ${order.data.order_number}` : ''}. The final bill comes from FlowXP.</Soft>
+        <Soft>{gst.on ? 'About, with GST.' : 'About.'} {lineCount} lines{orderId && order.data ? ` · ${order.data.table_name ?? order.data.order_type} ${order.data.order_number}` : ''}. The final bill comes from FlowXP.</Soft>
         {controls}
         <Button title="Back to the bill" kind="quiet" onPress={() => goBack()} disabled={busy} />
       </ScrollView>

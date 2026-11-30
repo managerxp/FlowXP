@@ -6,6 +6,7 @@ import { ApiError } from '../lib/api.ts';
 import { api, currentBusiness, loadMe, useSession } from '../lib/session.ts';
 import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
+import { gstView } from '../lib/gst.ts';
 import { rupees, toPaise } from '../lib/money.ts';
 import { Page } from '../lib/responsive.tsx';
 import { canManageTeam, seriesText, topOutlet, type CompareRow, type Outlet } from '../lib/team.ts';
@@ -16,6 +17,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
 
 const OutletList = () => {
+  const gstOn = gstView(currentBusiness(useSession())).on;
   const [outlets, setOutlets] = useState<Outlet[] | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -42,7 +44,7 @@ const OutletList = () => {
           {shown.length === 0 ? <Empty>No outlets yet.</Empty> : null}
           {shown.map((o) => (
             <Line key={o.branch_id} left={`${o.name}${o.code ? ` · ${o.code}` : ''}${o.is_primary ? ` (${t('Main')})` : ''}`} right={o.status === 'ACTIVE' ? t('Open') : t('Closed')}
-              sub={[[o.city, o.state].filter(Boolean).join(', '), o.gstin ?? t('Business GSTIN'), (o.invoice_prefix ? t('{series} next', { series: seriesText(o).replace(' next', '') }) : t('Business series'))].filter(Boolean).join(' · ')}
+              sub={[[o.city, o.state].filter(Boolean).join(', '), gstOn && (o.gstin ?? t('Business GSTIN')), (o.invoice_prefix ? t('{series} next', { series: seriesText(o).replace(' next', '') }) : t('Business series'))].filter(Boolean).join(' · ')}
               onPress={() => router.push({ pathname: '/outlet-edit', params: { id: String(o.branch_id) } })} />
           ))}
           <Soft style={{ padding: 16 }}>{t('Closing an outlet needs its stock moved out and its open orders settled first.')}</Soft>

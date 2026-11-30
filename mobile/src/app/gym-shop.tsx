@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { newKey } from '../lib/api.ts';
-import { api } from '../lib/session.ts';
+import { api, useGstOn } from '../lib/session.ts';
 import { goBack } from '../lib/nav.ts';
 import { SearchBox } from '../lib/SearchBox.tsx';
 import { membersPath } from '../lib/gym.ts';
@@ -20,6 +20,7 @@ type Done = { invoice_id: number; invoice_number: string; total: number; wallet_
 /* Selling supplements and other products at the desk, to a member or a walk-in. What can be sold is the business's own product list (added with its stock first);
    a member who pays only part, or nothing, is simply owed the rest, and it shows on their page. A walk-in must pay in full. */
 export default function GymShop() {
+  const gstOn = useGstOn();
   const params = useLocalSearchParams<{ member_id?: string; name?: string }>();
   const [member, setMember] = useState<Found | null>(params.member_id ? { member_id: Number(params.member_id), name: params.name ?? '', member_code: '', phone: null } : null);
   const [mText, setMText] = useState('');
@@ -120,7 +121,7 @@ export default function GymShop() {
                   </View>
                 ))}
                 <Text style={{ color: color.ink, fontSize: 18, fontWeight: '700' }}>{t('About')} {rupees(toPaise(total))}</Text>
-                <Soft>GST and the exact total are worked out when you save.</Soft>
+                <Soft>{gstOn ? 'GST and the exact total are worked out when you save.' : 'The exact total is worked out when you save.'}</Soft>
                 <Chips items={[{ id: 'FULL', label: 'Paid in full' }, { id: 'PART', label: 'Part paid' }, { id: 'LATER', label: 'Pay later' }]} value={pay} onChange={(v) => setPay(v as Pay)} />
                 {pay === 'PART' ? <TextInput style={s.input} value={part} onChangeText={(v) => setPart(v.replace(/[^\d.]/g, ''))} keyboardType="decimal-pad" placeholder={t('Amount paid now ₹')} accessibilityLabel={t('Amount paid now ₹')} /> : null}
                 {pay !== 'LATER' ? <Chips items={METHODS} value={method} onChange={setMethod} /> : null}

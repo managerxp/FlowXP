@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { currentBusiness, useSession } from '../lib/session.ts';
 import { allowed } from '../lib/access.ts';
+import { gstView } from '../lib/gst.ts';
 import { goBack } from '../lib/nav.ts';
 import { listFor } from '../lib/bizReports.ts';
 import { Page } from '../lib/responsive.tsx';
@@ -12,7 +13,7 @@ import { Button, Empty, Line, SectionTitle, Title, s, Group } from '../lib/ui.ts
 /* Every business report the phone can show, in groups: Day Book, Profit & Loss, GST, stock, parties. The figures are the website's. */
 export default function BizReports() {
   const business = currentBusiness(useSession());
-  const groups = listFor((perm) => allowed(business, perm));
+  const groups = listFor((perm) => allowed(business, perm), gstView(business).on);
   return (
     <SafeAreaView style={s.screen}>
       <Page max={900}>

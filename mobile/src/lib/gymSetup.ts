@@ -38,7 +38,7 @@ export const windowText = (w: TimeWindow): string => {
 };
 export const audienceText = (a: string): string => t(AUDIENCES.find(([v]) => v === a)?.[1] ?? a);
 export const paymentText = (p: Plan): string => t(PAYMENT_POLICIES.find(([v]) => v === p.payment_policy)?.[1] ?? p.payment_policy) + (p.payment_policy === 'PAY_LATER' ? ` (${t('{n} days', { n: p.pay_later_days })})` : '');
-export const planPriceText = (p: Plan): string => t('{price} + {tax}% GST', { price: money(p.price), tax: Number(p.tax_rate) });
+export const planPriceText = (p: Plan, gstOn = true): string => (gstOn ? t('{price} + {tax}% GST', { price: money(p.price), tax: Number(p.tax_rate) }) : money(p.price));
 export const planSub = (p: Plan, branches: Branch[]): string => [
   durationText(p.duration_days) + (p.audience !== 'STANDARD' ? ` · ${audienceText(p.audience)}` : '') + (p.max_members > 1 ? ` · ${t('covers {n} people', { n: p.max_members })}` : ''),
   paymentText(p), windowText(p.time_window),

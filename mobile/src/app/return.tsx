@@ -3,7 +3,8 @@ import { ScrollView, Switch, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
-import { api } from '../lib/session.ts';
+import { api, currentBusiness, useSession } from '../lib/session.ts';
+import { gstView } from '../lib/gst.ts';
 import { goBack } from '../lib/nav.ts';
 import { useLoad } from '../lib/useLoad.ts';
 import { REFUND_LABEL, returnBody, returnEstimatePaise, returnProblem, type Refund, type ReturnOptions } from '../lib/buying.ts';
@@ -15,6 +16,7 @@ const REASONS = ['Wrong item', 'Damaged', 'Customer changed mind', 'Not as expec
 
 /* A customer brings something back: choose the items, say why, and give money back or take it off what they owe. The shop's credit note is made for you. */
 export default function Return() {
+  const gstOn = gstView(currentBusiness(useSession())).on;
   const { id } = useLocalSearchParams<{ id: string }>();
   const opts = useLoad<ReturnOptions>(`return:${id}`, () => api.get<ReturnOptions>(`/invoices/${id}/credit-notes/options`));
   const [chosen, setChosen] = useState<Record<number, number>>({});
@@ -89,7 +91,7 @@ export default function Return() {
                   </View>
                 ) : null}
                 <View style={{ padding: 16, gap: 8 }}>
-                  <Soft>About {rupees(estimate)} comes back. The exact amount, with GST and any discount, is worked out when you confirm.</Soft>
+                  <Soft>About {rupees(estimate)} comes back. The exact amount, with {gstOn ? 'GST and ' : ''}any discount, is worked out when you confirm.</Soft>
                   <ErrorText>{problem}</ErrorText>
                   <Button title="Confirm the return" onPress={() => { void save(); }} busy={busy} />
                 </View>

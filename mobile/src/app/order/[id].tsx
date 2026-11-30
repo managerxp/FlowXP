@@ -127,7 +127,7 @@ export default function OrderScreen() {
         {o && t && !closed ? (
           <View style={{ padding: 12, gap: 8, backgroundColor: color.card, borderTopWidth: 1, borderColor: color.line, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card, borderCurve: 'continuous', boxShadow: '0 -4px 20px rgba(17, 23, 47, 0.05)' }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Soft>{qty(t.items)} items · GST {rupees(t.taxPaise)}{t.notSent ? ` · ${t.notSent} not sent` : ''}{t.ready ? ` · ${t.ready} ready` : ''}</Soft>
+              <Soft>{qty(t.items)} items{t.taxPaise > 0 ? ` · GST ${rupees(t.taxPaise)}` : ''}{t.notSent ? ` · ${t.notSent} not sent` : ''}{t.ready ? ` · ${t.ready} ready` : ''}</Soft>
               <Text style={{ fontSize: 22, fontFamily: display.bold, letterSpacing: -0.3, fontVariant: ['tabular-nums'], color: color.ink }}>{rupees(t.totalPaise)}</Text>
             </View>
             <ErrorText>{problem}</ErrorText>

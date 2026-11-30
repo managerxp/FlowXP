@@ -56,7 +56,7 @@ const StarterItemsPage = () => {
     <div className="pb-24">
       <PageHeader title={tr('Ready-made grocery list')} lead={tr('Tick what you sell and type your price. Only ticked items are added.')}
                   action={<Link to="/app/products" className="text-small font-medium text-brand-700 hover:underline">{tr('Back to products')}</Link>} />
-      <p className="mb-4 text-small text-ink-500">{tr('Prices include GST. Check the GST rates with your accountant; you can change any rate here or later.')}</p>
+      {list.gst_enabled && <p className="mb-4 text-small text-ink-500">{tr('Prices include GST. Check the GST rates with your accountant; you can change any rate here or later.')}</p>}
       <Input aria-label={tr('Search the list')} placeholder={tr('Search the list')} value={text} onChange={(e) => setText(e.target.value)} className="max-w-md" />
       {!words.length && (
         <div className="mt-3 flex flex-wrap gap-2">

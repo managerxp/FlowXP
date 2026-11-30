@@ -5,16 +5,18 @@ import { api, formatCurrency } from '../../lib/api.js';
 import { openPrint } from '../../lib/printing.js';
 import { Button, ListState, PageHeader, Table, Td, Th, Thead, Tr } from '../../components/ui.jsx';
 import { useT } from '../../i18n/useT.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 const CreditNotesPage = () => {
   const tr = useT();
+  const gstOn = Boolean(useAuth().business?.gst_enabled);
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => { api('/credit-notes').then(setRows).catch((e) => setError(e.message)); }, []);
 
   return (
     <div>
-      <PageHeader title={tr('Credit notes')} lead={tr('Returns and corrections issued against invoices. They reduce revenue and GST.')} action={<Button variant="secondary" to="/app/billing/invoices">{tr('← Invoices')}</Button>} />
+      <PageHeader title={tr('Credit notes')} lead={gstOn ? tr('Returns and corrections issued against invoices. They reduce revenue and GST.') : tr('Returns and corrections issued against invoices. They reduce revenue.')} action={<Button variant="secondary" to="/app/billing/invoices">{tr('← Invoices')}</Button>} />
       <ListState loading={!rows && !error} error={error} empty={rows?.length === 0} emptyLabel={tr('No credit notes yet. Open an invoice and choose Issue credit note.')} />
       {rows?.length > 0 && (
         <Table>

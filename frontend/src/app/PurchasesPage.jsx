@@ -111,14 +111,15 @@ const PurchaseForm = ({ products, suppliers, onSaved, onClose }) => {
   const [method, setMethod] = useState('CASH');
   const [reverse, setReverse] = useState(false);
   const { business } = useAuth();
-  const canReverse = Boolean(business?.gst_enabled && business?.gst_options?.reverse_charge);
+  const gstOn = Boolean(business?.gst_enabled);
+  const canReverse = Boolean(gstOn && business?.gst_options?.reverse_charge);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   const setLine = (key, patch) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   const pick = (key, productId) => {
     const p = products.find((x) => String(x.product_id) === productId);
-    setLine(key, { product_id: productId, description: p?.name || '', unit_cost: p?.purchase_price ? String(p.purchase_price) : '', tax_rate: String(p?.tax_rate ?? 0) });
+    setLine(key, { product_id: productId, description: p?.name || '', unit_cost: p?.purchase_price ? String(p.purchase_price) : '', tax_rate: gstOn ? String(p?.tax_rate ?? 0) : '0' });
   };
   const lineTotal = (l) => { const g = Number(l.quantity || 0) * Number(l.unit_cost || 0); return g + g * (Number(l.tax_rate || 0) / 100); };
   const total = lines.reduce((s, l) => s + (reverse && canReverse ? Number(l.quantity || 0) * Number(l.unit_cost || 0) : lineTotal(l)), 0);
@@ -156,12 +157,12 @@ const PurchaseForm = ({ products, suppliers, onSaved, onClose }) => {
         </Field>
 
         <div>
-          <div className="hidden grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_4.5rem_6rem_2rem] gap-2 pb-1.5 text-caption font-medium text-ink-500 sm:grid">
-            <span>{tr('Item')}</span><span>{tr('Quantity')}</span><span>{tr('Cost each ₹')}</span><span>{tr('GST %')}</span><span className="text-right">{tr('Line')}</span><span />
+          <div className={`hidden ${gstOn ? 'grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_4.5rem_6rem_2rem]' : 'grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_6rem_2rem]'} gap-2 pb-1.5 text-caption font-medium text-ink-500 sm:grid`}>
+            <span>{tr('Item')}</span><span>{tr('Quantity')}</span><span>{tr('Cost each ₹')}</span>{gstOn && <span>{tr('GST %')}</span>}<span className="text-right">{tr('Line')}</span><span />
           </div>
           <div className="space-y-2">
             {lines.map((l) => (
-              <div key={l.key} className="grid grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_4.5rem_6rem_2rem] items-center gap-2 max-sm:grid-cols-3 max-sm:rounded-lg max-sm:border max-sm:border-line max-sm:p-2">
+              <div key={l.key} className={`grid ${gstOn ? 'grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_4.5rem_6rem_2rem]' : 'grid-cols-[minmax(0,1fr)_5.5rem_6.5rem_6rem_2rem]'} items-center gap-2 max-sm:grid-cols-3 max-sm:rounded-lg max-sm:border max-sm:border-line max-sm:p-2`}>
                 <div className="flex min-w-0 gap-2 max-sm:col-span-3">
                   <Select aria-label={tr('Item')} value={l.product_id} onChange={(e) => pick(l.key, e.target.value)} className="min-w-0">
                     <option value="">{tr('Something not in your list…')}</option>
@@ -171,7 +172,7 @@ const PurchaseForm = ({ products, suppliers, onSaved, onClose }) => {
                 </div>
                 <Input aria-label={tr('Quantity')} type="number" min="0.001" step="0.001" value={l.quantity} onChange={(e) => setLine(l.key, { quantity: e.target.value })} placeholder={unitOf(l) || 'Qty'} />
                 <Input aria-label={tr('Cost each')} type="number" min="0" step="0.01" value={l.unit_cost} onChange={(e) => setLine(l.key, { unit_cost: e.target.value })} placeholder="₹" />
-                <Input aria-label={tr('GST percent')} type="number" min="0" step="0.01" value={l.tax_rate} onChange={(e) => setLine(l.key, { tax_rate: e.target.value })} />
+                {gstOn && <Input aria-label={tr('GST percent')} type="number" min="0" step="0.01" value={l.tax_rate} onChange={(e) => setLine(l.key, { tax_rate: e.target.value })} />}
                 <span className="tabular text-right text-small font-medium text-ink-900 max-sm:hidden">{formatCurrency(lineTotal(l))}</span>
                 <button type="button" onClick={() => setLines((ls) => (ls.length > 1 ? ls.filter((x) => x.key !== l.key) : [emptyLine()]))}
                         aria-label={tr('Remove line')} className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 hover:bg-surface-2 hover:text-danger max-sm:hidden"><Trash2 className="h-4 w-4" /></button>
@@ -193,7 +194,7 @@ const PurchaseForm = ({ products, suppliers, onSaved, onClose }) => {
             <div className="w-36"><Field id="rp-paid" label={tr('Paid now (₹)')} hint="Blank = on credit"><Input id="rp-paid" type="number" min="0" step="0.01" value={paidNow} onChange={(e) => setPaidNow(e.target.value)} /></Field></div>
             {paidNow && <div className="w-28"><Field id="rp-method" label={tr('By')}><Select id="rp-method" value={method} onChange={(e) => setMethod(e.target.value)}>{METHODS.map(([v, label]) => <option key={v} value={v}>{tr(label)}</option>)}</Select></Field></div>}
           </div>
-          <p className="tabular text-right"><span className="block text-caption text-ink-500">{tr('Total, with GST')}</span><span className="text-title font-semibold text-ink-900">{formatCurrency(total)}</span></p>
+          <p className="tabular text-right"><span className="block text-caption text-ink-500">{gstOn ? tr('Total, with GST') : tr('Total')}</span><span className="text-title font-semibold text-ink-900">{formatCurrency(total)}</span></p>
         </div>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>{tr('Cancel')}</Button>

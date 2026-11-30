@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '../lib/api.ts';
 import { API_URL, api, currentBusiness, sessionStore, useSession } from '../lib/session.ts';
+import { gstView } from '../lib/gst.ts';
 import { allowed, hasFeature } from '../lib/access.ts';
 import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
@@ -66,7 +67,7 @@ export default function AccountantPack() {
         <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Title>Accountant pack</Title><Button title="Back" kind="quiet" onPress={() => goBack()} /></View>
         {!may ? <Empty>Only owners, admins and accountants can export.</Empty> : (
           <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
-            <Soft>{t('One ZIP of CSV files for the period: sales and purchase registers, HSN and tax-rate summaries, profit and loss, expenses, every transaction, and what is owed each way.')}</Soft>
+            <Soft>{gstView(business).on ? t('One ZIP of CSV files for the period: sales and purchase registers, HSN and tax-rate summaries, profit and loss, expenses, every transaction, and what is owed each way.') : t('One ZIP of CSV files for the period: sales and purchases, profit and loss, expenses, every transaction, and what is owed each way.')}</Soft>
             <Text style={{ color: color.soft, fontSize: 13 }}>{t('Period')}</Text>
             <Chips items={periods.map((p) => ({ id: p.id, label: t(p.label) }))} value={period.id} onChange={(id) => { setPeriodId(id); setError(''); setNote(''); }} />
             <Text style={{ color: color.ink, fontWeight: '600' }}>{`${formatDate(period.from)} – ${formatDate(period.to)}`}</Text>

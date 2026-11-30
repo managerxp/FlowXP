@@ -4,7 +4,7 @@ import { Ionicons } from '../lib/icons.tsx';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
-import { api, currentBusiness, useSession } from '../lib/session.ts';
+import { api, currentBusiness, useSession, useGstOn } from '../lib/session.ts';
 import { allowed } from '../lib/access.ts';
 import { goBack } from '../lib/nav.ts';
 import { useLoad } from '../lib/useLoad.ts';
@@ -21,6 +21,7 @@ const timeText = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { ho
 /* The lounge board: every station with its timer, who is playing, what it has cost and the food and drink on its tab. Start, pause, stop, count frames, and take the payment.
    The server keeps the time; the clocks tick here between refreshes (every 15 seconds and after each action). */
 export default function Gaming() {
+  const gstOn = useGstOn();
   const session = useSession();
   const desk = allowed(currentBusiness(session), 'gaming_desk');
   const scope = `${session.businessId}:${session.branchId}`;
@@ -119,7 +120,7 @@ export default function Gaming() {
           <>
             <Soft>{`Played ${duration(x.elapsed_seconds)}${x.ended_at ? `, stopped ${timeText(x.ended_at)}` : ''}`}</Soft>
             <Text style={{ fontSize: 26, fontFamily: display.bold, fontVariant: ['tabular-nums'], color: color.ink }}>{rupees((st.tab?.total_paise ?? 0) / 100)}</Text>
-            <Soft>{`to collect, with GST${food ? ` · includes ${rupees(food.fnb_paise / 100)} food and drink` : ''}`}</Soft>
+            <Soft>{`to collect${gstOn ? ', with GST' : ''}${food ? ` · includes ${rupees(food.fnb_paise / 100)} food and drink` : ''}`}</Soft>
           </>
         ) : null}
         {st.state === 'AVAILABLE' ? <Soft>{`${st.max_players} player${st.max_players === 1 ? '' : 's'} at most`}</Soft> : null}

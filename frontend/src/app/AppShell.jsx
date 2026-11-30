@@ -240,7 +240,7 @@ const NAV_GROUPS = [
       { to: '/app/estimates', label: 'Estimates', icon: FileText, permission: 'billing', feature: 'estimates', more: true },
       { to: '/app/other-income', label: 'Other income', icon: HandCoins, permission: 'expenses', feature: 'other_income', more: true },
       { to: '/app/cash-and-bank', label: 'Cash and bank', icon: Landmark, permission: 'reports', feature: 'money_accounts', more: true },
-      { to: '/app/gst', label: 'GST filing', icon: Landmark, roles: ['OWNER', 'ADMIN'], more: true },
+      { to: '/app/gst', label: 'GST filing', icon: Landmark, roles: ['OWNER', 'ADMIN'], more: true, gst: true },
       { to: '/app/ai', label: 'Flow AI', icon: Sparkles, permission: 'ai', feature: 'ai' }
     ]
   },
@@ -493,14 +493,14 @@ const AppShell = () => {
   const allowed = (item) => bookPage(item) && (!item.books || hasBooks) && (!item.full || booksMode === 'full' || (booksMode === 'builder' && item.build)) && (!item.types || item.types.includes(business.business_type))
     && (!item.distributor || business.distributor_enabled)
     && (!item.notTypes || !item.notTypes.includes(business.business_type))
-    && (!item.roles || item.roles.includes(business.role))
+    && (!item.roles || item.roles.includes(business.role)) && (!item.gst || Boolean(business.gst_enabled))
     && (!item.multiOutlet || outlets.length > 1)
     && (!item.permission || can(item.permission))
     && (!item.anyPermission || item.anyPermission.some(can))
     && (!item.feature || hasFeature(item.feature));
   // Access, not fit: a mismatched business type or outlet count means a page doesn't
   // apply here, not that this person may not open it, so only role/permission/plan block it.
-  const accessible = (item) => (!item.books || hasBooks) && (!item.roles || item.roles.includes(business.role))
+  const accessible = (item) => (!item.books || hasBooks) && (!item.roles || item.roles.includes(business.role)) && (!item.gst || Boolean(business.gst_enabled))
     && (!item.permission || can(item.permission))
     && (!item.anyPermission || item.anyPermission.some(can))
     && (!item.feature || hasFeature(item.feature));
