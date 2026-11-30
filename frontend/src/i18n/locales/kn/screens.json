@@ -5582,5 +5582,17 @@
   "Name, phone or contact": "ಹೆಸರು, ಫೋನ್ ಅಥವಾ ಸಂಪರ್ಕ ವ್ಯಕ್ತಿ",
   "This month, by revenue": "ಈ ತಿಂಗಳು, ಆದಾಯದ ಪ್ರಕಾರ",
   "Invoice (on credit terms)": "ಇನ್‌ವಾಯ್ಸ್ (ಸಾಲದ ಷರತ್ತಿನಲ್ಲಿ)",
-  "Goods received in good condition unless noted.": "ಬೇರೆ ಬರೆಯದಿದ್ದರೆ ಸರಕು ಉತ್ತಮ ಸ್ಥಿತಿಯಲ್ಲಿ ತಲುಪಿದೆ."
+  "Goods received in good condition unless noted.": "ಬೇರೆ ಬರೆಯದಿದ್ದರೆ ಸರಕು ಉತ್ತಮ ಸ್ಥಿತಿಯಲ್ಲಿ ತಲುಪಿದೆ.",
+  "The photo did not upload. Add it from the product page.": "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಉತ್ಪನ್ನದ ಪುಟದಿಂದ ಸೇರಿಸಿ.",
+  "Piece": "ಪೀಸ್",
+  "Litre": "ಲೀಟರ್",
+  "Gram": "ಗ್ರಾಂ",
+  "Packet": "ಪ್ಯಾಕೆಟ್",
+  "Box": "ಡಬ್ಬಿ",
+  "Dozen": "ಡಜನ್",
+  "Plate": "ಪ್ಲೇಟ್",
+  "Hour": "ಗಂಟೆ",
+  "More units": "ಇನ್ನಷ್ಟು ಅಳತೆಗಳು",
+  "More details": "ಇನ್ನಷ್ಟು ವಿವರಗಳು",
+  "Photo (optional)": "ಫೋಟೋ (ಐಚ್ಛಿಕ)"
 }

@@ -5582,5 +5582,17 @@
   "Name, phone or contact": "नाम, फ़ोन या संपर्क व्यक्ति",
   "This month, by revenue": "इस महीने, आय के हिसाब से",
   "Invoice (on credit terms)": "इनवॉइस (उधार शर्तों पर)",
-  "Goods received in good condition unless noted.": "अलग से न लिखा हो तो माल अच्छी हालत में मिला।"
+  "Goods received in good condition unless noted.": "अलग से न लिखा हो तो माल अच्छी हालत में मिला।",
+  "The photo did not upload. Add it from the product page.": "फ़ोटो अपलोड नहीं हुई। आइटम के पेज से जोड़ें।",
+  "Piece": "नग",
+  "Litre": "लीटर",
+  "Gram": "ग्राम",
+  "Packet": "पैकेट",
+  "Box": "डिब्बा",
+  "Dozen": "दर्जन",
+  "Plate": "प्लेट",
+  "Hour": "घंटा",
+  "More units": "और इकाइयाँ",
+  "More details": "और जानकारी",
+  "Photo (optional)": "फ़ोटो (वैकल्पिक)"
 }

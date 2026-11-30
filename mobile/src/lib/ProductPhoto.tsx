@@ -6,7 +6,32 @@ import { filePart } from './filePart.ts';
 import { LOGO_TYPES, logoFileName, logoSrc } from './logo.ts';
 import { Button, ErrorText, Soft, color } from './ui.tsx';
 
-/* A product's photo: shown, and chosen from the phone's photos (or taken with the camera) and sent to the same place as the website's photo. */
+const FAILED = 'Could not save the photo. Check the connection and try again.';
+
+/* One photo from the phone's photos or the camera. null: nothing chosen. Throws with the sentence to show. */
+export const pickPhoto = async (from: 'library' | 'camera'): Promise<string | null> => {
+  const Picker = await import('expo-image-picker');
+  const opts = { mediaTypes: ['images' as const], quality: 0.6, allowsEditing: true, aspect: [4, 3] as [number, number] };
+  if (from === 'camera' && !(await Picker.requestCameraPermissionsAsync()).granted) throw new Error('Allow the camera to take a photo, or choose one from your photos.');
+  const got = from === 'camera' ? await Picker.launchCameraAsync(opts) : await Picker.launchImageLibraryAsync(opts);
+  if (got.canceled || !got.assets?.[0]) return null;
+  const a = got.assets[0];
+  if (!LOGO_TYPES.includes((a.mimeType ?? 'image/jpeg').toLowerCase())) throw new Error('The photo must be a PNG, JPEG or WebP image');
+  if (a.fileSize != null && a.fileSize > 5 * 1024 * 1024) throw new Error('The photo must be 5 MB or smaller');
+  return a.uri;
+};
+
+/* Send it to the same place as the website's photo; gives back the photo's address. */
+export const uploadPhoto = async (productId: number, uri: string): Promise<string> => {
+  const form = new FormData();
+  form.append('image', await filePart(uri));
+  const res = await fetch(`${API_URL}/api/products/${productId}/image`, { method: 'POST', headers: authHeaders(sessionStore.get()), body: form });
+  const json = (await res.json().catch(() => ({}))) as { data?: { image_url?: string }; message?: string };
+  if (!res.ok || !json.data?.image_url) throw new Error(json.message || FAILED);
+  return json.data.image_url;
+};
+
+/* A product's photo: shown, and chosen from the phone's photos (or taken with the camera). */
 export default function ProductPhoto({ productId, url, onChange }: { productId: number; url: string | null | undefined; onChange: (url: string) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -15,23 +40,11 @@ export default function ProductPhoto({ productId, url, onChange }: { productId: 
   const send = async (from: 'library' | 'camera') => {
     setError('');
     try {
-      const Picker = await import('expo-image-picker');
-      const opts = { mediaTypes: ['images' as const], quality: 0.6, allowsEditing: true, aspect: [4, 3] as [number, number] };
-      if (from === 'camera') { const ok = await Picker.requestCameraPermissionsAsync(); if (!ok.granted) { setError('Allow the camera to take a photo, or choose one from your photos.'); return; } }
-      const got = from === 'camera' ? await Picker.launchCameraAsync(opts) : await Picker.launchImageLibraryAsync(opts);
-      if (got.canceled || !got.assets?.[0]) return;
-      const a = got.assets[0];
-      const mime = (a.mimeType ?? 'image/jpeg').toLowerCase();
-      if (!LOGO_TYPES.includes(mime)) { setError('The photo must be a PNG, JPEG or WebP image'); return; }
-      if (a.fileSize != null && a.fileSize > 5 * 1024 * 1024) { setError('The photo must be 5 MB or smaller'); return; }
+      const uri = await pickPhoto(from);
+      if (!uri) return;
       setBusy(true);
-      const form = new FormData();
-      form.append('image', await filePart(a.uri));
-      const res = await fetch(`${API_URL}/api/products/${productId}/image`, { method: 'POST', headers: authHeaders(sessionStore.get()), body: form });
-      const json = (await res.json().catch(() => ({}))) as { data?: { image_url?: string }; message?: string };
-      if (!res.ok || !json.data?.image_url) { setError(json.message || 'Could not save the photo. Check the connection and try again.'); return; }
-      onChange(json.data.image_url);
-    } catch { setError('Could not save the photo. Check the connection and try again.'); } finally { setBusy(false); }
+      onChange(await uploadPhoto(productId, uri));
+    } catch (e) { setError(e instanceof Error && !/network|fetch/i.test(e.message) ? e.message : FAILED); } finally { setBusy(false); }
   };
 
   return (

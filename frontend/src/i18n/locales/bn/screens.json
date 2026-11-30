@@ -5582,5 +5582,17 @@
   "Name, phone or contact": "নাম, ফোন বা যোগাযোগের ব্যক্তি",
   "This month, by revenue": "এই মাসে, আয় অনুযায়ী",
   "Invoice (on credit terms)": "ইনভয়েস (বাকির শর্তে)",
-  "Goods received in good condition unless noted.": "আলাদা করে লেখা না থাকলে মাল ভালো অবস্থায় পাওয়া গেছে।"
+  "Goods received in good condition unless noted.": "আলাদা করে লেখা না থাকলে মাল ভালো অবস্থায় পাওয়া গেছে।",
+  "The photo did not upload. Add it from the product page.": "ছবি আপলোড হয়নি। পণ্যের পাতা থেকে যোগ করুন।",
+  "Piece": "পিস",
+  "Litre": "লিটার",
+  "Gram": "গ্রাম",
+  "Packet": "প্যাকেট",
+  "Box": "বাক্স",
+  "Dozen": "ডজন",
+  "Plate": "প্লেট",
+  "Hour": "ঘণ্টা",
+  "More units": "আরও একক",
+  "More details": "আরও তথ্য",
+  "Photo (optional)": "ছবি (ঐচ্ছিক)"
 }

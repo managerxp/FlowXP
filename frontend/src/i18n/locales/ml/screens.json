@@ -5582,5 +5582,17 @@
   "Name, phone or contact": "പേര്, ഫോൺ അല്ലെങ്കിൽ ബന്ധപ്പെടേണ്ട ആൾ",
   "This month, by revenue": "ഈ മാസം, വരുമാനം അനുസരിച്ച്",
   "Invoice (on credit terms)": "ഇൻവോയ്സ് (കടം വ്യവസ്ഥയിൽ)",
-  "Goods received in good condition unless noted.": "പ്രത്യേകം രേഖപ്പെടുത്തിയില്ലെങ്കിൽ സാധനങ്ങൾ നല്ല നിലയിൽ ലഭിച്ചു."
+  "Goods received in good condition unless noted.": "പ്രത്യേകം രേഖപ്പെടുത്തിയില്ലെങ്കിൽ സാധനങ്ങൾ നല്ല നിലയിൽ ലഭിച്ചു.",
+  "The photo did not upload. Add it from the product page.": "ഫോട്ടോ അപ്‌ലോഡ് ആയില്ല. ഉൽപ്പന്ന പേജിൽ നിന്ന് ചേർക്കുക.",
+  "Piece": "എണ്ണം",
+  "Litre": "ലിറ്റർ",
+  "Gram": "ഗ്രാം",
+  "Packet": "പാക്കറ്റ്",
+  "Box": "പെട്ടി",
+  "Dozen": "ഡസൻ",
+  "Plate": "പ്ലേറ്റ്",
+  "Hour": "മണിക്കൂർ",
+  "More units": "കൂടുതൽ അളവുകൾ",
+  "More details": "കൂടുതൽ വിവരങ്ങൾ",
+  "Photo (optional)": "ഫോട്ടോ (ഐച്ഛികം)"
 }

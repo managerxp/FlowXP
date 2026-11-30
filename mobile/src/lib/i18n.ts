@@ -3728,6 +3728,21 @@ export const HI: Record<string, string> = {
   'Items added: {count}': 'जोड़े गए आइटम: {count}',
   'Check the GST rates with your accountant. You can change them later.': 'GST दरें अपने अकाउंटेंट से जाँच लें। बाद में बदल सकते हैं।',
   'Nothing matches.': 'कुछ नहीं मिला।',
+  "Piece": "नग",
+  "Kg": "किलो",
+  "Litre": "लीटर",
+  "Gram": "ग्राम",
+  "ml": "मिली",
+  "Packet": "पैकेट",
+  "Box": "डिब्बा",
+  "Dozen": "दर्जन",
+  "Plate": "प्लेट",
+  "Hour": "घंटा",
+  "More units": "और इकाइयाँ",
+  "More details": "और जानकारी",
+  "Cost price (optional)": "ख़रीद कीमत (वैकल्पिक)",
+  "Product saved": "आइटम सेव हो गया",
+  "The photo did not upload. Add it from the product page.": "फ़ोटो अपलोड नहीं हुई। आइटम के पेज से जोड़ें।",
 };
 
 /** Languages that have a dictionary. */

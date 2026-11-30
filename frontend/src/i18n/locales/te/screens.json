@@ -5582,5 +5582,17 @@
   "Name, phone or contact": "పేరు, ఫోన్ లేదా సంప్రదించాల్సిన వ్యక్తి",
   "This month, by revenue": "ఈ నెల, ఆదాయం ప్రకారం",
   "Invoice (on credit terms)": "ఇన్వాయిస్ (అప్పు షరతులపై)",
-  "Goods received in good condition unless noted.": "వేరుగా రాయకపోతే సరుకు మంచి స్థితిలో అందింది."
+  "Goods received in good condition unless noted.": "వేరుగా రాయకపోతే సరుకు మంచి స్థితిలో అందింది.",
+  "The photo did not upload. Add it from the product page.": "ఫోటో అప్‌లోడ్ కాలేదు. ఉత్పత్తి పేజీ నుండి జోడించండి.",
+  "Piece": "పీస్",
+  "Litre": "లీటర్",
+  "Gram": "గ్రాము",
+  "Packet": "ప్యాకెట్",
+  "Box": "పెట్టె",
+  "Dozen": "డజను",
+  "Plate": "ప్లేట్",
+  "Hour": "గంట",
+  "More units": "మరిన్ని కొలతలు",
+  "More details": "మరిన్ని వివరాలు",
+  "Photo (optional)": "ఫోటో (ఐచ్ఛికం)"
 }

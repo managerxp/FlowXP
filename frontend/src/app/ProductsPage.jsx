@@ -102,6 +102,7 @@ const NAME_LANGS = [['hi', 'Hindi'], ['ml', 'Malayalam'], ['ta', 'Tamil'], ['bn'
 
 const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail, autoSku, onSaved, onClose, onCreateCategory, onCreateBrand }) => {
   const tr = useT();
+  const toast = useToast();
   const { business: shop, hasFeature } = useAuth();
   const gstOn = Boolean(shop?.gst_enabled);   // a shop not registered for GST sees no GST or HSN boxes, and its items carry none
   const cessOn = Boolean(shop?.gst_enabled && shop?.gst_options?.cess);   // Settings > GST options
@@ -113,6 +114,8 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
   useEffect(() => { if (gstOn) api('/tax-rates').then(setTaxRates).catch(() => setTaxRates([])); }, [gstOn]);
   const chosenRateId = form.tax_rate_id ?? taxRates?.find((r) => r.kind === 'TAXABLE' && r.rate === Number(form.tax_rate))?.tax_rate_id ?? '';
   const pickTaxRate = (id) => { const r = taxRates.find((x) => String(x.tax_rate_id) === id); if (r) setForm((f) => ({ ...f, tax_rate_id: r.tax_rate_id, tax_rate: String(r.rate) })); };
+  const [photo, setPhoto] = useState(null);
+  const [allUnits, setAllUnits] = useState(false);
   const [newCategory, setNewCategory] = useState('');
   const [addingCategory, setAddingCategory] = useState(false);
   const [newBrand, setNewBrand] = useState('');
@@ -172,7 +175,14 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
         const after = [...form.modifier_group_ids].sort((a, b) => a - b).join(',');
         if (before !== after) await api(`/products/${result.product_id}/modifier-groups`, { method: 'PUT', body: { group_ids: form.modifier_group_ids } });
       }
-      onSaved(result, !isEdit);
+      // the product is saved by now: a photo that fails must not read as "not saved", or it gets added twice
+      let saved = result;
+      if (photo && !isEdit) {
+        const upload = new FormData();
+        upload.append('image', photo);
+        saved = await api(`/products/${result.product_id}/image`, { method: 'POST', body: upload }).catch(() => { toast.error(tr('The photo did not upload. Add it from the product page.')); return result; });
+      }
+      onSaved(saved, !isEdit);
     } catch (caught) { setError(caught.message); }
     finally { setBusy(false); }
   };
@@ -181,10 +191,206 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
   const inclusive = form.price_includes_tax === true;
   const withGst = Number(form.selling_price || 0) * (1 + Number(form.tax_rate || 0) / 100);
   const gstInside = Number(form.selling_price || 0) - Number(form.selling_price || 0) / (1 + Number(form.tax_rate || 0) / 100);
+  const categoryField = (
+    <>
+          <Field id="category_id" label={tr('Category')}>
+            {addingCategory ? (
+              <div className="flex gap-2">
+                <Input aria-label={tr('New category name')} placeholder={tr('e.g. Starters')} value={newCategory} onChange={(e) => setNewCategory(e.target.value)} autoFocus
+                       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCategory(); } if (e.key === 'Escape') setAddingCategory(false); }} />
+                <Button type="button" variant="secondary" onClick={addCategory}>{tr('Add')}</Button>
+                <Button type="button" variant="ghost" onClick={() => setAddingCategory(false)}>{tr('Cancel')}</Button>
+              </div>
+            ) : (
+              <div className="flex gap-2">
+                <Select id="category_id" value={categoryValue} onChange={(e) => { set('category_id')(e); setCategoryPicked(true); }} className="flex-1">
+                  <option value="">{tr('No category')}</option>
+                  {categories.map((c) => <option key={c.category_id} value={c.category_id}>{c.name}</option>)}
+                  {suggests && <optgroup label={tr('Made when you save')}>{missingStandard(categories).map((n) => <option key={n} value={`new:${n}`}>{n}</option>)}</optgroup>}
+                </Select>
+                <Button type="button" variant="secondary" onClick={() => setAddingCategory(true)}>{tr('New')}</Button>
+              </div>
+            )}
+            {suggested && !addingCategory && <p className="mt-1 text-caption text-ink-500">{tr('Picked from the name. Change it if it is wrong.')}</p>}
+          </Field>
+    </>
+  );
+  const brandField = (
+    <>
+          {brands && (
+            <Field id="brand_id" label={tr('Brand')}>
+              {addingBrand ? (
+                <div className="flex gap-2">
+                  <Input aria-label={tr('New brand name')} placeholder={tr('e.g. Biryani Co.')} value={newBrand} onChange={(e) => setNewBrand(e.target.value)} autoFocus
+                         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addBrand(); } if (e.key === 'Escape') setAddingBrand(false); }} />
+                  <Button type="button" variant="secondary" onClick={addBrand}>{tr('Add')}</Button>
+                  <Button type="button" variant="ghost" onClick={() => setAddingBrand(false)}>{tr('Cancel')}</Button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Select id="brand_id" value={form.brand_id || ''} onChange={set('brand_id')} className="flex-1">
+                    <option value="">{tr('No specific brand')}</option>
+                    {brands.map((b) => <option key={b.brand_id} value={b.brand_id}>{b.name}</option>)}
+                  </Select>
+                  <Button type="button" variant="secondary" onClick={() => setAddingBrand(true)}>{tr('New')}</Button>
+                </div>
+              )}
+            </Field>
+          )}
+    </>
+  );
+  const descriptionField = (
+    <>
+          {sold && <Field id="description" label={tr('Description (optional)')} hint={tr('Shown on the QR menu customers order from.')}><Textarea id="description" value={form.description || ''} onChange={set('description')} rows={2} /></Field>}
+    </>
+  );
+  const priceField = (
+    <>
+            {sold && <Field id="selling_price" label={tr('Selling price (₹)')} hint={gstOn ? (inclusive ? tr('GST included') : tr('Before GST')) : undefined}><Input id="selling_price" type="number" min="0" step="0.01" value={form.selling_price} onChange={set('selling_price')} required /></Field>}
+    </>
+  );
+  const mrpField = (
+    <>
+            {retail && <Field id="mrp" label={tr('MRP (₹)')} hint={tr('Printed price, optional')}><Input id="mrp" type="number" min="0" step="0.01" value={form.mrp ?? ''} onChange={set('mrp')} /></Field>}
+    </>
+  );
+  const costField = (
+    <>
+            <Field id="purchase_price" label={sold ? tr('Cost price (₹)') : tr('What you pay (₹)')} hint={sold && isRestaurant ? tr('For dishes with a recipe, the recipe sets the cost') : `Per ${form.unit}, used for stock value`}>
+              <Input id="purchase_price" type="number" min="0" step="0.01" value={form.purchase_price} onChange={set('purchase_price')} />
+            </Field>
+    </>
+  );
+  const gstField = (
+    <>
+            {gstOn && <Field id="tax_rate" label={tr('GST')}>
+              {taxRates?.length
+                ? <Select id="tax_rate" value={chosenRateId} onChange={(e) => pickTaxRate(e.target.value)}>
+                    {chosenRateId === '' && <option value="">{form.tax_rate}%</option>}
+                    {taxRates.map((r) => <option key={r.tax_rate_id} value={r.tax_rate_id}>{r.name}</option>)}
+                  </Select>
+                : <Select id="tax_rate" value={form.tax_rate} onChange={set('tax_rate')}>{GST_RATES.map((r) => <option key={r} value={r}>{r}%</option>)}</Select>}
+            </Field>}
+    </>
+  );
+  const cessField = (
+    <>
+            {cessOn && <Field id="cess_rate" label={tr('Cess (%)')} hint={tr('Added on top of GST')}><Input id="cess_rate" type="number" min="0" max="100" step="0.01" value={form.cess_rate ?? ''} onChange={set('cess_rate')} /></Field>}
+    </>
+  );
+  const gstIncluded = (
+    <>
+          {gstOn && sold && (
+            <label className="-mt-1 flex items-start gap-2.5 text-sm text-ink-700">
+              <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={inclusive} onChange={(e) => setForm((f) => ({ ...f, price_includes_tax: e.target.checked }))} />
+              <span>{tr('Price includes GST')}<span className="block text-caption text-ink-500">{tr('For goods sold at the MRP on the pack: the customer pays exactly this price and the GST is taken out of it.')}</span></span>
+            </label>
+          )}
+          {gstOn && sold && Number(form.selling_price) > 0 && Number(form.tax_rate) > 0 && (
+            <p className="tabular -mt-2 text-caption text-ink-500">
+              {inclusive
+                ? tr('{{price}} on the bill, of which {{gst}} is {{rate}}% GST.', { price: formatCurrency(Number(form.selling_price)), gst: formatCurrency(gstInside), rate: form.tax_rate })
+                : `${formatCurrency(Number(form.selling_price))} + ${form.tax_rate}% GST = ${formatCurrency(withGst)} on the bill.`}
+            </p>
+          )}
+    </>
+  );
+  const hsnField = (
+    <>
+            {gstOn && <Field id="hsn_sac" label={tr('HSN / SAC')}><Input id="hsn_sac" value={form.hsn_sac || ''} onChange={set('hsn_sac')} /></Field>}
+    </>
+  );
+  const barcodeField = (
+    <>
+            {(!retail || !isEdit) && <Field id="barcode" label={retail ? tr('Barcode (optional)') : tr('Barcode')} hint={retail ? tr('Scan or type it. Add more later.') : undefined}><Input id="barcode" value={form.barcode || ''} onChange={set('barcode')} /></Field>}
+    </>
+  );
+  const skuDetails = (
+    <>
+          {retail && (
+            <div className="space-y-3">
+              <p className="text-small text-ink-700">
+                <span className="font-medium text-ink-900">{tr('SKU:')} </span>
+                {isEdit ? (initial.sku || 'none') : autoSku ? tr('Automatically generated when you save') : tr('Add one below, or leave it blank')}
+              </p>
+              <details className="rounded-(--radius-card) border border-line">
+                <summary className="cursor-pointer select-none px-3 py-2 text-small font-medium text-ink-700 pointer-coarse:min-h-11">{tr('Advanced details')}</summary>
+                <div className="grid gap-4 border-t border-line p-3 sm:grid-cols-2">
+                  <Field id="sku" label={tr('Your own SKU (optional)')} hint={autoSku ? tr('Leave blank and FlowXP keeps its own') : undefined}><Input id="sku" value={form.sku || ''} onChange={set('sku')} placeholder={initial.sku || ''} /></Field>
+                  <Field id="erp_code" label={tr('ERP code (optional)')}><Input id="erp_code" value={form.erp_code || ''} onChange={set('erp_code')} /></Field>
+                </div>
+              </details>
+            </div>
+          )}
+    </>
+  );
+  const stockFields = (
+    <>
+        <fieldset className="space-y-3">
+          <legend className={legend}>{tr('Stock')}</legend>
+          <label className="flex items-start gap-3">
+            <input type="checkbox" checked={form.track_inventory} onChange={set('track_inventory')} className="mt-1 h-4 w-4 accent-[var(--color-brand-500)]" />
+            <span><span className="block text-small font-medium text-ink-900">{tr('Count stock for this')}</span><span className="block text-caption text-ink-500">{tr('Leave off for services, or dishes made to order from ingredients (their recipe uses the ingredients\' stock).')}</span></span>
+          </label>
+          {form.track_inventory && (
+            <div className="grid gap-4 sm:grid-cols-3">
+              {!isEdit && <Field id="opening_stock" label={tr('In stock now ({{unit}})', { unit: form.unit })}><Input id="opening_stock" type="number" min="0" step="0.001" value={form.opening_stock} onChange={set('opening_stock')} /></Field>}
+              <Field id="min_stock" label={tr('Warn me below')}><Input id="min_stock" type="number" min="0" step="0.001" value={form.min_stock} onChange={set('min_stock')} /></Field>
+              {isRestaurant && <Field id="lead_time_days" label={tr('Days to deliver')} hint={tr('For the stock forecast')}><Input id="lead_time_days" type="number" min="0" max="30" step="1" value={form.lead_time_days} onChange={set('lead_time_days')} /></Field>}
+            </div>
+          )}
+        </fieldset>
+    </>
+  );
+  // a new item in a shop asks only what a bill needs; the rest waits under More details
+  const simple = !isEdit && !isRestaurant;
+  const unitNames = { pc: tr('Piece'), kg: tr('Kg'), litre: tr('Litre'), g: tr('Gram'), ml: 'ml', pack: tr('Packet'), box: tr('Box'), dozen: tr('Dozen'), plate: tr('Plate'), hour: tr('Hour'), service: tr('Service') };
+  const unitButtons = (
+    <div>
+      <p className="text-small font-medium text-ink-700">{tr('Sold / counted in')}</p>
+      <div role="radiogroup" aria-label={tr('Sold / counted in')} className="mt-2 flex flex-wrap gap-2">
+        {[...new Set(['pc', 'kg', 'litre', form.unit, ...(allUnits ? UNITS : [])])].map((u) => (
+          <button key={u} type="button" role="radio" aria-checked={form.unit === u} onClick={() => setForm((f) => ({ ...f, unit: u }))}
+                  className={`min-h-11 rounded-lg border px-4 text-sm ${form.unit === u ? 'border-brand-500 bg-brand-50 font-semibold text-brand-700 ring-1 ring-brand-500' : 'border-line-strong text-ink-700 hover:border-ink-400'}`}>{unitNames[u] || u}</button>
+        ))}
+        {!allUnits && <button type="button" onClick={() => setAllUnits(true)} className="min-h-11 rounded-lg px-3 text-sm font-medium text-brand-700">{tr('More units')}</button>}
+      </div>
+    </div>
+  );
   return (
     <Modal title={isEdit ? `Edit ${initial.name}` : tr('Add a product')} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-6">
         <Alert>{error}</Alert>
+        {simple ? (
+          <div className="space-y-4">
+            <Field id="name" label={tr('Name')}><Input id="name" value={form.name} onChange={set('name')} required autoFocus /></Field>
+            {categoryField}
+            {unitButtons}
+            <div className="grid gap-4 sm:grid-cols-2">
+              {priceField}
+              {barcodeField}
+              {gstField}
+            </div>
+            {gstIncluded}
+            <details className="rounded-(--radius-card) border border-line">
+              <summary className="cursor-pointer select-none px-3 py-3 text-sm font-medium text-ink-700">{tr('More details')}</summary>
+              <div className="space-y-4 border-t border-line p-3">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {costField}
+                  {mrpField}
+                  {hsnField}
+                  {cessField}
+                </div>
+                {stockFields}
+                <Field id="photo" label={tr('Photo (optional)')}><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhoto(e.target.files?.[0] || null)} className="block w-full text-sm text-ink-700" /></Field>
+                {brandField}
+                {descriptionField}
+                {!retail && <Field id="sku" label={tr('SKU')}><Input id="sku" value={form.sku || ''} onChange={set('sku')} /></Field>}
+                {skuDetails}
+              </div>
+            </details>
+          </div>
+        ) : (<>
         <fieldset className="space-y-4">
           <legend className={legend}>{tr('What it is')}</legend>
           <div className={`grid gap-4 ${isRestaurant ? 'sm:grid-cols-[2fr_1fr]' : ''}`}>
@@ -211,46 +417,8 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
             </details>
           )}
           {isRestaurant && form.kind !== 'DISH' && <p className="-mt-2 text-caption text-ink-500">{form.kind === 'INGREDIENT' ? tr('Bought and stocked, used up by recipes, never sold on its own.') : tr('Boxes, bags and cups: stocked like an ingredient.')}</p>}
-          <Field id="category_id" label={tr('Category')}>
-            {addingCategory ? (
-              <div className="flex gap-2">
-                <Input aria-label={tr('New category name')} placeholder={tr('e.g. Starters')} value={newCategory} onChange={(e) => setNewCategory(e.target.value)} autoFocus
-                       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCategory(); } if (e.key === 'Escape') setAddingCategory(false); }} />
-                <Button type="button" variant="secondary" onClick={addCategory}>{tr('Add')}</Button>
-                <Button type="button" variant="ghost" onClick={() => setAddingCategory(false)}>{tr('Cancel')}</Button>
-              </div>
-            ) : (
-              <div className="flex gap-2">
-                <Select id="category_id" value={categoryValue} onChange={(e) => { set('category_id')(e); setCategoryPicked(true); }} className="flex-1">
-                  <option value="">{tr('No category')}</option>
-                  {categories.map((c) => <option key={c.category_id} value={c.category_id}>{c.name}</option>)}
-                  {suggests && <optgroup label={tr('Made when you save')}>{missingStandard(categories).map((n) => <option key={n} value={`new:${n}`}>{n}</option>)}</optgroup>}
-                </Select>
-                <Button type="button" variant="secondary" onClick={() => setAddingCategory(true)}>{tr('New')}</Button>
-              </div>
-            )}
-            {suggested && !addingCategory && <p className="mt-1 text-caption text-ink-500">{tr('Picked from the name. Change it if it is wrong.')}</p>}
-          </Field>
-          {brands && (
-            <Field id="brand_id" label={tr('Brand')}>
-              {addingBrand ? (
-                <div className="flex gap-2">
-                  <Input aria-label={tr('New brand name')} placeholder={tr('e.g. Biryani Co.')} value={newBrand} onChange={(e) => setNewBrand(e.target.value)} autoFocus
-                         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addBrand(); } if (e.key === 'Escape') setAddingBrand(false); }} />
-                  <Button type="button" variant="secondary" onClick={addBrand}>{tr('Add')}</Button>
-                  <Button type="button" variant="ghost" onClick={() => setAddingBrand(false)}>{tr('Cancel')}</Button>
-                </div>
-              ) : (
-                <div className="flex gap-2">
-                  <Select id="brand_id" value={form.brand_id || ''} onChange={set('brand_id')} className="flex-1">
-                    <option value="">{tr('No specific brand')}</option>
-                    {brands.map((b) => <option key={b.brand_id} value={b.brand_id}>{b.name}</option>)}
-                  </Select>
-                  <Button type="button" variant="secondary" onClick={() => setAddingBrand(true)}>{tr('New')}</Button>
-                </div>
-              )}
-            </Field>
-          )}
+          {categoryField}
+          {brandField}
           {sold && isRestaurant && (
             <div>
               <p className="text-small font-medium text-ink-700">{tr('Veg or non-veg')}</p>
@@ -265,61 +433,26 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
               <p className="mt-1 text-caption text-ink-500">{tr('Shown as the green / red mark on the QR menu.')}</p>
             </div>
           )}
-          {sold && <Field id="description" label={tr('Description (optional)')} hint={tr('Shown on the QR menu customers order from.')}><Textarea id="description" value={form.description || ''} onChange={set('description')} rows={2} /></Field>}
+          {descriptionField}
         </fieldset>
 
         <fieldset className="space-y-4">
           <legend className={legend}>{gstOn ? tr('Price and GST') : tr('Price')}</legend>
           <div className={`grid gap-4 ${retail ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
-            {sold && <Field id="selling_price" label={tr('Selling price (₹)')} hint={gstOn ? (inclusive ? tr('GST included') : tr('Before GST')) : undefined}><Input id="selling_price" type="number" min="0" step="0.01" value={form.selling_price} onChange={set('selling_price')} required /></Field>}
-            {retail && <Field id="mrp" label={tr('MRP (₹)')} hint={tr('Printed price, optional')}><Input id="mrp" type="number" min="0" step="0.01" value={form.mrp ?? ''} onChange={set('mrp')} /></Field>}
-            <Field id="purchase_price" label={sold ? tr('Cost price (₹)') : tr('What you pay (₹)')} hint={sold && isRestaurant ? tr('For dishes with a recipe, the recipe sets the cost') : `Per ${form.unit}, used for stock value`}>
-              <Input id="purchase_price" type="number" min="0" step="0.01" value={form.purchase_price} onChange={set('purchase_price')} />
-            </Field>
-            {gstOn && <Field id="tax_rate" label={tr('GST')}>
-              {taxRates?.length
-                ? <Select id="tax_rate" value={chosenRateId} onChange={(e) => pickTaxRate(e.target.value)}>
-                    {chosenRateId === '' && <option value="">{form.tax_rate}%</option>}
-                    {taxRates.map((r) => <option key={r.tax_rate_id} value={r.tax_rate_id}>{r.name}</option>)}
-                  </Select>
-                : <Select id="tax_rate" value={form.tax_rate} onChange={set('tax_rate')}>{GST_RATES.map((r) => <option key={r} value={r}>{r}%</option>)}</Select>}
-            </Field>}
-            {cessOn && <Field id="cess_rate" label={tr('Cess (%)')} hint={tr('Added on top of GST')}><Input id="cess_rate" type="number" min="0" max="100" step="0.01" value={form.cess_rate ?? ''} onChange={set('cess_rate')} /></Field>}
+            {priceField}
+            {mrpField}
+            {costField}
+            {gstField}
+            {cessField}
           </div>
-          {gstOn && sold && (
-            <label className="-mt-1 flex items-start gap-2.5 text-sm text-ink-700">
-              <input type="checkbox" className="mt-0.5 size-4 accent-brand-600" checked={inclusive} onChange={(e) => setForm((f) => ({ ...f, price_includes_tax: e.target.checked }))} />
-              <span>{tr('Price includes GST')}<span className="block text-caption text-ink-500">{tr('For goods sold at the MRP on the pack: the customer pays exactly this price and the GST is taken out of it.')}</span></span>
-            </label>
-          )}
-          {gstOn && sold && Number(form.selling_price) > 0 && Number(form.tax_rate) > 0 && (
-            <p className="tabular -mt-2 text-caption text-ink-500">
-              {inclusive
-                ? tr('{{price}} on the bill, of which {{gst}} is {{rate}}% GST.', { price: formatCurrency(Number(form.selling_price)), gst: formatCurrency(gstInside), rate: form.tax_rate })
-                : `${formatCurrency(Number(form.selling_price))} + ${form.tax_rate}% GST = ${formatCurrency(withGst)} on the bill.`}
-            </p>
-          )}
+          {gstIncluded}
           <div className={`grid gap-4 ${retail ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}>
             <Field id="unit" label={tr('Sold / counted in')}><Select id="unit" value={form.unit} onChange={set('unit')}>{[...new Set([...UNITS, form.unit])].map((u) => <option key={u} value={u}>{u}</option>)}</Select></Field>
-            {gstOn && <Field id="hsn_sac" label={tr('HSN / SAC')}><Input id="hsn_sac" value={form.hsn_sac || ''} onChange={set('hsn_sac')} /></Field>}
+            {hsnField}
             {!retail && <Field id="sku" label={tr('SKU')}><Input id="sku" value={form.sku || ''} onChange={set('sku')} /></Field>}
-            {(!retail || !isEdit) && <Field id="barcode" label={retail ? tr('Barcode (optional)') : tr('Barcode')} hint={retail ? tr('Scan or type it. Add more later.') : undefined}><Input id="barcode" value={form.barcode || ''} onChange={set('barcode')} /></Field>}
+            {barcodeField}
           </div>
-          {retail && (
-            <div className="space-y-3">
-              <p className="text-small text-ink-700">
-                <span className="font-medium text-ink-900">{tr('SKU:')} </span>
-                {isEdit ? (initial.sku || 'none') : autoSku ? tr('Automatically generated when you save') : tr('Add one below, or leave it blank')}
-              </p>
-              <details className="rounded-(--radius-card) border border-line">
-                <summary className="cursor-pointer select-none px-3 py-2 text-small font-medium text-ink-700 pointer-coarse:min-h-11">{tr('Advanced details')}</summary>
-                <div className="grid gap-4 border-t border-line p-3 sm:grid-cols-2">
-                  <Field id="sku" label={tr('Your own SKU (optional)')} hint={autoSku ? tr('Leave blank and FlowXP keeps its own') : undefined}><Input id="sku" value={form.sku || ''} onChange={set('sku')} placeholder={initial.sku || ''} /></Field>
-                  <Field id="erp_code" label={tr('ERP code (optional)')}><Input id="erp_code" value={form.erp_code || ''} onChange={set('erp_code')} /></Field>
-                </div>
-              </details>
-            </div>
-          )}
+          {skuDetails}
         </fieldset>
 
         {isRestaurant && form.kind === 'DISH' && groups.length > 0 && (
@@ -339,23 +472,11 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
           </fieldset>
         )}
 
-        <fieldset className="space-y-3">
-          <legend className={legend}>{tr('Stock')}</legend>
-          <label className="flex items-start gap-3">
-            <input type="checkbox" checked={form.track_inventory} onChange={set('track_inventory')} className="mt-1 h-4 w-4 accent-[var(--color-brand-500)]" />
-            <span><span className="block text-small font-medium text-ink-900">{tr('Count stock for this')}</span><span className="block text-caption text-ink-500">{tr('Leave off for services, or dishes made to order from ingredients (their recipe uses the ingredients\' stock).')}</span></span>
-          </label>
-          {form.track_inventory && (
-            <div className="grid gap-4 sm:grid-cols-3">
-              {!isEdit && <Field id="opening_stock" label={tr('In stock now ({{unit}})', { unit: form.unit })}><Input id="opening_stock" type="number" min="0" step="0.001" value={form.opening_stock} onChange={set('opening_stock')} /></Field>}
-              <Field id="min_stock" label={tr('Warn me below')}><Input id="min_stock" type="number" min="0" step="0.001" value={form.min_stock} onChange={set('min_stock')} /></Field>
-              {isRestaurant && <Field id="lead_time_days" label={tr('Days to deliver')} hint={tr('For the stock forecast')}><Input id="lead_time_days" type="number" min="0" max="30" step="1" value={form.lead_time_days} onChange={set('lead_time_days')} /></Field>}
-            </div>
-          )}
-        </fieldset>
+        {stockFields}
+        </>)}
 
         <div className="flex items-center justify-between gap-2 border-t border-line pt-4">
-          <p className="text-caption text-ink-500">{isEdit ? '' : tr('Add a photo once it is saved.')}</p>
+          <p className="text-caption text-ink-500">{isEdit || simple ? '' : tr('Add a photo once it is saved.')}</p>
           <div className="flex gap-2">
             <Button type="button" variant="ghost" onClick={onClose}>{tr('Cancel')}</Button>
             <Button type="submit" disabled={busy}>{busy ? tr('Saving…') : isEdit ? tr('Save changes') : tr('Add product')}</Button>

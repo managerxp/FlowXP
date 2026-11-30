@@ -5582,5 +5582,17 @@
   "Name, phone or contact": "Name, phone or contact",
   "This month, by revenue": "This month, by revenue",
   "Invoice (on credit terms)": "Invoice (on credit terms)",
-  "Goods received in good condition unless noted.": "Goods received in good condition unless noted."
+  "Goods received in good condition unless noted.": "Goods received in good condition unless noted.",
+  "The photo did not upload. Add it from the product page.": "The photo did not upload. Add it from the product page.",
+  "Piece": "Piece",
+  "Litre": "Litre",
+  "Gram": "Gram",
+  "Packet": "Packet",
+  "Box": "Box",
+  "Dozen": "Dozen",
+  "Plate": "Plate",
+  "Hour": "Hour",
+  "More units": "More units",
+  "More details": "More details",
+  "Photo (optional)": "Photo (optional)"
 }
