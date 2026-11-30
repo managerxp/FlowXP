@@ -488,10 +488,10 @@ const BillingPage = () => {
     const timer = setTimeout(async () => {
       const params = new URLSearchParams({ kind: 'DISH', limit: String(limitN) });
       if (query.trim()) params.set('search', query.trim());
-      const picked = category && cats.find((c) => c.name === category);
+      const picked = category ? cats.filter((c) => c.name === category).map((c) => c.category_id).join(',') : '';
       if (category === POPULAR) params.set('shelf', 'popular');
       else if (category === OFFERS) params.set('shelf', 'offers');
-      else if (picked) params.set('category_id', picked.category_id);
+      else if (picked) params.set('category_id', picked);
       if (clothing) { params.delete('kind'); try { setStyles(await api(`/clothing/styles?${params}`)); } catch { setStyles([]); } return; }
       try { setProducts(await api(`/products?${params}`)); }
       catch (caught) { setProducts(caught instanceof NetworkError ? localSearch(query, 60, category) : []); }
@@ -530,7 +530,7 @@ const BillingPage = () => {
     api(`/loyalty/customers/${customerId}`).then((d) => { setCard(d.loyalty); setPointsInfo(d.points); }).catch(() => { setCard(null); setPointsInfo(null); });
   }, [customerId]);
 
-  const categories = useMemo(() => [...(shelves.popular.length ? [POPULAR] : []), ...(shelves.offers.length ? [OFFERS] : []), ...(retail ? cats.map((c) => c.name) : [...new Set((products || []).map((p) => p.category_name).filter(Boolean))].sort())], [products, retail, cats, shelves]);
+  const categories = useMemo(() => [...(shelves.popular.length ? [POPULAR] : []), ...(shelves.offers.length ? [OFFERS] : []), ...(retail ? [...new Set(cats.map((c) => c.name))] : [...new Set((products || []).map((p) => p.category_name).filter(Boolean))].sort())], [products, retail, cats, shelves]);
   const q = query.trim().toLowerCase();
   // a shop's list is already what the server matched; a restaurant's small menu is filtered here
   const shown = useMemo(() => (retail ? (products || []) : (products || [])

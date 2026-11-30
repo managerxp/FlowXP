@@ -248,7 +248,7 @@ export const listStyles = async (db, tenant, q, { limit, offset }) => {
   const where = ['s.business_id = $1'];
   const status = q.status === 'all' ? null : (q.status ? String(q.status).toUpperCase() : 'ACTIVE');
   if (status) { params.push(status); where.push(`s.status = $${params.length}`); }
-  if (q.category_id) { params.push(Number(q.category_id)); where.push(`(s.category_id = $${params.length} OR s.category_id IN (SELECT category_id FROM categories WHERE parent_id = $${params.length}))`); }
+  if (q.category_id) { params.push(String(q.category_id).split(',').map(Number)); where.push(`(s.category_id = ANY($${params.length}::int[]) OR s.category_id IN (SELECT category_id FROM categories WHERE parent_id = ANY($${params.length}::int[])))`); }
   if (q.brand_id) { params.push(Number(q.brand_id)); where.push(`s.brand_id = $${params.length}`); }
   if (q.gender) { params.push(String(q.gender).toUpperCase()); where.push(`s.gender = $${params.length}`); }
   if (q.search) {

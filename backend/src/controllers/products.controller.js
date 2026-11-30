@@ -166,7 +166,8 @@ export const list = async (req, res) => {
   if (kind) { values.push(String(kind).toUpperCase()); clauses.push(`p.kind = $${values.length}`); }
   // a salon's services have their own screens (/api/salon/services); they are not stock to buy, count or sell as products
   else clauses.push(`p.kind <> 'SERVICE'`);
-  if (category_id) { values.push(Number(category_id)); clauses.push(`p.category_id = $${values.length}`); }
+  // one id, or several joined by commas: two categories with one name share a tab on the billing screen
+  if (category_id) { values.push(String(category_id).split(',').map(Number)); clauses.push(`p.category_id = ANY($${values.length}::int[])`); }
   if (brand_id) { values.push(Number(brand_id)); clauses.push(`p.brand_id = $${values.length}`); }
   const searched = searchClause(search, values);
   if (searched) clauses.push(searched);
