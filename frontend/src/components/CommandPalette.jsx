@@ -4,11 +4,13 @@
  * Arrow keys move, Enter opens, Escape closes. Only navigation for now;
  * searching products, customers and bills can plug into the same list.
  */
+import { useGstOn } from '../context/AuthContext.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CornerDownLeft, Search } from 'lucide-react';
 
 const CommandPalette = ({ open, onClose, items }) => {
+  const gstOn = useGstOn();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -54,7 +56,7 @@ const CommandPalette = ({ open, onClose, items }) => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKey}
-            placeholder="Go to… billing, stock, GST, staff"
+            placeholder={gstOn ? 'Go to… billing, stock, GST, staff' : 'Go to… billing, stock, staff'}
             aria-label="Search screens"
             aria-controls="palette-results"
             aria-activedescendant={results[active] ? `palette-${active}` : undefined}

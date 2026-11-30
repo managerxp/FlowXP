@@ -6,7 +6,7 @@
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Download, Pencil, Plus, Target, Trash, Upload } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { PERIODS, SALES_ROLES, TARGET_SCOPES, TARGET_STATUS, dateText, money, parseCsv, pct, qty, saveCsv, todayIn, useLoad } from '../../lib/distributor.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Table, Td, Th, Thead, Tr, useDialog, useToast } from '../../components/ui.jsx';
@@ -93,6 +93,7 @@ const ScopePicker = ({ type, value, onChange }) => {
 };
 
 const TargetForm = ({ onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const [f, setF] = useState({ scope_type: 'SALESPERSON', period_type: 'MONTHLY', date: todayIn(), metric: 'VALUE', target: '', notes: '' });
   const [scope, setScope] = useState(null);
@@ -110,7 +111,7 @@ const TargetForm = ({ onClose, onSaved }) => {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="tg-period" label={tr('Period')}><Select id="tg-period" value={f.period_type} onChange={set('period_type')}>{Object.entries(PERIODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
           <Field id="tg-date" label={tr('Any day in the period')}><Input id="tg-date" type="date" value={f.date} onChange={set('date')} /></Field>
-          <Field id="tg-metric" label={tr('Measured in')}><Select id="tg-metric" value={f.metric} onChange={set('metric')}><option value="VALUE">{tr('Sales value (before GST)')}</option><option value="QTY">{tr('Quantity (base units)')}</option></Select></Field>
+          <Field id="tg-metric" label={tr('Measured in')}><Select id="tg-metric" value={f.metric} onChange={set('metric')}><option value="VALUE">{gstOn ? tr('Sales value (before GST)') : tr('Sales value')}</option><option value="QTY">{tr('Quantity (base units)')}</option></Select></Field>
           <NumberField id="tg-amount" label={tr('Target')} prefix={f.metric === 'VALUE' ? '₹' : undefined} value={f.target} onChange={set('target')} />
         </div>
         <p className="text-caption text-ink-500">Setting it again for the same period changes the target; it never adds a second one.</p>
@@ -198,6 +199,7 @@ const Targets = () => {
 /* ── commission ───────────────────────────────────────────────────────────── */
 
 const RuleForm = ({ rule, onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const [f, setF] = useState(() => ({ name: rule?.name || '', basis: rule?.basis || 'VALUE', rate_pct: rule?.rate_pct ?? '', per_unit: rule?.per_unit ?? '', scope_type: rule?.scope_type || 'ALL', salesperson_id: rule?.salesperson_id ?? '', min_achievement_pct: rule?.min_achievement_pct ?? '', starts_on: rule?.starts_on ? String(rule.starts_on).slice(0, 10) : '', ends_on: rule?.ends_on ? String(rule.ends_on).slice(0, 10) : '', priority: rule?.priority ?? 0, is_active: rule?.is_active ?? true }));
   const [scope, setScope] = useState(rule?.scope_id ? { id: rule.scope_id, name: rule.scope_name } : null);
@@ -215,7 +217,7 @@ const RuleForm = ({ rule, onClose, onSaved }) => {
       <div className="space-y-4">
         <Field id="cr-name" label={tr('Name')}><Input id="cr-name" value={f.name} onChange={set('name')} autoFocus maxLength={100} placeholder={tr('2% on everything')} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="cr-basis" label={tr('Paid on')}><Select id="cr-basis" value={f.basis} onChange={set('basis')}><option value="VALUE">{tr('Sales value (before GST)')}</option><option value="MARGIN">{tr('Gross margin')}</option><option value="QTY">{tr('Quantity sold')}</option></Select></Field>
+          <Field id="cr-basis" label={tr('Paid on')}><Select id="cr-basis" value={f.basis} onChange={set('basis')}><option value="VALUE">{gstOn ? tr('Sales value (before GST)') : tr('Sales value')}</option><option value="MARGIN">{tr('Gross margin')}</option><option value="QTY">{tr('Quantity sold')}</option></Select></Field>
           {f.basis === 'QTY' ? <NumberField id="cr-unit" label={tr('Amount per unit')} prefix="₹" value={f.per_unit} onChange={set('per_unit')} /> : <NumberField id="cr-rate" label={tr('Commission')} suffix="%" value={f.rate_pct} onChange={set('rate_pct')} />}
           <Field id="cr-scope" label={tr('Applies to')}><Select id="cr-scope" value={f.scope_type} onChange={(e) => { set('scope_type')(e); setScope(null); }}><option value="ALL">{tr('Everything')}</option>{['BRAND', 'PRODUCT', 'CATEGORY', 'TERRITORY', 'CUSTOMER'].map((k) => <option key={k} value={k}>{TARGET_SCOPES[k]}</option>)}</Select></Field>
           <SalespersonSelect id="cr-rep" value={f.salesperson_id} onChange={(v) => setF((x) => ({ ...x, salesperson_id: v }))} label={tr('For')} emptyLabel={tr('Every salesperson')} />

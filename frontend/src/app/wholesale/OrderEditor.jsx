@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { TriangleAlert, X } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { money, priceSourceText, qty, todayIn, useDebounced } from '../../lib/wholesale.js';
 import { Alert, Button, Field, Input, Modal, PageHeader, Select, Skeleton, Textarea, useToast } from '../../components/ui.jsx';
@@ -42,6 +42,7 @@ const CreditStop = ({ info, canOverride, onClose, onOverride }) => {
 };
 
 const OrderEditor = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { id } = useParams();
   const editing = Boolean(id);
@@ -221,7 +222,7 @@ const OrderEditor = () => {
           <Panel title={tr('Charges and notes')}>
             <div className="grid gap-4 sm:grid-cols-3">
               <NumberField id="ord-ship-ch" label={tr('Shipping charge')} prefix="₹" value={head.shipping_charge} onChange={(v) => setHead({ ...head, shipping_charge: v })} />
-              <NumberField id="ord-ship-tax" label={tr('GST on shipping')} suffix="%" value={head.shipping_tax_rate} onChange={(v) => setHead({ ...head, shipping_tax_rate: v })} />
+              {gstOn && <NumberField id="ord-ship-tax" label={tr('GST on shipping')} suffix="%" value={head.shipping_tax_rate} onChange={(v) => setHead({ ...head, shipping_tax_rate: v })} />}
               <NumberField id="ord-disc" label={tr('Order discount')} prefix="₹" hint={tr('Taken off the total')} value={head.discount} onChange={(v) => setHead({ ...head, discount: v })} />
               <div className="sm:col-span-3"><Field id="ord-notes" label={tr('Notes')}><Textarea id="ord-notes" rows={2} value={head.notes} onChange={(e) => setHead({ ...head, notes: e.target.value })} maxLength={1000} /></Field></div>
             </div>
@@ -232,8 +233,8 @@ const OrderEditor = () => {
           <Panel title={tr('Summary')}>
             {!preview ? <p className="text-small text-ink-500">{customer ? (lines.length ? tr('Working out the total…') : tr('Add products to see the total.')) : tr('Choose a customer to start.')}</p> : (
               <dl className="space-y-2 text-small">
-                <div className="flex justify-between"><dt className="text-ink-500">{tr('Before GST')}</dt><dd className="tabular">{money(preview.subtotal)}</dd></div>
-                <div className="flex justify-between"><dt className="text-ink-500">GST {preview.inter_state ? tr('(IGST)') : tr('(CGST + SGST)')}</dt><dd className="tabular">{money(preview.tax)}</dd></div>
+                <div className="flex justify-between"><dt className="text-ink-500">{gstOn ? tr('Before GST') : tr('Subtotal')}</dt><dd className="tabular">{money(preview.subtotal)}</dd></div>
+                {(gstOn || preview.tax > 0) && <div className="flex justify-between"><dt className="text-ink-500">GST {preview.inter_state ? tr('(IGST)') : tr('(CGST + SGST)')}</dt><dd className="tabular">{money(preview.tax)}</dd></div>}
                 <div className="flex justify-between border-t border-line pt-2 text-body font-semibold"><dt>{tr('Order total')}</dt><dd className="tabular">{money(preview.total)}</dd></div>
               </dl>
             )}

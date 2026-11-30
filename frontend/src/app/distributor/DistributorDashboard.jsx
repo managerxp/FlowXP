@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { CalendarRange, HandCoins, IndianRupee, Plus, Target, TriangleAlert } from 'lucide-react';
 import MetricCard from '../../components/MetricCard.jsx';
 import { AreaChart, Gauge } from '../../components/charts.jsx';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { BUCKET_TONES } from '../wholesale/constants.js';
 import { money, pct, plural, useLoad } from '../../lib/distributor.js';
 import { Alert, Badge, Button, EmptyState, DashboardHeader, SkeletonCards, StatCard, Table, Td, Th, Thead, Tr } from '../../components/ui.jsx';
@@ -68,6 +68,7 @@ const TargetCard = ({ k, month }) => {
 };
 
 const DistributorDashboard = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { business, can, hasFeature } = useAuth();
   const { data: d, loading, error } = useLoad('/distributor/dashboard');
@@ -141,7 +142,7 @@ const DistributorDashboard = () => {
 
           {perf && (
             <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
-              <Panel title={tr('Sales by territory')} lead={tr('This month, net of GST')}><RankBars rows={perf.by_territory} valueKey="revenue" labelKey="name" empty="No sales yet this month." /></Panel>
+              <Panel title={tr('Sales by territory')} lead={gstOn ? tr('This month, net of GST') : tr('This month')}><RankBars rows={perf.by_territory} valueKey="revenue" labelKey="name" empty="No sales yet this month." /></Panel>
               <Panel title={tr('Sales by salesperson')} lead={tr('This month')}><RankBars rows={perf.by_salesperson} valueKey="revenue" labelKey="name" empty="No sales yet this month." /></Panel>
               <Panel title={tr('Top retailers')} lead={tr('This month')}><RankBars rows={perf.by_retailer} valueKey="revenue" labelKey="name" empty="No sales yet this month." /></Panel>
               <Panel title={tr('Sales by brand')} lead={tr('This month')}><RankBars rows={perf.by_brand} valueKey="revenue" labelKey="name" empty="No sales yet this month." /></Panel>

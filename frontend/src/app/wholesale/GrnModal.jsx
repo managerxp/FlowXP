@@ -4,6 +4,7 @@
  * Accepted goods go on the shelf now; damaged goods are held aside; customers waiting on a back-order are given
  * the new stock straight away. Payable is for what was accepted.
  */
+import { useGstOn } from '../../context/AuthContext.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { api } from '../../lib/api.js';
@@ -16,6 +17,7 @@ import { useT } from '../../i18n/useT.js';
 let seq = 0;
 
 const GrnModal = ({ poId = null, onClose, onDone }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const key = useIdempotencyKey();
@@ -107,7 +109,7 @@ const GrnModal = ({ poId = null, onClose, onDone }) => {
         </div>
         {poId && <div className="space-y-2"><Toggle id="g-excess" checked={f.allow_excess} onChange={(v) => setF((x) => ({ ...x, allow_excess: v }))} label={tr('Accept more than ordered')} hint={tr('Otherwise a line cannot go above what is still due')} /><Toggle id="g-close" checked={f.close_po} onChange={(v) => setF((x) => ({ ...x, close_po: v }))} label={tr('This is the last delivery')} hint={tr('Close the order even if some lines are short')} /></div>}
         <Field id="g-notes" label={tr('Notes')}><Input id="g-notes" value={f.notes} onChange={set('notes')} maxLength={300} /></Field>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4"><p className="text-small text-ink-500">{tr('Accepted value before GST:')} <strong className="tabular text-ink-900">{money(Math.round(total * 100) / 100)}</strong></p>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4"><p className="text-small text-ink-500">{gstOn ? tr('Accepted value before GST:') : tr('Accepted value:')} <strong className="tabular text-ink-900">{money(Math.round(total * 100) / 100)}</strong></p>
           <div className="flex gap-2"><Button variant="ghost" onClick={onClose}>{tr('Cancel')}</Button><Button onClick={submit} loading={busy} disabled={!ready}>{tr('Post goods receipt')}</Button></div></div>
       </div>
     </Modal>

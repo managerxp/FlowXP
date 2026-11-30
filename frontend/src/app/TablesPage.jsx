@@ -17,7 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { CalendarClock, Clock, Printer, QrCode, Search, Settings2, ShoppingBag, Sparkles, ToggleRight, Users } from 'lucide-react';
 import { api, formatCurrency } from '../lib/api.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../context/AuthContext.jsx';
 import { Alert, Button, Field, Input, Modal, Select, useToast, useDialog, StatCard } from '../components/ui.jsx';
 import OrderQuickActions from '../components/OrderQuickActions.jsx';
 
@@ -266,6 +266,7 @@ const TableTile = ({ table, onOpen, onSettings, onClean, onPrinted, starting }) 
 const Stat = (props) => <StatCard size="lg" {...props} />;
 
 const TablesPage = () => {
+  const gstOn = useGstOn();
   const dialog = useDialog();
   const navigate = useNavigate();
   const toast = useToast();
@@ -356,7 +357,7 @@ const TablesPage = () => {
         <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           <Stat label="Free tables" value={<>{count.free}<span className="text-small font-medium text-ink-400"> of {mine.length}</span></>} tone="text-success" note={seatsFree ? `${seatsFree} seats free` : 'No seats free'} />
           <Stat label="Occupied" value={count.busy} tone="text-brand-700" note={count.attention ? `${count.attention} need attention` : 'All going well'} />
-          <Stat label="Running bills" value={formatCurrency(onFloor)} note={busyTables.length ? 'on the floor, with GST' : 'No open bills'} />
+          <Stat label="Running bills" value={formatCurrency(onFloor)} note={busyTables.length ? (gstOn ? 'on the floor, with GST' : 'on the floor') : 'No open bills'} />
           <Stat label="Ready to serve" value={ready} tone={ready ? 'text-success' : 'text-ink-900'} note={ready ? 'waiting at the pass' : 'Nothing waiting'} />
           <Stat className="col-span-2 md:col-span-1" label="Seated longest" value={busyTables.length ? age(longest) : '–'} tone={longest >= LONG_MIN ? 'text-danger' : 'text-ink-900'} note={longest >= LONG_MIN ? 'maybe offer the bill' : busyTables.length ? 'since the order opened' : 'No one seated'} />
         </div>

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Gamepad2, Pause, Play, Plus, Settings2, Square, UtensilsCrossed, Undo2, Wrench } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { KIND_LABEL, STATE, clock, duration, liveCharge, liveElapsed, liveRemaining, rs, rsShort, timeText, useSecondsSince, usePolling } from '../../lib/gaming.js';
 import { Badge, Button, ListState, PageHeader, StatCard, useToast } from '../../components/ui.jsx';
 import { useAction } from '../salon/parts.jsx';
@@ -17,6 +17,7 @@ import { useT } from '../../i18n/useT.js';
 const EDGE = { RUNNING: 'border-brand-300 bg-brand-50/40', PAUSED: 'border-warning/50 bg-warning/5', TO_BILL: 'border-danger/40 bg-danger/5', RESERVED: 'border-warning/40', OUT_OF_SERVICE: 'border-line bg-surface-2', AVAILABLE: 'border-line bg-surface' };
 
 const Tile = ({ st, since, stations, can, onStart, onManage, onStop, onChanged, navigate }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const [busy, run] = useAction();
   const s = st.session;
@@ -72,7 +73,7 @@ const Tile = ({ st, since, stations, can, onStart, onManage, onStop, onChanged, 
         <div className="mt-3">
           <p className="text-caption text-ink-500">{tr('Played {{duration}}, stopped {{timeText}}', { duration: duration(s.elapsed_seconds), timeText: timeText(s.ended_at) })}</p>
           <p className="tabular mt-1 text-[28px] font-semibold leading-none text-ink-900">{rs((st.tab?.total_paise || 0) / 100)}</p>
-          <p className="mt-1 text-caption text-ink-500">to collect, with GST{food ? ` · includes ${rs(food.fnb_paise / 100)} food and drink` : ''}</p>
+          <p className="mt-1 text-caption text-ink-500">to collect{gstOn ? ', with GST' : ''}{food ? ` · includes ${rs(food.fnb_paise / 100)} food and drink` : ''}</p>
         </div>
       )}
 
@@ -114,6 +115,7 @@ const Tile = ({ st, since, stations, can, onStart, onManage, onStop, onChanged, 
 };
 
 export default function GamingBoard() {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can } = useAuth();
   const toast = useToast();
@@ -181,7 +183,7 @@ export default function GamingBoard() {
       {stopped && (
         <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-md rounded-(--radius-card) border border-line bg-surface p-4 shadow-lg" role="status">
           <p className="text-small text-ink-500">{tr('{{station_name}} stopped after {{duration}}', { station_name: stopped.station.name, duration: duration(stopped.elapsed_seconds) })}</p>
-          <p className="tabular mt-0.5 text-title font-semibold text-ink-900">{rs(stopped.charge)} <span className="text-small font-normal text-ink-500">{tr('for the time, before GST')}</span></p>
+          <p className="tabular mt-0.5 text-title font-semibold text-ink-900">{rs(stopped.charge)} <span className="text-small font-normal text-ink-500">{gstOn ? tr('for the time, before GST') : tr('for the time')}</span></p>
           <div className="mt-3 flex gap-2">
             {stopped.tab_closed ? <Button size="sm" variant="secondary" onClick={() => setStopped(null)}>{tr('Done, nothing to pay')}</Button> : <><Button size="sm" onClick={() => navigate(`/app/orders?order=${stopped.order_id}`)}>{tr('Take payment')}</Button><Button size="sm" variant="secondary" onClick={() => setStopped(null)}>{tr('Later')}</Button></>}
           </div>

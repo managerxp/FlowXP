@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { METHODS, longDate, qs, rs, rsPaise, useDebounced, useLoad } from '../../lib/gym.js';
 import { Alert, Badge, Button, Field, Input, ListState, PageHeader, Select, Table, Td, Th, Thead, Tr, useToast } from '../../components/ui.jsx';
 import { NumberField, Panel, Tabs, useAction } from '../salon/parts.jsx';
@@ -13,6 +13,7 @@ import { useT } from '../../i18n/useT.js';
 const PAY_METHODS = METHODS.filter(([k]) => ['CASH', 'UPI', 'CARD', 'BANK_TRANSFER'].includes(k));
 
 function Sale({ onSold }) {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const { hasFeature } = useAuth();
@@ -33,7 +34,7 @@ function Sale({ onSold }) {
   const [busy, run] = useAction();
   const key = useIdempotencyKey();
   const balance = wallet.data?.balance || 0;
-  const estimate = cart.reduce((a, l) => a + (l.product.selling_price_paise / 100) * l.quantity * (1 + l.product.tax_rate / 100), 0);
+  const estimate = cart.reduce((a, l) => a + (l.product.selling_price_paise / 100) * l.quantity * (1 + (gstOn ? l.product.tax_rate : 0) / 100), 0);
 
   const add = (p) => setCart((c) => (c.some((l) => l.product.product_id === p.product_id) ? c.map((l) => (l.product.product_id === p.product_id ? { ...l, quantity: l.quantity + 1 } : l)) : [...c, { product: p, quantity: 1 }]));
   const bump = (id, d) => setCart((c) => c.map((l) => (l.product.product_id === id ? { ...l, quantity: l.quantity + d } : l)).filter((l) => l.quantity > 0));
@@ -60,7 +61,7 @@ function Sale({ onSold }) {
         <ul className="mt-3 divide-y divide-line">
           {(found.data || []).map((p) => (
             <li key={p.product_id} className="flex items-center gap-3 py-2 text-small">
-              <div className="min-w-0 flex-1"><p className="truncate font-medium text-ink-900">{p.name}</p><p className="text-caption text-ink-500">{rsPaise(p.selling_price_paise)}{p.tax_rate ? ` + ${p.tax_rate}% GST` : ''}{p.track_inventory ? ` · ${p.stock} ${tr('in stock')}` : ''}</p></div>
+              <div className="min-w-0 flex-1"><p className="truncate font-medium text-ink-900">{p.name}</p><p className="text-caption text-ink-500">{rsPaise(p.selling_price_paise)}{gstOn && p.tax_rate ? ` + ${p.tax_rate}% GST` : ''}{p.track_inventory ? ` · ${p.stock} ${tr('in stock')}` : ''}</p></div>
               {p.track_inventory && p.stock <= p.min_stock && <Badge tone="warning">{tr('Low')}</Badge>}
               <Button size="sm" variant="secondary" onClick={() => add(p)} disabled={p.track_inventory && p.stock <= 0}><Plus aria-hidden="true" className="h-4 w-4" />{tr('Add')}</Button>
             </li>
@@ -93,7 +94,7 @@ function Sale({ onSold }) {
               ))}
             </ul>
           )}
-          <p className="flex justify-between text-small"><span className="text-ink-500">{tr('About (with GST)')}</span><span className="tabular font-semibold">{rs(estimate)}</span></p>
+          <p className="flex justify-between text-small"><span className="text-ink-500">{gstOn ? tr('About (with GST)') : tr('About')}</span><span className="tabular font-semibold">{rs(estimate)}</span></p>
           <Field id="sh-m" label={tr('Paid by')}><Select id="sh-m" value={method} onChange={(e) => setMethod(e.target.value)}>{PAY_METHODS.map(([k, l]) => <option key={k} value={k}>{tr(l)}</option>)}</Select></Field>
           {member && hasFeature('gym_wallet') && balance > 0 && (
             <label className="flex items-center gap-2 text-small"><input type="checkbox" checked={useWallet} onChange={(e) => setUseWallet(e.target.checked)} />{tr('Use the wallet first')} ({rs(balance)})</label>

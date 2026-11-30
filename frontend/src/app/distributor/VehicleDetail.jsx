@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ClipboardCheck, Pencil, Plus, Trash } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { useIdempotencyKey } from '../../lib/idempotency.js';
 import { PAYMENT_METHODS, dateText, money, qty, useLoad } from '../../lib/distributor.js';
@@ -63,6 +63,7 @@ const LoadModal = ({ van, onClose, onDone }) => {
 };
 
 const SellModal = ({ van, stock, onClose, onDone }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const [customer, setCustomer] = useState(null);
@@ -88,7 +89,7 @@ const SellModal = ({ van, stock, onClose, onDone }) => {
         <Field id="sv-cust" label={tr('Retailer')}><CustomerPicker value={customer} onChange={(c) => { setCustomer(c); setPreview(null); }} /></Field>
         <LinesEditor lines={lines} setLines={(l) => { setLines(l); setPreview(null); }} stockOf={onVan} />
         {preview && <div className="rounded-lg bg-surface-2 p-3 text-small"><ul className="space-y-1">{preview.lines.map((l) => <li key={l.line_no} className="flex justify-between gap-3"><span>{l.product} × {qty(l.quantity)} {l.unit_name}{l.is_free && <Badge tone="success">{tr('free')}</Badge>}</span><span className="tabular">{l.is_free ? tr('Free') : money(l.line_total)}</span></li>)}</ul>
-          <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold"><span>{tr('Total with GST')}</span><span className="tabular">{money(preview.total)}</span></div>
+          <div className="mt-2 flex justify-between border-t border-line pt-2 font-semibold"><span>{gstOn ? tr('Total with GST') : tr('Total')}</span><span className="tabular">{money(preview.total)}</span></div>
           {preview.credit?.level && preview.credit.level !== 'OK' && <p className="mt-2 text-warning">{preview.credit.reasons.join('. ')}</p>}
           {preview.scheme_hints?.map((h) => <p key={h.scheme_id} className="mt-1 text-caption text-brand-700">{h.message}</p>)}</div>}
         <div className="grid gap-4 sm:grid-cols-3">

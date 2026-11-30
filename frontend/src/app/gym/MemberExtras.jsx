@@ -1,4 +1,5 @@
 /* The extra panels on a member's page: reward points, personal-training and class packs, and (for trainers and managers) the workout plan, goals and measurements. */
+import { useGstOn } from '../../context/AuthContext.jsx';
 import { useState } from 'react';
 import { Gift, Plus, Target } from 'lucide-react';
 import { api } from '../../lib/api.js';
@@ -57,6 +58,7 @@ export function MemberRewards({ memberId, canRedeem, canAdjust, canExclude, excl
 }
 
 const SellPackDialog = ({ memberId, memberName, canDiscount, onClose, onDone }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const plans = useLoad('/gym/plans');
   const packs = (plans.data || []).filter((p) => p.kind !== 'MEMBERSHIP');
@@ -72,7 +74,7 @@ const SellPackDialog = ({ memberId, memberName, canDiscount, onClose, onDone }) 
       <ListState loading={plans.loading && !plans.data} error={plans.error} empty={!plans.loading && !packs.length} emptyLabel={tr('There are no packs to sell.')} emptyBody="Make a personal-training or class pack under Plans first." />
       {packs.length > 0 && (
         <div className="space-y-4">
-          <Field id="pk-plan" label={tr('Pack')}><Select id="pk-plan" value={planId || packs[0].plan_id} onChange={(e) => setPlanId(e.target.value)}>{packs.map((p) => <option key={p.plan_id} value={p.plan_id}>{tr('{{p_name}}: {{sessions}} sessions · {{rs}} + {{Number}}% GST', { p_name: p.name, sessions: p.sessions, rs: rs(p.price), Number: Number(p.tax_rate) })}</option>)}</Select></Field>
+          <Field id="pk-plan" label={tr('Pack')}><Select id="pk-plan" value={planId || packs[0].plan_id} onChange={(e) => setPlanId(e.target.value)}>{packs.map((p) => <option key={p.plan_id} value={p.plan_id}>{gstOn ? tr('{{p_name}}: {{sessions}} sessions · {{rs}} + {{Number}}% GST', { p_name: p.name, sessions: p.sessions, rs: rs(p.price), Number: Number(p.tax_rate) }) : `${p.name}: ${p.sessions} × · ${rs(p.price)}`}</option>)}</Select></Field>
           <fieldset className="space-y-2 rounded-(--radius-card) border border-line p-3">
             <legend className="px-1 text-small text-ink-700">{tr('Payment')}</legend>
             <label className="flex items-center gap-2 text-small"><input type="radio" checked={pay === 'FULL'} onChange={() => setPay('FULL')} className="accent-(--color-brand-500)" />{tr('Paid in full now')}</label>

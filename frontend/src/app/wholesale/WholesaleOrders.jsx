@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ClipboardList, Download, Plus } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { ORDER_STATUS, dateText, fetchAll, money, qs, qty, saveCsv, useDebounced, useLoad } from '../../lib/wholesale.js';
 import { Alert, Button, Input, ListState, PageHeader, Table, Td, Th, Thead, Tr, useToast } from '../../components/ui.jsx';
@@ -43,6 +43,7 @@ const Backorders = () => {
 };
 
 const WholesaleOrders = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can } = useAuth();
   const toast = useToast();
@@ -69,7 +70,7 @@ const WholesaleOrders = () => {
       const rows = await fetchAll(`/wholesale/orders${qs({ status, q: term, from, to, branch_id: warehouse })}`);
       saveCsv(`sales-orders-${new Date().toISOString().slice(0, 10)}.csv`, [
         { key: 'order_number', label: T('Order') }, { key: 'order_date', label: T('Date') }, { key: 'customer', label: T('Customer') }, { key: 'salesperson', label: T('Salesperson') }, { key: 'status', label: T('Status') },
-        { key: 'warehouse', label: T('Warehouse') }, { key: 'subtotal', label: T('Subtotal') }, { key: 'tax', label: T('GST') }, { key: 'total', label: T('Total') }, { key: 'customer_po', label: T('Customer PO') }
+        { key: 'warehouse', label: T('Warehouse') }, { key: 'subtotal', label: T('Subtotal') }, ...(gstOn ? [{ key: 'tax', label: T('GST') }] : []), { key: 'total', label: T('Total') }, { key: 'customer_po', label: T('Customer PO') }
       ], rows);
     } catch (e) { toast.error(e.message); } finally { setBusy(false); }
   };

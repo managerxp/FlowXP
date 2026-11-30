@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Barcode, Download, Package, Pencil, Plus, Trash, Upload } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { DIST_IMPORTS, fetchAll, money, qs, qty, saveCsv, useDebounced, useLoad, dateText, CUSTOMER_TYPES } from '../../lib/wholesale.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Table, Td, Th, Thead, Tr, useDialog, useToast } from '../../components/ui.jsx';
@@ -50,6 +50,7 @@ const BulkPrice = ({ onClose, onDone }) => {
 
 /* ── bulk edit of selected products ───────────────────────────────────────────────────────────── */
 const BulkEdit = ({ ids, onClose, onDone }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const cats = useLoad('/wholesale/categories');
   const [action, setAction] = useState('SET_CATEGORY');
@@ -59,7 +60,7 @@ const BulkEdit = ({ ids, onClose, onDone }) => {
   return (
     <Modal title={`Change ${ids.length} product${ids.length === 1 ? '' : 's'}`} onClose={onClose}>
       <div className="space-y-4">
-        <Field id="be-act" label={tr('What to change')}><Select id="be-act" value={action} onChange={(e) => { setAction(e.target.value); setValue(''); }}><option value="SET_CATEGORY">{tr('Move to a category')}</option><option value="SET_TAX">{tr('Set the GST rate')}</option><option value="SET_MOQ">{tr('Set the minimum order quantity')}</option><option value="SET_REORDER">{tr('Set the reorder level')}</option><option value="ARCHIVE">{tr('Archive')}</option><option value="RESTORE">{tr('Restore')}</option></Select></Field>
+        <Field id="be-act" label={tr('What to change')}><Select id="be-act" value={action} onChange={(e) => { setAction(e.target.value); setValue(''); }}><option value="SET_CATEGORY">{tr('Move to a category')}</option>{gstOn && <option value="SET_TAX">{tr('Set the GST rate')}</option>}<option value="SET_MOQ">{tr('Set the minimum order quantity')}</option><option value="SET_REORDER">{tr('Set the reorder level')}</option><option value="ARCHIVE">{tr('Archive')}</option><option value="RESTORE">{tr('Restore')}</option></Select></Field>
         {action === 'SET_CATEGORY' && <Field id="be-v" label={tr('Category')}><Select id="be-v" value={value} onChange={(e) => setValue(e.target.value)}><option value="">{tr('Choose…')}</option>{(cats.data || []).map((c) => <option key={c.category_id} value={c.category_id}>{c.name}</option>)}</Select></Field>}
         {['SET_TAX', 'SET_MOQ', 'SET_REORDER'].includes(action) && <NumberField id="be-v" label={tr('Value')} suffix={action === 'SET_TAX' ? '%' : undefined} value={value} onChange={setValue} />}
         <div className="flex justify-end gap-2 border-t border-line pt-4"><Button variant="ghost" onClick={onClose}>{tr('Cancel')}</Button><Button onClick={go} loading={busy} variant={action === 'ARCHIVE' ? 'danger' : 'primary'} disabled={['SET_CATEGORY', 'SET_TAX', 'SET_MOQ', 'SET_REORDER'].includes(action) && value === ''}>{tr('Apply')}</Button></div>
@@ -70,6 +71,7 @@ const BulkEdit = ({ ids, onClose, onDone }) => {
 
 /* ── the product list ─────────────────────────────────────────────────────────────────────────── */
 const ProductsTab = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can, business } = useAuth();
   const navigate = useNavigate();
@@ -95,7 +97,7 @@ const ProductsTab = () => {
     try {
       const rows = await fetchAll(`/wholesale/products${qs({ q: term, category_id: category })}`);
       saveCsv(`products-${new Date().toISOString().slice(0, 10)}.csv`, [{ key: 'name', label: T('Name') }, { key: 'sku', label: T('SKU') }, { key: 'barcode', label: T('Barcode') }, { key: 'unit', label: T('Unit') }, { key: 'category', label: T('Category') }, { key: 'hsn_sac', label: T('HSN') }, { key: 'tax_rate', label: T('Tax Rate') },
-        { key: 'purchase_price', label: T('Purchase Price') }, { key: 'wholesale_price', label: T('Wholesale Price') }, { key: 'distributor_price', label: T('Distributor Price') }, { key: 'retailer_price', label: T('Retailer Price') }, { key: 'mrp', label: T('MRP') }, { key: 'moq', label: T('MOQ') }, { key: 'reorder_level', label: T('Reorder Level') }, { key: 'max_stock', label: T('Max Stock') }, { key: 'on_hand', label: T('On hand') }], rows);
+        { key: 'purchase_price', label: T('Purchase Price') }, { key: 'wholesale_price', label: T('Wholesale Price') }, { key: 'distributor_price', label: T('Distributor Price') }, { key: 'retailer_price', label: T('Retailer Price') }, { key: 'mrp', label: T('MRP') }, { key: 'moq', label: T('MOQ') }, { key: 'reorder_level', label: T('Reorder Level') }, { key: 'max_stock', label: T('Max Stock') }, { key: 'on_hand', label: T('On hand') }].filter((c) => gstOn || !['gstin', 'hsn_sac', 'tax_rate', 'tax'].includes(c.key)), rows);
     } catch (e) { toast.error(e.message); }
   };
 
@@ -120,7 +122,7 @@ const ProductsTab = () => {
       {data?.length > 0 && (
         <>
           <Table>
-            <Thead><Th className="w-8"><span className="sr-only">{tr('Select')}</span></Th><Th>{tr('Product')}</Th><Th>{tr('Category')}</Th><Th>{tr('Units')}</Th><Th className="text-right">{tr('MRP')}</Th><Th className="text-right">{tr('Wholesale')}</Th><Th className="text-right">{tr('GST')}</Th><Th className="text-right">{tr('MOQ')}</Th><Th className="text-right">{tr('Available')}</Th></Thead>
+            <Thead><Th className="w-8"><span className="sr-only">{tr('Select')}</span></Th><Th>{tr('Product')}</Th><Th>{tr('Category')}</Th><Th>{tr('Units')}</Th><Th className="text-right">{tr('MRP')}</Th><Th className="text-right">{tr('Wholesale')}</Th>{gstOn && <Th className="text-right">{tr('GST')}</Th>}<Th className="text-right">{tr('MOQ')}</Th><Th className="text-right">{tr('Available')}</Th></Thead>
             <tbody>
               {data.map((p) => (
                 <Tr key={p.product_id} onClick={() => (canEdit ? openForm(p) : navigate(`/app/wholesale/inventory?q=${encodeURIComponent(p.name)}`))}>
@@ -129,7 +131,7 @@ const ProductsTab = () => {
                     <span className="mt-0.5 flex gap-1">{p.batch_tracking && <Badge tone="neutral">{tr('batch')}</Badge>}{p.expiry_tracking && <Badge tone="warning">{tr('expiry')}</Badge>}{p.serial_tracking && <Badge tone="neutral">{tr('serial')}</Badge>}{p.status === 'ARCHIVED' && <Badge tone="warning">{tr('archived')}</Badge>}</span></Td>
                   <Td className="text-ink-500">{[p.category, p.subcategory].filter(Boolean).join(' › ') || '—'}</Td>
                   <Td className="text-ink-500">{p.unit}{p.units?.length ? ` · ${p.units.map((u) => `${u.unit_name} ${u.factor}`).join(', ')}` : ''}</Td>
-                  <Td className="text-right tabular">{p.mrp != null ? money(p.mrp) : '—'}</Td><Td className="text-right tabular font-medium">{p.wholesale_price != null ? money(p.wholesale_price) : '—'}</Td><Td className="text-right tabular">{p.tax_rate}%</Td><Td className="text-right tabular">{qty(p.moq)}</Td>
+                  <Td className="text-right tabular">{p.mrp != null ? money(p.mrp) : '—'}</Td><Td className="text-right tabular font-medium">{p.wholesale_price != null ? money(p.wholesale_price) : '—'}</Td>{gstOn && <Td className="text-right tabular">{p.tax_rate}%</Td>}<Td className="text-right tabular">{qty(p.moq)}</Td>
                   <Td className={`text-right tabular ${p.low ? 'font-semibold text-warning' : ''}`}>{p.available != null ? qty(p.available) : '—'}</Td>
                 </Tr>
               ))}

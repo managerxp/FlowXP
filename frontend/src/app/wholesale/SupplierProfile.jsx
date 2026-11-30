@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Download, Pencil, Plus, Printer } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { PO_STATUS, addDays, dateText, money, qs, saveCsv, todayIn, useLoad } from '../../lib/wholesale.js';
 import { Alert, Badge, Button, Field, Input, ListState, PageHeader, Skeleton, StatCard, Table, Td, Th, Thead, Tr, useDialog, useToast } from '../../components/ui.jsx';
@@ -33,6 +33,7 @@ const Ledger = ({ supplier }) => {
 };
 
 const SupplierProfile = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { id } = useParams();
   const { can } = useAuth();
@@ -54,7 +55,7 @@ const SupplierProfile = () => {
   };
   return (
     <div>
-      <PageHeader title={<span className="flex flex-wrap items-center gap-3">{s.name}{s.status === 'ARCHIVED' && <Badge tone="warning">{tr('Archived')}</Badge>}</span>} lead={[s.phone, s.email, s.gstin && `GSTIN ${s.gstin}`].filter(Boolean).join(' · ') || 'No contact details yet'}
+      <PageHeader title={<span className="flex flex-wrap items-center gap-3">{s.name}{s.status === 'ARCHIVED' && <Badge tone="warning">{tr('Archived')}</Badge>}</span>} lead={[s.phone, s.email, gstOn && s.gstin && `GSTIN ${s.gstin}`].filter(Boolean).join(' · ') || 'No contact details yet'}
                   action={<>{can('purchases') && s.status === 'ACTIVE' && <Button to={`/app/wholesale/purchasing/new?supplier=${s.supplier_id}`}><Plus aria-hidden="true" className="h-4 w-4" />{tr('New purchase order')}</Button>}{can('suppliers') && <Button variant="secondary" onClick={() => setEditing(true)}><Pencil aria-hidden="true" className="h-4 w-4" />{tr('Edit')}</Button>}{can('suppliers') && <Button variant="ghost" onClick={archive}>{s.status === 'ARCHIVED' ? tr('Restore') : tr('Archive')}</Button>}</>} />
       <section aria-label={tr('Position')} className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard size="lg" label={tr('We owe')} value={money(s.outstanding)} tone={s.outstanding > 0 ? 'warning' : undefined} /><StatCard size="lg" label={tr('Purchased')} value={money(s.total_purchased)} note={`${s.stats.orders} orders`} /><StatCard size="lg" label={tr('Paid')} value={money(s.total_paid)} />
@@ -62,7 +63,7 @@ const SupplierProfile = () => {
       </section>
       <Tabs tabs={[{ key: 'overview', label: T('Overview') }, { key: 'ledger', label: T('Ledger') }, { key: 'orders', label: T('Purchase orders') }]} value={tab} onChange={(k) => setParams(k === 'overview' ? {} : { tab: k }, { replace: true })} />
       {tab === 'overview' && <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
-        <Panel title={tr('Details')}><dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-small">{[['Contact person', s.contact_person], ['Phone', s.phone], ['Email', s.email], ['GSTIN', s.gstin], ['PAN', s.pan], ['Opening balance', money(s.opening_balance)]].map(([k, v]) => <div key={k}><dt className="text-caption text-ink-500">{k}</dt><dd className="font-medium text-ink-900">{v || '—'}</dd></div>)}</dl></Panel>
+        <Panel title={tr('Details')}><dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-small">{[['Contact person', s.contact_person], ['Phone', s.phone], ['Email', s.email], ...(gstOn ? [['GSTIN', s.gstin]] : []), ['PAN', s.pan], ['Opening balance', money(s.opening_balance)]].map(([k, v]) => <div key={k}><dt className="text-caption text-ink-500">{k}</dt><dd className="font-medium text-ink-900">{v || '—'}</dd></div>)}</dl></Panel>
         <Panel title={tr('Address and bank')}><p className="whitespace-pre-line text-small text-ink-900">{s.address || '—'}</p><p className="text-small text-ink-500">{[s.city, s.state, s.pincode].filter(Boolean).join(', ')}</p>{s.bank_details && <p className="mt-3 border-t border-line pt-3 text-small text-ink-700">{s.bank_details}</p>}</Panel>
       </div>}
       {tab === 'ledger' && <Ledger supplier={s} />}

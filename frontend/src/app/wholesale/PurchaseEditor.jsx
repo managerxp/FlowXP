@@ -11,11 +11,12 @@ import { money, qty, useLoad } from '../../lib/wholesale.js';
 import { Alert, Button, Field, Input, PageHeader, Select, Skeleton, Textarea, useToast } from '../../components/ui.jsx';
 import { NumberField, Panel, ProductPicker, SupplierPicker, WarehouseSelect } from './parts.jsx';
 import { useT } from '../../i18n/useT.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 
 let seq = 0;
 
 const PurchaseEditor = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { id } = useParams();
   const editing = Boolean(id);
@@ -65,7 +66,7 @@ const PurchaseEditor = () => {
   };
 
   const sub = lines.reduce((s, l) => s + (Number(l.quantity) || 0) * (Number(l.unit_cost) || 0), 0);
-  const tax = lines.reduce((s, l) => s + (Number(l.quantity) || 0) * (Number(l.unit_cost) || 0) * ((Number(l.tax_rate) || 0) / 100), 0);
+  const tax = !gstOn ? 0 : lines.reduce((s, l) => s + (Number(l.quantity) || 0) * (Number(l.unit_cost) || 0) * ((Number(l.tax_rate) || 0) / 100), 0);
 
   const save = async () => {
     if (!supplier) { setError(tr('Choose a supplier.')); return; }
@@ -106,7 +107,7 @@ const PurchaseEditor = () => {
             {lines.length === 0 ? <p className="py-8 text-center text-small text-ink-400">{tr('No products yet.')}</p> : (
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[680px] text-small">
-                  <thead className="text-left text-caption font-semibold uppercase tracking-wide text-ink-500"><tr><th className="pb-2 pr-3">{tr('Product')}</th><th className="pb-2 pr-3">{tr('Unit')}</th><th className="pb-2 pr-3 text-right">{tr('Qty')}</th><th className="pb-2 pr-3 text-right">{tr('Cost / unit')}</th><th className="pb-2 pr-3 text-right">{tr('GST %')}</th><th className="pb-2 pr-3 text-right">{tr('Amount')}</th><th className="pb-2"><span className="sr-only">{tr('Remove')}</span></th></tr></thead>
+                  <thead className="text-left text-caption font-semibold uppercase tracking-wide text-ink-500"><tr><th className="pb-2 pr-3">{tr('Product')}</th><th className="pb-2 pr-3">{tr('Unit')}</th><th className="pb-2 pr-3 text-right">{tr('Qty')}</th><th className="pb-2 pr-3 text-right">{tr('Cost / unit')}</th>{gstOn && <th className="pb-2 pr-3 text-right">{tr('GST %')}</th>}<th className="pb-2 pr-3 text-right">{tr('Amount')}</th><th className="pb-2"><span className="sr-only">{tr('Remove')}</span></th></tr></thead>
                   <tbody className="divide-y divide-line">
                     {lines.map((l) => {
                       const f1 = l.units.find((u) => u.unit_name === l.unit_name)?.factor || 1;
@@ -116,7 +117,7 @@ const PurchaseEditor = () => {
                           <td className="py-2 pr-3"><div className="w-28"><Select aria-label={tr('Unit for {{l_name}}', { l_name: l.name })} value={l.unit_name} onChange={(e) => changeUnit(l, e.target.value)}>{l.units.map((u) => <option key={u.unit_name} value={u.unit_name}>{u.unit_name}</option>)}</Select></div></td>
                           <td className="py-2 pr-3"><div className="ml-auto w-24"><Input aria-label={tr('Quantity of {{l_name}}', { l_name: l.name })} type="number" min="0" step="any" value={l.quantity} onChange={(e) => patch(l.key, { quantity: e.target.value })} className="text-right" /></div></td>
                           <td className="py-2 pr-3"><div className="ml-auto w-28"><Input aria-label={tr('Cost of {{l_name}}', { l_name: l.name })} type="number" min="0" step="any" value={l.unit_cost} onChange={(e) => patch(l.key, { unit_cost: e.target.value })} className="text-right" /></div></td>
-                          <td className="py-2 pr-3"><div className="ml-auto w-20"><Input aria-label={tr('GST on {{l_name}}', { l_name: l.name })} type="number" min="0" max="100" step="any" value={l.tax_rate} onChange={(e) => patch(l.key, { tax_rate: e.target.value })} className="text-right" /></div></td>
+                          {gstOn && <td className="py-2 pr-3"><div className="ml-auto w-20"><Input aria-label={tr('GST on {{l_name}}', { l_name: l.name })} type="number" min="0" max="100" step="any" value={l.tax_rate} onChange={(e) => patch(l.key, { tax_rate: e.target.value })} className="text-right" /></div></td>}
                           <td className="tabular py-2 pr-3 text-right font-medium">{money((Number(l.quantity) || 0) * (Number(l.unit_cost) || 0))}</td>
                           <td className="py-2 text-right"><button type="button" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} aria-label={tr('Remove {{l_name}}', { l_name: l.name })} className="rounded-lg p-1.5 text-ink-400 hover:bg-surface-2 hover:text-danger"><X className="h-4 w-4" /></button></td>
                         </tr>
@@ -130,7 +131,7 @@ const PurchaseEditor = () => {
           <Panel title={tr('Notes')}><Field id="po-notes" label={tr('Notes for the supplier')}><Textarea id="po-notes" rows={2} value={f.notes} onChange={set('notes')} maxLength={1000} /></Field></Panel>
         </div>
         <aside className="space-y-4 xl:sticky xl:top-4 xl:self-start">
-          <Panel title={tr('Summary')}><dl className="space-y-2 text-small"><div className="flex justify-between"><dt className="text-ink-500">{tr('Before GST')}</dt><dd className="tabular">{money(Math.round(sub * 100) / 100)}</dd></div><div className="flex justify-between"><dt className="text-ink-500">{tr('GST')}</dt><dd className="tabular">{money(Math.round(tax * 100) / 100)}</dd></div><div className="flex justify-between border-t border-line pt-2 text-body font-semibold"><dt>{tr('Total')}</dt><dd className="tabular">{money(Math.round((sub + tax) * 100) / 100)}</dd></div></dl></Panel>
+          <Panel title={tr('Summary')}><dl className="space-y-2 text-small"><div className="flex justify-between"><dt className="text-ink-500">{gstOn ? tr('Before GST') : tr('Subtotal')}</dt><dd className="tabular">{money(Math.round(sub * 100) / 100)}</dd></div>{gstOn && <div className="flex justify-between"><dt className="text-ink-500">{tr('GST')}</dt><dd className="tabular">{money(Math.round(tax * 100) / 100)}</dd></div>}<div className="flex justify-between border-t border-line pt-2 text-body font-semibold"><dt>{tr('Total')}</dt><dd className="tabular">{money(Math.round((sub + tax) * 100) / 100)}</dd></div></dl></Panel>
           <div className="flex flex-col gap-2"><Button onClick={save} loading={busy} disabled={!supplier || !lines.length}>{editing ? tr('Save changes') : tr('Save as draft')}</Button><Button variant="ghost" onClick={() => navigate(editing ? `/app/wholesale/purchasing/${id}` : '/app/wholesale/purchasing')}>{tr('Cancel')}</Button></div>
         </aside>
       </div>

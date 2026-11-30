@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Archive, Pencil, Plus, Trash2, Wrench } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { DAYS, KINDS, KIND_LABEL, duration, rs, rsShort, useLoad } from '../../lib/gaming.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, useToast } from '../../components/ui.jsx';
 import { NumberField, Panel, Tabs, Toggle, useAction } from '../salon/parts.jsx';
@@ -248,6 +248,7 @@ const Rates = () => {
 /* ── offers (bundles) ─────────────────────────────────────────────────────── */
 
 const BundleForm = ({ bundle, kind = 'SESSION', onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const pack = kind === 'PACK';
   const [f, setF] = useState(bundle ? { name: bundle.name, hours: String(bundle.minutes / 60), price: String(bundle.price), players: String(bundle.players), kinds: bundle.kinds || [], valid: bundle.valid_days ? String(bundle.valid_days) : '' } : { name: '', hours: pack ? '10' : '3', price: '', players: '1', kinds: [], valid: pack ? '90' : '' });
@@ -267,7 +268,7 @@ const BundleForm = ({ bundle, kind = 'SESSION', onClose, onSaved }) => {
         <Field id="bf-name" label={tr('Name')}><Input id="bf-name" value={f.name} onChange={(e) => set('name')(e.target.value)} placeholder={tr('3 hours, Weekend special')} autoFocus /></Field>
         <div className="grid gap-4 sm:grid-cols-3">
           <NumberField id="bf-hours" label={tr('Hours')} value={f.hours} onChange={set('hours')} min={0.25} step="any" />
-          <NumberField id="bf-price" label={tr('Price (before GST)')} value={f.price} onChange={set('price')} prefix="₹" />
+          <NumberField id="bf-price" label={gstOn ? tr('Price (before GST)') : tr('Price')} value={f.price} onChange={set('price')} prefix="₹" />
           {pack ? <NumberField id="bf-valid" label={tr('Good for')} suffix="days" value={f.valid} onChange={set('valid')} min={1} step={1} hint={tr('Blank: never expires')} /> : <NumberField id="bf-players" label={tr('Players covered')} value={f.players} onChange={set('players')} min={1} step={1} />}
         </div>
         <Field id="bf-kinds" label={tr('For which stations')} hint={tr('None ticked: any')}>
@@ -331,6 +332,7 @@ const Games = () => {
 };
 
 const Settings = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { hasFeature } = useAuth();
   const s = useLoad('/gaming/settings');
@@ -345,7 +347,7 @@ const Settings = () => {
       {f && (
         <div className="grid gap-4 sm:grid-cols-2">
           <NumberField id="gs-alert" label={tr('Warn when this much time is left')} suffix="min" value={f.alert_minutes} onChange={(v) => setF((x) => ({ ...x, alert_minutes: v }))} min={1} step={1} hint={tr('The tile turns amber and staff get a notification')} />
-          <NumberField id="gs-gst" label={tr('GST on gaming time')} suffix="%" value={f.gst_rate} onChange={(v) => setF((x) => ({ ...x, gst_rate: v }))} min={0} step="any" hint={tr('Usually 18%. Food and drink use their own rates.')} />
+          {gstOn && <NumberField id="gs-gst" label={tr('GST on gaming time')} suffix="%" value={f.gst_rate} onChange={(v) => setF((x) => ({ ...x, gst_rate: v }))} min={0} step="any" hint={tr('Usually 18%. Food and drink use their own rates.')} />}
           <NumberField id="gs-hold" label={tr('Hold a booked station for')} suffix="min" value={f.hold_minutes} onChange={(v) => setF((x) => ({ ...x, hold_minutes: v }))} min={0} step={1} hint={tr('Before a booking, the station shows as booked')} />
           <NumberField id="gs-noshow" label={tr('Mark a no-show after')} suffix="min" value={f.noshow_minutes} onChange={(v) => setF((x) => ({ ...x, noshow_minutes: v }))} min={0} step={1} />
           {hasFeature('gaming_wallet') && (

@@ -2,6 +2,7 @@
  * Small pieces the distributor screens share: territory and salesperson choosers, and a retailer chooser that collects
  * many retailers (optionally in a chosen order).
  */
+import { useGstOn } from '../../context/AuthContext.jsx';
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { api } from '../../lib/api.js';
@@ -56,12 +57,13 @@ export const SalespersonSelect = ({ value, onChange, id = 'salesperson', label =
  * `value` is a list of { customer_id, name, ... }; `onChange` gets the new list.
  */
 export const RetailerPicker = ({ value, onChange, ordered = false, id = 'retailer-picker', max = 500 }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const add = (c) => { if (value.some((x) => x.customer_id === c.customer_id) || value.length >= max) return; onChange([...value, { customer_id: c.customer_id, name: c.name, city: c.city, phone: c.phone }]); };
   const move = (i, d) => { const j = i + d; if (j < 0 || j >= value.length) return; const next = [...value]; [next[i], next[j]] = [next[j], next[i]]; onChange(next); };
   return (
     <div className="space-y-3">
-      <SearchPicker id={id} placeholder={tr('Search retailers by name, phone or GSTIN')} minChars={2} search={(t) => api(`/wholesale/customers?q=${encodeURIComponent(t)}&limit=15`)} onPick={add}
+      <SearchPicker id={id} placeholder={gstOn ? tr('Search retailers by name, phone or GSTIN') : tr('Search retailers by name or phone')} minChars={2} search={(t) => api(`/wholesale/customers?q=${encodeURIComponent(t)}&limit=15`)} onPick={add}
                     render={(c) => <span className="min-w-0 flex-1"><span className="block truncate text-small font-medium text-ink-900">{c.name}</span><span className="block truncate text-caption text-ink-500">{[c.city, c.phone, c.territory].filter(Boolean).join(' · ')}</span></span>} />
       {value.length > 0 && (
         <ol className="max-h-72 divide-y divide-line overflow-auto rounded-lg border border-line">

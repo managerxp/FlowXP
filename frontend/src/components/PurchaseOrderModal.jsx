@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { api, formatCurrency } from '../lib/api.js';
 import { useIdempotencyKey } from '../lib/idempotency.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../context/AuthContext.jsx';
 import { Alert, Badge, Button, Field, Input, Modal, Select, useToast, useDialog } from './ui.jsx';
 import DebitNoteModal from './DebitNoteModal.jsx';
 
@@ -21,6 +21,7 @@ const lineTotal = (l) => {
 const STATUS = { DRAFT: ['Draft', 'neutral'], ORDERED: ['Ordered', 'brand'], PARTIAL: ['Part received', 'warning'], RECEIVED: ['Received', 'success'], CANCELLED: ['Cancelled', 'neutral'] };
 
 const PurchaseOrderModal = ({ poId, products, suppliers, prefill, initialMode = 'edit', onClose, onChanged }) => {
+  const gstOn = useGstOn();
   const dialog = useDialog();
   const toast = useToast();
   const receiveKey = useIdempotencyKey();
@@ -164,7 +165,7 @@ const PurchaseOrderModal = ({ poId, products, suppliers, prefill, initialMode = 
                   {!l.product_id && <Input className="col-span-3" placeholder="Description" value={l.description} onChange={(e) => setLine(i, { description: e.target.value })} disabled={locked} />}
                   <Input className={l.product_id ? 'col-span-3' : 'col-span-2'} type="number" min="0.001" step="0.001" placeholder="Qty" value={l.quantity} onChange={(e) => setLine(i, { quantity: e.target.value })} disabled={locked} />
                   <Input className="col-span-2" type="number" min="0" step="0.01" placeholder={listed[l.product_id] != null ? `List ₹${listed[l.product_id]}` : 'Cost ₹'} title={listed[l.product_id] != null ? `${'Supplier list price'}: ₹${listed[l.product_id]}` : undefined} value={l.unit_cost} onChange={(e) => setLine(i, { unit_cost: e.target.value })} disabled={locked} />
-                  <Input className="col-span-2" type="number" min="0" step="0.01" placeholder="Tax %" value={l.tax_rate} onChange={(e) => setLine(i, { tax_rate: e.target.value })} disabled={locked} />
+                  {(gstOn || Number(l.tax_rate) > 0) && <Input className="col-span-2" type="number" min="0" step="0.01" placeholder="Tax %" value={l.tax_rate} onChange={(e) => setLine(i, { tax_rate: e.target.value })} disabled={locked} />}
                   {!locked && <button type="button" onClick={() => setLines((ls) => ls.filter((_, idx) => idx !== i))} className="col-span-1 flex h-9 items-center justify-center rounded-md text-ink-400 hover:bg-danger/10 hover:text-danger" aria-label="Remove line"><X aria-hidden="true" className="h-4 w-4" /></button>}
                 </div>
               ))}

@@ -3,6 +3,7 @@
  * what was read (names, prices, categories), fix anything, and only then add it.
  * Reading a photo never changes the menu; the review step is what saves.
  */
+import { useGstOn } from '../context/AuthContext.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { api, formatCurrency } from '../lib/api.js';
@@ -26,6 +27,7 @@ let rowKey = 0;
 const toRow = (i) => ({ key: ++rowKey, include: !i.unsure || i.price != null, name: i.name, price: i.price == null ? '' : String(i.price), category: i.category || '', description: i.description || '', unsure: i.unsure, duplicate: i.duplicate_of });
 
 const MenuImportModal = ({ onClose, onDone }) => {
+  const gstOn = useGstOn();
   const confirmKey = useIdempotencyKey();
   const [step, setStep] = useState('pick');          // pick | reading | review | done
   const [files, setFiles] = useState([]);            // { file, url }
@@ -123,9 +125,11 @@ const MenuImportModal = ({ onClose, onDone }) => {
             <p className="text-sm text-ink-700">Found <strong>{rows.length}</strong> items. Fix anything that was misread, untick what you don’t want, then add them.</p>
             {meta.notes && <Alert>{meta.notes}</Alert>}
             <div className="flex flex-wrap items-end gap-4 rounded-lg bg-surface-2 p-3">
+              {gstOn && (
               <label className="text-xs font-semibold text-ink-700">GST on these items (%)
                 <Input className="mt-1 w-24" type="number" min="0" max="28" step="0.5" value={tax} onChange={(e) => setTax(e.target.value)} disabled={!meta.gst && tax === '0'} />
               </label>
+              )}
               {rows.some((r) => r.duplicate) && (
                 <label className="text-xs font-semibold text-ink-700">Items already on your menu
                   <Select className="mt-1" value={onDup} onChange={(e) => setOnDup(e.target.value)}><option value="skip">Leave them as they are</option><option value="update_price">Update their price</option></Select>

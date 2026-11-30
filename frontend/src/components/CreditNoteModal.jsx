@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { api, formatCurrency } from '../lib/api.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../context/AuthContext.jsx';
 import { CLOTHING_TYPES } from '../lib/business.js';
 import { useIdempotencyKey } from '../lib/idempotency.js';
 import { Alert, Button, Field, Input, Modal, Select, useToast, PageLoader } from './ui.jsx';
@@ -13,6 +13,7 @@ import { Alert, Button, Field, Input, Modal, Select, useToast, PageLoader } from
 const METHODS = ['CASH', 'UPI', 'CARD', 'BANK_TRANSFER', 'OTHER'];
 
 const CreditNoteModal = ({ invoice, onClose, onIssued }) => {
+  const gstOn = useGstOn();
   const toast = useToast();
   const idem = useIdempotencyKey();
   const [options, setOptions] = useState(null);
@@ -54,7 +55,7 @@ const CreditNoteModal = ({ invoice, onClose, onIssued }) => {
         <Alert>{error}</Alert>
         {!options ? <PageLoader compact /> : (
           <>
-            <p className="text-sm text-ink-700">Choose what is being returned or corrected. GST on those items is reversed, and the credit note gets its own number.</p>
+            <p className="text-sm text-ink-700">Choose what is being returned or corrected. {gstOn || invoice.tax > 0 ? 'GST on those items is reversed, and the' : 'The'} credit note gets its own number.</p>
             <div className="space-y-2">
               {options.items.map((i) => (
                 <div key={i.item_id} className="grid grid-cols-[1fr_7rem] items-center gap-3 rounded-lg border border-line p-3">

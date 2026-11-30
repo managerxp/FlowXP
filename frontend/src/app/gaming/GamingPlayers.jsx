@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Search, UserPlus, Wallet } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { useIdempotencyKey } from '../../lib/idempotency.js';
 import { dateTimeText, duration, rs, useDebounced, useLoad } from '../../lib/gaming.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Textarea, useToast } from '../../components/ui.jsx';
@@ -51,6 +51,7 @@ const PlayerForm = ({ player, onClose, onSaved }) => {
 };
 
 const TopUpDialog = ({ player, rules, onClose, onDone }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const key = useIdempotencyKey();
   const [requestId] = useState(() => crypto.randomUUID());
@@ -81,7 +82,7 @@ const TopUpDialog = ({ player, rules, onClose, onDone }) => {
         {f.method !== 'CASH' && <Field id="tu-ref" label={tr('Reference (optional)')} hint={tr('UPI transaction number or card slip')}><Input id="tu-ref" value={f.reference} onChange={(e) => setF((x) => ({ ...x, reference: e.target.value }))} maxLength={80} /></Field>}
         {bonus > 0 && <p className="rounded-(--radius-control) bg-success/10 px-3.5 py-2.5 text-small font-medium text-success">{tr('Bonus {{rs}}: they get {{rs2}} for {{rs3}}.', { rs: rs(bonus), rs2: rs(amount + bonus), rs3: rs(amount) })}</p>}
         {(rules || []).length > 0 && <Toggle id="tu-nobonus" checked={f.noBonus} onChange={(v) => setF((x) => ({ ...x, noBonus: v }))} label={tr('Leave the bonus off this time')} />}
-        <p className="text-caption text-ink-500">{tr('The money is counted today. GST is charged on the bill the wallet later pays, not on the top-up.')}</p>
+        <p className="text-caption text-ink-500">{gstOn ? tr('The money is counted today. GST is charged on the bill the wallet later pays, not on the top-up.') : tr('The money is counted today.')}</p>
       </div>
     </Modal>
   );
@@ -108,6 +109,7 @@ const AdjustDialog = ({ player, onClose, onDone }) => {
 };
 
 const SellPackDialog = ({ player, onClose, onDone }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const bundles = useLoad('/gaming/bundles?kind=PACK');
   const key = useIdempotencyKey();
@@ -131,7 +133,7 @@ const SellPackDialog = ({ player, onClose, onDone }) => {
           <Field id="sp-pack" label={tr('Pack')}><Select id="sp-pack" value={f.bundle_id} onChange={(e) => setF((x) => ({ ...x, bundle_id: e.target.value }))}><option value="">{tr('Choose a pack')}</option>{(bundles.data || []).map((b) => <option key={b.bundle_id} value={b.bundle_id}>{b.name}: {duration(b.minutes * 60)} for {rs(b.price)}{b.valid_days ? `, good for ${b.valid_days} days` : ''}</option>)}</Select></Field>
         )}
         <Field id="sp-method" label={tr('Paid by')}><Select id="sp-method" value={f.method} onChange={(e) => setF((x) => ({ ...x, method: e.target.value }))}>{METHODS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
-        {chosen && <p className="text-small text-ink-500">{tr('GST is added to the price on the bill. The pack is paid in full when it is sold.')}</p>}
+        {chosen && <p className="text-small text-ink-500">{gstOn ? tr('GST is added to the price on the bill. The pack is paid in full when it is sold.') : tr('The pack is paid in full when it is sold.')}</p>}
       </div>
     </Modal>
   );

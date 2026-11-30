@@ -1,6 +1,6 @@
 /* Gaming reports: money by time and by food, by station, busy hours and games. Every figure comes from billed station tabs. */
 import { useState } from 'react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { DAYS, KIND_LABEL, qs, rs, useLoad } from '../../lib/gaming.js';
 import { ListState, PageHeader, StatCard, Table, Td, Th, Thead, Tr } from '../../components/ui.jsx';
 import { Chips, Panel } from '../salon/parts.jsx';
@@ -13,6 +13,7 @@ const HOURS = Array.from({ length: 16 }, (_, i) => 9 + i);
 const dayName = Object.fromEntries(DAYS);
 
 export default function GamingReports() {
+  const gstOn = useGstOn();
   const tr = useT();
   const { business } = useAuth();
   const [preset, setPreset] = useState('30');
@@ -35,7 +36,7 @@ export default function GamingReports() {
       {s && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <StatCard size="lg" label={tr('Billed (before GST)')} value={rs(s.total)} note={`${s.bills} bill${s.bills === 1 ? '' : 's'}, average ${rs(s.average_bill)}`} />
+            <StatCard size="lg" label={gstOn ? tr('Billed (before GST)') : tr('Billed')} value={rs(s.total)} note={`${s.bills} bill${s.bills === 1 ? '' : 's'}, average ${rs(s.average_bill)}`} />
             <StatCard size="lg" label={tr('Time')} value={rs(s.gaming)} tone="brand" note={`${s.hours_played} hours in ${s.sessions} sessions`} />
             <StatCard size="lg" label={tr('Food and drink')} value={rs(s.fnb)} note={`${s.fnb_share_pct}% of the total`} />
             <StatCard size="lg" label={tr('Average session')} value={`${s.average_session_minutes} min`} note={`${s.players} named players`} />

@@ -7,6 +7,7 @@
  * so the person knows what to trust; anything unmatched has to be chosen, created or left out. Two checks protect the books:
  * a bill number already recorded for this supplier, and lines that do not add up to the total printed on the bill.
  */
+import { useGstOn } from '../context/AuthContext.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, FileText, Search, X } from 'lucide-react';
 import { api, formatCurrency } from '../lib/api.js';
@@ -37,13 +38,16 @@ const shrink = async (file, max = 2000) => {
 
 const n = (v) => (v === '' || v == null ? 0 : Number(v));
 let rowKey = 0;
-const toRow = (l) => ({
+/* With GST off the supplier's GST is still money paid: it goes into each item's cost, so what you owe stays the bill's own total. */
+const paidRate = (l) => (l.rate == null ? '' : String(Math.round(Number(l.rate) * (1 + Number(l.tax_rate || 0) / 100) * 100) / 100));
+const toRow = (l, gstOn = true) => ({
   key: ++rowKey, bill: l, product: l.match || null, suggestions: l.suggestions || [],
-  include: Boolean(l.match), qty: l.quantity == null ? '' : String(l.quantity), rate: l.rate == null ? '' : String(l.rate),
-  tax: l.tax_rate == null ? '' : String(l.tax_rate), expiry: l.expiry_date || '', batch: l.batch_no || '', picking: false, q: ''
+  include: Boolean(l.match), qty: l.quantity == null ? '' : String(l.quantity), rate: !gstOn ? paidRate(l) : l.rate == null ? '' : String(l.rate),
+  tax: !gstOn ? '' : l.tax_rate == null ? '' : String(l.tax_rate), expiry: l.expiry_date || '', batch: l.batch_no || '', picking: false, q: ''
 });
 
 const SupplierBillImport = ({ suppliers, categories, search, onClose, onUse }) => {
+  const gstOn = useGstOn();
   const [step, setStep] = useState('pick');             // pick | reading | review
   const [files, setFiles] = useState([]);               // { file, url, pdf }
   const [rows, setRows] = useState([]);
@@ -69,7 +73,7 @@ const SupplierBillImport = ({ suppliers, categories, search, onClose, onUse }) =
       for (const { file } of files) form.append('files', await shrink(file));
       const data = await api('/retail/invoice-import/scan', { method: 'POST', body: form });
       if (!data.lines.length) { setError(data.notes || 'No item lines were found. Try a clearer photo of the whole bill.'); setStep('pick'); return; }
-      setRows(data.lines.map(toRow));
+      setRows(data.lines.map((l) => toRow(l, gstOn)));
       setHead({ supplierId: data.supplier ? String(data.supplier.supplier_id) : '', supplierName: data.supplier_name || '', invoiceNo: data.invoice_no || '', invoiceDate: data.invoice_date || '', total: data.total, notes: data.notes });
       setDuplicate(data.duplicate_of); setAllowDuplicate(false);
       setStep('review');
@@ -167,7 +171,7 @@ const SupplierBillImport = ({ suppliers, categories, search, onClose, onUse }) =
               {mismatch && (
                 <div role="alert" className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3.5 py-3 text-sm text-ink-900">
                   <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-                  <span>The bill’s total is <strong>{formatCurrency(printed)}</strong>, but the lines you have ticked come to <strong>{formatCurrency(net)}</strong> ({formatCurrency(gross)} with GST). A line may have been misread or missed.</span>
+                  <span>The bill’s total is <strong>{formatCurrency(printed)}</strong>, but the lines you have ticked come to <strong>{formatCurrency(net)}</strong>{gstOn ? ` (${formatCurrency(gross)} with GST)` : ''}. A line may have been misread or missed.</span>
                 </div>
               )}
               {head.notes && <Alert>{head.notes}</Alert>}
@@ -214,8 +218,8 @@ const SupplierBillImport = ({ suppliers, categories, search, onClose, onUse }) =
                           )}
                           <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-[6rem_7rem_6rem_1fr_auto]">
                             <Input aria-label="Quantity" inputMode="decimal" placeholder="Qty" value={r.qty} onChange={(e) => update(r.key, { qty: e.target.value })} />
-                            <Input aria-label="Cost each, before GST" inputMode="decimal" placeholder="Cost ₹" value={r.rate} onChange={(e) => update(r.key, { rate: e.target.value })} />
-                            <Input aria-label="GST percent" inputMode="decimal" placeholder="GST %" value={r.tax} onChange={(e) => update(r.key, { tax: e.target.value })} />
+                            <Input aria-label={gstOn ? 'Cost each, before GST' : 'Cost each'} inputMode="decimal" placeholder="Cost ₹" value={r.rate} onChange={(e) => update(r.key, { rate: e.target.value })} />
+                            {gstOn && <Input aria-label="GST percent" inputMode="decimal" placeholder="GST %" value={r.tax} onChange={(e) => update(r.key, { tax: e.target.value })} />}
                             <Input aria-label="Expiry date" type="date" value={r.expiry} onChange={(e) => update(r.key, { expiry: e.target.value })} className="col-span-2 sm:col-span-1" />
                             <p className="tabular self-center text-right text-small font-semibold text-ink-900">{formatCurrency(n(r.qty) * n(r.rate))}</p>
                           </div>

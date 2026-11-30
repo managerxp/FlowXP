@@ -6,7 +6,7 @@
  */
 import { useState } from 'react';
 import { Check, ChevronLeft, CloudOff, MapPin, Minus, Phone, Plus, Trash2 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api, NetworkError } from '../../lib/api.js';
 import { queueSale, startAutoSync, useOnline, useQueuedSales } from '../../lib/offline.js';
 import { VISIT_OUTCOMES, money, newRef, todayIn, useLoad } from '../../lib/distributor.js';
@@ -44,6 +44,7 @@ const useVisit = ({ customer, salespersonId, beatId }) => {
 
 /* ── take an order ────────────────────────────────────────────────────────── */
 const OrderTaker = ({ customer, visit, beatId, salespersonId, onDone, schemes }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const [lines, setLines] = useState([]);
@@ -85,7 +86,7 @@ const OrderTaker = ({ customer, visit, beatId, salespersonId, onDone, schemes })
       </ul>
       <Field id="fs-notes" label={tr('Note')}><Input id="fs-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} placeholder={tr('Delivery instructions, PO number…')} /></Field>
       <div className="flex items-center justify-between border-t border-line pt-3">
-        <div><p className="text-caption text-ink-500">{tr('Before offers and tax')}</p><p className="text-body font-semibold tabular">{money(total)}</p></div>
+        <div><p className="text-caption text-ink-500">{(gstOn ? tr('Before offers and tax') : tr('Before offers'))}</p><p className="text-body font-semibold tabular">{money(total)}</p></div>
         <Button onClick={submit} loading={busy} disabled={!lines.length}>{tr('Place order')}</Button>
       </div>
     </div>

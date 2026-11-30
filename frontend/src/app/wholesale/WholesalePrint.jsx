@@ -2,6 +2,7 @@
  * Print views on A4: the sales order (for the customer to confirm) and the delivery challan (travels with the goods,
  * signed by the receiver). Ordinary pages — the browser prints them or saves them as PDF. ?auto=1 prints on load.
  */
+import { useGstOn } from '../../context/AuthContext.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Alert, Button, PageLoader } from '../../components/ui.jsx';
@@ -53,6 +54,7 @@ const Party = ({ title, lines }) => {
 
 /* ── sales order ─────────────────────────────────────────────────────────── */
 export const OrderPrint = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { id } = useParams();
   const proforma = useSearchParams()[0].get('as') === 'proforma';   // the same order printed as a proforma invoice: a price request for payment, not a tax invoice
@@ -68,29 +70,29 @@ export const OrderPrint = () => {
       <Bar back={`/app/wholesale/orders/${id}`} name={`${proforma ? 'Proforma' : 'Order'}-${o.order_number}`} />
       <div className="sheet light-sheet mx-auto max-w-3xl rounded-(--radius-card) border border-line bg-white p-8 text-ink-900 shadow-sm">
         <header className="flex items-start justify-between gap-6 border-b border-line pb-4">
-          <div><h1 className="text-xl font-bold">{b.name || ''}</h1><p className="text-sm text-ink-700">{[b.address, b.state].filter(Boolean).join(', ')}</p>{b.gstin && <p className="text-sm text-ink-700">{tr('GSTIN {{gstin}}', { gstin: b.gstin })}</p>}</div>
+          <div><h1 className="text-xl font-bold">{b.name || ''}</h1><p className="text-sm text-ink-700">{[b.address, b.state].filter(Boolean).join(', ')}</p>{(gstOn || o.tax > 0) && b.gstin && <p className="text-sm text-ink-700">{tr('GSTIN {{gstin}}', { gstin: b.gstin })}</p>}</div>
           <div className="text-right"><p className="text-lg font-bold">{proforma ? tr('PROFORMA INVOICE') : ['DRAFT', 'SUBMITTED'].includes(o.status) ? tr('QUOTATION') : tr('SALES ORDER')}</p><p className="text-sm">{o.order_number}</p><p className="text-sm text-ink-700">{longDate(o.order_date)}</p>{o.customer_po && <p className="text-sm text-ink-700">{tr('Your PO: {{customer_po}}', { customer_po: o.customer_po })}</p>}</div>
         </header>
         <div className="grid grid-cols-2 gap-6 py-4">
-          <Party title={tr('Bill to')} lines={[o.customer, o.customer_phone, o.customer_gstin && `GSTIN ${o.customer_gstin}`]} />
+          <Party title={tr('Bill to')} lines={[o.customer, o.customer_phone, (gstOn || o.tax > 0) && o.customer_gstin && `GSTIN ${o.customer_gstin}`]} />
           <Party title={tr('Ship to')} lines={[o.shipping_address || o.customer]} />
         </div>
         <table className="w-full text-sm">
-          <thead><tr className="border-y border-line text-left text-[11px] uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">#</th><th className="py-2 pr-2">{tr('Item')}</th><th className="py-2 pr-2 text-right">{tr('Qty')}</th><th className="py-2 pr-2 text-right">{tr('Rate')}</th><th className="py-2 pr-2 text-right">{tr('GST')}</th><th className="py-2 text-right">{tr('Amount')}</th></tr></thead>
+          <thead><tr className="border-y border-line text-left text-[11px] uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">#</th><th className="py-2 pr-2">{tr('Item')}</th><th className="py-2 pr-2 text-right">{tr('Qty')}</th><th className="py-2 pr-2 text-right">{tr('Rate')}</th>{(gstOn || o.tax > 0) && <th className="py-2 pr-2 text-right">{tr('GST')}</th>}<th className="py-2 text-right">{tr('Amount')}</th></tr></thead>
           <tbody>
             {o.items.map((i) => {
               const gross = i.quantity * i.price; const disc = gross * (i.discount_pct / 100);
-              return <tr key={i.item_id} className="border-b border-line align-top"><td className="py-2 pr-2">{i.line_no}</td><td className="py-2 pr-2 font-medium">{i.product}{i.discount_pct ? <span className="block text-xs font-normal text-ink-500">{tr('{{discount_pct}}% discount', { discount_pct: i.discount_pct })}</span> : null}</td><td className="py-2 pr-2 text-right tabular">{qty(i.quantity)} {i.unit_name}</td><td className="py-2 pr-2 text-right tabular">{money(i.price)}</td><td className="py-2 pr-2 text-right tabular">{i.tax_rate}%</td><td className="py-2 text-right tabular">{money(gross - disc)}</td></tr>;
+              return <tr key={i.item_id} className="border-b border-line align-top"><td className="py-2 pr-2">{i.line_no}</td><td className="py-2 pr-2 font-medium">{i.product}{i.discount_pct ? <span className="block text-xs font-normal text-ink-500">{tr('{{discount_pct}}% discount', { discount_pct: i.discount_pct })}</span> : null}</td><td className="py-2 pr-2 text-right tabular">{qty(i.quantity)} {i.unit_name}</td><td className="py-2 pr-2 text-right tabular">{money(i.price)}</td>{(gstOn || o.tax > 0) && <td className="py-2 pr-2 text-right tabular">{i.tax_rate}%</td>}<td className="py-2 text-right tabular">{money(gross - disc)}</td></tr>;
             })}
           </tbody>
         </table>
         <dl className="ml-auto mt-4 w-64 space-y-1 text-sm">
-          <div className="flex justify-between"><dt>{tr('Taxable value')}</dt><dd className="tabular">{money(o.subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>{tr('GST')}</dt><dd className="tabular">{money(o.tax)}</dd></div>
+          <div className="flex justify-between"><dt>{(gstOn || o.tax > 0) ? tr('Taxable value') : tr('Subtotal')}</dt><dd className="tabular">{money(o.subtotal)}</dd></div>
+          {(gstOn || o.tax > 0) && <div className="flex justify-between"><dt>{tr('GST')}</dt><dd className="tabular">{money(o.tax)}</dd></div>}
           {o.discount > 0 && <div className="flex justify-between"><dt>{tr('Discount')}</dt><dd className="tabular">−{money(o.discount)}</dd></div>}
           <div className="flex justify-between border-t border-line pt-1 text-base font-bold"><dt>{tr('Total')}</dt><dd className="tabular">{money(o.total)}</dd></div>
         </dl>
-        {proforma && <p className="mt-4 text-xs font-semibold text-ink-700">{tr('This is not a tax invoice. The tax invoice is issued when the goods are supplied.')}</p>}
+        {proforma && (gstOn || o.tax > 0) && <p className="mt-4 text-xs font-semibold text-ink-700">{tr('This is not a tax invoice. The tax invoice is issued when the goods are supplied.')}</p>}
         <footer className="mt-8 grid grid-cols-2 gap-6 text-xs text-ink-700">
           <p>Payment terms: {o.payment_terms_days} days{o.expected_delivery ? ` · Expected delivery ${longDate(o.expected_delivery)}` : ''}.{o.notes ? ` ${o.notes}` : ''}</p>
           <p className="text-right">Salesperson: {o.salesperson || '—'}</p>
@@ -102,6 +104,7 @@ export const OrderPrint = () => {
 
 /* ── delivery challan ────────────────────────────────────────────────────── */
 export const ChallanPrint = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { id } = useParams();
   const { data: c, error } = useLoad(`/wholesale/deliveries/${id}/challan`);
@@ -115,22 +118,22 @@ export const ChallanPrint = () => {
       <Bar back="/app/wholesale/fulfilment?tab=deliveries" name={`Challan-${c.challan_number || id}`} />
       <div className="sheet mx-auto max-w-3xl rounded-(--radius-card) border border-line bg-white p-8 text-ink-900 shadow-sm">
         <header className="flex items-start justify-between gap-6 border-b border-line pb-4">
-          <div><h1 className="text-xl font-bold">{c.business?.name}</h1><p className="text-sm text-ink-700">{[w.name, w.address, w.city, w.state].filter(Boolean).join(', ')}</p>{(w.gstin || c.business?.gstin) && <p className="text-sm text-ink-700">GSTIN {w.gstin || c.business.gstin}</p>}</div>
+          <div><h1 className="text-xl font-bold">{c.business?.name}</h1><p className="text-sm text-ink-700">{[w.name, w.address, w.city, w.state].filter(Boolean).join(', ')}</p>{gstOn && (w.gstin || c.business?.gstin) && <p className="text-sm text-ink-700">GSTIN {w.gstin || c.business.gstin}</p>}</div>
           <div className="text-right"><p className="text-lg font-bold">{tr('DELIVERY CHALLAN')}</p><p className="text-sm">{c.challan_number}</p><p className="text-sm text-ink-700">{c.date ? longDate(c.date) : ''}</p></div>
         </header>
         <div className="grid grid-cols-2 gap-6 py-4">
-          <Party title={tr('Deliver to')} lines={[c.customer?.name, c.delivery_address || c.customer?.address, c.customer?.phone, c.customer?.gstin && `GSTIN ${c.customer.gstin}`]} />
+          <Party title={tr('Deliver to')} lines={[c.customer?.name, c.delivery_address || c.customer?.address, c.customer?.phone, gstOn && c.customer?.gstin && `GSTIN ${c.customer.gstin}`]} />
           <Party title={tr('Reference')} lines={[`Order ${c.order_number}`, c.invoice_number && `Invoice ${c.invoice_number}`, c.vehicle_no && `Vehicle ${c.vehicle_no}`, c.driver_name && `Driver ${c.driver_name}${c.driver_phone ? ` (${c.driver_phone})` : ''}`]} />
         </div>
         <table className="w-full text-sm">
-          <thead><tr className="border-y border-line text-left text-[11px] uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">#</th><th className="py-2 pr-2">{tr('Item')}</th><th className="py-2 pr-2">{tr('HSN')}</th><th className="py-2 pr-2">{tr('Batch / expiry')}</th><th className="py-2 text-right">{tr('Quantity')}</th></tr></thead>
-          <tbody>{c.lines.map((l, i) => <tr key={i} className="border-b border-line align-top"><td className="py-2 pr-2">{i + 1}</td><td className="py-2 pr-2 font-medium">{tr(l.description)}</td><td className="py-2 pr-2">{l.hsn_sac || ''}</td><td className="py-2 pr-2 text-xs">{l.batches || ''}</td><td className="py-2 text-right tabular">{qty(l.quantity)} {l.unit || ''}</td></tr>)}</tbody>
+          <thead><tr className="border-y border-line text-left text-[11px] uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">#</th><th className="py-2 pr-2">{tr('Item')}</th>{gstOn && <th className="py-2 pr-2">{tr('HSN')}</th>}<th className="py-2 pr-2">{tr('Batch / expiry')}</th><th className="py-2 text-right">{tr('Quantity')}</th></tr></thead>
+          <tbody>{c.lines.map((l, i) => <tr key={i} className="border-b border-line align-top"><td className="py-2 pr-2">{i + 1}</td><td className="py-2 pr-2 font-medium">{tr(l.description)}</td>{gstOn && <td className="py-2 pr-2">{l.hsn_sac || ''}</td>}<td className="py-2 pr-2 text-xs">{l.batches || ''}</td><td className="py-2 text-right tabular">{qty(l.quantity)} {l.unit || ''}</td></tr>)}</tbody>
         </table>
         <p className="mt-4 text-sm text-ink-700">{c.packages.length ? `${c.packages.length} package${c.packages.length === 1 ? '' : 's'}${c.total_weight_kg ? ` · ${c.total_weight_kg} kg` : ''}: ${c.packages.map((p) => p.package_no).join(', ')}` : ''}</p>
         <footer className="mt-14 grid grid-cols-3 gap-8 text-xs text-ink-700">
           <p className="border-t border-ink-400 pt-1">{tr('Prepared by')}</p><p className="border-t border-ink-400 pt-1">{tr('Driver’s signature')}</p><p className="border-t border-ink-400 pt-1">{tr('Received by (name, signature, stamp, date)')}</p>
         </footer>
-        <p className="mt-6 text-center text-[11px] text-ink-500">{tr('Goods received in good condition unless noted. This challan is not a tax invoice.')}</p>
+        <p className="mt-6 text-center text-[11px] text-ink-500">{gstOn ? tr('Goods received in good condition unless noted. This challan is not a tax invoice.') : tr('Goods received in good condition unless noted.')}</p>
       </div>
     </div>
   );

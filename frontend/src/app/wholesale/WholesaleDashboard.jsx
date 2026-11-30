@@ -5,7 +5,7 @@
  */
 import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardList, Package, Plus, TriangleAlert, Truck } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { BUCKET_TONES } from './constants.js';
 import { dateText, money, pct, plural, qty, useLoad } from '../../lib/wholesale.js';
 import { Alert, Badge, Button, EmptyState, DashboardHeader, SkeletonCards, StatCard, Table, Td, Th, Thead, Tr } from '../../components/ui.jsx';
@@ -35,6 +35,7 @@ const Alerts = ({ items }) => {
 };
 
 const WholesaleDashboard = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { business, can, hasFeature } = useAuth();
   const navigate = useNavigate();
@@ -80,7 +81,7 @@ const WholesaleDashboard = () => {
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
             {s && <Panel title={tr('Top customers')} lead={tr('This month, by net sales')}><RankBars rows={s.top_customers.map((c) => ({ ...c, label: c.name, value: c.total }))} sub={(c) => plural(c.invoices, 'invoice')} onClick={(c) => navigate(`/app/wholesale/customers/${c.customer_id}`)} /></Panel>}
-            {s && <Panel title={tr('Top products')} lead={tr('This month, by revenue before GST')}><RankBars rows={s.top_products.map((x) => ({ ...x, label: x.name, value: x.revenue }))} tone="bg-cyan-100" sub={(x) => `${qty(x.units)} units`} /></Panel>}
+            {s && <Panel title={tr('Top products')} lead={gstOn ? tr('This month, by revenue before GST') : tr('This month, by revenue')}><RankBars rows={s.top_products.map((x) => ({ ...x, label: x.name, value: x.revenue }))} tone="bg-cyan-100" sub={(x) => `${qty(x.units)} units`} /></Panel>}
             {s?.by_salesperson && s.by_salesperson.length > 0 && <Panel title={tr('Sales by salesperson')} lead={tr('This month')}><RankBars rows={s.by_salesperson.map((x) => ({ ...x, label: x.name, value: x.total }))} tone="bg-amber-100" sub={(x) => plural(x.invoices, 'invoice')} /></Panel>}
             {m?.top_debtors?.length > 0 && <Panel title={tr('Who owes the most')} lead={tr('Open invoices by customer')} action={<Button to="/app/wholesale/money" variant="ghost" size="sm">{tr('Receivables')}</Button>}><RankBars rows={m.top_debtors.map((x) => ({ ...x, label: x.name, value: x.owed }))} tone="bg-red-100" sub={(x) => `oldest due ${dateText(x.oldest_due)}`} onClick={(c) => navigate(`/app/wholesale/customers/${c.customer_id}`)} /></Panel>}
           </div>

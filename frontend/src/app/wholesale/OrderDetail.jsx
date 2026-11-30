@@ -6,7 +6,7 @@ import { OfflineNotice } from '../../components/OfflineFlag.jsx';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ClipboardList, Pencil, Printer } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { DELIVERY_STATUS, ORDER_STATUS, PICK_STATUS, dateText, longDate, money, priceSourceText, qty, useLoad } from '../../lib/wholesale.js';
 import { Alert, Badge, Button, Field, Input, Modal, PageHeader, Skeleton, Table, Td, Th, Thead, Tr, useDialog, useToast } from '../../components/ui.jsx';
@@ -50,6 +50,7 @@ const CancelModal = ({ order, onClose, onDone }) => {
 };
 
 const OrderDetail = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { id } = useParams();
   const { can } = useAuth();
@@ -129,7 +130,7 @@ const OrderDetail = () => {
               <tbody>
                 {o.items.map((i) => (
                   <Tr key={i.item_id}>
-                    <Td><span className="font-medium">{i.product}</span>{i.is_free && <span className="ml-2"><Badge tone="success">{tr('Free')}</Badge></span>}{i.sku && <span className="ml-2 text-caption text-ink-500">{i.sku}</span>}<span className="block text-caption text-ink-500">{priceSourceText(i.price_source)}{i.discount_pct ? ` · ${i.discount_pct}% off` : ''}{i.tax_rate ? ` · GST ${i.tax_rate}%` : ''}</span></Td>
+                    <Td><span className="font-medium">{i.product}</span>{i.is_free && <span className="ml-2"><Badge tone="success">{tr('Free')}</Badge></span>}{i.sku && <span className="ml-2 text-caption text-ink-500">{i.sku}</span>}<span className="block text-caption text-ink-500">{priceSourceText(i.price_source)}{i.discount_pct ? ` · ${i.discount_pct}% off` : ''}{i.tax_rate && (gstOn || o.tax > 0) ? ` · GST ${i.tax_rate}%` : ''}</span></Td>
                     <Td className="text-right tabular">{qty(i.quantity)} {i.unit_name}{i.unit_factor !== 1 && <span className="block text-caption text-ink-500">{qty(i.base_qty)} {i.base_unit}</span>}</Td>
                     <Td className="text-right tabular">{money(i.price)}<span className="block text-caption text-ink-500">{tr('per {{unit_name}}', { unit_name: i.unit_name })}</span></Td>
                     <Td className="text-right tabular">{qty(i.reserved)}</Td><Td className="text-right tabular">{qty(i.picked)}</Td><Td className="text-right tabular">{qty(i.shipped)}</Td>
@@ -183,9 +184,9 @@ const OrderDetail = () => {
           </Panel>
           <Panel title={tr('Totals')}>
             <dl className="space-y-1.5 text-small">
-              <div className="flex justify-between"><dt className="text-ink-500">{tr('Before GST')}</dt><dd className="tabular">{money(o.subtotal)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-500">{gstOn || o.tax > 0 ? tr('Before GST') : tr('Subtotal')}</dt><dd className="tabular">{money(o.subtotal)}</dd></div>
               {o.shipping_charge > 0 && <div className="flex justify-between"><dt className="text-ink-500">{tr('Shipping')}</dt><dd className="tabular">{money(o.shipping_charge)}</dd></div>}
-              <div className="flex justify-between"><dt className="text-ink-500">{tr('GST')}</dt><dd className="tabular">{money(o.tax)}</dd></div>
+              {(gstOn || o.tax > 0) && <div className="flex justify-between"><dt className="text-ink-500">{tr('GST')}</dt><dd className="tabular">{money(o.tax)}</dd></div>}
               {o.scheme_discount > 0 && <div className="flex justify-between"><dt className="text-ink-500">{tr('Scheme discount')}</dt><dd className="tabular">−{money(o.scheme_discount)}</dd></div>}
               {o.discount > 0 && <div className="flex justify-between"><dt className="text-ink-500">{tr('Discount')}</dt><dd className="tabular">−{money(o.discount)}</dd></div>}
               <div className="flex justify-between border-t border-line pt-2 text-body font-semibold"><dt>{tr('Total')}</dt><dd className="tabular">{money(o.total)}</dd></div>

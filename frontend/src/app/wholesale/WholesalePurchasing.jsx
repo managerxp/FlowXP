@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Download, PackageCheck, Plus, ShoppingBag } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { PO_STATUS, dateText, fetchAll, money, qs, qty, saveCsv, useDebounced, useLoad } from '../../lib/wholesale.js';
 import { Button, Input, ListState, PageHeader, Table, Td, Th, Thead, Tr, useToast } from '../../components/ui.jsx';
 import { Chips, Pager, StatusPill, Tabs, Toolbar } from './parts.jsx';
@@ -13,6 +13,7 @@ import GrnModal from './GrnModal.jsx';
 import { useT, T } from '../../i18n/useT.js';
 
 const Orders = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can } = useAuth();
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ const Orders = () => {
   const term = useDebounced(q.trim(), 250);
   const query = useMemo(() => qs({ status: status === 'UNPAID' ? undefined : status, unpaid: status === 'UNPAID' ? 1 : undefined, q: term, limit: 50, offset }), [status, term, offset]);
   const { data, meta, loading, error } = useLoad(`/wholesale/purchase-orders${query}`, { paged: true });
-  const exportCsv = async () => { try { const rows = await fetchAll(`/wholesale/purchase-orders${qs({ q: term })}`); saveCsv('purchase-orders.csv', [{ key: 'po_number', label: T('Order') }, { key: 'po_date', label: T('Date') }, { key: 'supplier', label: T('Supplier') }, { key: 'status', label: T('Status') }, { key: 'subtotal', label: T('Before GST') }, { key: 'tax', label: T('GST') }, { key: 'total', label: T('Total') }, { key: 'paid', label: T('Paid') }, { key: 'balance', label: T('Balance') }, { key: 'supplier_invoice_no', label: T('Supplier invoice') }, { key: 'due_date', label: T('Due') }], rows); } catch (e) { toast.error(e.message); } };
+  const exportCsv = async () => { try { const rows = await fetchAll(`/wholesale/purchase-orders${qs({ q: term })}`); saveCsv('purchase-orders.csv', [{ key: 'po_number', label: T('Order') }, { key: 'po_date', label: T('Date') }, { key: 'supplier', label: T('Supplier') }, { key: 'status', label: T('Status') }, { key: 'subtotal', label: gstOn ? T('Before GST') : T('Subtotal') }, ...(gstOn ? [{ key: 'tax', label: T('GST') }] : []), { key: 'total', label: T('Total') }, { key: 'paid', label: T('Paid') }, { key: 'balance', label: T('Balance') }, { key: 'supplier_invoice_no', label: T('Supplier invoice') }, { key: 'due_date', label: T('Due') }], rows); } catch (e) { toast.error(e.message); } };
   return (
     <div>
       <Toolbar>

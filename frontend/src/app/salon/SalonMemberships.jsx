@@ -11,7 +11,7 @@
 import { useEffect, useState } from 'react';
 import { Crown, Gift, PackagePlus, Percent, Plus, Search, Tag, Trash2 } from 'lucide-react';
 import { api, formatCurrency } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { longDate, qs, useDebounced, useLoad } from '../../lib/salon.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Table, Td, Textarea, Th, Thead, Tr, useDialog, useToast } from '../../components/ui.jsx';
 import { Chips, NumberField, Pager, SelectField, Tabs, Toggle, useAction } from './parts.jsx';
@@ -25,6 +25,7 @@ const useServices = () => { const l = useLoad('/salon/services?limit=200', { pag
 /* ── plans ────────────────────────────────────────────────────────────────── */
 
 const PlanForm = ({ plan, onSaved, onClose }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const services = useServices();
   const settings = useLoad('/salon/settings');
@@ -65,13 +66,13 @@ const PlanForm = ({ plan, onSaved, onClose }) => {
           <Field id="pl-name" label={tr('Name')}><Input id="pl-name" value={form.name} onChange={(e) => set('name')(e.target.value)} required autoFocus /></Field>
           <NumberField id="pl-days" label={tr('Lasts')} suffix="days" min={1} step={1} value={form.duration_days} onChange={set('duration_days')} required />
           <NumberField id="pl-price" label={tr('Price')} prefix="₹" value={form.price} onChange={set('price')} required />
-          <NumberField id="pl-tax" label={tr('GST rate')} suffix="%" value={form.tax_rate} onChange={set('tax_rate')} />
+          {gstOn && <NumberField id="pl-tax" label={tr('GST rate')} suffix="%" value={form.tax_rate} onChange={set('tax_rate')} />}
         </div>
         <Field id="pl-desc" label={tr('Description')}><Input id="pl-desc" value={form.description} onChange={(e) => set('description')(e.target.value)} /></Field>
         <fieldset className="space-y-4 rounded-(--radius-card) border border-line p-4">
           <legend className="px-1 text-small font-semibold text-ink-900">{tr('What members get')}</legend>
           <div className="grid gap-4 sm:grid-cols-2">
-            <NumberField id="pl-disc" label={tr('Discount on every bill')} suffix="%" value={form.discount_pct} onChange={set('discount_pct')} hint={tr('Comes off before GST')} />
+            <NumberField id="pl-disc" label={tr('Discount on every bill')} suffix="%" value={form.discount_pct} onChange={set('discount_pct')} hint={gstOn ? tr('Comes off before GST') : undefined} />
             <div className="space-y-2 pt-6"><Toggle id="pl-ds" checked={form.services} onChange={set('services')} label={tr('On services')} /><Toggle id="pl-dp" checked={form.products} onChange={set('products')} label={tr('On retail products')} /></div>
             <NumberField id="pl-mult" label={tr('Points multiplier')} suffix="×" min={1} value={form.points_multiplier} onChange={set('points_multiplier')} hint={tr('2 earns double points')} />
             <div className="pt-6"><Toggle id="pl-prio" checked={form.priority_booking} onChange={set('priority_booking')} label={tr('Priority booking')} /></div>
@@ -192,6 +193,7 @@ const MembersTab = () => {
 /* ── packages ─────────────────────────────────────────────────────────────── */
 
 const PackageForm = ({ pkg, onSaved, onClose }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const services = useServices();
   const settings = useLoad('/salon/settings');
@@ -216,7 +218,7 @@ const PackageForm = ({ pkg, onSaved, onClose }) => {
           <Field id="pk-name" label={tr('Name')}><Input id="pk-name" value={form.name} onChange={(e) => set('name')(e.target.value)} required autoFocus /></Field>
           <NumberField id="pk-days" label={tr('Valid for')} suffix="days" min={1} step={1} value={form.validity_days} onChange={set('validity_days')} required />
           <NumberField id="pk-price" label={tr('Price')} prefix="₹" value={form.price} onChange={set('price')} required hint={value > 0 ? `Services at list price: ${money(value)}${Number(form.price) > 0 && value > Number(form.price) ? ` — client saves ${money(value - Number(form.price))}` : ''}` : undefined} />
-          <NumberField id="pk-tax" label={tr('GST rate')} suffix="%" value={form.tax_rate} onChange={set('tax_rate')} />
+          {gstOn && <NumberField id="pk-tax" label={tr('GST rate')} suffix="%" value={form.tax_rate} onChange={set('tax_rate')} />}
         </div>
         <fieldset>
           <legend className="mb-2 text-small font-semibold text-ink-900">{tr('What is in it')}</legend>

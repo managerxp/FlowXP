@@ -6,7 +6,7 @@
 import { Boxes, CalendarDays, IndianRupee, Plus, ReceiptText, TriangleAlert, UserPlus, UserRound, Users, Wallet } from 'lucide-react';
 import MetricCard from '../../components/MetricCard.jsx';
 import { formatCurrency } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { APPT_STATUS, DEFAULT_TZ, timeText, todayIn, useLoad } from '../../lib/salon.js';
 import { Alert, Badge, Button, EmptyState, ListState, DashboardHeader, SkeletonCards, Table, Td, Th, Thead, Tr } from '../../components/ui.jsx';
 import { Panel } from './parts.jsx';
@@ -60,6 +60,7 @@ const Upcoming = ({ tz }) => {
 };
 
 const SalonDashboard = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can, hasFeature, business } = useAuth();
   const { data: d, loading, error } = useLoad('/salon/dashboard');
@@ -93,7 +94,7 @@ const SalonDashboard = () => {
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             {d.revenue && (
-              <Panel title={tr('Revenue')} lead={tr('Billed amounts after returns. The split below each chart is before GST.')}>
+              <Panel title={tr('Revenue')} lead={gstOn ? tr('Billed amounts after returns. The split below each chart is before GST.') : tr('Billed amounts after returns.')}>
                 <div className="mb-5 grid grid-cols-3 gap-3">
                   {[['Today', d.revenue.daily], ['This week', d.revenue.weekly], ['This month', d.revenue.monthly]].map(([k, v]) => <div key={k}><p className="text-caption text-ink-500">{k}</p><p className="tabular text-title font-semibold text-ink-900">{money(v)}</p></div>)}
                 </div>

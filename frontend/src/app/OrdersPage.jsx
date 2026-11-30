@@ -17,7 +17,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Bike, CheckCircle2, ChefHat, ClipboardList, Clock, Combine, Minus, MoveRight, Plus, Printer, Scissors, Search, ShoppingBag, Trash2, UtensilsCrossed, X } from 'lucide-react';
 import { api, formatCurrency } from '../lib/api.js';
 import { useIdempotencyKey } from '../lib/idempotency.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../context/AuthContext.jsx';
 import UpiCollect from '../components/UpiCollect.jsx';
 import FoodMark from '../components/FoodMark.jsx';
 import { LoyaltyCard, MobileLookup, PointsPanel, RewardHint } from '../components/LoyaltyCard.jsx';
@@ -858,6 +858,7 @@ const OrderCard = ({ order, active, onOpen, onPrinted }) => {
 const Stat = ({ className = '', ...props }) => <StatCard className={`!p-3 ${className}`} {...props} />;
 
 const OrdersPage = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const [params, setParams] = useSearchParams();
   const selected = params.get('order') ? Number(params.get('order')) : null;
@@ -916,7 +917,7 @@ const OrdersPage = () => {
         {orders && all.length > 0 && (
           <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Stat label={tr('Open orders')} value={all.length} note={`${counts.DINE_IN} dine-in, ${counts.TAKEAWAY + counts.DELIVERY} away`} />
-            <Stat label={tr('Running bills')} value={formatCurrency(running)} note="not billed, with GST" />
+            <Stat label={tr('Running bills')} value={formatCurrency(running)} note={gstOn ? 'not billed, with GST' : 'not billed'} />
             <Stat label={tr('Need attention')} value={attentionCount} tone={attentionCount ? 'text-danger' : 'text-success'} active={attention}
                   note={attentionCount ? [ready && `${ready} ready`, notSent && `${notSent} to send`].filter(Boolean).join(' · ') || `open ${LONG_MIN}+ min` : 'All on track'}
                   onClick={attentionCount ? () => setAttention((a) => !a) : undefined} />

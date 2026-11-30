@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Pencil } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { PAYMENT_METHODS, PO_STATUS, PAY_STATUS, dateText, longDate, money, qty, todayIn, useLoad } from '../../lib/wholesale.js';
 import { Alert, Badge, Button, Field, Input, Modal, PageHeader, Select, Skeleton, Table, Td, Th, Thead, Tr, useDialog, useToast } from '../../components/ui.jsx';
@@ -16,6 +16,7 @@ import { SupplierPayModal as PayModal } from './SupplierPayModal.jsx';
 import { useT } from '../../i18n/useT.js';
 
 const PurchaseDetail = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { id } = useParams();
   const { can } = useAuth();
@@ -57,8 +58,8 @@ const PurchaseDetail = () => {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <Panel title={tr('Items')}>
-            <Table><Thead><Th>{tr('Product')}</Th><Th className="text-right">{tr('Ordered')}</Th><Th className="text-right">{tr('Received')}</Th><Th className="text-right">{tr('Outstanding')}</Th><Th className="text-right">{tr('Cost')}</Th><Th className="text-right">{tr('GST')}</Th></Thead>
-              <tbody>{po.items.map((i) => <Tr key={i.item_id}><Td><span className="font-medium">{tr(i.description)}</span>{i.unit_factor !== 1 && <span className="block text-caption text-ink-500">1 {i.unit_name} = {qty(i.unit_factor)} {i.base_unit}</span>}</Td><Td className="text-right tabular">{qty(i.ordered)} {i.unit_name}</Td><Td className="text-right tabular">{i.received ? qty(i.received) : '—'}</Td><Td className={`text-right tabular ${i.outstanding > 0 && received ? 'font-semibold text-warning' : ''}`}>{i.outstanding > 0 ? qty(i.outstanding) : '—'}</Td><Td className="text-right tabular">{money(i.unit_cost)}</Td><Td className="text-right tabular">{i.tax_rate}%</Td></Tr>)}</tbody></Table>
+            <Table><Thead><Th>{tr('Product')}</Th><Th className="text-right">{tr('Ordered')}</Th><Th className="text-right">{tr('Received')}</Th><Th className="text-right">{tr('Outstanding')}</Th><Th className="text-right">{tr('Cost')}</Th>{(gstOn || po.tax > 0) && <Th className="text-right">{tr('GST')}</Th>}</Thead>
+              <tbody>{po.items.map((i) => <Tr key={i.item_id}><Td><span className="font-medium">{tr(i.description)}</span>{i.unit_factor !== 1 && <span className="block text-caption text-ink-500">1 {i.unit_name} = {qty(i.unit_factor)} {i.base_unit}</span>}</Td><Td className="text-right tabular">{qty(i.ordered)} {i.unit_name}</Td><Td className="text-right tabular">{i.received ? qty(i.received) : '—'}</Td><Td className={`text-right tabular ${i.outstanding > 0 && received ? 'font-semibold text-warning' : ''}`}>{i.outstanding > 0 ? qty(i.outstanding) : '—'}</Td><Td className="text-right tabular">{money(i.unit_cost)}</Td>{(gstOn || po.tax > 0) && <Td className="text-right tabular">{i.tax_rate}%</Td>}</Tr>)}</tbody></Table>
           </Panel>
           {po.grns.length > 0 && <Panel title={tr('Goods receipts')}><Table><Thead><Th>{tr('GRN')}</Th><Th>{tr('Date')}</Th><Th>{tr('Supplier invoice')}</Th><Th className="text-right">{tr('Value')}</Th></Thead><tbody>{po.grns.map((g) => <Tr key={g.grn_id}><Td className="font-medium"><Link to={`/app/wholesale/purchasing?tab=grns`} className="text-brand-700">{g.grn_number}</Link></Td><Td>{dateText(g.grn_date)}</Td><Td>{g.supplier_invoice_no || '—'}</Td><Td className="text-right tabular">{money(g.total_cost)}</Td></Tr>)}</tbody></Table></Panel>}
           {(po.payments.length > 0 || po.debit_notes.length > 0) && (
@@ -69,7 +70,7 @@ const PurchaseDetail = () => {
         </div>
         <aside className="space-y-4">
           <Panel title={tr('Money')}><dl className="space-y-1.5 text-small">
-            <div className="flex justify-between"><dt className="text-ink-500">{tr('Before GST')}</dt><dd className="tabular">{money(po.subtotal)}</dd></div><div className="flex justify-between"><dt className="text-ink-500">{po.reverse_charge ? tr('GST you pay yourself (reverse charge)') : tr('GST')}</dt><dd className="tabular">{money(po.tax)}</dd></div>
+            <div className="flex justify-between"><dt className="text-ink-500">{gstOn || po.tax > 0 ? tr('Before GST') : tr('Subtotal')}</dt><dd className="tabular">{money(po.subtotal)}</dd></div>{(gstOn || po.tax > 0) && <div className="flex justify-between"><dt className="text-ink-500">{po.reverse_charge ? tr('GST you pay yourself (reverse charge)') : tr('GST')}</dt><dd className="tabular">{money(po.tax)}</dd></div>}
             <div className="flex justify-between border-t border-line pt-2 font-semibold"><dt>{received ? tr('Payable') : tr('Order value')}</dt><dd className="tabular">{money(po.total)}</dd></div>
             {po.debited > 0 && <div className="flex justify-between"><dt className="text-ink-500">{tr('Returned')}</dt><dd className="tabular">−{money(po.debited)}</dd></div>}
             {received && <><div className="flex justify-between"><dt className="text-ink-500">{tr('Paid')}</dt><dd className="tabular">{money(po.paid)}</dd></div><div className="flex justify-between border-t border-line pt-2 font-semibold"><dt>{tr('Balance')}</dt><dd className={`tabular ${po.balance > 0 ? 'text-warning' : ''}`}>{money(po.balance)}</dd></div></>}

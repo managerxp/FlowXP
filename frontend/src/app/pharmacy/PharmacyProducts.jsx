@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { Pill as PillIcon, Plus } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { PRODUCT_TYPES, money, qs, qty, useDebounced, useLoad } from '../../lib/pharmacy.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Table, Td, Textarea, Th, Thead, Tr, useDialog, useToast } from '../../components/ui.jsx';
 import { Chips, NumberField, Pager, Segmented, Toggle, Toolbar } from './parts.jsx';
@@ -24,6 +24,7 @@ const fromProduct = (p) => ({ ...blank, ...Object.fromEntries(Object.keys(blank)
   tax_rate: String(p.tax_rate ?? ''), category_id: p.category_id ?? '', warranty_months: p.warranty_months ?? '' });
 
 const ProductForm = ({ product, onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const dialog = useDialog();
@@ -73,8 +74,8 @@ const ProductForm = ({ product, onClose, onSaved }) => {
             <Field id="pf-barcode" label={tr('Barcode')}><Input id="pf-barcode" value={f.barcode} onChange={set('barcode')} maxLength={64} /></Field>
             <Field id="pf-cat" label={tr('Category')}><div className="flex gap-2"><Select id="pf-cat" value={f.category_id} onChange={set('category_id')}><option value="">{tr('None')}</option>{(cats.data || []).map((c) => <option key={c.category_id} value={c.category_id}>{c.name}</option>)}</Select><Button type="button" variant="secondary" onClick={addCategory} aria-label={tr('Add a category')}><Plus className="h-4 w-4" /></Button></div></Field>
             <Field id="pf-unit" label={tr('Unit')}><Input id="pf-unit" value={f.unit} onChange={set('unit')} required maxLength={24} /></Field>
-            <Field id="pf-hsn" label={tr('HSN/SAC code')}><Input id="pf-hsn" value={f.hsn_sac} onChange={set('hsn_sac')} maxLength={16} /></Field>
-            <NumberField id="pf-tax" label={tr('GST rate')} suffix="%" value={f.tax_rate} onChange={set('tax_rate')} />
+            {gstOn && <Field id="pf-hsn" label={tr('HSN/SAC code')}><Input id="pf-hsn" value={f.hsn_sac} onChange={set('hsn_sac')} maxLength={16} /></Field>}
+            {gstOn && <NumberField id="pf-tax" label={tr('GST rate')} suffix="%" value={f.tax_rate} onChange={set('tax_rate')} />}
             <div className="sm:col-span-2"><Field id="pf-desc" label={tr('Description')}><Textarea id="pf-desc" rows={2} value={f.description} onChange={set('description')} maxLength={1000} /></Field></div>
           </div>
         )}

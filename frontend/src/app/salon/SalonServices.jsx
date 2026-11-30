@@ -6,6 +6,7 @@
  * Retail products and consumables themselves are added under Products / Inventory / Purchases as usual; the tabs
  * here only show them with the salon's own fields (brand, maximum stock, commission, points).
  */
+import { useGstOn } from '../../context/AuthContext.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Archive, FlaskConical, Pencil, Plus, RotateCcw, Scissors, Tags, Trash2 } from 'lucide-react';
@@ -57,6 +58,7 @@ const CategoriesModal = ({ onClose, onChanged }) => {
 /* ── add / edit a service ─────────────────────────────────────────────────── */
 
 const ServiceForm = ({ id, categories, onSaved, onClose }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const detail = useLoad(id ? `/salon/services/${id}` : null);
   const settings = useLoad('/salon/settings');
@@ -108,10 +110,10 @@ const ServiceForm = ({ id, categories, onSaved, onClose }) => {
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <Field id="sv-name" label={tr('Name')}><Input id="sv-name" value={form.name} onChange={(e) => set('name')(e.target.value)} required autoFocus /></Field>
           <SelectField id="sv-cat" label={tr('Category')} value={form.category_id} onChange={set('category_id')}><option value="">{tr('No category')}</option>{categories.map((c) => <option key={c.category_id} value={c.category_id}>{c.name}</option>)}</SelectField>
-          <NumberField id="sv-price" label={tr('Price')} prefix="₹" value={form.price} onChange={set('price')} required hint={settings.data?.settings.tax_inclusive ? tr('Your prices include GST') : tr('GST is added on top')} />
+          <NumberField id="sv-price" label={tr('Price')} prefix="₹" value={form.price} onChange={set('price')} required hint={!gstOn ? undefined : settings.data?.settings.tax_inclusive ? tr('Your prices include GST') : tr('GST is added on top')} />
           <NumberField id="sv-duration" label={tr('Takes')} suffix="min" min={5} step={5} value={form.duration_min} onChange={set('duration_min')} required />
-          <NumberField id="sv-tax" label={tr('GST rate')} suffix="%" value={form.tax_rate} onChange={set('tax_rate')} hint={tr('Starts from the rate in Salon settings')} />
-          <Field id="sv-sac" label={tr('SAC code')}><Input id="sv-sac" value={form.hsn_sac} onChange={(e) => set('hsn_sac')(e.target.value)} /></Field>
+          {gstOn && <NumberField id="sv-tax" label={tr('GST rate')} suffix="%" value={form.tax_rate} onChange={set('tax_rate')} hint={tr('Starts from the rate in Salon settings')} />}
+          {gstOn && <Field id="sv-sac" label={tr('SAC code')}><Input id="sv-sac" value={form.hsn_sac} onChange={(e) => set('hsn_sac')(e.target.value)} /></Field>}
           <SelectField id="sv-gender" label={tr('For')} value={form.gender} onChange={set('gender')}>{Object.entries(GENDERS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SelectField>
         </fieldset>
         <Field id="sv-desc" label={tr('Description')}><Textarea id="sv-desc" rows={2} value={form.description} onChange={(e) => set('description')(e.target.value)} /></Field>
@@ -143,7 +145,7 @@ const ServiceForm = ({ id, categories, onSaved, onClose }) => {
           </ul>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={() => set('consumables')([...form.consumables, { ingredient_id: '', quantity: '', wastage_pct: '0', is_variable: false }])}><Plus aria-hidden="true" className="h-4 w-4" />{tr('Add a consumable')}</Button>
-            {form.consumables.length > 0 && <span className="text-caption text-ink-500">Material cost about {money(cost)}{price > 0 && ` · ${Math.round(((price - cost) / price) * 100)}% margin before GST`}</span>}
+            {form.consumables.length > 0 && <span className="text-caption text-ink-500">Material cost about {money(cost)}{price > 0 && ` · ${Math.round(((price - cost) / price) * 100)}% margin${gstOn ? ' before GST' : ''}`}</span>}
           </div>
           {stock.length === 0 && <p className="mt-2 text-caption text-warning">No consumables in stock yet. Add them under <Link to="/app/products" className="underline">{tr('Products')}</Link> as ingredients.</p>}
         </fieldset>
@@ -250,6 +252,7 @@ const StockTab = ({ type }) => {
 /* ── the page ─────────────────────────────────────────────────────────────── */
 
 const SalonServices = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const dialog = useDialog();
   const toast = useToast();
@@ -289,14 +292,14 @@ const SalonServices = () => {
                      emptyAction={!q && !archived && <Button onClick={() => setEditing('new')}>{tr('Add a service')}</Button>} />
           {rows.length > 0 && (
             <Table>
-              <Thead><Th>{tr('Service')}</Th><Th>{tr('Category')}</Th><Th className="text-right">{tr('Price')}</Th><Th className="text-right">{tr('GST')}</Th><Th className="text-right">{tr('Time')}</Th><Th>{tr('Materials')}</Th><Th className="text-right">{tr('Margin')}</Th><Th><span className="sr-only">{tr('Actions')}</span></Th></Thead>
+              <Thead><Th>{tr('Service')}</Th><Th>{tr('Category')}</Th><Th className="text-right">{tr('Price')}</Th>{gstOn && <Th className="text-right">{tr('GST')}</Th>}<Th className="text-right">{tr('Time')}</Th><Th>{tr('Materials')}</Th><Th className="text-right">{tr('Margin')}</Th><Th><span className="sr-only">{tr('Actions')}</span></Th></Thead>
               <tbody>
                 {rows.map((s) => (
                   <Tr key={s.service_id} onClick={() => setEditing(s.service_id)}>
                     <Td><span className="font-medium">{s.name}</span>{s.gender !== 'ANY' && <span className="block text-caption text-ink-500">{GENDERS[s.gender]}</span>}</Td>
                     <Td>{s.category_name || <span className="text-ink-400">—</span>}</Td>
                     <Td className="text-right tabular">{money(s.price)}</Td>
-                    <Td className="text-right tabular">{s.tax_rate}%</Td>
+                    {gstOn && <Td className="text-right tabular">{s.tax_rate}%</Td>}
                     <Td className="text-right tabular">{tr('{{duration_min}} min', { duration_min: s.duration_min })}</Td>
                     <Td>{s.consumables > 0 ? <span className="flex items-center gap-1 text-ink-700"><FlaskConical aria-hidden="true" className="h-3.5 w-3.5 text-ink-400" />{s.consumables}</span> : <span className="text-ink-400">—</span>}</Td>
                     <Td className="text-right tabular">{s.margin_pct != null && s.consumables > 0 ? `${s.margin_pct}%` : <span className="text-ink-400">—</span>}</Td>

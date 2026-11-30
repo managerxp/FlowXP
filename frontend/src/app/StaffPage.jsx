@@ -39,7 +39,7 @@ const ROLE_HELP = {
   DELIVERY: 'Gets assigned to delivery orders and updates pickup/delivered status.',
   RECEPTIONIST: 'Books appointments, bills clients and looks after the client book.',
   STYLIST: 'Sees their own appointments and moves clients through the service. No billing or money.',
-  ACCOUNTANT: 'Billing records, payments, expenses, GST and reports. Cannot change the catalogue or the team.',
+  ACCOUNTANT: 'Billing records, payments, expenses and reports. Cannot change the catalogue or the team.',
   GYM_RECEPTIONIST: 'Scans cards and phones, checks members in, signs members up and sells memberships. Cannot change plans or settings.',
   STOREKEEPER: 'Receives goods, puts stock away in racks and bins, moves and counts it. Cannot change prices or see margins.',
   PARTS_COUNTER: 'Sells parts at the counter, looks them up by vehicle or part number, takes payments. Cannot change stock or prices.',

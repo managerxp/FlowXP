@@ -2,13 +2,14 @@
 import { useEffect, useState } from 'react';
 import { Archive, ArchiveRestore, Check, Plus } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { dayTime, rs, useLoad } from '../../lib/gym.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, StatCard, Table, Td, Th, Thead, Tr, useDialog, useToast } from '../../components/ui.jsx';
 import { NumberField, Panel, Tabs, Toggle, useAction } from '../salon/parts.jsx';
 import { useT, T } from '../../i18n/useT.js';
 
 const Rules = ({ manager }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const r = useLoad('/gym/rewards/rules');
   const [f, setF] = useState(null);
@@ -38,7 +39,7 @@ const Rules = ({ manager }) => {
           <NumberField id="rw-visit" label={tr('For a visit (once a day)')} value={f.visit_points} onChange={set('visit_points')} min={0} step={1} disabled={off} />
           <NumberField id="rw-birthday" label={tr('On their birthday (once a year)')} value={f.birthday_points} onChange={set('birthday_points')} min={0} step={1} disabled={off} />
           <NumberField id="rw-flat" label={tr('For a paid membership: flat points')} value={f.renewal_flat_points} onChange={set('renewal_flat_points')} min={0} step={1} disabled={off} />
-          <NumberField id="rw-per100" label={tr('For a paid membership: points per ₹100')} value={f.renewal_points_per_100} onChange={set('renewal_points_per_100')} min={0} disabled={off} hint={tr('On the price before GST.')} />
+          <NumberField id="rw-per100" label={tr('For a paid membership: points per ₹100')} value={f.renewal_points_per_100} onChange={set('renewal_points_per_100')} min={0} disabled={off} hint={gstOn ? tr('On the price before GST.') : undefined} />
           <NumberField id="rw-ref" label={tr('Referral: the member who brings a friend')} value={f.referral_points} onChange={set('referral_points')} min={0} step={1} disabled={off} hint={tr('Paid when the friend\'s first membership is paid.')} />
           <NumberField id="rw-referee" label={tr('Referral: the new member')} value={f.referee_points} onChange={set('referee_points')} min={0} step={1} disabled={off} />
         </div>

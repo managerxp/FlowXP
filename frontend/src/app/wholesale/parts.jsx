@@ -4,6 +4,7 @@
  * product — scan a barcode into the product picker and it jumps straight to the match), a warehouse chooser, a date
  * range, and the CSV import dialog. Everything else comes from components/ui.jsx and the salon parts (Tabs, Panel...).
  */
+import { useGstOn } from '../../context/AuthContext.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Download, Plus, Search, Upload, X } from 'lucide-react';
 import { api } from '../../lib/api.js';
@@ -156,12 +157,13 @@ const Chosen = ({ title, sub, onClear }) => {
 };
 
 export const CustomerPicker = ({ value, onChange, placeholder = 'Find a customer by name, phone or GSTIN', disabled, id = 'customer-picker', onAdd }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   if (value) {
     return <Chosen title={value.name} sub={[value.customer_type, value.phone, value.gstin].filter(Boolean).join(' · ')} onClear={disabled ? null : () => onChange(null)} />;
   }
   return (
-    <SearchPicker id={id} placeholder={tr(placeholder)} minChars={1} disabled={disabled}
+    <SearchPicker id={id} placeholder={tr(gstOn ? placeholder : placeholder.replace('name, phone or GSTIN', 'name or phone'))} minChars={1} disabled={disabled}
                   search={(t) => api(`/wholesale/customers?q=${encodeURIComponent(t)}&limit=8`)}
                   onPick={onChange}
                   render={(c) => <span className="min-w-0 flex-1"><span className="block truncate text-small font-medium text-ink-900">{c.name}</span><span className="block truncate text-caption text-ink-500">{[c.customer_type, c.phone, c.gstin].filter(Boolean).join(' · ')}</span></span>}

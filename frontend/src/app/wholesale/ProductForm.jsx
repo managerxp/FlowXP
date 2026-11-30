@@ -8,7 +8,7 @@ import { Plus, X } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { money, qty, useLoad } from '../../lib/wholesale.js';
 import { Alert, Button, Field, Input, Modal, Select, Textarea, useDialog, useToast } from '../../components/ui.jsx';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { NumberField, Segmented, Toggle } from './parts.jsx';
 import { T, useT } from '../../i18n/useT.js';
 
@@ -19,6 +19,7 @@ const fromProduct = (p) => ({ ...blank, ...Object.fromEntries(Object.keys(blank)
   moq: String(p.moq ?? 1), reorder_level: p.reorder_level || '', max_stock: p.max_stock ?? '', category_id: p.category_id ?? '', subcategory_id: p.subcategory_id ?? '', units: (p.units || []).map((u) => ({ unit_name: u.unit_name, factor: String(u.factor), barcode: u.barcode || '' })) });
 
 const ProductForm = ({ product, onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const dialog = useDialog();
@@ -84,8 +85,8 @@ const ProductForm = ({ product, onClose, onSaved }) => {
               <Field id="pf-pack" label={tr('Pack size')} hint={tr('For example 12 x 200 g')}><Input id="pf-pack" value={f.pack_size} onChange={set('pack_size')} maxLength={40} /></Field>
               <NumberField id="pf-pprice" label={tr('Price from principal')} prefix="₹" hint={tr('What the principal charges you per unit')} value={f.principal_price} onChange={set('principal_price')} />
             </>}
-            <Field id="pf-hsn" label={tr('HSN code')}><Input id="pf-hsn" value={f.hsn_sac} onChange={set('hsn_sac')} maxLength={16} /></Field>
-            <NumberField id="pf-tax" label={tr('GST rate')} suffix="%" value={f.tax_rate} onChange={set('tax_rate')} />
+            {gstOn && <Field id="pf-hsn" label={tr('HSN code')}><Input id="pf-hsn" value={f.hsn_sac} onChange={set('hsn_sac')} maxLength={16} /></Field>}
+            {gstOn && <NumberField id="pf-tax" label={tr('GST rate')} suffix="%" value={f.tax_rate} onChange={set('tax_rate')} />}
             <div className="sm:col-span-2"><Field id="pf-desc" label={tr('Description')}><Textarea id="pf-desc" rows={2} value={f.description} onChange={set('description')} maxLength={1000} /></Field></div>
           </div>
         )}
@@ -115,7 +116,7 @@ const ProductForm = ({ product, onClose, onSaved }) => {
         )}
         {tab === 'prices' && (
           <div className="space-y-4">
-            <p className="text-small text-ink-500">{tr('All prices are per')} <strong>{f.unit || 'base unit'}</strong>{tr(', before GST. Which one a customer gets depends on their type (distributor, retailer, other), their price list, and any special price you agree with them.')}</p>
+            <p className="text-small text-ink-500">{tr('All prices are per')} <strong>{f.unit || 'base unit'}</strong>{gstOn ? tr(', before GST. Which one a customer gets depends on their type (distributor, retailer, other), their price list, and any special price you agree with them.') : tr('. Which one a customer gets depends on their type (distributor, retailer, other), their price list, and any special price you agree with them.')}</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <NumberField id="pf-cost" label={tr('Purchase price')} prefix="₹" value={f.purchase_price} onChange={set('purchase_price')} hint={tr('Updated automatically from goods receipts')} />
               <NumberField id="pf-mrp" label={tr('MRP')} prefix="₹" value={f.mrp} onChange={set('mrp')} />

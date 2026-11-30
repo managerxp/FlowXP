@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Trophy } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { useIdempotencyKey } from '../../lib/idempotency.js';
 import { dateTimeText, rs, useLoad } from '../../lib/gaming.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Textarea, useToast } from '../../components/ui.jsx';
@@ -16,6 +16,7 @@ const METHODS = [['CASH', T('Cash')], ['UPI', 'UPI'], ['CARD', T('Card')], ['BAN
 const localInput = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 const TournamentForm = ({ t, onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const [f, setF] = useState(t ? { name: t.name, game_name: t.game_name || '', starts: localInput(new Date(t.starts_at)), fee: String(t.entry_fee), pool: String(t.prize_pool), max: t.max_players ? String(t.max_players) : '', notes: t.notes || '' }
     : { name: '', game_name: '', starts: localInput(new Date(Date.now() + 7 * 86400000)), fee: '', pool: '', max: '16', notes: '' });
@@ -36,7 +37,7 @@ const TournamentForm = ({ t, onClose, onSaved }) => {
           <Field id="tf-game" label={tr('Game')}><Input id="tf-game" value={f.game_name} onChange={(e) => set('game_name')(e.target.value)} /></Field>
           <Field id="tf-starts" label={tr('Starts')}><Input id="tf-starts" type="datetime-local" value={f.starts} onChange={(e) => set('starts')(e.target.value)} /></Field>
           <NumberField id="tf-max" label={tr('Most players')} value={f.max} onChange={set('max')} min={2} step={1} hint={tr('Blank: no limit')} />
-          <NumberField id="tf-fee" label={tr('Entry fee (before GST)')} prefix="₹" value={f.fee} onChange={set('fee')} />
+          <NumberField id="tf-fee" label={gstOn ? tr('Entry fee (before GST)') : tr('Entry fee')} prefix="₹" value={f.fee} onChange={set('fee')} />
           <NumberField id="tf-pool" label={tr('Prize pool')} prefix="₹" value={f.pool} onChange={set('pool')} hint={tr('What you give away. Not taken from the entry fees automatically.')} />
         </div>
         <Field id="tf-notes" label={tr('Notes (optional)')}><Textarea id="tf-notes" rows={2} value={f.notes} maxLength={300} onChange={(e) => set('notes')(e.target.value)} /></Field>
@@ -46,6 +47,7 @@ const TournamentForm = ({ t, onClose, onSaved }) => {
 };
 
 const EntryForm = ({ t, onClose, onDone }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const key = useIdempotencyKey();
   const [player, setPlayer] = useState(null);
@@ -66,7 +68,7 @@ const EntryForm = ({ t, onClose, onDone }) => {
     } catch (e) { key.settle(e); setError(e.message); }
   }, null);
   return (
-    <Modal title={tr('Enter a player in {{t_name}}', { t_name: t.name })} onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>{tr('Cancel')}</Button><Button onClick={save} loading={busy} disabled={!(player || name.trim())}>{fee && payNow ? `Take ${rs(t.entry_fee)} + GST and enter` : tr('Enter')}</Button></>}>
+    <Modal title={tr('Enter a player in {{t_name}}', { t_name: t.name })} onClose={onClose} footer={<><Button variant="secondary" onClick={onClose}>{tr('Cancel')}</Button><Button onClick={save} loading={busy} disabled={!(player || name.trim())}>{fee && payNow ? `Take ${rs(t.entry_fee)}${gstOn ? ' + GST' : ''} and enter` : tr('Enter')}</Button></>}>
       <div className="space-y-4">
         <Alert>{error}</Alert>
         <Field id="player-picker" label={tr('Player')}><PlayerPicker value={player} onChange={setPlayer} /></Field>
@@ -137,6 +139,7 @@ const PayEntry = ({ entry, onClose, onDone }) => {
 };
 
 const Detail = ({ id, onChanged }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can } = useAuth();
   const toast = useToast();
@@ -159,7 +162,7 @@ const Detail = ({ id, onChanged }) => {
                  action={<div className="flex flex-wrap gap-2">{setup && t.status !== 'DONE' && <Button size="sm" variant="secondary" onClick={() => setDialog('edit')}>{tr('Edit')}</Button>}{setup && ['OPEN', 'PLANNED'].includes(t.status) && <Button size="sm" variant="secondary" onClick={() => setStatus('RUNNING')}>{tr('Start the event')}</Button>}{setup && ['RUNNING', 'OPEN'].includes(t.status) && <Button size="sm" onClick={() => setDialog('results')}><Trophy aria-hidden="true" className="h-4 w-4" />{tr('Results')}</Button>}</div>}>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-small text-ink-700">
               <Badge tone={STATUS[t.status][1]}>{STATUS[t.status][0]}</Badge>
-              <span>Entry {t.entry_fee > 0 ? `${rs(t.entry_fee)} + GST` : 'free'}</span>
+              <span>Entry {t.entry_fee > 0 ? `${rs(t.entry_fee)}${gstOn ? ' + GST' : ''}` : 'free'}</span>
               <span>{tr('Prize pool {{rs}}', { rs: rs(t.prize_pool) })}</span>
               <span>{t.entries}{t.max_players ? ` of ${t.max_players}` : ''} in · {t.checked_in} checked in</span>
             </div>

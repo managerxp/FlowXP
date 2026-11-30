@@ -2,6 +2,7 @@
  * Clothing insights: what sells and what sits. From the shop's own bills and stock (GET /clothing/analytics): the sizes, colours and styles that sell most, margin by style, and the stock
  * that has not moved (ageing and dead stock). Sold is pieces on bills in the chosen days; stock is what is on hand now.
  */
+import { useGstOn } from '../../context/AuthContext.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatCurrency } from '../../lib/api.js';
@@ -28,6 +29,7 @@ const Bar = ({ label, hex, pieces, share, note }) => (
 );
 
 const ClothingInsights = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const [days, setDays] = useState('30');
   const [dead, setDead] = useState('60');
@@ -45,7 +47,7 @@ const ClothingInsights = () => {
         <>
           <div className="mb-5 grid grid-cols-2 gap-2 lg:grid-cols-4">
             <StatCard label={tr('Pieces sold')} value={a.totals.pieces} note={tr('{{n}} bills', { n: a.bills })} />
-            <StatCard label={tr('Sales before GST')} value={rs(a.totals.revenue_paise)} />
+            <StatCard label={gstOn ? tr('Sales before GST') : tr('Sales')} value={rs(a.totals.revenue_paise)} />
             <StatCard label={tr('Margin')} value={a.totals.margin_pct == null ? '—' : `${a.totals.margin_pct}%`} note={rs(a.totals.margin_paise)} />
             <StatCard label={tr('Stock at cost')} value={rs(a.totals.stock_value_paise)} note={tr('{{n}} pieces', { n: a.totals.stock })} />
           </div>
@@ -61,7 +63,7 @@ const ClothingInsights = () => {
           )}
 
           {tab === 'margin' && (
-            <Panel title={tr('Margin by style')} lead={tr('Price less the cost on each bill, before GST. Highest margin first.')}>
+            <Panel title={tr('Margin by style')} lead={gstOn ? tr('Price less the cost on each bill, before GST. Highest margin first.') : tr('Price less the cost on each bill. Highest margin first.')}>
               <ul className="divide-y divide-line">
                 {[...a.styles].filter((e) => e.pieces > 0).sort((x, y) => (y.margin_pct ?? -1) - (x.margin_pct ?? -1)).map((e) => (
                   <li key={e.style_id} className="flex items-center justify-between gap-3 py-2 text-small">

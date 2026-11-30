@@ -4,6 +4,7 @@
  * the real pricing and FEFO allocation inside a transaction the server rolls back, so what is shown before
  * "Charge" is exactly what charging will do.
  */
+import { useGstOn } from '../../context/AuthContext.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Minus, Plus, Printer, X } from 'lucide-react';
 import { api } from '../../lib/api.js';
@@ -45,6 +46,7 @@ const CartLine = ({ l, onChange, onRemove }) => {
 };
 
 const PharmacyPos = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const idem = useIdempotencyKey();
@@ -168,7 +170,7 @@ const PharmacyPos = () => {
             <div className="flex justify-between text-ink-500"><span>{tr('Subtotal')}</span><span className="tabular">{money(quote?.invoice?.subtotal)}</span></div>
             {num(quote?.invoice?.discount) > 0 && <div className="flex justify-between text-ink-500"><span>{tr('Discount')}</span><span className="tabular">−{money(quote.invoice.discount)}</span></div>}
             {num(quote?.invoice?.points_discount) > 0 && <div className="flex justify-between text-success"><span>{tr('Points used')}</span><span className="tabular">−{money(quote.invoice.points_discount)}</span></div>}
-            <div className="flex justify-between text-ink-500"><span>{tr('GST')}</span><span className="tabular">{money(quote?.invoice?.tax)}</span></div>
+            {(gstOn || quote?.invoice?.tax > 0) && <div className="flex justify-between text-ink-500"><span>{tr('GST')}</span><span className="tabular">{money(quote?.invoice?.tax)}</span></div>}
             <div className="flex justify-between text-title font-semibold text-ink-900"><span>{tr('Total')}</span><span className="tabular">{fresh ? money(total) : quoting ? '…' : money(total)}</span></div>
           </div>
           <NumberField id="pos-disc" label={tr('Bill discount')} prefix="₹" value={invDiscount} onChange={setInvDiscount} />

@@ -124,3 +124,6 @@ export const useAuth = () => {
   if (!context) throw new Error('useAuth must be used inside AuthProvider');
   return context;
 };
+
+/** Whether this business charges GST. With it off, screens show nothing about GST. */
+export const useGstOn = () => Boolean(useAuth().business?.gst_enabled);

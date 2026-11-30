@@ -15,7 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, ChevronDown, Crown, Gift, MessageCircle, Minus, PackagePlus, Plus, Printer, Scissors, Search, ShoppingBag, Tag, Trash2, Wallet } from 'lucide-react';
 import { api, formatCurrency } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { useIdempotencyKey } from '../../lib/idempotency.js';
 import { withApproval } from '../../lib/approval.js';
 import { queueSale, useOnline } from '../../lib/offline.js';
@@ -392,6 +392,7 @@ const useTillCatalog = () => {
 };
 
 const SalonPos = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { hasFeature } = useAuth();
   const toast = useToast();
@@ -618,7 +619,7 @@ const SalonPos = () => {
           {cart.length > 0 && (
             <div className="rounded-(--radius-card) border border-line bg-surface p-4">
               {quoteError && <div className="mb-3"><Alert>{quoteError}</Alert></div>}
-              {offlineQuote && <p className="mb-3 rounded-(--radius-control) bg-surface-2 px-3 py-2 text-caption text-ink-700">{tr('No connection: the total below is an estimate before GST, discounts and offers. The exact bill is worked out when it is sent.')}</p>}
+              {offlineQuote && <p className="mb-3 rounded-(--radius-control) bg-surface-2 px-3 py-2 text-caption text-ink-700">{gstOn ? tr('No connection: the total below is an estimate before GST, discounts and offers. The exact bill is worked out when it is sent.') : tr('No connection: the total below is an estimate before discounts and offers. The exact bill is worked out when it is sent.')}</p>}
               <dl className={`space-y-1.5 text-small ${quoting || !fresh ? 'opacity-60' : ''}`} aria-live="polite">
                 {t && <>
                   <div className="flex justify-between"><dt className="text-ink-500">{tr('Subtotal')}</dt><dd className="tabular">{money(t.subtotal)}</dd></div>

@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, Footprints, Plus, UserRound } from 'lucide-react';
 import { api, formatCurrency } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import {
   APPT_STATUS, DEFAULT_TZ, addDays, clockText, dateText, fromLocal, localParts, qs, timeText, toClock, toMinutes, todayIn, useLoad, weekStart
 } from '../../lib/salon.js';
@@ -166,6 +166,7 @@ const NEXT = {
 };
 
 const DetailModal = ({ id, tz, onClose, onChanged }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can, business } = useAuth();
   const navigate = useNavigate();
@@ -231,7 +232,7 @@ const DetailModal = ({ id, tz, onClose, onChanged }) => {
               </li>
             ))}
             <li className="flex justify-between px-3.5 py-2.5 text-small font-semibold"><span>{tr('Total')}</span><span className="tabular">{money(a.total)}</span></li>
-            {a.total_payable != null && a.total_payable !== a.total && <li className="flex justify-between px-3.5 py-2.5 text-small text-ink-700"><span>{tr('To pay with GST, before discounts')}</span><span className="tabular">{money(a.total_payable)}</span></li>}
+            {a.total_payable != null && a.total_payable !== a.total && <li className="flex justify-between px-3.5 py-2.5 text-small text-ink-700"><span>{gstOn ? tr('To pay with GST, before discounts') : tr('To pay, before discounts')}</span><span className="tabular">{money(a.total_payable)}</span></li>}
           </ul>
           {a.notes && <p className="rounded-(--radius-control) bg-surface-2 px-3 py-2 text-small text-ink-700">{a.notes}</p>}
           {a.cancel_reason && <p className="text-small text-ink-500">{tr('Cancelled: {{cancel_reason}}', { cancel_reason: a.cancel_reason })}</p>}

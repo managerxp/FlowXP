@@ -264,7 +264,7 @@ const InvoiceDetail = () => {
             issued && ['Share on WhatsApp', shareWhatsApp],
             issued && ['Issue a credit note', () => setModal('credit')],
             refundable > 0 && ['Refund money', () => setModal('refund')],
-            issued && invoice.customer_gstin && ['OWNER', 'ADMIN'].includes(business?.role) && ['E-way bill', () => setModal('eway')],
+            issued && invoice.customer_gstin && (business?.gst_enabled || invoice.tax > 0) && ['OWNER', 'ADMIN'].includes(business?.role) && ['E-way bill', () => setModal('eway')],
             issued && ['Cancel this bill', cancel, true]
           ]} />
         </div>

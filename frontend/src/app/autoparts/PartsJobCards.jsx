@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Wrench } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { FIT, VEHICLE_TYPES, n3, qs, rsPaise, useDebounced, useLoad } from '../../lib/autoparts.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Table, Td, Th, Thead, Tr, useDialog } from '../../components/ui.jsx';
 import { Chips, NumberField, Panel, Tabs, useAction } from '../salon/parts.jsx';
@@ -110,6 +110,7 @@ const AddPart = ({ job, onDone }) => {
 };
 
 const JobDetail = ({ id, onClose, onChanged }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const navigate = useNavigate();
   const dialog = useDialog();
@@ -243,7 +244,7 @@ const JobDetail = ({ id, onClose, onChanged }) => {
           <dl className="mt-4 space-y-1 text-small">
             <div className="flex justify-between"><dt className="text-ink-500">{tr('Parts')}</dt><dd className="tabular">{rsPaise(est.parts_paise)}</dd></div>
             <div className="flex justify-between"><dt className="text-ink-500">{tr('Labour')}</dt><dd className="tabular">{rsPaise(est.labour_paise)}</dd></div>
-            <div className="flex justify-between"><dt className="text-ink-500">{tr('GST')}</dt><dd className="tabular">{rsPaise(est.tax_paise)}</dd></div>
+            {(gstOn || est.tax_paise > 0) && <div className="flex justify-between"><dt className="text-ink-500">{tr('GST')}</dt><dd className="tabular">{rsPaise(est.tax_paise)}</dd></div>}
             <div className="flex justify-between border-t border-line pt-1 font-semibold"><dt>{tr('Estimate')}</dt><dd className="tabular">{rsPaise(est.total_paise)}</dd></div>
           </dl>
         </Panel>
@@ -276,6 +277,7 @@ const Due = () => {
 
 /* ── services the shop charges for ─────────────────────────────────────── */
 const Services = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const list = useLoad('/autoparts/jobcards/services');
   const [f, setF] = useState({ name: '', price: '', tax: '' });
@@ -292,11 +294,11 @@ const Services = () => {
         <form className="grid items-end gap-2 sm:grid-cols-[1fr_9rem_8rem_auto]" onSubmit={(e) => { e.preventDefault(); if (f.name.trim() && f.price !== '') add(); }}>
           <Field id="sv-name" label={tr('Service')}><Input id="sv-name" value={f.name} onChange={(e) => setF((x) => ({ ...x, name: e.target.value }))} placeholder={tr('Oil change, wheel alignment, brake pad fitting')} /></Field>
           <NumberField id="sv-price" label={tr('Charge')} prefix="₹" value={f.price} onChange={(v) => setF((x) => ({ ...x, price: v }))} />
-          <NumberField id="sv-tax" label={tr('GST % (optional)')} hint={tr('Blank: the shop\'s labour rate')} value={f.tax} onChange={(v) => setF((x) => ({ ...x, tax: v }))} />
+          {gstOn && <NumberField id="sv-tax" label={tr('GST % (optional)')} hint={tr('Blank: the shop\'s labour rate')} value={f.tax} onChange={(v) => setF((x) => ({ ...x, tax: v }))} />}
           <Button type="submit" loading={busy} disabled={!f.name.trim() || f.price === ''}>{tr('Add')}</Button>
         </form>
         <ListState loading={list.loading && !list.data} error={list.error} empty={list.data && rows.length === 0} emptyLabel={tr('No services yet. Add the work you do most, with its charge.')} />
-        {rows.length > 0 && <Table><Thead><Th>{tr('Service')}</Th><Th className="text-right">{tr('Charge')}</Th><Th className="text-right">{tr('GST')}</Th><Th /></Thead><tbody>{rows.map((r) => <Tr key={r.service_id}><Td>{r.name}</Td><Td className="tabular text-right">{rsPaise(r.price_paise)}</Td><Td className="tabular text-right">{r.tax_rate == null ? tr('Shop rate') : `${r.tax_rate}%`}</Td><Td className="text-right"><Button size="sm" variant="ghost" onClick={() => run(async () => { await api(`/autoparts/jobcards/services/${r.service_id}`, { method: 'DELETE' }); list.reload(); }, null)}>{tr('Remove')}</Button></Td></Tr>)}</tbody></Table>}
+        {rows.length > 0 && <Table><Thead><Th>{tr('Service')}</Th><Th className="text-right">{tr('Charge')}</Th>{gstOn && <Th className="text-right">{tr('GST')}</Th>}<Th /></Thead><tbody>{rows.map((r) => <Tr key={r.service_id}><Td>{r.name}</Td><Td className="tabular text-right">{rsPaise(r.price_paise)}</Td>{gstOn && <Td className="tabular text-right">{r.tax_rate == null ? tr('Shop rate') : `${r.tax_rate}%`}</Td>}<Td className="text-right"><Button size="sm" variant="ghost" onClick={() => run(async () => { await api(`/autoparts/jobcards/services/${r.service_id}`, { method: 'DELETE' }); list.reload(); }, null)}>{tr('Remove')}</Button></Td></Tr>)}</tbody></Table>}
       </div>
     </Panel>
   );
@@ -305,6 +307,7 @@ const Services = () => {
 /* ── what the workshop earned ──────────────────────────────────────────── */
 const Stat = ({ label, value }) => <div className="rounded-(--radius-card) border border-line bg-surface p-4"><p className="text-caption text-ink-500">{label}</p><p className="tabular mt-1 text-title font-semibold text-ink-900">{value}</p></div>;
 const Earnings = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const [from, setFrom] = useState(`${new Date().toISOString().slice(0, 7)}-01`); const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
   const r = useLoad(`/autoparts/jobcards/report${qs({ from, to })}`);
@@ -320,10 +323,10 @@ const Earnings = () => {
       {d && (
         <>
           <div className="grid gap-3 sm:grid-cols-4">
-            <Stat label={tr('Jobs billed')} value={d.totals.jobs} /><Stat label={tr('Labour')} value={rsPaise(d.totals.labour_paise)} /><Stat label={tr('Parts')} value={rsPaise(d.totals.parts_paise)} /><Stat label={tr('Billed with GST')} value={rsPaise(d.totals.total_paise)} />
+            <Stat label={tr('Jobs billed')} value={d.totals.jobs} /><Stat label={tr('Labour')} value={rsPaise(d.totals.labour_paise)} /><Stat label={tr('Parts')} value={rsPaise(d.totals.parts_paise)} /><Stat label={gstOn ? tr('Billed with GST') : tr('Billed')} value={rsPaise(d.totals.total_paise)} />
           </div>
           {d.days.length === 0 ? <p className="text-small text-ink-500">{tr('No job card was billed in these dates.')}</p> : (
-            <Panel title={tr('Day by day')} className="!p-0"><Table><Thead><Th>{tr('Date')}</Th><Th className="text-right">{tr('Jobs')}</Th><Th className="text-right">{tr('Labour')}</Th><Th className="text-right">{tr('Parts')}</Th><Th className="text-right">{tr('Billed with GST')}</Th></Thead><tbody>{d.days.map((x) => <Tr key={x.day}><Td>{x.day}</Td><Td className="tabular text-right">{x.jobs}</Td><Td className="tabular text-right">{rsPaise(x.labour_paise)}</Td><Td className="tabular text-right">{rsPaise(x.parts_paise)}</Td><Td className="tabular text-right">{rsPaise(x.total_paise)}</Td></Tr>)}</tbody></Table></Panel>
+            <Panel title={tr('Day by day')} className="!p-0"><Table><Thead><Th>{tr('Date')}</Th><Th className="text-right">{tr('Jobs')}</Th><Th className="text-right">{tr('Labour')}</Th><Th className="text-right">{tr('Parts')}</Th><Th className="text-right">{gstOn ? tr('Billed with GST') : tr('Billed')}</Th></Thead><tbody>{d.days.map((x) => <Tr key={x.day}><Td>{x.day}</Td><Td className="tabular text-right">{x.jobs}</Td><Td className="tabular text-right">{rsPaise(x.labour_paise)}</Td><Td className="tabular text-right">{rsPaise(x.parts_paise)}</Td><Td className="tabular text-right">{rsPaise(x.total_paise)}</Td></Tr>)}</tbody></Table></Panel>
           )}
           {d.mechanics.length > 0 && <Panel title={tr('By mechanic')} className="!p-0"><Table><Thead><Th>{tr('Mechanic')}</Th><Th className="text-right">{tr('Jobs')}</Th><Th className="text-right">{tr('Labour')}</Th></Thead><tbody>{d.mechanics.map((m) => <Tr key={m.name}><Td>{m.name === 'Not assigned' ? tr('Not assigned') : m.name}</Td><Td className="tabular text-right">{m.jobs}</Td><Td className="tabular text-right">{rsPaise(m.labour_paise)}</Td></Tr>)}</tbody></Table></Panel>}
         </>

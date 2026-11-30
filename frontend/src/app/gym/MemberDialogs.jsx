@@ -1,4 +1,5 @@
 /* The things done to a membership: sell, renew, change plan, freeze, extend, cancel, transfer, and its history. Each is a small form; the rules are the server's. */
+import { useGstOn } from '../../context/AuthContext.jsx';
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
 import { useIdempotencyKey } from '../../lib/idempotency.js';
@@ -11,6 +12,7 @@ const today = () => new Date().toLocaleDateString('en-CA');   // only a default 
 
 /* One form for selling, renewing and changing plan: choose a plan, say how it is being paid for. */
 export function SellDialog({ mode = 'sell', member, membership = null, canDiscount, canComplimentary, onClose, onDone }) {
+  const gstOn = useGstOn();
   const tr = useT();
   const plans = useLoad('/gym/plans?kind=MEMBERSHIP');
   const [planId, setPlanId] = useState('');
@@ -28,7 +30,7 @@ export function SellDialog({ mode = 'sell', member, membership = null, canDiscou
   useEffect(() => { if (!planId && list.length) setPlanId(String((membership && list.find((p) => p.plan_id === membership.plan_id) || list[0]).plan_id)); }, [list, membership, planId]);
 
   const net = plan ? Math.max(0, Number(plan.price) - (Number(discount) || 0)) : 0;
-  const total = plan ? net * (1 + Number(plan.tax_rate) / 100) : 0;
+  const total = plan ? net * (1 + (gstOn ? Number(plan.tax_rate) : 0) / 100) : 0;
   const title = { sell: `Sell a membership to ${member.name}`, renew: `Renew ${member.name}`, change: `Change ${member.name}'s plan` }[mode];
 
   const submit = () => run(async () => {
@@ -51,7 +53,7 @@ export function SellDialog({ mode = 'sell', member, membership = null, canDiscou
         <div className="space-y-4">
           <Field id="s-plan" label={tr('Plan')}>
             <Select id="s-plan" value={planId} onChange={(e) => setPlanId(e.target.value)}>
-              {list.map((p) => <option key={p.plan_id} value={p.plan_id}>{tr('{{p_name}} · {{durationText}} · {{rs}} + {{Number}}% GST', { p_name: p.name, durationText: durationText(p.duration_days), rs: rs(p.price), Number: Number(p.tax_rate) })}</option>)}
+              {list.map((p) => <option key={p.plan_id} value={p.plan_id}>{gstOn ? tr('{{p_name}} · {{durationText}} · {{rs}} + {{Number}}% GST', { p_name: p.name, durationText: durationText(p.duration_days), rs: rs(p.price), Number: Number(p.tax_rate) }) : `${p.name} · ${durationText(p.duration_days)} · ${rs(p.price)}`}</option>)}
             </Select>
           </Field>
           {mode === 'change' && <Alert>{tr('The days left on the current membership are credited against the new plan. A cash refund is a credit note on the old bill.')}</Alert>}
@@ -59,7 +61,7 @@ export function SellDialog({ mode = 'sell', member, membership = null, canDiscou
             <Field id="s-start" label={tr('Starts on')} hint={mode === 'renew' ? tr('Leave empty: it starts the day after the current one ends.') : tr('Leave empty to start today.')}><Input id="s-start" type="date" value={start} onChange={(e) => setStart(e.target.value)} min={addDays(today(), -31)} /></Field>
           )}
           {plan && <p className="text-small text-ink-500">{plan.payment_policy === 'FULL_REQUIRED' ? tr('Must be paid in full before they can come in.') : plan.payment_policy === 'ANY_PAYMENT' ? tr('Any payment lets them in.') : `They can come in for ${plan.pay_later_days} days before paying in full.`}</p>}
-          {canDiscount && <NumberField id="s-discount" label={tr('Discount (₹, before GST)')} value={discount} onChange={setDiscount} prefix="₹" />}
+          {canDiscount && <NumberField id="s-discount" label={gstOn ? tr('Discount (₹, before GST)') : tr('Discount (₹)')} value={discount} onChange={setDiscount} prefix="₹" />}
           {canComplimentary && <Toggle id="s-free" checked={free} onChange={setFree} label={tr('Give it free')} hint={tr('No bill is made. Use for a comp pass or a staff member.')} />}
           {!free && (
             <fieldset className="space-y-3 rounded-(--radius-card) border border-line p-4">

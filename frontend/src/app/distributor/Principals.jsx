@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, Factory, Pencil, Plus } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { AGREEMENT, dateText, fetchAll, money, qs, saveCsv, useDebounced, useLoad } from '../../lib/distributor.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Table, Td, Textarea, Th, Thead, Tr, useToast, PageLoader } from '../../components/ui.jsx';
@@ -18,6 +18,7 @@ import { T, useT } from '../../i18n/useT.js';
 const blank = { name: '', company_name: '', contact_person: '', phone: '', email: '', gstin: '', pan: '', address: '', territory_note: '', agreement_start: '', agreement_end: '', margin_pct: '', payment_terms_days: '', credit_limit: '', notes: '' };
 
 const PrincipalForm = ({ principal, onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const editing = Boolean(principal?.principal_id);
@@ -45,7 +46,7 @@ const PrincipalForm = ({ principal, onClose, onSaved }) => {
           <Field id="pf-contact" label={tr('Contact person')}><Input id="pf-contact" value={f.contact_person} onChange={set('contact_person')} /></Field>
           <Field id="pf-phone" label={tr('Phone')}><Input id="pf-phone" type="tel" value={f.phone} onChange={set('phone')} /></Field>
           <Field id="pf-email" label={tr('Email')}><Input id="pf-email" type="email" value={f.email} onChange={set('email')} /></Field>
-          <Field id="pf-gstin" label={tr('GSTIN')}><Input id="pf-gstin" value={f.gstin} onChange={(e) => setF((x) => ({ ...x, gstin: e.target.value.toUpperCase() }))} maxLength={15} /></Field>
+          {gstOn && <Field id="pf-gstin" label={tr('GSTIN')}><Input id="pf-gstin" value={f.gstin} onChange={(e) => setF((x) => ({ ...x, gstin: e.target.value.toUpperCase() }))} maxLength={15} /></Field>}
           <Field id="pf-pan" label={tr('PAN')}><Input id="pf-pan" value={f.pan} onChange={(e) => setF((x) => ({ ...x, pan: e.target.value.toUpperCase() }))} maxLength={10} /></Field>
           <Field id="pf-territory" label={tr('Territory they appointed you for')}><Input id="pf-territory" value={f.territory_note} onChange={set('territory_note')} maxLength={200} /></Field>
           <div className="sm:col-span-2"><Field id="pf-address" label={tr('Address')}><Textarea id="pf-address" rows={2} value={f.address} onChange={set('address')} /></Field></div>
@@ -143,6 +144,7 @@ const PrincipalDetail = ({ id, onClose, onChanged }) => {
 };
 
 const Principals = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can } = useAuth();
   const toast = useToast();
@@ -160,11 +162,11 @@ const Principals = () => {
     <div>
       <PageHeader title={tr('Principals & brands')} lead={tr('The manufacturers you distribute, their agreements, brands and products.')}
                   action={<>{can('export') && <Button variant="secondary" onClick={exportCsv}><Download aria-hidden="true" className="h-4 w-4" />{tr('Export')}</Button>}{can('principals') && <Button onClick={() => setAdding(true)}><Plus aria-hidden="true" className="h-4 w-4" />{tr('Add principal')}</Button>}</>} />
-      <Toolbar><div className="w-full sm:w-72"><Input type="search" placeholder={tr('Name, company or GSTIN')} aria-label={tr('Search principals')} value={q} onChange={(e) => { setQ(e.target.value); setOffset(0); }} /></div>
+      <Toolbar><div className="w-full sm:w-72"><Input type="search" placeholder={gstOn ? tr('Name, company or GSTIN') : tr('Name or company')} aria-label={tr('Search principals')} value={q} onChange={(e) => { setQ(e.target.value); setOffset(0); }} /></div>
         <Chips label={tr('Status')} value={status} onChange={(v) => { setStatus(v); setOffset(0); }} options={[{ value: 'ACTIVE', label: T('Active') }, { value: 'INACTIVE', label: T('Inactive') }, { value: 'ALL', label: T('All') }]} /></Toolbar>
       <ListState loading={loading && !data} error={error} empty={data?.length === 0} emptyIcon={Factory} emptyLabel={tr('No principals here')} emptyBody={term ? 'Nothing matches that search.' : 'Add the manufacturers or brands you distribute.'} emptyAction={can('principals') && !term ? <Button onClick={() => setAdding(true)}>{tr('Add a principal')}</Button> : undefined} />
       {data?.length > 0 && <><Table><Thead><Th>{tr('Principal')}</Th><Th>{tr('Contact')}</Th><Th>{tr('Agreement')}</Th><Th className="text-right">{tr('Margin')}</Th><Th className="text-right">{tr('Brands')}</Th><Th className="text-right">{tr('Products')}</Th><Th className="text-right">{tr('You owe')}</Th></Thead>
-        <tbody>{data.map((p) => <Tr key={p.principal_id} onClick={() => setOpen(p.principal_id)}><Td><span className="font-medium text-brand-700">{p.name}</span><span className="block text-caption text-ink-500">{p.company_name || p.gstin || ''}</span></Td><Td className="text-ink-700">{[p.contact_person, p.phone].filter(Boolean).join(' · ') || '—'}</Td>
+        <tbody>{data.map((p) => <Tr key={p.principal_id} onClick={() => setOpen(p.principal_id)}><Td><span className="font-medium text-brand-700">{p.name}</span><span className="block text-caption text-ink-500">{p.company_name || (gstOn && p.gstin) || ''}</span></Td><Td className="text-ink-700">{[p.contact_person, p.phone].filter(Boolean).join(' · ') || '—'}</Td>
           <Td><StatusPill map={AGREEMENT} status={p.agreement_status} />{p.agreement_end && <span className="ml-2 text-caption text-ink-500">{tr('to {{dateText}}', { dateText: dateText(p.agreement_end) })}</span>}</Td><Td className="text-right tabular">{p.margin_pct}%</Td><Td className="text-right tabular">{p.brands}</Td><Td className="text-right tabular">{p.products}</Td><Td className={`text-right tabular ${p.payable > 0 ? 'font-semibold' : 'text-ink-400'}`}>{p.payable > 0 ? money(p.payable) : '—'}</Td></Tr>)}</tbody></Table><Pager meta={meta} onPage={setOffset} /></>}
       {adding && <PrincipalForm onClose={() => setAdding(false)} onSaved={(p) => { setAdding(false); setStamp((n) => n + 1); setOpen(p.principal_id); }} />}
       {open && <PrincipalDetail id={open} onClose={() => setOpen(null)} onChanged={() => setStamp((n) => n + 1)} />}

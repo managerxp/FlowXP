@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Printer, Truck } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { DELIVERY_STATUS, ORDER_STATUS, PAYMENT_METHODS, PICK_STATUS, dateText, longDate, money, qs, qty, todayIn, useLoad } from '../../lib/wholesale.js';
 import { Alert, Button, Field, Input, ListState, Modal, PageHeader, Select, StatCard, Table, Td, Textarea, Th, Thead, Tr, useToast, PageLoader } from '../../components/ui.jsx';
@@ -88,6 +88,7 @@ const PackStep = ({ pick, onChanged }) => {
 };
 
 const DispatchStep = ({ pick, onDone }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const [f, setF] = useState({ driver_name: '', driver_phone: '', vehicle_no: '', delivery_address: '', expected_date: '', invoice_kind: 'TAX', pay: '', method: 'CASH', reference: '' });
@@ -108,7 +109,7 @@ const DispatchStep = ({ pick, onDone }) => {
         <Field id="d-veh" label={tr('Vehicle number')}><Input id="d-veh" value={f.vehicle_no} onChange={set('vehicle_no')} placeholder={tr('TS 09 AB 1234')} /></Field>
         <Field id="d-exp" label={tr('Expected delivery')}><Input id="d-exp" type="date" min={todayIn()} value={f.expected_date} onChange={set('expected_date')} /></Field>
         <div className="sm:col-span-2"><Field id="d-addr" label={tr('Delivery address')} hint={tr('Leave blank to use the order’s shipping address')}><Textarea id="d-addr" rows={2} value={f.delivery_address} onChange={set('delivery_address')} /></Field></div>
-        <Field id="d-kind" label={tr('Invoice type')}><Select id="d-kind" value={f.invoice_kind} onChange={set('invoice_kind')}><option value="TAX">{tr('Tax invoice (on credit terms)')}</option><option value="CREDIT">{tr('Credit invoice')}</option><option value="CASH">{tr('Cash invoice (paid now)')}</option></Select></Field>
+        <Field id="d-kind" label={tr('Invoice type')}><Select id="d-kind" value={f.invoice_kind} onChange={set('invoice_kind')}><option value="TAX">{(gstOn ? tr('Tax invoice (on credit terms)') : tr('Invoice (on credit terms)'))}</option><option value="CREDIT">{tr('Credit invoice')}</option><option value="CASH">{tr('Cash invoice (paid now)')}</option></Select></Field>
         <NumberField id="d-pay" label={tr('Payment received now')} prefix="₹" hint={tr('Optional')} value={f.pay} onChange={set('pay')} />
         {Number(f.pay) > 0 && <><Field id="d-method" label={tr('Method')}><Select id="d-method" value={f.method} onChange={set('method')}>{Object.entries(PAYMENT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
           <Field id="d-ref" label={tr('Reference')}><Input id="d-ref" value={f.reference} onChange={set('reference')} /></Field></>}

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Archive, ArchiveRestore, Pencil, Plus } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { AUDIENCES, DAYS, PAYMENT_POLICIES, durationText, planPrice, rs, useLoad, windowText } from '../../lib/gym.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Textarea, useToast } from '../../components/ui.jsx';
 import { NumberField, Toggle, useAction } from '../salon/parts.jsx';
@@ -12,6 +12,7 @@ const BLANK = { name: '', description: '', audience: 'STANDARD', duration_days: 
 const DURATIONS = [['30', 'Monthly'], ['90', 'Quarterly'], ['180', 'Half-yearly'], ['365', 'Yearly'], ['custom', T('Another length')]];
 
 const PlanForm = ({ plan, branches, onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const [f, setF] = useState(() => plan ? {
     ...BLANK, ...plan, duration_days: String(plan.duration_days), price: String(plan.price), tax_rate: String(plan.tax_rate), max_members: String(plan.max_members), pay_later_days: String(plan.pay_later_days),
@@ -50,8 +51,8 @@ const PlanForm = ({ plan, branches, onClose, onSaved }) => {
           </Select>
         </Field>
         {custom ? <NumberField id="p-days" label={tr('Length in days')} value={f.duration_days} onChange={set('duration_days')} min={1} step={1} /> : <div />}
-        <NumberField id="p-price" label={tr('Price (₹, before GST)')} value={f.price} onChange={set('price')} prefix="₹" />
-        <NumberField id="p-tax" label={tr('GST rate')} value={f.tax_rate} onChange={set('tax_rate')} suffix="%" hint={tr('Gym memberships are usually 18%.')} />
+        <NumberField id="p-price" label={gstOn ? tr('Price (₹, before GST)') : tr('Price (₹)')} value={f.price} onChange={set('price')} prefix="₹" />
+        {gstOn && <NumberField id="p-tax" label={tr('GST rate')} value={f.tax_rate} onChange={set('tax_rate')} suffix="%" hint={tr('Gym memberships are usually 18%.')} />}
         <div className="sm:col-span-2"><Field id="p-desc" label={tr('Description (optional)')}><Textarea id="p-desc" rows={2} value={f.description || ''} onChange={evt('description')} /></Field></div>
         {(f.audience === 'FAMILY' || Number(f.max_members) > 1) && <NumberField id="p-people" label={tr('People covered')} value={f.max_members} onChange={set('max_members')} min={1} step={1} hint={tr('The person who pays plus the family members who share it.')} />}
       </div>
@@ -95,6 +96,7 @@ const PlanForm = ({ plan, branches, onClose, onSaved }) => {
 };
 
 export default function GymPlans() {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can } = useAuth();
   const toast = useToast();
@@ -114,7 +116,7 @@ export default function GymPlans() {
         {rows.map((p) => (
           <article key={p.plan_id} className={`flex flex-col rounded-(--radius-card) border bg-surface p-5 ${p.is_active ? 'border-line' : 'border-line opacity-70'}`}>
             <div className="flex items-start justify-between gap-2"><h2 className="text-body font-semibold text-ink-900">{p.name}</h2>{!p.is_active && <Badge>{tr('Off sale')}</Badge>}</div>
-            <p className="mt-1 text-h3 font-semibold tabular text-ink-900">{rs(p.price)}<span className="ml-1 text-small font-normal text-ink-500">{tr('+ {{Number}}% GST', { Number: Number(p.tax_rate) })}</span></p>
+            <p className="mt-1 text-h3 font-semibold tabular text-ink-900">{rs(p.price)}{gstOn && <span className="ml-1 text-small font-normal text-ink-500">{tr('+ {{Number}}% GST', { Number: Number(p.tax_rate) })}</span>}</p>
             <p className="text-small text-ink-500">{durationText(p.duration_days)}{p.audience !== 'STANDARD' ? ` · ${AUDIENCES.find(([a]) => a === p.audience)?.[1]}` : ''}{p.max_members > 1 ? ` · covers ${p.max_members} people` : ''}</p>
             {p.description && <p className="mt-2 text-small text-ink-700">{tr(p.description)}</p>}
             <ul className="mt-3 space-y-1 text-small text-ink-700">

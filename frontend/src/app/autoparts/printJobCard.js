@@ -35,7 +35,7 @@ export const jobCardHtml = (j, biz, now = new Date()) => {
     <section class="half">${head('CUSTOMER COPY')}
       <table class="facts">${row('Vehicle', [vehicle, j.vehicle_reg].filter(Boolean).join(' · '))}${row('Customer', j.customer_name)}${row('Handed in', date)}${row('Promised for', j.promised_on)}${row('Odometer', odo)}</table>
       <div class="box"><b>Work to be done</b><br>${complaint}</div>
-      ${j.lines?.length ? `${lines(j, true)}<p class="total">Estimate (with GST): ${esc(rsPaise(j.estimate?.total_paise))}</p>` : '<p class="none">The estimate will be shared after the inspection.</p>'}
+      ${j.lines?.length ? `${lines(j, true)}<p class="total">Estimate${j.estimate?.tax_paise > 0 ? ' (with GST)' : ''}: ${esc(rsPaise(j.estimate?.total_paise))}</p>` : '<p class="none">The estimate will be shared after the inspection.</p>'}
       <p class="small">Please keep this slip and show it when you collect your vehicle. The final bill may differ if more work is needed; we will tell you first.</p>
     </section></body></html>`;
 };

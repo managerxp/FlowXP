@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { CLASSIFICATIONS, CLASS_LABEL, FIT, KIND_LABEL, NUMBER_KINDS, VEHICLE_TYPES, VEHICLE_LABEL, n3, qs, rsPaise, useDebounced, useLoad } from '../../lib/autoparts.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Table, Td, Th, Thead, Tr, useToast } from '../../components/ui.jsx';
 import { Chips, NumberField, Pager, Panel, Tabs, Toolbar, useAction } from '../salon/parts.jsx';
@@ -10,6 +10,7 @@ import { useT, T } from '../../i18n/useT.js';
 
 /* ── add a part ─────────────────────────────────────────────────────────── */
 const AddPart = ({ onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const [f, setF] = useState({ name: '', sku: '', barcode: '', selling_price: '', purchase_price: '', mrp: '', tax_rate: '18', hsn_sac: '', classification: 'AFTERMARKET', vehicle_type: 'CAR', oem_part_no: '', mfr_part_no: '', reorder_level: '', opening_stock: '' });
   const [error, setError] = useState('');
@@ -31,7 +32,7 @@ const AddPart = ({ onClose, onSaved }) => {
         <div className="grid gap-4 sm:grid-cols-3">
           <Field id="ap-sku" label={tr('SKU')} hint={tr('Left blank, one is made for you')}><Input id="ap-sku" value={f.sku} onChange={set('sku')} /></Field>
           <Field id="ap-bc" label={tr('Barcode')}><Input id="ap-bc" value={f.barcode} onChange={set('barcode')} /></Field>
-          <Field id="ap-hsn" label={tr('HSN')}><Input id="ap-hsn" value={f.hsn_sac} onChange={set('hsn_sac')} placeholder="87083000" /></Field>
+          {gstOn && <Field id="ap-hsn" label={tr('HSN')}><Input id="ap-hsn" value={f.hsn_sac} onChange={set('hsn_sac')} placeholder="87083000" /></Field>}
           <Field id="ap-oem" label={tr('OEM part number')}><Input id="ap-oem" value={f.oem_part_no} onChange={set('oem_part_no')} /></Field>
           <Field id="ap-mfr" label={tr('Manufacturer part number')}><Input id="ap-mfr" value={f.mfr_part_no} onChange={set('mfr_part_no')} /></Field>
           <Field id="ap-cl" label={tr('Type of part')}><Select id="ap-cl" value={f.classification} onChange={set('classification')}>{CLASSIFICATIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
@@ -39,7 +40,7 @@ const AddPart = ({ onClose, onSaved }) => {
           <NumberField id="ap-sell" label={tr('Selling price')} prefix="₹" value={f.selling_price} onChange={(v) => setF((x) => ({ ...x, selling_price: v }))} />
           <NumberField id="ap-cost" label={tr('Purchase price')} prefix="₹" value={f.purchase_price} onChange={(v) => setF((x) => ({ ...x, purchase_price: v }))} />
           <NumberField id="ap-mrp" label={tr('MRP')} prefix="₹" value={f.mrp} onChange={(v) => setF((x) => ({ ...x, mrp: v }))} />
-          <NumberField id="ap-tax" label={tr('GST')} suffix="%" value={f.tax_rate} onChange={(v) => setF((x) => ({ ...x, tax_rate: v }))} />
+          {gstOn && <NumberField id="ap-tax" label={tr('GST')} suffix="%" value={f.tax_rate} onChange={(v) => setF((x) => ({ ...x, tax_rate: v }))} />}
           <NumberField id="ap-rl" label={tr('Reorder level')} value={f.reorder_level} onChange={(v) => setF((x) => ({ ...x, reorder_level: v }))} />
           <NumberField id="ap-os" label={tr('Opening stock')} hint={tr('Counted into the outlet you are in')} value={f.opening_stock} onChange={(v) => setF((x) => ({ ...x, opening_stock: v }))} />
         </div>

@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Download, Plus, Upload, UserRound } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { CUSTOMER_TYPES, fetchAll, money, qs, saveCsv, useDebounced, useLoad } from '../../lib/wholesale.js';
 import { Badge, Button, Input, ListState, Modal, PageHeader, Select, Table, Td, Th, Thead, Tr, Field, useDialog, useToast } from '../../components/ui.jsx';
@@ -44,6 +44,7 @@ const BulkModal = ({ ids, onClose, onDone }) => {
 };
 
 const WholesaleCustomers = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can } = useAuth();
   const navigate = useNavigate();
@@ -73,7 +74,7 @@ const WholesaleCustomers = () => {
         { key: 'name', label: T('Name') }, { key: 'customer_type', label: T('Type') }, { key: 'contact_person', label: T('Contact') }, { key: 'phone', label: T('Phone') }, { key: 'email', label: T('Email') }, { key: 'gstin', label: T('GSTIN') }, { key: 'pan', label: T('PAN') },
         { key: 'billing_address', label: T('Address') }, { key: 'city', label: T('City') }, { key: 'state', label: T('State') }, { key: 'pincode', label: T('Pincode') }, { key: 'payment_terms_days', label: T('Terms (days)') }, { key: 'credit_limit', label: T('Credit limit') },
         { key: 'outstanding', label: T('Outstanding') }, { key: 'overdue', label: T('Overdue') }, { key: 'salesperson', label: T('Salesperson') }, { key: 'price_list', label: T('Price list') }
-      ], rows);
+      ].filter((c) => gstOn || !['gstin', 'hsn_sac', 'tax_rate', 'tax'].includes(c.key)), rows);
     } catch (e) { toast.error(e.message); }
   };
 
@@ -86,7 +87,7 @@ const WholesaleCustomers = () => {
                     {canEdit && <Button onClick={() => setAdding(true)}><Plus aria-hidden="true" className="h-4 w-4" />{tr('Add customer')}</Button>}
                   </>} />
       <Toolbar>
-        <div className="w-full sm:w-72"><Input type="search" placeholder={tr('Name, phone, GSTIN or contact')} aria-label={tr('Search customers')} value={q} onChange={(e) => { setQ(e.target.value); setOffset(0); }} /></div>
+        <div className="w-full sm:w-72"><Input type="search" placeholder={gstOn ? tr('Name, phone, GSTIN or contact') : tr('Name, phone or contact')} aria-label={tr('Search customers')} value={q} onChange={(e) => { setQ(e.target.value); setOffset(0); }} /></div>
         <div className="w-40"><Select aria-label={tr('Customer type')} value={type} onChange={(e) => { setType(e.target.value); setOffset(0); }}><option value="">{tr('All types')}</option>{Object.entries(CUSTOMER_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></div>
         {(people.data || []).length > 0 && <div className="w-44"><Select aria-label={tr('Salesperson')} value={salesperson} onChange={(e) => { setSalesperson(e.target.value); setOffset(0); }}><option value="">{tr('All salespeople')}</option>{people.data.map((p) => <option key={p.salesperson_id} value={p.salesperson_id}>{p.name}</option>)}</Select></div>}
       </Toolbar>

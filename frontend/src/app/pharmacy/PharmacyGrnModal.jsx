@@ -3,6 +3,7 @@
  * backend/src/controllers/pharmacyGrn.controller.js's header note). What arrives is split into accepted and
  * damaged, batch/expiry/serials captured where the product needs them, and posted straight to the shelf.
  */
+import { useGstOn } from '../../context/AuthContext.jsx';
 import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { api } from '../../lib/api.js';
@@ -15,6 +16,7 @@ import { useT } from '../../i18n/useT.js';
 let seq = 0;
 
 const PharmacyGrnModal = ({ onClose, onDone }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const key = useIdempotencyKey();
@@ -103,7 +105,7 @@ const PharmacyGrnModal = ({ onClose, onDone }) => {
         </div>
         <Field id="g-notes" label={tr('Notes')}><Input id="g-notes" value={f.notes} onChange={set('notes')} maxLength={300} /></Field>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <p className="text-small text-ink-500">{tr('Accepted value before GST:')} <strong className="tabular text-ink-900">{Math.round(total * 100) / 100}</strong></p>
+          <p className="text-small text-ink-500">{gstOn ? tr('Accepted value before GST:') : tr('Accepted value:')} <strong className="tabular text-ink-900">{Math.round(total * 100) / 100}</strong></p>
           <div className="flex gap-2"><Button variant="ghost" onClick={onClose}>{tr('Cancel')}</Button><Button onClick={submit} loading={busy} disabled={!ready}>{tr('Post goods receipt')}</Button></div>
         </div>
       </div>

@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Megaphone, Send } from 'lucide-react';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { WEEKDAYS, useLoad } from '../../lib/salon.js';
 import { Alert, Badge, Button, Field, Input, ListState, PageHeader, Select, StatCard, Textarea, useDialog, useToast } from '../../components/ui.jsx';
 import { NumberField, Panel, SelectField, Tabs, Toggle, useAction } from './parts.jsx';
@@ -51,6 +51,7 @@ const DaysPicker = ({ value, onChange, label = 'Open on' }) => {
 /* ── profile ──────────────────────────────────────────────────────────────── */
 
 const Profile = ({ s }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { business } = useAuth();
   const [form, setForm] = useState({ pan: s.data.settings.pan || '', registration_type: s.data.settings.registration_type || '', registration_no: s.data.settings.registration_no || '' });
@@ -63,8 +64,8 @@ const Profile = ({ s }) => {
   };
   return (
     <div className="space-y-6">
-      <Panel title={tr('Business profile')} lead={tr('These print on your tax invoices.')}>
-        <p className="mb-4 text-small text-ink-700"><strong className="font-semibold">{business?.name}</strong> — name, address, GSTIN, logo and invoice numbering are in <Link to="/app/settings/business" className="font-medium text-brand-600 underline">{tr('Settings → Business')}</Link>.</p>
+      <Panel title={tr('Business profile')} lead={gstOn ? tr('These print on your tax invoices.') : tr('These print on your bills.')}>
+        <p className="mb-4 text-small text-ink-700"><strong className="font-semibold">{business?.name}</strong> — name, address{gstOn ? ', GSTIN' : ''}, logo and invoice numbering are in <Link to="/app/settings/business" className="font-medium text-brand-600 underline">{tr('Settings → Business')}</Link>.</p>
         <form onSubmit={submit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <Field id="pr-pan" label={tr('PAN')} hint={tr('Like ABCDE1234F')}><Input id="pr-pan" value={form.pan} maxLength={10} onChange={(e) => setForm((f) => ({ ...f, pan: e.target.value.toUpperCase() }))} className="uppercase" /></Field>
@@ -212,6 +213,7 @@ const OnlineBooking = ({ s }) => {
 /* ── tax & payments ───────────────────────────────────────────────────────── */
 
 const TaxPayments = ({ s }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const c = s.data.settings;
   const { business } = useAuth();
@@ -223,6 +225,7 @@ const TaxPayments = ({ s }) => {
   };
   return (
     <form onSubmit={submit} className="space-y-6">
+      {gstOn && (
       <Panel title={tr('GST')} lead={tr('Whether GST applies at all is set in Settings → Business (GST registered). Rates can be different on each service and product.')}>
         <div className="space-y-4">
           <div className="rounded-(--radius-control) bg-surface-2 px-3.5 py-2.5 text-small text-ink-700">{tr('GST on your bills is currently')} <strong className="font-semibold">{business?.gst_enabled === false ? 'off' : 'on'}</strong>.</div>
@@ -236,6 +239,7 @@ const TaxPayments = ({ s }) => {
           </div>
         </div>
       </Panel>
+      )}
       <Panel title={tr('Payment methods at the till')} lead={tr('Gift cards and pay-later follow what you sell and who the client is.')}>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {s.data.choices.payment_methods.map((m) => <Toggle key={m} id={`pm-${m}`} checked={form.payment_methods.includes(m)} onChange={(on) => set('payment_methods')(on ? [...form.payment_methods, m] : form.payment_methods.filter((x) => x !== m))} label={METHOD_LABEL[m] || m} />)}
@@ -244,7 +248,7 @@ const TaxPayments = ({ s }) => {
       </Panel>
       <Panel title={tr('Commission rules')}>
         <div className="space-y-4">
-          <SelectField id="cm-base" label={tr('Commission is worked out on')} value={form.commission_base} onChange={set('commission_base')} hint={tr('Either way, GST is never part of it.')}>
+          <SelectField id="cm-base" label={tr('Commission is worked out on')} value={form.commission_base} onChange={set('commission_base')} hint={gstOn ? tr('Either way, GST is never part of it.') : undefined}>
             <option value="NET">{tr('What the client paid (after discounts)')}</option><option value="GROSS">{tr('The price before discounts')}</option>
           </SelectField>
           <Toggle id="cm-pkg" checked={form.commission_on_package_use} onChange={set('commission_on_package_use')} label={tr('Pay commission when a service is used from a package or membership')} hint={tr('Worked out on the service’s list price, since nothing is charged at the time.')} />
@@ -379,6 +383,7 @@ const TABS = [
 ];
 
 const SalonSettings = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { hasFeature } = useAuth();
   const s = useSettings();
@@ -386,7 +391,7 @@ const SalonSettings = () => {
   return (
     <div>
       <PageHeader title={tr('Salon settings')} lead={tr('How your salon works. Every rule here is yours to change.')} />
-      <Tabs value={tab} onChange={setTab} tabs={TABS} />
+      <Tabs value={tab} onChange={setTab} tabs={gstOn ? TABS : TABS.map((x) => (x.key === 'tax' ? { ...x, label: T('Payments') } : x))} />
       {tab === 'messages' ? <Messages /> : (
         <>
           <ListState loading={s.loading && !s.data} error={s.error} />

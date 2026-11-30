@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
 import { CUSTOMER_TYPES } from '../../lib/wholesale.js';
 import { Alert, Button, Field, Input, Modal, Select, Textarea, useToast } from '../../components/ui.jsx';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { TerritorySelect } from '../distributor/parts.jsx';
 import { NumberField, Segmented } from './parts.jsx';
 import { T, useT } from '../../i18n/useT.js';
@@ -17,6 +17,7 @@ const blank = { name: '', customer_type: 'RETAILER', contact_person: '', phone: 
 const fromCustomer = (c) => ({ ...blank, ...Object.fromEntries(Object.keys(blank).map((k) => [k, c[k] ?? ''])), billing_address: c.billing_address ?? c.address ?? '', credit_limit: c.credit_limit || '', default_discount_pct: c.default_discount_pct || '', opening_balance: c.opening_balance || '' });
 
 export const CustomerForm = ({ customer, onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const { business } = useAuth();
@@ -63,7 +64,7 @@ export const CustomerForm = ({ customer, onClose, onSaved }) => {
             <Field id="cf-contact" label={tr('Contact person')}><Input id="cf-contact" value={f.contact_person} onChange={set('contact_person')} /></Field>
             <Field id="cf-phone" label={tr('Mobile')}><Input id="cf-phone" type="tel" inputMode="tel" value={f.phone} onChange={set('phone')} /></Field>
             <Field id="cf-email" label={tr('Email')}><Input id="cf-email" type="email" value={f.email} onChange={set('email')} /></Field>
-            <Field id="cf-gstin" label={tr('GSTIN')} hint={tr('15 characters')}><Input id="cf-gstin" value={f.gstin} onChange={(e) => setF((x) => ({ ...x, gstin: e.target.value.toUpperCase() }))} maxLength={15} /></Field>
+            {gstOn && <Field id="cf-gstin" label={tr('GSTIN')} hint={tr('15 characters')}><Input id="cf-gstin" value={f.gstin} onChange={(e) => setF((x) => ({ ...x, gstin: e.target.value.toUpperCase() }))} maxLength={15} /></Field>}
             <Field id="cf-pan" label={tr('PAN')}><Input id="cf-pan" value={f.pan} onChange={(e) => setF((x) => ({ ...x, pan: e.target.value.toUpperCase() }))} maxLength={10} /></Field>
             <div className="sm:col-span-2"><Field id="cf-notes" label={tr('Internal notes')}><Textarea id="cf-notes" rows={2} value={f.notes} onChange={set('notes')} /></Field></div>
           </div>
@@ -72,7 +73,7 @@ export const CustomerForm = ({ customer, onClose, onSaved }) => {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2"><Field id="cf-bill" label={tr('Billing address')}><Textarea id="cf-bill" rows={2} value={f.billing_address} onChange={set('billing_address')} /></Field></div>
             <Field id="cf-city" label={tr('City')}><Input id="cf-city" value={f.city} onChange={set('city')} /></Field>
-            <Field id="cf-state" label={tr('State')} hint={tr('Decides CGST + SGST or IGST on invoices')}><Input id="cf-state" value={f.state} onChange={set('state')} /></Field>
+            <Field id="cf-state" label={tr('State')} hint={gstOn ? tr('Decides CGST + SGST or IGST on invoices') : undefined}><Input id="cf-state" value={f.state} onChange={set('state')} /></Field>
             <Field id="cf-pin" label={tr('Pincode')}><Input id="cf-pin" inputMode="numeric" value={f.pincode} onChange={set('pincode')} maxLength={6} /></Field>
             <label className="flex items-center gap-2 self-end pb-2.5 text-small text-ink-700 sm:col-span-2"><input type="checkbox" checked={sameShip} onChange={(e) => setSameShip(e.target.checked)} className="h-4 w-4 accent-(--color-brand-500)" />{tr('Ship to the billing address')}</label>
             {!sameShip && <>
@@ -103,6 +104,7 @@ export const CustomerForm = ({ customer, onClose, onSaved }) => {
 
 /** Two fields, for adding a customer in the middle of taking an order. */
 export const QuickCustomerModal = ({ onClose, onSaved }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const toast = useToast();
   const [f, setF] = useState({ name: '', phone: '', gstin: '' });
@@ -119,7 +121,7 @@ export const QuickCustomerModal = ({ onClose, onSaved }) => {
         <Alert>{error}</Alert>
         <Field id="qc-name" label={tr('Business name')}><Input id="qc-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} required autoFocus /></Field>
         <Field id="qc-phone" label={tr('Mobile')}><Input id="qc-phone" type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
-        <Field id="qc-gst" label={tr('GSTIN')} hint={tr('Optional')}><Input id="qc-gst" value={f.gstin} onChange={(e) => setF({ ...f, gstin: e.target.value.toUpperCase() })} maxLength={15} /></Field>
+        {gstOn && <Field id="qc-gst" label={tr('GSTIN')} hint={tr('Optional')}><Input id="qc-gst" value={f.gstin} onChange={(e) => setF({ ...f, gstin: e.target.value.toUpperCase() })} maxLength={15} /></Field>}
         <p className="text-caption text-ink-500">{tr('You can add addresses, credit and prices later from the customer’s page.')}</p>
         <div className="flex justify-end gap-2 border-t border-line pt-4"><Button type="button" variant="ghost" onClick={onClose}>{tr('Cancel')}</Button><Button type="submit" loading={busy}>{tr('Add customer')}</Button></div>
       </form>

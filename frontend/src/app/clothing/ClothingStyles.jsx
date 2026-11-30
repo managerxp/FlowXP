@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import { ArrowRightLeft, Plus, Printer, Search, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api.js';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { qs, useDebounced, useLoad } from '../../lib/salon.js';
 import { readTable } from '../../lib/spreadsheet.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Table, Td, Th, Thead, Tr, useToast } from '../../components/ui.jsx';
@@ -162,6 +162,7 @@ const MoveStock = ({ style, onClose, onSaved }) => {
 };
 
 const StyleDetail = ({ id, onClose, onChanged }) => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { can } = useAuth();
   const canEdit = can('products');
@@ -182,7 +183,7 @@ const StyleDetail = ({ id, onClose, onChanged }) => {
             <span className="tabular font-medium">{s.style_code}</span>
             {s.category_name && <Badge>{s.category_name}</Badge>}<Badge>{GENDER_LABEL[s.gender]}</Badge>{s.brand_name && <Badge>{s.brand_name}</Badge>}
             {s.fabric && <span>{s.fabric}</span>}{s.fit && <span>· {s.fit}</span>}{s.season && <span>· {s.season}</span>}
-            <span>· {tr('GST {{n}}%', { n: Number(s.tax_rate) })}{s.hsn_sac ? ` · HSN ${s.hsn_sac}` : ''}</span>
+            {gstOn && <span>· {tr('GST {{n}}%', { n: Number(s.tax_rate) })}{s.hsn_sac ? ` · HSN ${s.hsn_sac}` : ''}</span>}
             {s.status === 'ARCHIVED' && <Badge tone="warning">{tr('Archived')}</Badge>}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -295,7 +296,7 @@ const NewStyle = ({ onClose, onSaved }) => {
                   <Select id="ns-gst" value={gst} onChange={(e) => { setGstManual(true); setF((x) => ({ ...x, tax_rate: e.target.value })); }}>{GST_RATES.map((r) => <option key={r} value={r}>{r}%</option>)}</Select>
                 </Field>
               </>
-            ) : <p className="text-small text-ink-500 sm:col-span-2">{tr('Your shop is not registered for GST, so no GST is added to these items.')}</p>}
+            ) : null}
           </div>
         </section>
         <section aria-labelledby="ns-h2">

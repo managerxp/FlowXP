@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Download, Pencil, Plus, Printer, Trash } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { api } from '../../lib/api.js';
 import { BUCKETS, BUCKET_TONES } from './constants.js';
 import { CUSTOMER_TYPES, ORDER_STATUS, PAY_STATUS, PRICE_SOURCE, addDays, dateText, longDate, money, pct, qs, saveCsv, todayIn, useLoad } from '../../lib/wholesale.js';
@@ -166,6 +166,7 @@ const CustomerOrders = ({ customerId }) => {
 /* ── the page ─────────────────────────────────────────────────────────────── */
 
 const CustomerProfile = () => {
+  const gstOn = useGstOn();
   const tr = useT();
   const { id } = useParams();
   const { can } = useAuth();
@@ -194,7 +195,7 @@ const CustomerProfile = () => {
   return (
     <div>
       <PageHeader title={<span className="flex flex-wrap items-center gap-3">{c.name}<Badge tone="neutral">{CUSTOMER_TYPES[c.customer_type] || c.customer_type}</Badge>{c.status === 'ARCHIVED' && <Badge tone="warning">{tr('Archived')}</Badge>}</span>}
-                  lead={[c.phone, c.email, c.gstin && `GSTIN ${c.gstin}`].filter(Boolean).join(' · ') || 'No contact details yet'}
+                  lead={[c.phone, c.email, gstOn && c.gstin && `GSTIN ${c.gstin}`].filter(Boolean).join(' · ') || 'No contact details yet'}
                   action={<>
                     {can('payments') && <Button onClick={() => setPaying(true)}>{tr('Record payment')}</Button>}
                     {can('sales_orders') && c.status === 'ACTIVE' && <Button variant="secondary" to={`/app/wholesale/orders/new?customer=${c.customer_id}`}><Plus aria-hidden="true" className="h-4 w-4" />{tr('New order')}</Button>}
