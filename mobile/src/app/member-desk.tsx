@@ -8,6 +8,7 @@ import { t, fill } from '../lib/i18n.ts';
 import { Card, Input, Msg, Panel, SetupShell, useAct } from '../lib/formKit.tsx';
 import { rupees } from '../lib/money.ts';
 import { Button, Chips, ErrorText, Line, Loading, SectionTitle, Soft, color, Group } from '../lib/ui.tsx';
+import ScanFrame from '../lib/ScanFrame.tsx';
 import { display } from '../lib/theme.ts';
 import { canUndo, lookupQuery, needsAmount, newKey, paint, perBill, valueLine, type Found, type Member, type Programme, type Reward } from '../lib/memberDesk.ts';
 
@@ -167,8 +168,11 @@ export default function MemberDesk() {
             <Button title="Allow the camera" onPress={() => { void ask(); }} />
           ) : (
             <View style={{ gap: 8 }}>
-              <CameraView style={{ height: 280, borderRadius: 12 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-                onBarcodeScanned={({ data }) => { if (scanned.current) return; scanned.current = true; setScan(false); setQ(data); void search(data); }} />
+              <View>
+                <CameraView style={{ height: 280, borderRadius: 12 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+                  onBarcodeScanned={({ data }) => { if (scanned.current) return; scanned.current = true; setScan(false); setQ(data); void search(data); }} />
+                <ScanFrame square />
+              </View>
               <Soft>{t('Point the camera at the card QR')}</Soft>
               <Button title="Close camera" kind="quiet" onPress={() => setScan(false)} />
             </View>

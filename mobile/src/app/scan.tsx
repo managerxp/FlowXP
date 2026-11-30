@@ -8,6 +8,7 @@ import { add } from '../lib/sale.ts';
 import { setCaptured } from '../lib/capture.ts';
 import { markDone } from '../lib/learn.tsx';
 import { Button, Screen, Soft, color } from '../lib/ui.tsx';
+import ScanFrame from '../lib/ScanFrame.tsx';
 import QuickAddForm, { useBarcodeName } from '../lib/QuickAddForm.tsx';
 import { fitsBarcode } from '../lib/barcodeName.ts';
 import { canQuickAdd, emptyQuick, quickBody, quickProblem, type QuickForm } from '../lib/stockCount.ts';
@@ -85,7 +86,10 @@ export default function Scan() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <CameraView style={{ flex: 1 }} facing="back" onBarcodeScanned={onCode} barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39', 'qr'] }} />
+      <View style={{ flex: 1 }}>
+        <CameraView style={{ flex: 1 }} facing="back" onBarcodeScanned={onCode} barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39', 'qr'] }} />
+        <ScanFrame />
+      </View>
       {unknown && adding ? (
         <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={found.name} looking={found.looking} gstOn={Boolean(me?.gst_enabled)} error={error} busy={busy} submitLabel={t('Add and put on the bill')} onSubmit={(category) => { void create(category); }} onCancel={close} />
       ) : unknown ? (

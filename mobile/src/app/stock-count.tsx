@@ -19,6 +19,7 @@ import {
 } from '../lib/stockCount.ts';
 import { syncAll } from '../lib/sync.ts';
 import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, Screen, Soft, Stat, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
+import ScanFrame from '../lib/ScanFrame.tsx';
 
 /* One stock count: scan or search to count, correct a number by typing it, see the differences, then apply or cancel. */
 export default function StockCount() {
@@ -117,7 +118,10 @@ export default function StockCount() {
     }
     return (
       <View style={{ flex: 1, backgroundColor: '#000' }}>
-        <CameraView style={{ flex: 1 }} facing="back" onBarcodeScanned={onCode} barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39'] }} />
+        <View style={{ flex: 1 }}>
+          <CameraView style={{ flex: 1 }} facing="back" onBarcodeScanned={onCode} barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39'] }} />
+          <ScanFrame />
+        </View>
         {unknown ? (
           <QuickAddForm code={unknown} form={quick} onChange={setQuick} found={foundName.name} looking={foundName.looking} gstOn={Boolean(me?.gst_enabled)} error={quickError} busy={quickBusy} submitLabel={t('Create and count it')} onSubmit={(category) => { void createQuick(category); }} onCancel={() => setUnknown(null)} />
         ) : (
