@@ -1,4 +1,5 @@
 /* A receipt as plain text from the server's own invoice (GET /invoices/:id), for the screen and for sharing. Printing comes later. */
+import { todayISO } from './gymMembers.ts';
 import { PACKAGING } from './escpos.ts';
 import { rupeesExact as rupees, toPaise, qty } from './money.ts';
 import { isBillNumber, type Preview } from './outbox.ts';
@@ -168,7 +169,7 @@ export const pendingReceiptLines = (e: { local_no: string; taken_at: number; pre
   // with this phone's own series the number below IS the bill number; without one it is provisional and the amounts are the phone's working
   const numbered = isBillNumber(e); const about = numbered ? '' : ' (about)';
   const out: string[] = [...[businessName, '*** PENDING BILL ***', numbered ? 'Made offline. It reaches FlowXP when the connection is back.' : 'Not final. The real bill number comes when it reaches FlowXP.', 'No kitchen ticket was made: tell them.'].flatMap(centred), '-'.repeat(width)];
-  out.push(row(e.local_no, new Date(e.taken_at).toISOString().slice(0, 10) + clock(e.taken_at)));
+  out.push(row(e.local_no, todayISO(new Date(e.taken_at)) + clock(e.taken_at)));
   if (biller) out.push(...wordWrap(`Biller: ${biller}`, width));
   out.push('-'.repeat(width));
   // the same Item / Qty / Rate / Amount table as the real bill (amounts before tax, as worked out on this phone)

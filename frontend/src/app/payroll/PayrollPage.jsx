@@ -13,11 +13,12 @@ import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Selec
 import { Panel, Tabs, useAction } from '../salon/parts.jsx';
 import Staff from '../hr/Staff.jsx';
 import { payslipHtml } from './payslipHtml.js';
+import { localISO } from '../../lib/dates.js';
 
 const rs = (p) => formatCurrency(Number(p || 0) / 100);   // every amount from the API is in paise
 const paiseToRupees = (p) => (p == null || p === '' ? '' : String(Number(p) / 100));
 const monthName = (m) => new Date(`${m}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-const thisMonth = () => new Date().toISOString().slice(0, 7);
+const thisMonth = () => localISO().slice(0, 7);
 
 const download = (filename, text) => {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
@@ -81,12 +82,12 @@ const Run = ({ settings }) => {
     }
   };
   const paid = async () => {
-    const out = await run(() => api('/payroll/runs/paid', { method: 'POST', body: { month, paid_on: new Date().toISOString().slice(0, 10), via } }), 'Paid, and recorded in your expenses as Salaries');
+    const out = await run(() => api('/payroll/runs/paid', { method: 'POST', body: { month, paid_on: localISO(), via } }), 'Paid, and recorded in your expenses as Salaries');
     if (out) r.reload();
   };
   const dues = async () => {
     if (!(await dialog.confirm({ title: 'Record the PF, ESI and tax deposit?', body: 'This puts the PF (both shares), ESI, professional tax and TDS for the month into your expenses as one entry, as paid today. Do it once you have deposited them.', confirmLabel: 'Record it' }))) return;
-    const out = await run(() => api('/payroll/runs/dues', { method: 'POST', body: { month, paid_on: new Date().toISOString().slice(0, 10), via } }), 'Recorded in your expenses');
+    const out = await run(() => api('/payroll/runs/dues', { method: 'POST', body: { month, paid_on: localISO(), via } }), 'Recorded in your expenses');
     if (out) r.reload();
   };
   const file = async (kind) => { try { const out = await api(`/payroll/runs/${month}/file/${kind}`); download(out.filename, out.csv); } catch (e) { toast.error(e.message); } };
@@ -244,7 +245,7 @@ const People = ({ settings }) => {
 const LoanForm = ({ people, onClose, onSaved }) => {
   const toast = useToast();
   const [busy, run] = useAction();
-  const [f, setF] = useState({ employee_id: '', kind: 'ADVANCE', amount: '', emi: '', taken_on: new Date().toISOString().slice(0, 10), note: '', method: 'CASH' });
+  const [f, setF] = useState({ employee_id: '', kind: 'ADVANCE', amount: '', emi: '', taken_on: localISO(), note: '', method: 'CASH' });
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const submit = async (e) => {
     e.preventDefault();

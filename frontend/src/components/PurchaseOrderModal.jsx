@@ -10,6 +10,7 @@ import { useIdempotencyKey } from '../lib/idempotency.js';
 import { useAuth, useGstOn } from '../context/AuthContext.jsx';
 import { Alert, Badge, Button, Field, Input, Modal, Select, useToast, useDialog } from './ui.jsx';
 import DebitNoteModal from './DebitNoteModal.jsx';
+import { localISO } from '../lib/dates.js';
 
 const emptyLine = () => ({ item_id: null, product_id: '', description: '', quantity: '1', unit_cost: '', tax_rate: '0' });
 
@@ -127,7 +128,7 @@ const PurchaseOrderModal = ({ poId, products, suppliers, prefill, initialMode = 
     return s + gross + gross * (Number(line?.tax_rate || 0) / 100);
   }, 0);
   const [statusLabel, statusTone] = STATUS[po?.status ?? 'DRAFT'];
-  const overdue = po?.status === 'ORDERED' && po.expected_date && po.expected_date < new Date().toISOString().slice(0, 10);
+  const overdue = po?.status === 'ORDERED' && po.expected_date && po.expected_date < localISO();
 
   return (
     <Modal title={po ? `${po.po_number}` : 'New purchase order'} onClose={onClose} wide>

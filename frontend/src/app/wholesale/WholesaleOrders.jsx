@@ -12,6 +12,7 @@ import { Alert, Button, Input, ListState, PageHeader, Table, Td, Th, Thead, Tr, 
 import { Chips, Pager, StatusPill, Tabs, Toolbar, WarehouseSelect } from './parts.jsx';
 import { OfflineChip } from '../../components/OfflineFlag.jsx';
 import { useT, T } from '../../i18n/useT.js';
+import { localISO } from '../../lib/dates.js';
 
 const STAGES = [
   ['', 'All'], ['DRAFT,PENDING', 'To confirm'], ['CONFIRMED,PARTIALLY_FULFILLED,PACKED', 'To ship'], ['DISPATCHED', T('On the road')], ['DELIVERED,FULFILLED', 'Done'], ['CANCELLED', T('Cancelled')], ['CHECK', T('Needs a look')]
@@ -68,7 +69,7 @@ const WholesaleOrders = () => {
     setBusy(true);
     try {
       const rows = await fetchAll(`/wholesale/orders${qs({ status, q: term, from, to, branch_id: warehouse })}`);
-      saveCsv(`sales-orders-${new Date().toISOString().slice(0, 10)}.csv`, [
+      saveCsv(`sales-orders-${localISO()}.csv`, [
         { key: 'order_number', label: T('Order') }, { key: 'order_date', label: T('Date') }, { key: 'customer', label: T('Customer') }, { key: 'salesperson', label: T('Salesperson') }, { key: 'status', label: T('Status') },
         { key: 'warehouse', label: T('Warehouse') }, { key: 'subtotal', label: T('Subtotal') }, ...(gstOn ? [{ key: 'tax', label: T('GST') }] : []), { key: 'total', label: T('Total') }, { key: 'customer_po', label: T('Customer PO') }
       ], rows);

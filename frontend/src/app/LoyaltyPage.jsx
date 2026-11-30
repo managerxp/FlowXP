@@ -11,6 +11,7 @@ import LoyaltyProgrammes from './LoyaltyProgrammes.jsx';
 import LoyaltyInsights from './LoyaltyInsights.jsx';
 import { Alert, Badge, Button, Card, Field, Input, ListState, Modal, PageHeader, Select, Table, Td, Th, Thead, Tr, useToast } from '../components/ui.jsx';
 import { useT, T } from '../i18n/useT.js';
+import { localISO } from '../lib/dates.js';
 
 const EMPTY = { code: '', description: '', kind: 'PERCENT', value: '', min_bill: '', max_discount: '', valid_from: '', valid_to: '', max_uses: '', max_uses_per_customer: '', is_active: true };
 
@@ -76,7 +77,7 @@ const Coupons = () => {
     catch (caught) { setError(caught.message); }
   };
   const status = (c) => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localISO();
     if (!c.is_active) return <Badge tone="neutral">{tr('Off')}</Badge>;
     if (c.valid_to && c.valid_to < today) return <Badge tone="neutral">{tr('Expired')}</Badge>;
     if (c.valid_from && c.valid_from > today) return <Badge tone="warning">{tr('Scheduled')}</Badge>;

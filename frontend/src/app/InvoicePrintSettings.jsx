@@ -11,6 +11,7 @@ import { Card, Field, Input, Select, Textarea, Button, Alert, useToast } from '.
 import TallyInvoice from './billing/TallyInvoice.jsx';
 import { ACCENTS, COPY_LABELS, SHOW_OPTIONS, withDefaults } from '../lib/invoicePrint.js';
 import { useT, T } from '../i18n/useT.js';
+import { localISO } from '../lib/dates.js';
 
 const SHOW_LABELS = {
   logo: T('Logo'), email: T('Company e-mail'), pan: T('Company PAN'), hsn: T('HSN/SAC column'), unit: T('Unit of measure'), rate_incl_tax: T('Rate including tax column'),
@@ -117,7 +118,7 @@ export default function InvoicePrintSettings({ initial }) {
       <div className="mt-6 border-t border-line pt-4">
         <p className="mb-2 text-sm font-semibold text-ink-900">{tr('Preview')}</p>
         <div className="rounded-lg border border-line bg-surface-3 p-3">
-          <TallyInvoice invoice={sample(new Date().toISOString().slice(0, 10), details)} business={{ ...business, receipt_settings: initial }} outlet={null}
+          <TallyInvoice invoice={sample(localISO(), details)} business={{ ...business, receipt_settings: initial }} outlet={null}
                         seller={{ gstin: business?.gstin, address: business?.address, city: business?.city, phone: business?.phone, state: business?.state }} plain print={s} />
         </div>
       </div>

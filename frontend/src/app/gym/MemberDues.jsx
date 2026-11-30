@@ -5,6 +5,7 @@ import { longDate, rs } from '../../lib/gym.js';
 import { Alert, Badge, Button, Field, Input, Modal, useToast } from '../../components/ui.jsx';
 import { NumberField, Panel, useAction } from '../salon/parts.jsx';
 import { useT } from '../../i18n/useT.js';
+import { localISO } from '../../lib/dates.js';
 
 export default function MemberDues({ memberId, dues, owed, canLimit, canPromise, onChanged }) {
   const tr = useT();
@@ -22,7 +23,7 @@ export default function MemberDues({ memberId, dues, owed, canLimit, canPromise,
   const save = (path, body, done) => run(async () => {
     try { await api(`/gym/members/${memberId}/${path}`, { method: 'PUT', body }); setDialog(null); toast.success(done); onChanged?.(); } catch (e) { setError(e.message); }
   }, null);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localISO();
   return (
     <Panel title={tr('Dues control')} lead={tr('Over their credit limit the door stops them, unless they have promised a date.')}
       action={<div className="flex gap-2">{canLimit && <Button size="sm" variant="secondary" onClick={() => open('limit')}>{tr('Credit limit')}</Button>}{canPromise && <Button size="sm" variant="secondary" onClick={() => open('promise')}>{tr('Payment promise')}</Button>}</div>}>

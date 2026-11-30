@@ -8,9 +8,9 @@ import { longDate, qs, rsPaise, useLoad } from '../../lib/gym.js';
 import { Badge, Button, Input, ListState, PageHeader, StatCard, Table, Td, Th, Thead, Tr, useToast } from '../../components/ui.jsx';
 import { Panel, Tabs } from '../salon/parts.jsx';
 import { useT } from '../../i18n/useT.js';
+import { localISO } from '../../lib/dates.js';
 
-const iso = (d) => d.toISOString().slice(0, 10);
-const THIS_MONTH = () => { const n = new Date(); return [iso(new Date(Date.UTC(n.getFullYear(), n.getMonth(), 1))), iso(n)]; };
+const THIS_MONTH = () => { const n = new Date(); return [localISO(new Date(n.getFullYear(), n.getMonth(), 1)), localISO(n)]; };
 const KIND = { membership: 'Memberships', training: 'Personal training and class packs', shop: 'Shop', other: 'Other' };
 const METHOD = { CASH: 'Cash', UPI: 'UPI', CARD: 'Card', BANK_TRANSFER: 'Bank transfer', CHEQUE: 'Cheque', WALLET: 'Wallet', OTHER: 'Other' };
 

@@ -14,6 +14,7 @@ import { MemberPayments, MemberPurchases, MemberSummary } from './MemberMoney.js
 import { MemberPacks, MemberRewards, MemberTraining } from './MemberExtras.jsx';
 import { CancelDialog, ExtendDialog, FreezeDialog, HistoryDialog, SellDialog, TransferDialog } from './MemberDialogs.jsx';
 import { useT } from '../../i18n/useT.js';
+import { localISO } from '../../lib/dates.js';
 
 const Row = ({ label, children }) => {
   const tr = useT();
@@ -137,7 +138,7 @@ export default function MemberDetail() {
                             <Badge tone={MEMBERSHIP_STATE[x.state]?.tone}>{MEMBERSHIP_STATE[x.state]?.label}</Badge>
                             {x.payment !== 'NO_INVOICE' && <Badge tone={PAYMENT_STATE[x.payment]?.tone}>{PAYMENT_STATE[x.payment]?.label}</Badge>}
                             {x.amount_due > 0 && x.state !== 'CANCELLED' && <Badge tone="danger">{tr('{{rs}} due', { rs: rs(x.amount_due) })}</Badge>}
-                            {(x.freezes || []).filter((f) => f.to >= new Date().toISOString().slice(0, 10)).map((f) => <Badge key={f.from} tone="brand">{tr('Frozen {{longDate}} to {{longDate2}}', { longDate: longDate(f.from), longDate2: longDate(f.to) })}</Badge>)}
+                            {(x.freezes || []).filter((f) => f.to >= localISO()).map((f) => <Badge key={f.from} tone="brand">{tr('Frozen {{longDate}} to {{longDate2}}', { longDate: longDate(f.from), longDate2: longDate(f.to) })}</Badge>)}
                           </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -145,7 +146,7 @@ export default function MemberDetail() {
                           {x.invoice_id && x.amount_due <= 0 && <Button size="sm" variant="ghost" to={`/app/billing/invoices/${x.invoice_id}`}>{tr('Bill')}</Button>}
                           {own && live && desk && <Button size="sm" variant="secondary" onClick={() => setSell({ mode: 'renew', membership: x })}><RefreshCw aria-hidden="true" className="h-4 w-4" />{tr('Renew')}</Button>}
                           {own && live && desk && x.state !== 'UPCOMING' && <Button size="sm" variant="secondary" onClick={() => setSell({ mode: 'change', membership: x })}>{tr('Change plan')}</Button>}
-                          {own && live && desk && x.freeze_allowed && x.state !== 'UPCOMING' && (x.state === 'FROZEN' || (x.freezes || []).some((f) => f.to >= new Date().toISOString().slice(0, 10))
+                          {own && live && desk && x.freeze_allowed && x.state !== 'UPCOMING' && (x.state === 'FROZEN' || (x.freezes || []).some((f) => f.to >= localISO())
                             ? <Button size="sm" variant="secondary" onClick={() => post(`/gym/memberships/${x.membership_id}/unfreeze`, {}, 'Freeze ended')}>{tr('End freeze')}</Button>
                             : <Button size="sm" variant="secondary" onClick={() => setFreeze(x)}><Snowflake aria-hidden="true" className="h-4 w-4" />{tr('Freeze')}</Button>)}
                           {own && live && manager && <Button size="sm" variant="ghost" onClick={() => setExtend(x)}>{tr('Add days')}</Button>}

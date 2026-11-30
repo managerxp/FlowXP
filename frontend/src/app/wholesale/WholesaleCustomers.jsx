@@ -12,6 +12,7 @@ import { Badge, Button, Input, ListState, Modal, PageHeader, Select, Table, Td, 
 import { Chips, CsvImportModal, Pager, Toolbar } from './parts.jsx';
 import { CustomerForm } from './CustomerForms.jsx';
 import { useT, T } from '../../i18n/useT.js';
+import { localISO } from '../../lib/dates.js';
 
 const BulkModal = ({ ids, onClose, onDone }) => {
   const tr = useT();
@@ -70,7 +71,7 @@ const WholesaleCustomers = () => {
   const exportCsv = async () => {
     try {
       const rows = await fetchAll(`/wholesale/customers${qs({ q: term, type, salesperson_id: salesperson, status: view === 'archived' ? 'ARCHIVED' : undefined })}`);
-      saveCsv(`customers-${new Date().toISOString().slice(0, 10)}.csv`, [
+      saveCsv(`customers-${localISO()}.csv`, [
         { key: 'name', label: T('Name') }, { key: 'customer_type', label: T('Type') }, { key: 'contact_person', label: T('Contact') }, { key: 'phone', label: T('Phone') }, { key: 'email', label: T('Email') }, { key: 'gstin', label: T('GSTIN') }, { key: 'pan', label: T('PAN') },
         { key: 'billing_address', label: T('Address') }, { key: 'city', label: T('City') }, { key: 'state', label: T('State') }, { key: 'pincode', label: T('Pincode') }, { key: 'payment_terms_days', label: T('Terms (days)') }, { key: 'credit_limit', label: T('Credit limit') },
         { key: 'outstanding', label: T('Outstanding') }, { key: 'overdue', label: T('Overdue') }, { key: 'salesperson', label: T('Salesperson') }, { key: 'price_list', label: T('Price list') }

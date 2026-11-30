@@ -14,6 +14,7 @@ import { Chips, CustomerPicker, NumberField, Pager, Panel, StackStrip, Tabs, Too
 import ReceiptModal from './ReceiptModal.jsx';
 import { SupplierPayModal } from './SupplierPayModal.jsx';
 import { useT, T } from '../../i18n/useT.js';
+import { localISO } from '../../lib/dates.js';
 
 const bucketCols = BUCKETS;
 
@@ -147,7 +148,7 @@ const Payables = ({ reloadKey, onChanged }) => {
         <h2 className="mb-3 text-body font-semibold text-ink-900">{tr('Unpaid supplier bills')}</h2>
         <ListState loading={bills.loading && !bills.data} error={bills.error} empty={bills.data?.length === 0} emptyIcon={HandCoins} emptyLabel={tr('Nothing to pay')} emptyBody="Every received purchase order is paid." />
         {bills.data?.length > 0 && <Table><Thead><Th>{tr('Order')}</Th><Th>{tr('Supplier')}</Th><Th>{tr('Their invoice')}</Th><Th>{tr('Due')}</Th><Th className="text-right">{tr('Total')}</Th><Th className="text-right">{tr('Balance')}</Th><Th><span className="sr-only">{tr('Pay')}</span></Th></Thead>
-          <tbody>{bills.data.map((o) => { const late = o.due_date && String(o.due_date).slice(0, 10) < new Date().toISOString().slice(0, 10); return <Tr key={o.po_id} onClick={() => navigate(`/app/wholesale/purchasing/${o.po_id}`)}><Td className="font-medium text-brand-700">{o.po_number}</Td><Td>{o.supplier}</Td><Td className="text-ink-500">{o.supplier_invoice_no || '—'}</Td><Td className={late ? 'font-semibold text-danger' : ''}>{o.due_date ? dateText(o.due_date) : '—'}{late ? tr('· late') : ''}</Td><Td className="text-right tabular">{money(o.total)}</Td><Td className="text-right tabular font-semibold">{money(o.balance)}</Td><Td className="text-right">{can('payments') && <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setPaying(o); }}>{tr('Pay')}</Button>}</Td></Tr>; })}</tbody></Table>}
+          <tbody>{bills.data.map((o) => { const late = o.due_date && String(o.due_date).slice(0, 10) < localISO(); return <Tr key={o.po_id} onClick={() => navigate(`/app/wholesale/purchasing/${o.po_id}`)}><Td className="font-medium text-brand-700">{o.po_number}</Td><Td>{o.supplier}</Td><Td className="text-ink-500">{o.supplier_invoice_no || '—'}</Td><Td className={late ? 'font-semibold text-danger' : ''}>{o.due_date ? dateText(o.due_date) : '—'}{late ? tr('· late') : ''}</Td><Td className="text-right tabular">{money(o.total)}</Td><Td className="text-right tabular font-semibold">{money(o.balance)}</Td><Td className="text-right">{can('payments') && <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setPaying(o); }}>{tr('Pay')}</Button>}</Td></Tr>; })}</tbody></Table>}
       </div>
       {paying && <SupplierPayModal po={paying} onClose={() => setPaying(null)} onDone={() => { setPaying(null); onChanged(); }} />}
     </div>

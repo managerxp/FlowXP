@@ -13,6 +13,7 @@ import { WorkshopToday } from './PartsHome.jsx';
 import Suggest from './Suggest.jsx';
 import { printJobCard } from './printJobCard.js';
 import { autoReceipt, printReceipt } from '../../lib/printing.js';
+import { localISO } from '../../lib/dates.js';
 
 const STATUS = {
   OPEN: [T('Waiting'), 'neutral'], CHECKING: [T('Checking'), 'brand'], IN_PROGRESS: [T('Being worked on'), 'brand'], WAITING_PARTS: [T('Waiting for parts'), 'warning'], READY: [T('Ready'), 'success'], BILLED: [T('Billed'), 'neutral'], CANCELLED: [T('Cancelled'), 'danger']
@@ -309,7 +310,7 @@ const Stat = ({ label, value }) => <div className="rounded-(--radius-card) borde
 const Earnings = () => {
   const gstOn = useGstOn();
   const tr = useT();
-  const [from, setFrom] = useState(`${new Date().toISOString().slice(0, 7)}-01`); const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
+  const [from, setFrom] = useState(`${localISO().slice(0, 7)}-01`); const [to, setTo] = useState(localISO());
   const r = useLoad(`/autoparts/jobcards/report${qs({ from, to })}`);
   const d = r.data;
   return (

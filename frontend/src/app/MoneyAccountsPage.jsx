@@ -10,6 +10,7 @@ import { formatDate } from '../lib/display.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Alert, Button, Card, Field, Input, Modal, Select, useToast } from '../components/ui.jsx';
 import { useT, T } from '../i18n/useT.js';
+import { localISO, daysAgoISO } from '../lib/dates.js';
 
 const KIND = { CASH: T('Cash'), BANK: T('Bank account'), LOAN: T('Loan') };
 const METHOD = { CASH: T('Cash'), UPI: 'UPI', CARD: T('Card'), BANK_TRANSFER: T('Bank transfer'), CHEQUE: T('Cheque'), OTHER: T('Other') };
@@ -26,8 +27,8 @@ const SERVER_WORDS = [T('Bill paid'), T('Paid to supplier'), T('Received from cu
   T('Owner put money in'), T('Owner took money out'), T('Customers owe you'), T('Stock at cost'), T('You owe suppliers'), T('Capital at the start of the year'), T('Money put in this year'),
   T('Money taken out this year'), T('Profit this year'), T('Customers owe you (sundry debtors)'), T('You owe suppliers (sundry creditors)'), T('Sales (after discounts and returns)'),
   T('Cost of goods sold'), T('Expenses'), T('Discounts given at payment'), T('Loan interest'), T('Money taken out by the owner'), T('Money put in by the owner')];
-const today = () => new Date().toISOString().slice(0, 10);
-const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const today = () => localISO();
+const daysAgo = (n) => daysAgoISO(n);
 const TABS = [['accounts', T('Accounts')], ['trial', T('Trial balance')], ['sheet', T('Balance sheet')]];
 
 export default function MoneyAccountsPage() {

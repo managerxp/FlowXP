@@ -14,6 +14,7 @@ import { Chips, CsvImportModal, NumberField, Pager, Panel, ProductPicker, Segmen
 import ProductForm from './ProductForm.jsx';
 import PriceListImport from '../distributor/PriceListImport.jsx';
 import { useT, T } from '../../i18n/useT.js';
+import { localISO } from '../../lib/dates.js';
 
 /* ── bulk price change: preview first, then apply ─────────────────────────────────────────────── */
 const BulkPrice = ({ onClose, onDone }) => {
@@ -96,7 +97,7 @@ const ProductsTab = () => {
   const exportCsv = async () => {
     try {
       const rows = await fetchAll(`/wholesale/products${qs({ q: term, category_id: category })}`);
-      saveCsv(`products-${new Date().toISOString().slice(0, 10)}.csv`, [{ key: 'name', label: T('Name') }, { key: 'sku', label: T('SKU') }, { key: 'barcode', label: T('Barcode') }, { key: 'unit', label: T('Unit') }, { key: 'category', label: T('Category') }, { key: 'hsn_sac', label: T('HSN') }, { key: 'tax_rate', label: T('Tax Rate') },
+      saveCsv(`products-${localISO()}.csv`, [{ key: 'name', label: T('Name') }, { key: 'sku', label: T('SKU') }, { key: 'barcode', label: T('Barcode') }, { key: 'unit', label: T('Unit') }, { key: 'category', label: T('Category') }, { key: 'hsn_sac', label: T('HSN') }, { key: 'tax_rate', label: T('Tax Rate') },
         { key: 'purchase_price', label: T('Purchase Price') }, { key: 'wholesale_price', label: T('Wholesale Price') }, { key: 'distributor_price', label: T('Distributor Price') }, { key: 'retailer_price', label: T('Retailer Price') }, { key: 'mrp', label: T('MRP') }, { key: 'moq', label: T('MOQ') }, { key: 'reorder_level', label: T('Reorder Level') }, { key: 'max_stock', label: T('Max Stock') }, { key: 'on_hand', label: T('On hand') }].filter((c) => gstOn || !['gstin', 'hsn_sac', 'tax_rate', 'tax'].includes(c.key)), rows);
     } catch (e) { toast.error(e.message); }
   };

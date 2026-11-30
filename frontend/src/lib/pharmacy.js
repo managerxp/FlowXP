@@ -4,6 +4,7 @@
  */
 export { addDays, dateText, longDate, qs, saveCsv, todayIn, toNumber, useDebounced, useLoad } from './salon.js';
 import { formatCurrency } from './api.js';
+import { localISO } from './dates.js';
 
 export const money = (n) => formatCurrency(n);
 export const qty = (n) => (n == null ? '—' : Number(n).toLocaleString('en-IN', { maximumFractionDigits: 3 }));
@@ -21,4 +22,4 @@ export const BATCH_STATUS = {
 export const PAYMENT_METHODS = { CASH: 'Cash', UPI: 'UPI', CARD: 'Card', BANK_TRANSFER: 'Bank transfer', CHEQUE: 'Cheque', OTHER: 'Other' };
 
 /** Days left until `expiry` (negative = already expired). */
-export const daysLeft = (expiry) => Math.round((new Date(`${expiry}T00:00:00`) - new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00`)) / 86400000);
+export const daysLeft = (expiry) => Math.round((new Date(`${expiry}T00:00:00`) - new Date(`${localISO()}T00:00:00`)) / 86400000);

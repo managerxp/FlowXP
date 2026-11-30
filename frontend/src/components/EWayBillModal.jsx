@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { api } from '../lib/api.js';
 import { Alert, Button, Field, Input, Modal, Select, useToast } from './ui.jsx';
+import { localISO } from '../lib/dates.js';
 
 const EWayBillModal = ({ invoice, onClose, onDone }) => {
   const toast = useToast();
@@ -27,7 +28,7 @@ const EWayBillModal = ({ invoice, onClose, onDone }) => {
   };
   const record = async () => {
     setBusy(true); setError('');
-    try { await api(`/gst/invoices/${invoice.invoice_id}/eway-bill`, { method: 'POST', body: { eway_bill_no: number, date: new Date().toISOString().slice(0, 10) } }); toast.success('E-way bill number saved'); onDone(); }
+    try { await api(`/gst/invoices/${invoice.invoice_id}/eway-bill`, { method: 'POST', body: { eway_bill_no: number, date: localISO() } }); toast.success('E-way bill number saved'); onDone(); }
     catch (caught) { setError(caught.message); }
     finally { setBusy(false); }
   };

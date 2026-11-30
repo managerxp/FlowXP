@@ -6,10 +6,11 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { adminApi } from '../lib/adminApi.js';
 import { PageHeader, Input, Table, Thead, Th, Td, Tr, ListState, SkeletonRows, Button } from '../components/ui.jsx';
+import { localISO, daysAgoISO } from '../lib/dates.js';
 
 const rs = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const today = () => new Date().toISOString().slice(0, 10);
-const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const today = () => localISO();
+const daysAgo = (n) => daysAgoISO(n);
 
 const Stat = ({ label, value, hint }) => (
   <div className="rounded-xl border border-line bg-surface p-4">

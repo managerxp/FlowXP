@@ -6,9 +6,10 @@ import { useState } from 'react';
 import { adminApi } from '../lib/adminApi.js';
 import { formatCurrency } from '../lib/api.js';
 import { Alert, Button, Field, Input, Modal, Select, useToast } from '../components/ui.jsx';
+import { localISO } from '../lib/dates.js';
 
 const HOW = [['CASH', 'Cash'], ['UPI', 'UPI'], ['BANK_TRANSFER', 'Bank transfer'], ['CHEQUE', 'Cheque'], ['CARD', 'Card'], ['OTHER', 'Other']];
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const todayIso = () => localISO();
 
 const OrderActions = ({ businessId, kind, order, ownerEmail, ownerPhone, onDone }) => {
   const toast = useToast();

@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { adminApi } from '../lib/adminApi.js';
 import { PageHeader, Card, Field, Input, Select, Button, Alert, Badge, Table, Thead, Th, Td, Tr, ListState, useToast } from '../components/ui.jsx';
+import { localISO } from '../lib/dates.js';
 
 const rs = (paise) => `₹${(Number(paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const day = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
@@ -246,7 +247,7 @@ OK sends the email. Cancel creates the link without emailing it.`);
         {!['CANCELLED', 'DECLINED'].includes(d.status) && <Button variant="ghost" onClick={whatsappIt} loading={waBusy}>Send on WhatsApp</Button>}
         {d.status === 'DRAFT' && <Button variant="ghost" onClick={() => act('SENT')}>Mark as sent</Button>}
         {!quote && ['DRAFT', 'SENT'].includes(d.status) && <Button variant="ghost" onClick={makeLink} loading={linkBusy}>{d.payment_link_url ? 'Copy payment link' : 'Create payment link'}</Button>}
-        {!quote && ['DRAFT', 'SENT'].includes(d.status) && <Button onClick={() => setPayForm({ method: 'UPI', date: new Date().toISOString().slice(0, 10), ref: '' })}>Record payment</Button>}
+        {!quote && ['DRAFT', 'SENT'].includes(d.status) && <Button onClick={() => setPayForm({ method: 'UPI', date: localISO(), ref: '' })}>Record payment</Button>}
         {quote && d.status === 'SENT' && <><Button variant="ghost" onClick={() => act('ACCEPTED')}>Accepted</Button><Button variant="ghost" onClick={() => act('DECLINED')}>Declined</Button></>}
         {quote && ['DRAFT', 'SENT', 'ACCEPTED'].includes(d.status) && <Button onClick={convert}>Make it an invoice</Button>}
         {['DRAFT', 'SENT'].includes(d.status) && <Button variant="ghost" onClick={() => window.confirm('Cancel this document?') && act('CANCELLED')}>Cancel</Button>}
@@ -262,7 +263,7 @@ OK sends the email. Cancel creates the link without emailing it.`);
                 {[['UPI', 'UPI'], ['BANK_TRANSFER', 'Bank transfer'], ['CASH', 'Cash'], ['CHEQUE', 'Cheque'], ['CARD', 'Card'], ['OTHER', 'Other']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </Select>
             </Field>
-            <Field id="p-date" label="Date received"><Input id="p-date" type="date" max={new Date().toISOString().slice(0, 10)} value={payForm.date} onChange={(e) => setPayForm({ ...payForm, date: e.target.value })} required /></Field>
+            <Field id="p-date" label="Date received"><Input id="p-date" type="date" max={localISO()} value={payForm.date} onChange={(e) => setPayForm({ ...payForm, date: e.target.value })} required /></Field>
             <Field id="p-ref" label="Reference (UTR, cheque no.)"><Input id="p-ref" value={payForm.ref} onChange={(e) => setPayForm({ ...payForm, ref: e.target.value })} placeholder="optional" /></Field>
           </div>
           <div className="flex gap-2"><Button type="submit">Save payment</Button><Button type="button" variant="ghost" onClick={() => setPayForm(null)}>Cancel</Button></div>

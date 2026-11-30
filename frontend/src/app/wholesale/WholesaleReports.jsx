@@ -10,6 +10,7 @@ import { dateText, money, pct, qs, qty, saveCsv, todayIn, useLoad, addDays } fro
 import { Alert, Button, Field, ListState, PageHeader, Select, Table, Td, Th, Thead, Tr } from '../../components/ui.jsx';
 import { DateRange, Panel, WarehouseSelect } from './parts.jsx';
 import { useT, T } from '../../i18n/useT.js';
+import { localISO } from '../../lib/dates.js';
 
 const GST_WORD = /\b(C?GST\w*|SGST|IGST|HSN|tax|taxable)\b/i;
 
@@ -49,7 +50,7 @@ const WholesaleReports = () => {
 
   const groups = useMemo(() => { const g = {}; for (const r of catalogue.data || []) if (gstOn || !GST_WORD.test(`${r.group} ${r.label}`)) (g[r.group] ||= []).push(r); return g; }, [catalogue.data, gstOn]);
   const columns = (rep?.columns || []).filter((c) => gstOn || !GST_WORD.test(c.label));   // GST off: no tax columns
-  const exportCsv = () => saveCsv(`${key}-${new Date().toISOString().slice(0, 10)}.csv`, columns, [...rep.rows.map((r) => Object.fromEntries(columns.map((c) => [c.key, rawText(c.type, r[c.key])]))), ...(rep.totals ? [Object.fromEntries(columns.map((c) => [c.key, rawText(c.type, rep.totals[c.key])]))] : [])]);
+  const exportCsv = () => saveCsv(`${key}-${localISO()}.csv`, columns, [...rep.rows.map((r) => Object.fromEntries(columns.map((c) => [c.key, rawText(c.type, r[c.key])]))), ...(rep.totals ? [Object.fromEntries(columns.map((c) => [c.key, rawText(c.type, rep.totals[c.key])]))] : [])]);
 
   return (
     <div>

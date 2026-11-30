@@ -8,6 +8,7 @@ import { Download, Upload } from 'lucide-react';
 import { api, downloadFile } from '../lib/api.js';
 import { Alert, Button, Card } from '../components/ui.jsx';
 import { useT } from '../i18n/useT.js';
+import { localISO } from '../lib/dates.js';
 
 const Report = ({ report }) => {
   const tr = useT();
@@ -79,7 +80,7 @@ export default function BackupSettings() {
   const [error, setError] = useState('');
   const run = async () => {
     setBusy(true); setError('');
-    try { await downloadFile('/businesses/current/backup', `flowxp-backup-${new Date().toISOString().slice(0, 10)}.zip`); }
+    try { await downloadFile('/businesses/current/backup', `flowxp-backup-${localISO()}.zip`); }
     catch (caught) { setError(caught.message); }
     finally { setBusy(false); }
   };
