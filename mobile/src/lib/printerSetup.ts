@@ -71,8 +71,10 @@ export const printerFor = (list: SavedPrinter[], job: Job): SavedPrinter | null 
 /** For a list saved before the switch ruled: a kitchen ticket with no kitchen printer used to come out of the receipt printer, so that printer's switch is turned on and nobody's tickets stop. */
 export const withSharedKot = (list: SavedPrinter[]): SavedPrinter[] => (list.some((x) => x.jobs.includes('kot')) ? list : list.map((x) => (x.jobs.includes('receipt') ? { ...x, jobs: [...x.jobs, 'kot' as Job] } : x)));
 export const newId = (): string => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-/** What the Printers screen says under a printer: how it connects and what it does. */
-export const printerLine = (p: SavedPrinter): string => [p.kind === 'bluetooth' ? p.address : `${p.address}:${p.port}`, `${p.paper} mm`, p.jobs.map((j) => JOBS.find((x) => x.id === j)?.label ?? j).join(', ')].filter(Boolean).join(' · ');
+/** How a printer is connected, in the words on the box. A USB printer is not in this list: it prints through the RawBT app. */
+export const connectionName = (kind: PrinterKind): string => (kind === 'bluetooth' ? 'Bluetooth' : 'Wi-Fi');
+/** What is said under a printer's name: how it connects and its paper. */
+export const printerLine = (p: SavedPrinter): string => `${connectionName(p.kind)} · ${p.paper} mm`;
 
 /** Bluetooth printers take small writes: the job is sent in pieces so a long receipt does not overflow the printer's buffer. */
 export const chunks = (bytes: Uint8Array, size = 512): Uint8Array[] => { const out: Uint8Array[] = []; for (let i = 0; i < bytes.length; i += size) out.push(bytes.subarray(i, i + size)); return out; };

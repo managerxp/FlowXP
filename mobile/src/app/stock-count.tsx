@@ -7,6 +7,7 @@ import { newKey } from '../lib/api.ts';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
 import { allowed, hasFeature } from '../lib/access.ts';
 import QuickAddForm, { useBarcodeName } from '../lib/QuickAddForm.tsx';
+import { scanFeedback } from '../lib/scanFeedback.ts';
 import { useScope } from '../lib/local.ts';
 import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
@@ -70,6 +71,7 @@ export default function StockCount() {
     const now = Date.now();
     if (data === last.current.code && now - last.current.at < 1200) return;   // the same code twice in a moment is one scan
     last.current = { code: data, at: now };
+    scanFeedback();
     const product = await scope?.catalog.findByBarcode(data);
     if (!product) {
       if (canAdd) { setUnknown(data); setQuick(emptyQuick()); setQuickError(''); return; }

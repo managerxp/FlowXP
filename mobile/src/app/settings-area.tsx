@@ -4,11 +4,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { goBack } from '../lib/nav.ts';
 import { API_URL, currentBusiness, signOut, useSession } from '../lib/session.ts';
-import { kvGet, kvSet, useScope } from '../lib/local.ts';
+import { useScope } from '../lib/local.ts';
 import { refreshCounts, syncAll, useSyncState } from '../lib/sync.ts';
 import { appVersion, reportError } from '../lib/crash.ts';
-import type { Paper } from '../lib/print.ts';
-import PrinterSettings from '../lib/PrinterSettings.tsx';
+import HardwareSettings from '../lib/HardwareSettings.tsx';
 import UpiSettings from '../lib/UpiSettings.tsx';
 import DisplaySettings from '../lib/DisplaySettings.tsx';
 import AppLockSettings from '../lib/AppLock.tsx';
@@ -41,7 +40,6 @@ export default function SettingsArea() {
   const sync = useSyncState();
   const business = currentBusiness(session);
   const [device, setDevice] = useState('');
-  const [paper, setPaper] = useState<Paper>('58');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [alerts, setAlerts] = useState<AlertChoice>('unasked');
@@ -49,9 +47,7 @@ export default function SettingsArea() {
 
   useEffect(() => { void readChoice().then(setAlerts); }, []);
   useEffect(() => { void scope?.outbox.device().then(setDevice); }, [scope]);
-  useEffect(() => { void kvGet('paper').then((v) => { if (v === '80') setPaper('80'); }); }, []);
 
-  const choosePaper = (p: Paper) => { setPaper(p); void kvSet('paper', p); };
   const say = (m: string, e = '') => { setMessage(m); setError(e); };
   const toggleAlerts = async () => {
     if (alerts === 'on') { await turnOff(); setAlerts('off'); setBlocked(false); say(t('Alerts are off on this phone.')); return; }
@@ -78,17 +74,7 @@ export default function SettingsArea() {
 
   const body = (() => {
     switch (id) {
-      case 'printing': return (
-        <>
-          <Line icon="bluetooth-outline" left="Connect a printer" sub="Bluetooth or Wi-Fi: find it, pick it, print a test" onPress={() => router.push('/printers')} />
-          <Heading>Receipt paper width</Heading>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button title="58 mm" selected={paper === '58'} onPress={() => choosePaper('58')} style={{ flex: 1 }} />
-            <Button title="80 mm" selected={paper === '80'} onPress={() => choosePaper('80')} style={{ flex: 1 }} />
-          </View>
-          <PrinterSettings paper={paper} />
-        </>
-      );
+      case 'printing': return <HardwareSettings />;
       case 'payments': return <UpiSettings />;
       case 'alerts': return (
         <>

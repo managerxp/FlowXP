@@ -8,10 +8,10 @@ const lefts = (role: string) => settingsFor(role).flatMap((g) => g.items.map((i)
 
 test('the owner sees the business and GST settings; a cashier does not', () => {
   assert.ok(lefts('OWNER').includes('GST settings'));
-  assert.ok(lefts('OWNER').includes('Printers and Bluetooth'));
+  assert.ok(lefts('OWNER').includes('Hardware'));
   assert.ok(!lefts('CASHIER').includes('GST settings'));
   assert.ok(!lefts('CASHIER').includes('Business details and receipt'));
-  assert.ok(lefts('CASHIER').includes('Printers and Bluetooth'));   // printers are this phone's, not the business's
+  assert.ok(lefts('CASHIER').includes('Hardware'));   // printers are this phone's, not the business's
 });
 
 test('every area link opens a known area, and no entry is listed twice', () => {

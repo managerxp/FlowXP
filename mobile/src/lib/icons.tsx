@@ -107,8 +107,18 @@ import Wrench from 'lucide-react-native/icons/wrench';
 import Phone from 'lucide-react-native/icons/phone';
 import RefreshCw from 'lucide-react-native/icons/refresh-cw';
 import Languages from 'lucide-react-native/icons/languages';
+import Barcode from 'lucide-react-native/icons/barcode';
+import Copy from 'lucide-react-native/icons/copy';
+import Usb from 'lucide-react-native/icons/usb';
+import Volume2 from 'lucide-react-native/icons/volume-2';
+import Vibrate from 'lucide-react-native/icons/vibrate';
 
 const MAP = {
+  'barcode-outline': Barcode,
+  'copy-outline': Copy,
+  'usb-outline': Usb,
+  'volume-high-outline': Volume2,
+  'vibrate-outline': Vibrate,
   'call-outline': Phone,
   'logo-whatsapp': MessageCircle,
   'refresh-outline': RefreshCw,

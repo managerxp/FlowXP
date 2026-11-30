@@ -88,7 +88,7 @@ export default function Receipt() {
     auto.current = true;
     void (async () => {
       const mode = await (await import('../lib/thermal.ts')).readMode();
-      if (mode === 'system') return;   // no thermal printer set up: the Print button is still there
+      if (mode === 'system' || !(await (await import('../lib/thermal.ts')).readPrefs()).auto) return;   // no thermal printer set up, or printing by itself is off: the Print button is still there
       try { await printReceipt(printText, paper, { noDialog: true, ...qrOptions }); if (token) await printReceipt(token, paper, { noDialog: true, big: true }); setPrintedNote(true); }
       catch { setPrintError(t('Could not reach the printer. Tap Print the bill to try again.')); }
     })();

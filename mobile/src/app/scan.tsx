@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Text, Vibration, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { goBack } from '../lib/nav.ts';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -7,6 +7,7 @@ import { useScope } from '../lib/local.ts';
 import { add } from '../lib/sale.ts';
 import { setCaptured } from '../lib/capture.ts';
 import { markDone } from '../lib/learn.tsx';
+import { scanFeedback } from '../lib/scanFeedback.ts';
 import { Button, Screen, Soft, color } from '../lib/ui.tsx';
 import ScanFrame from '../lib/ScanFrame.tsx';
 import QuickAddForm, { useBarcodeName } from '../lib/QuickAddForm.tsx';
@@ -52,7 +53,7 @@ export default function Scan() {
     const now = Date.now();
     if (data === last.current.code && now - last.current.at < 1500) return;
     last.current = { code: data, at: now };
-    Vibration.vibrate(60);   // felt even in a noisy shop: the code was read
+    scanFeedback();   // heard and felt even in a noisy shop: the code was read
     if (capture) { setCaptured(data.trim()); goBack(); return; }   // for a form: hand the code back and close
     const code = data.trim();
     const product = await scope?.catalog.findByBarcode(code);

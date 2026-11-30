@@ -32,6 +32,8 @@ import QuickAddSheet from '../../lib/QuickAddSheet.tsx';
 import { newFromSearch } from '../../lib/newFromSearch.ts';
 import { allowed } from '../../lib/access.ts';
 import { canQuickAdd } from '../../lib/stockCount.ts';
+import { scanFeedback } from '../../lib/scanFeedback.ts';
+import { looksScanned } from '../../lib/scannerRules.ts';
 import { WholesaleHome } from '../../lib/WholesaleHome.tsx';
 import { SalonTill } from '../../lib/SalonTill.tsx';
 import { PharmacyTill } from '../../lib/PharmacyTill.tsx';
@@ -191,8 +193,12 @@ export default function Sell() {
 
   // a scanner or keyboard that ends with Enter: an exact barcode adds straight away
   const submit = async () => {
-    const hit = await scope?.catalog.findByBarcode(text);
-    if (hit) pick(hit); else if (results.length === 1) pick(results[0]);
+    const code = text.trim();
+    const hit = await scope?.catalog.findByBarcode(code);
+    if (hit) { scanFeedback(); pick(hit); return; }
+    // a scanned barcode that is not in the products opens the add box, as the camera scanner does
+    if (looksScanned(code) && canQuickAdd((p) => allowed(business, p)) && allowed(business, 'billing')) { scanFeedback(); setText(''); setMaking({ name: '', barcode: code }); return; }
+    if (results.length === 1) pick(results[0]);
   };
 
   const Header = (

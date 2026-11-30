@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PRINTER_TEXTS, withSharedKot, inLane, laneOf, chunks, cleanPrinters, colsFor, hostProblem, isMac, linkProblem, portProblem, printerFor, printerLine, removePrinter, setJob, setPaper, upsertPrinter, type SavedPrinter } from '../src/lib/printerSetup.ts';
+import { escposBytes } from '../src/lib/escpos.ts';
 import { HI } from '../src/lib/i18n.ts';
 import { BN, KN, ML, TA, TE } from '../src/lib/i18n.more.ts';
 
@@ -42,7 +43,7 @@ test('jobs: giving one to a printer takes it from the other; the kitchen ticket 
 test('chunks, columns and the line shown under a printer', () => {
   const parts = chunks(new Uint8Array(1300), 512); assert.deepEqual(parts.map((p) => p.length), [512, 512, 276]); assert.deepEqual(chunks(new Uint8Array(0)), []);
   assert.equal(colsFor('58'), 32); assert.equal(colsFor('80'), 48);
-  assert.equal(printerLine(bt('a', '00:11:22:33:44:55', ['receipt', 'kot'])), '00:11:22:33:44:55 · 58 mm · Customer receipt, Kitchen ticket'); assert.equal(printerLine(net('b')), '192.168.1.50:9100 · 80 mm');
+  assert.equal(printerLine(bt('a')), 'Bluetooth · 58 mm'); assert.equal(printerLine(net('b')), 'Wi-Fi · 80 mm');
 });
 
 test('a failed connection says what to check', () => {
@@ -68,4 +69,9 @@ test('printing jobs to one printer, or any Bluetooth printer, run one after anot
   log.length = 0;
   await Promise.all([inLane(laneOf(net('1', '192.168.1.50')), job('x', 20)), inLane(laneOf(net('2', '192.168.1.51')), job('y', 5))]);
   assert.deepEqual(log, ['start x', 'start y', 'end y', 'end x'], 'two Wi-Fi printers do not wait for each other');
+});
+
+test('with "Print ₹ as Rs." on, the sign goes to the printer as letters', () => {
+  assert.ok(Buffer.from(escposBytes('Total ₹10', '58', { rs: true })).toString('latin1').includes('Total Rs.10'));
+  assert.ok(!Buffer.from(escposBytes('Total ₹10', '58')).toString('latin1').includes('Rs.'));
 });

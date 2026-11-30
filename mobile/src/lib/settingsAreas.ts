@@ -14,7 +14,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
   { title: 'Your business', items: [
     { left: 'Business details and receipt', sub: 'Name, address, the bill layout, document numbers', icon: 'business-outline', go: '/business-settings', owner: true },
     { left: 'GST settings', sub: 'Charge GST, GSTIN and the options that go with it', icon: 'document-text-outline', go: '/business-settings?open=gst', owner: true },
-    { left: 'Printers and Bluetooth', sub: 'Connect a thermal printer, paper size, what each prints', icon: 'print-outline', go: area('printing') },
+    { left: 'Hardware', sub: 'Printers (Bluetooth, Wi-Fi, USB), barcode scanner, cash drawer', icon: 'print-outline', go: area('printing') },
     { left: 'UPI and payments', sub: 'The QR customers pay on', icon: 'qr-code-outline', go: area('payments') }
   ] },
   { title: 'This phone', items: [
@@ -35,7 +35,7 @@ export const settingsFor = (role: string | null | undefined): SettingsGroup[] =>
   SETTINGS_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !i.owner || role === 'OWNER') })).filter((g) => g.items.length);
 
 export const AREA_TITLE: Record<AreaId, string> = {
-  printing: 'Printers and Bluetooth', payments: 'UPI and payments', alerts: 'Alerts', display: 'Language and display',
+  printing: 'Hardware', payments: 'UPI and payments', alerts: 'Alerts', display: 'Language and display',
   lock: 'Security and lock', data: 'Backup and data', phone: 'About this phone', account: 'Account'
 };
 

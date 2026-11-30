@@ -17,15 +17,15 @@ export const RAWBT_WEB = 'https://play.google.com/store/apps/details?id=ru.a402d
 
 const MODE = 'printer_mode';
 
-/** How a thermal receipt is printed, kept on this phone: auto-cut after the receipt, copies, blank lines before the cut, and whether the cash drawer opens with each print. */
-export type PrinterPrefs = { cut: boolean; copies: number; extraLines: number; drawer: boolean };
-export const DEFAULT_PREFS: PrinterPrefs = { cut: true, copies: 1, extraLines: 3, drawer: false };
+/** How a thermal receipt is printed, kept on this phone: auto-cut after the receipt, copies, blank lines before the cut, whether the cash drawer opens with each print, whether a paid sale prints by itself, and whether ₹ is printed as "Rs.". */
+export type PrinterPrefs = { cut: boolean; copies: number; extraLines: number; drawer: boolean; auto: boolean; rs: boolean };
+export const DEFAULT_PREFS: PrinterPrefs = { cut: true, copies: 1, extraLines: 3, drawer: false, auto: true, rs: false };
 const PREFS = 'printer_prefs';
 export const readPrefs = async (): Promise<PrinterPrefs> => {
   try {
     const raw = JSON.parse((await kvGet(PREFS)) || '{}') as Partial<PrinterPrefs>;
     const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d);
-    return { cut: raw.cut !== false, copies: num(raw.copies, 1, 5, 1), extraLines: num(raw.extraLines, 0, 10, 3), drawer: raw.drawer === true };
+    return { cut: raw.cut !== false, copies: num(raw.copies, 1, 5, 1), extraLines: num(raw.extraLines, 0, 10, 3), drawer: raw.drawer === true, auto: raw.auto !== false, rs: raw.rs === true };
   } catch { return DEFAULT_PREFS; }
 };
 export const savePrefs = async (prefs: PrinterPrefs) => { await kvSet(PREFS, JSON.stringify(prefs)).catch(() => {}); };
