@@ -15,7 +15,9 @@ import { hasFeature } from '../lib/access.ts';
 import { METHOD_ORDER, cartSummary, cashSuggestions, isMethod, orderSummary, payPlan, splitPlan, type PayHow, type SplitPart } from '../lib/billing.ts';
 import { refreshCounts, syncAll } from '../lib/sync.ts';
 import { takeSale } from '../lib/till.ts';
-import { clearSale, keyForSale, useSale } from '../lib/sale.ts';
+import { clearSale, keyForSale, saleStore, setCuts, useSale } from '../lib/sale.ts';
+import { claimOffPaise, cutsBody, discountPaiseOf, discountProblem, needsOnline, noCuts, wasRefused, type Claim, type Cuts } from '../lib/billCuts.ts';
+import { BillCutsBox } from '../lib/BillCutsBox.tsx';
 import { markDone } from '../lib/learn.tsx';
 import { KITCHEN_TYPES, saleBody, totals, upiLink, withPackaging } from '../lib/cart.ts';
 import { qty, rupees, toPaise } from '../lib/money.ts';
@@ -37,7 +39,7 @@ export default function Pay() {
   const session = useSession();
   const business = currentBusiness(session);
   const scope = useScope();
-  const { cart, kitchen, offers, customer } = useSale();
+  const { cart, kitchen, offers, customer, cuts: tillCuts } = useSale();
   const gst = gstView(business);
   const [sendWa, setSendWa] = useState(true);   // the bill goes to the customer on WhatsApp unless this is unticked (plans with messaging only)
   const [levies, setLevies] = useState<Levies>({});   // TCS, TDS, reverse charge ticked on this bill (only offered when the owner enabled them)
@@ -61,10 +63,47 @@ export default function Pay() {
   const baseTotal = orderId ? (ot?.totalPaise ?? 0) : sum.totalPaise - sum.tdsPaise;
   // the customer's loyalty points: shown once a customer is on the bill, and what they use comes off the amount
   const customerId = orderId ? (order.data?.customer_id ?? null) : (customer?.id ?? null);
+  // coupon, reward and discount: the till's bill keeps them (a held bill carries them); an order's are typed here
+  const [orderCuts, setOrderCuts] = useState<Cuts>(noCuts);
+  const cuts = orderId ? orderCuts : tillCuts;
+  const loyaltyOn = hasFeature(business, 'loyalty');
+  const discountBad = discountProblem(cuts.discount, baseTotal);
+  const discountOff = discountBad ? 0 : discountPaiseOf(cuts.discount);
+  // the server says what the coupon is worth on this bill; asked again whenever the bill changes
+  const couponBase = Math.max(0, baseTotal - discountOff);
+  const couponAsk = cuts.coupon ? `${cuts.coupon}|${couponBase}|${customerId ?? ''}` : '';
+  const [couponAnswer, setCouponAnswer] = useState({ ask: '', paise: 0, problem: '' });
+  useEffect(() => {
+    if (!couponAsk) return undefined;
+    let live = true;
+    api.post<{ discount: number }>('/coupons/check', { code: cuts.coupon, total: couponBase / 100, ...(customerId ? { customer_id: customerId } : {}) })
+      .then((d) => { if (live) setCouponAnswer({ ask: couponAsk, paise: toPaise(d.discount), problem: '' }); })
+      .catch((e: Error) => { if (live) setCouponAnswer({ ask: couponAsk, paise: 0, problem: e.message }); });
+    return () => { live = false; };
+  }, [couponAsk]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const couponReady = Boolean(couponAsk) && couponAnswer.ask === couponAsk;
+  const couponOff = couponReady ? Math.min(couponAnswer.paise, couponBase) : 0;
+  const claims = useLoad<Claim[]>(`claims:${session.businessId}:${customerId}`, () => api.get<Claim[]>(`/loyalty/customers/${customerId}/claims`), Boolean(customerId) && hasFeature(business, 'loyalty_programmes'));
+  const [claimId, setClaimId] = useState<number | null>(null);
+  const claim = (customerId ? claims.data?.find((c) => c.redemption_id === claimId) : null) ?? null;
+  // the manager's PIN, asked for only when the server says the discount is over the limit
+  const [pinAsk, setPinAsk] = useState('');
+  const [pin, setPin] = useState('');
   const [redeem, setRedeem] = useState('');
   const pointsInfo = useLoad<Points | null>(`points:${session.businessId}:${customerId}`, () => api.get<{ points: Points | null }>(`/loyalty/customers/${customerId}`).then((d) => d.points), Boolean(customerId) && hasFeature(business, 'loyalty'));
-  const pointsOff = pointsOffPaise(pointsInfo.data, Number(redeem) || 0, baseTotal);
-  const total = baseTotal - pointsOff;
+  const afterCoupon = couponBase - couponOff;
+  const pointsOff = pointsOffPaise(pointsInfo.data, Number(redeem) || 0, afterCoupon);
+  const rewardOff = claimOffPaise(claim, afterCoupon - pointsOff);
+  const total = Math.max(0, afterCoupon - pointsOff - rewardOff);
+  const cutRows = ([['Discount', discountOff], ['Coupon', couponOff], ['Reward', rewardOff]] as const).filter(([, paise]) => paise > 0);
+  const cutTotal = discountOff + couponOff + rewardOff;
+  const billCuts = () => cutsBody({ discountPaise: discountOff, coupon: cuts.coupon, claimId: claim?.redemption_id ?? null, pin: pinAsk ? pin : '' });
+  /* The server refused the bill: nothing was billed. The next try gets a new key, and a PIN box when that is what it wants. */
+  const refused = (e: unknown) => {
+    if (!(e instanceof ApiError) || !wasRefused(e.status, e.message)) return;
+    if (orderId) orderKey.current = newKey(); else saleStore.set({ key: null });
+    if (e.code === 'APPROVAL_REQUIRED' || e.code === 'APPROVAL_WRONG') { setPinAsk(e.message); setPin(''); }
+  };
   const redeemBody = pointsOff > 0 ? { points: Number(redeem), membershipId: pointsInfo.data?.membership_id ?? null } : null;
   const lineCount = orderId ? (ot?.lines ?? 0) : cart.lines.length;
   const toKitchen = kitchen && KITCHEN_TYPES.includes(business?.business_type ?? '');
@@ -89,14 +128,18 @@ export default function Pay() {
   const billOrder = async () => {
     setBusy(true); setError('');
     try {
-      const invoice = await api.post<{ invoice_id: number }>(`/orders/${orderId}/bill`, { ...(packOn ? { packaging: true } : {}), ...(redeemBody ? { redeem_points: redeemBody.points, ...(redeemBody.membershipId ? { spend_membership_id: redeemBody.membershipId } : {}) } : {}), ...(split ? { payments: split.parts.map((p) => ({ method: p.method, amount: p.amountPaise == null ? 'REST' : p.amountPaise / 100 })) } : plan.payNowPaise === 0 ? {} : { payment: { method, amount: plan.payNowPaise ? plan.payNowPaise / 100 : 'FULL', ...(reference.trim() ? { reference_number: reference.trim() } : {}) } }), apply_promotions: true }, { idempotencyKey: orderKey.current });
+      const invoice = await api.post<{ invoice_id: number }>(`/orders/${orderId}/bill`, { ...(packOn ? { packaging: true } : {}), ...billCuts(), ...(redeemBody ? { redeem_points: redeemBody.points, ...(redeemBody.membershipId ? { spend_membership_id: redeemBody.membershipId } : {}) } : {}), ...(split ? { payments: split.parts.map((p) => ({ method: p.method, amount: p.amountPaise == null ? 'REST' : p.amountPaise / 100 })) } : plan.payNowPaise === 0 ? {} : { payment: { method, amount: plan.payNowPaise ? plan.payNowPaise / 100 : 'FULL', ...(reference.trim() ? { reference_number: reference.trim() } : {}) } }), apply_promotions: true }, { idempotencyKey: orderKey.current });
       router.replace({ pathname: '/receipt', params: { fresh: '1', id: String(invoice.invoice_id), change: change > 0 ? String(change) : '' } });
     } catch (e) {
+      refused(e);
       setError(e instanceof NetworkError ? 'No internet. The order is still open and nothing was billed. Tap again when the internet is back. It will not be billed twice.' : e instanceof ApiError ? e.message : 'Could not make the bill');
     } finally { setBusy(false); }
   };
 
   const confirm = async () => {
+    if (discountBad) { setError(t(discountBad)); return; }
+    if (cuts.coupon && !couponReady) { setError(t('Checking the coupon…')); return; }
+    if (cuts.coupon && couponAnswer.problem) { setError(couponAnswer.problem); return; }
     if (split && !split.ok) { setError(t(split.problem)); return; }
     if (!plan.ok) { setError(plan.problem ? t(plan.problem) : t('Enter how much is being paid now.')); return; }
     if (orderId) return billOrder();
@@ -105,7 +148,7 @@ export default function Pay() {
     try {
       // the same key for every attempt at THIS sale: if the first one reached the server before the signal dropped, a retry returns that invoice.
       // With no signal the sale is kept on the phone and sent later, with that same key.
-      const taken = await takeSale({ api, outbox: scope.outbox, cart, method, reference: reference.trim() || undefined, key: keyForSale(), kitchen: toKitchen, customerId: customer?.id ?? null, payNowPaise: plan.payNowPaise, parts: split?.parts, gst, levies, printDetails: taxDetails ? detailsBody(details) : null, sendWhatsapp: sendWa, redeem: redeemBody, packagingPaise: packOn ? toPaise(packAmount) : 0 });
+      const taken = await takeSale({ api, outbox: scope.outbox, cart, method, reference: reference.trim() || undefined, key: keyForSale(), kitchen: toKitchen, customerId: customer?.id ?? null, payNowPaise: plan.payNowPaise, parts: split?.parts, gst, levies, printDetails: taxDetails ? detailsBody(details) : null, sendWhatsapp: sendWa, redeem: redeemBody, packagingPaise: packOn ? toPaise(packAmount) : 0, cuts: billCuts() });
       if (taken.kind === 'full') { setError('Too many bills are waiting on this phone. Connect to the internet so they can be sent, then make this bill again.'); return; }
       clearSale(); markDone('first_bill');
       if (taken.kind === 'queued') {
@@ -115,7 +158,8 @@ export default function Pay() {
         router.replace({ pathname: '/receipt', params: { fresh: '1', id: String(taken.invoiceId), change: change > 0 ? String(change) : '' } });
       }
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Could not make the bill. Tap again. It will not be billed twice.');
+      refused(e);
+      setError(e instanceof ApiError ? e.message : e instanceof NetworkError && needsOnline(billCuts()) ? t('A coupon, reward or discount needs the internet. Remove it to make the bill offline.') : 'Could not make the bill. Tap again. It will not be billed twice.');
     } finally { setBusy(false); }
   };
 
@@ -188,7 +232,9 @@ export default function Pay() {
         </View>
       ) : null}
       {packAmount > 0 ? <Button title={`${t('Packaging charge')} ${rupees(toPaise(packAmount))}`} kind="quiet" selected={packOn} onPress={() => setPackChoice(!packOn)} disabled={busy} /> : null}
-      {pointsInfo.data ? <PointsBox points={pointsInfo.data} totalPaise={baseTotal} value={redeem} onChange={setRedeem} /> : null}
+      <BillCutsBox cuts={cuts} onChange={(c) => { if (orderId) setOrderCuts(c); else setCuts(c); setPinAsk(''); setError(''); }} coupons={loyaltyOn} couponPaise={couponOff}
+        couponNote={cuts.coupon ? (couponReady ? couponAnswer.problem : t('Checking the coupon…')) : ''} claims={customerId ? claims.data ?? [] : []} claimId={claim?.redemption_id ?? null} onClaim={setClaimId} billPaise={baseTotal} />
+      {pointsInfo.data ? <PointsBox points={pointsInfo.data} totalPaise={afterCoupon} value={redeem} onChange={setRedeem} /> : null}
       {hasFeature(business, 'messaging') && hasCustomer ? <Button title={t('Send the bill on WhatsApp')} kind="quiet" selected={sendWa} onPress={() => setSendWa(!sendWa)} disabled={busy} /> : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {HOWS.map((h) => <Button key={h.id} title={h.label} selected={how === h.id} onPress={() => { setHow(h.id); setError(''); }} style={{ flex: 1 }} />)}
@@ -251,6 +297,12 @@ export default function Pay() {
       ) : null}
 
       <ErrorText>{error}</ErrorText>
+      {pinAsk ? (
+        <View style={{ gap: 6 }}>
+          <TextInput style={s.input} value={pin} onChangeText={(v) => setPin(v.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry autoFocus placeholder={t("Manager's PIN")} accessibilityLabel={t("Manager's PIN")} />
+          <Soft>Type the PIN, then tap the button below again.</Soft>
+        </View>
+      ) : null}
       <Button title={confirmTitle} onPress={confirm} busy={busy} disabled={lineCount === 0 || (Boolean(orderId) && !order.data)} />
     </>
   );
@@ -272,12 +324,13 @@ export default function Pay() {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>Items</Soft><Soft>{rupees(summary.subtotalPaise)}</Soft></View>
         {summary.offersPaise > 0 ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: color.ok, fontWeight: '600' }}>{t('Offer')}{offers.names.length && !orderId ? `: ${offers.names.join(', ')}` : ''}</Text><Text style={{ color: color.ok, fontWeight: '600' }}>−{rupees(summary.offersPaise)}</Text></View> : null}
         {gst.on ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>GST</Soft><Soft>{rupees(summary.taxPaise)}</Soft></View> : null}
+        {cutRows.map(([label, paise]) => <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: color.ok, fontWeight: '600' }}>{t(label)}</Text><Text style={{ color: color.ok, fontWeight: '600' }}>−{rupees(paise)}</Text></View>)}
         {pointsOff > 0 ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ color: color.ok, fontWeight: '600' }}>{t('Points used')}</Text><Text style={{ color: color.ok, fontWeight: '600' }}>−{rupees(pointsOff)}</Text></View> : null}
         {summary.cessPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>{t('Cess')}</Soft><Soft>{rupees(summary.cessPaise)}</Soft></View> : null}
         {summary.tcsPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>TCS</Soft><Soft>{rupees(summary.tcsPaise)}</Soft></View> : null}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 6 }}><Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{t('Total')}</Text><Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>≈ {rupees(summary.totalPaise - pointsOff)}</Text></View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 6 }}><Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{t('Total')}</Text><Text style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>≈ {rupees(Math.max(0, summary.totalPaise - cutTotal - pointsOff))}</Text></View>
         {summary.tdsPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Soft>{t('TDS held back by the customer')}</Soft><Soft>−{rupees(summary.tdsPaise)}</Soft></View> : null}
-        {summary.tdsPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontWeight: '600', color: color.ink }}>{t('Customer pays')}</Text><Text style={{ fontWeight: '600', color: color.ink }}>≈ {rupees(summary.totalPaise - summary.tdsPaise - pointsOff)}</Text></View> : null}
+        {summary.tdsPaise ? <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontWeight: '600', color: color.ink }}>{t('Customer pays')}</Text><Text style={{ fontWeight: '600', color: color.ink }}>≈ {rupees(Math.max(0, summary.totalPaise - summary.tdsPaise - cutTotal - pointsOff))}</Text></View> : null}
       </View>
     </View>
   ) : <Loading what="Loading the bill" />;

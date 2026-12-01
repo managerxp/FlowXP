@@ -8,7 +8,7 @@ import { isWholesale } from '../../lib/retail.ts';
 import { kvGet, kvSet, useScope } from '../../lib/local.ts';
 import { bump, parseUsage, popular, trim, type Usage } from '../../lib/billing.ts';
 import { startAutoSync, syncAll, useSyncState } from '../../lib/sync.ts';
-import { add, addCustomItem, clearSale, setCustomer, setKitchen, setOffers, setQty, useSale } from '../../lib/sale.ts';
+import { add, addCustomItem, clearSale, setCustomer, setKitchen, setOffers, setQty, useSale, saleStore } from '../../lib/sale.ts';
 import { gstView } from '../../lib/gst.ts';
 import { KITCHEN_TYPES, lineName, linePricePaise, totals, type Line } from '../../lib/cart.ts';
 import { noOffers, previewOffers } from '../../lib/offers.ts';
@@ -164,7 +164,7 @@ export default function Sell() {
   const hold = async () => {
     if (!scope || !cart.lines.length) return;
     try {
-      const where = await holdBill({ api, held: scope.held, bill: toSnapshot(cart, customer), label: holdLabel.trim() || null, estimate: estimateOf(cart, gst), key: holdKey.current }); holdKey.current = newKey();
+      const where = await holdBill({ api, held: scope.held, bill: toSnapshot(cart, customer, saleStore.get().cuts), label: holdLabel.trim() || null, estimate: estimateOf(cart, gst), key: holdKey.current }); holdKey.current = newKey();
       markDone('first_hold'); setHolding(false); setHoldLabel(''); clearSale();
       setNote(where === 'server' ? 'Bill held. Any till at this outlet can carry on with it.' : 'No internet: the bill is held on this phone only.');
       countHeld();

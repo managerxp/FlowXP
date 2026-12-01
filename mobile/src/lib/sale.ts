@@ -9,11 +9,12 @@ import { addCustom, addProduct, emptyCart, setQuantity, type Cart } from './cart
 import type { Picked } from './options.ts';
 import type { Product } from './catalog.ts';
 import { newKey } from './api.ts';
+import { noCuts, type Cuts } from './billCuts.ts';
 import { noOffers, type OffersResult } from './offers.ts';
 
 export type SaleCustomer = { id: number; name: string; phone: string | null };
-type Sale = { cart: Cart; key: string | null; kitchen: boolean; offers: OffersResult; customer: SaleCustomer | null };
-export const saleStore = createStore<Sale>({ cart: emptyCart(), key: null, kitchen: true, offers: noOffers(), customer: null });
+type Sale = { cart: Cart; key: string | null; kitchen: boolean; offers: OffersResult; customer: SaleCustomer | null; cuts: Cuts };
+export const saleStore = createStore<Sale>({ cart: emptyCart(), key: null, kitchen: true, offers: noOffers(), customer: null, cuts: noCuts() });
 /** Put a customer on this bill (changes what is sent, so it is a new sale with a new key). */
 export const setCustomer = (customer: SaleCustomer | null) => saleStore.set({ customer, key: null });
 /** What the server says the offers save on the cart as it is now (asked by the till; cleared whenever the cart changes). */
@@ -24,7 +25,9 @@ export const add = (product: Product, by = 1, options?: Picked) => saleStore.set
 export const addCustomItem = (name: string, pricePaise: number, quantity: number, taxRate: number) => saleStore.set((s) => ({ cart: addCustom(s.cart, name, pricePaise, quantity, taxRate), key: null, offers: noOffers() }));
 export const setQty = (lineKey: string, quantity: number) => saleStore.set((s) => ({ cart: setQuantity(s.cart, lineKey, quantity), key: null, offers: noOffers() }));
 /** A new sale. Whether it goes to the kitchen is the cashier's setting and stays. */
-export const clearSale = () => saleStore.set({ cart: emptyCart(), key: null, offers: noOffers(), customer: null });
+export const clearSale = () => saleStore.set({ cart: emptyCart(), key: null, offers: noOffers(), customer: null, cuts: noCuts() });
+/** The discount and coupon typed on this bill. The key stays: a retry after a dropped signal must not bill twice (a refusal gets a new key, see pay.tsx). */
+export const setCuts = (cuts: Cuts) => saleStore.set({ cuts });
 /** Send the sale to the kitchen or barista screen (changes what is sent, so it is a new sale with a new key). */
 export const setKitchen = (kitchen: boolean) => saleStore.set({ kitchen, key: null });
 /** The key for this sale, made once. */

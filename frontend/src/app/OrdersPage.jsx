@@ -504,6 +504,7 @@ const OrderPanel = ({ orderId, onChanged, onBack }) => {
           packaging: packOn ? true : undefined,
           coupon_code: couponCode.trim() || undefined,
           redeem_points: Number(redeem) > 0 ? Number(redeem) : undefined,
+          spend_membership_id: Number(redeem) > 0 && pointsInfo?.membership_id ? pointsInfo.membership_id : undefined,   // the points are on a Loyalty card
           ...(walletPart > 0
             ? (walletAll ? { payment: { method: 'WALLET', amount: 'FULL' } } : { payments: [{ method: 'WALLET', amount: walletPart }, ...(payLater ? [] : [{ method, amount: 'REST' }])] })
             : { payment: payLater || upiQr ? undefined : { method, amount: amount ?? 'FULL' } })

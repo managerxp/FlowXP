@@ -740,6 +740,8 @@ export const bill = async (req, res) => {
       couponCode: body.coupon_code,
       applyPromotions: body.apply_promotions === true,
       redeemPoints: body.redeem_points,
+      spendMembershipId: body.spend_membership_id,   // the Loyalty card the points come from
+      rewardClaimId: body.reward_claim_id,   // a loyalty reward given at the Member desk
       notes: body.notes || order.notes,
       payment: body.payment,
       payments: body.payments

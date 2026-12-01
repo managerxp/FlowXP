@@ -8,7 +8,7 @@ import { useScope } from '../lib/local.ts';
 import { goBack } from '../lib/nav.ts';
 import { useLoad } from '../lib/useLoad.ts';
 import { fromSnapshot, type HeldRow } from '../lib/held.ts';
-import { clearSale, saleStore, setCustomer } from '../lib/sale.ts';
+import { clearSale, saleStore, setCustomer, setCuts } from '../lib/sale.ts';
 import { noOffers } from '../lib/offers.ts';
 import { rupees, toPaise } from '../lib/money.ts';
 import { Page, ColumnList } from '../lib/responsive.tsx';
@@ -38,7 +38,8 @@ export default function Held() {
       clearSale();
       for (const line of resolved.cart.lines) saleStore.set((st) => ({ cart: { lines: [...st.cart.lines, line] }, key: null, offers: noOffers() }));
       setCustomer(resolved.customer ? { id: resolved.customer.id, name: resolved.customer.name, phone: null } : null);
-      if (resolved.skipped.length) Alert.alert('Some items could not be put back', resolved.skipped.join('\n'));
+      setCuts(resolved.cuts);
+      if (resolved.skipped.length) Alert.alert('Some things could not be put back', resolved.skipped.join('\n'));
       router.navigate('/sell');
     } catch (e) { setProblem(e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Could not resume the bill'); }
     finally { setBusy(''); loadLocal(); void server.refresh(); }
