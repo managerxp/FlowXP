@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Image, Modal, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Image, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { API_URL, api, currentBusiness, useSession } from '../../lib/session.ts';
@@ -24,6 +24,7 @@ import { useWide } from '../../lib/responsive.tsx';
 import { Ionicons } from '../../lib/icons.tsx';
 import { Button, Chips, ErrorText, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
 import { display, radius, shadow } from '../../lib/theme.ts';
+import Sheet from '../../lib/Sheet.tsx';
 import CustomItem from '../../lib/CustomItem.tsx';
 import AddFromSearch from '../../lib/AddFromSearch.tsx';
 import ProductThumb from '../../lib/ProductThumb.tsx';
@@ -349,19 +350,12 @@ export default function Sell() {
     <>
     {making ? <QuickAddSheet start={making} gstOn={business?.gst_enabled === true} onClose={() => setMaking(null)} onAdded={(message) => { setMaking(null); setText(''); setNote(message); }} /> : null}
     <CustomItem open={otherOpen} businessType={business?.business_type ?? ''} gstOn={business?.gst_enabled === true} onAdd={(name, paise, quantity, rate) => { addCustomItem(name, paise, quantity, rate); setView('bill'); }} onClose={() => setOtherOpen(false)} />
-    <Modal visible={holding} transparent animationType="fade" onRequestClose={() => setHolding(false)}>
-      <View style={{ flex: 1, backgroundColor: '#11172f99', justifyContent: 'center', padding: 24 }}>
-        <View style={[s.card, { gap: 12, padding: 18 }]}>
-          <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '600', color: color.ink }}>{t('Hold this bill')}</Text>
+    {holding ? (
+      <Sheet title={t('Hold this bill')} onClose={() => setHolding(false)} footer={<Button title="Hold" onPress={() => { void hold(); }} />}>
           <Soft>Give it a name to find it later, like a person or a table.</Soft>
           <TextInput style={s.input} value={holdLabel} onChangeText={setHoldLabel} placeholder="For example: Ravi" accessibilityLabel="Name for the held bill" autoFocus onSubmitEditing={() => { void hold(); }} />
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button title="Cancel" kind="quiet" onPress={() => setHolding(false)} style={{ flex: 1 }} />
-            <Button title="Hold" onPress={() => { void hold(); }} style={{ flex: 1 }} />
-          </View>
-        </View>
-      </View>
-    </Modal>
+      </Sheet>
+    ) : null}
     </>
   );
 

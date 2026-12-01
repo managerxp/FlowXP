@@ -33,6 +33,19 @@ export const FadeIn = ({ children, index = 0, style, lift = 10 }: { children: Re
   return <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [lift, 0] }) }] }]}>{children}</Animated.View>;
 };
 
+/** Springs its child up once: the tick that says the money is in. */
+export const Pop = ({ children }: { children: ReactNode }) => {
+  const reduce = useReduceMotion();
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (reduce) { v.setValue(1); return; }
+    const run = Animated.spring(v, { toValue: 1, friction: 5, tension: 90, useNativeDriver: true });
+    run.start();
+    return () => run.stop();
+  }, [reduce, v]);
+  return <Animated.View style={{ opacity: v.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }}>{children}</Animated.View>;
+};
+
 /** A grey shape that breathes while something loads. */
 export const Shimmer = ({ width = '100%', height = 14, radius = 8, style }: { width?: ViewStyle['width']; height?: number; radius?: number; style?: ViewStyle }) => {
   const reduce = useReduceMotion();

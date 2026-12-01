@@ -27,7 +27,7 @@ export const newKey = (): string => {
 };
 
 export const createApi = ({ baseUrl, getSession, onToken, onUnauthorized, onNetwork, fetchImpl }: ApiOptions) => {
-  const call = async <T>(path: string, { method = 'GET', body, idempotencyKey, businessId, signIn = false, timeoutMs = 30000, headers: extra, raw }: CallOptions = {}): Promise<Envelope<T>> => {
+  const send = async <T>(path: string, { method = 'GET', body, idempotencyKey, businessId, signIn = false, timeoutMs = 30000, headers: extra, raw }: CallOptions = {}): Promise<Envelope<T>> => {
     const session = getSession();
     const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Requested-With': 'FlowXP' };
     if (session.token) headers.Authorization = `Bearer ${session.token}`;
@@ -55,6 +55,18 @@ export const createApi = ({ baseUrl, getSession, onToken, onUnauthorized, onNetw
       throw new ApiError(json?.code === 'TRIAL_ENDED' ? t('This account is not active, so changes are paused. Everything you made is still here to read.') : json?.message || `The server answered ${response.status}`, response.status, json?.code, json?.data);
     }
     return json;
+  };
+
+  /* A save tapped twice goes once: while one is on its way, the same save (same address, body, business and key) gets that one's answer
+     instead of going again. On a slow connection a second tap otherwise sent a message twice or added a thing twice. Reading is not held back. */
+  const sending = new Map<string, Promise<Envelope<unknown>>>();
+  const call = <T>(path: string, options: CallOptions = {}): Promise<Envelope<T>> => {
+    if ((options.method ?? 'GET') === 'GET') return send<T>(path, options);
+    const { businessId, branchId } = getSession();
+    const id = JSON.stringify([options.method, path, options.body, options.raw?.body.size, options.idempotencyKey, options.headers, options.businessId ?? businessId, branchId]);
+    let first = sending.get(id) as Promise<Envelope<T>> | undefined;
+    if (!first) { first = send<T>(path, options).finally(() => sending.delete(id)); sending.set(id, first); }
+    return first;
   };
 
   return {

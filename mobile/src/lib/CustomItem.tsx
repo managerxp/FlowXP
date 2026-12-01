@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import Sheet from './Sheet.tsx';
 import { Button, ErrorText, Soft, color, s, TextInput } from './ui.tsx';
 import { Field } from './formKit.tsx';
 import { display } from './theme.ts';
@@ -26,11 +27,9 @@ export default function CustomItem({ open, businessType, gstOn, onAdd, onClose }
   };
   const chip = (on: boolean) => ({ minHeight: 48, paddingHorizontal: 16, justifyContent: 'center' as const, borderRadius: 22, backgroundColor: on ? color.brand : color.card, borderWidth: 1, borderColor: on ? color.brand : color.line });
 
+  if (!open) return null;
   return (
-    <Modal visible={open} animationType="slide" transparent onRequestClose={() => { reset(); onClose(); }}>
-      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' }}>
-        <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: '90%', backgroundColor: color.bg, borderTopLeftRadius: 20, borderTopRightRadius: 20 }} contentContainerStyle={{ padding: 16, gap: 12 }}>
-          <Text style={{ fontSize: 20, fontWeight: '600', color: color.ink }}>{t('Add another item')}</Text>
+    <Sheet title={t('Add another item')} onClose={() => { reset(); onClose(); }} footer={<><ErrorText>{error}</ErrorText><Button title={t('Add to bill')} onPress={add} /></>}>
           <Soft>{t('For something that is not on your menu. Type the price and tap Add.')}</Soft>
           {presets.length ? (
             <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ flexGrow: 0 }}>
@@ -59,11 +58,6 @@ export default function CustomItem({ open, businessType, gstOn, onAdd, onClose }
               </View>
             </View>
           ) : null}
-          <ErrorText>{error}</ErrorText>
-          <Button title={t('Add to bill')} onPress={add} />
-          <Button title="Cancel" kind="quiet" onPress={() => { reset(); onClose(); }} />
-        </ScrollView>
-      </View>
-    </Modal>
+    </Sheet>
   );
 }

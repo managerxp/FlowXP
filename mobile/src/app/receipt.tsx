@@ -22,6 +22,7 @@ import type { Entry } from '../lib/outbox.ts';
 import { rupees, toPaise } from '../lib/money.ts';
 import { qrTitleFor, upiPayLink } from '../lib/upiBill.ts';
 import { Page } from '../lib/responsive.tsx';
+import { Pop } from '../lib/motion.tsx';
 import { Button, ErrorText, Soft, Title, color, s } from '../lib/ui.tsx';
 
 /* The bill as FlowXP made it (its number, GST and round-off), or, for a sale still waiting to be sent, the provisional receipt, plainly
@@ -98,7 +99,7 @@ export default function Receipt() {
       <Page max={560}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
         <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 4, paddingVertical: 8 }}>
-          <View style={{ width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: waiting ? color.warnBg : color.okBg, marginBottom: 6 }}><Ionicons name={waiting ? 'cloud-offline-outline' : 'checkmark'} size={44} color={waiting ? color.warn : color.ok} /></View>
+          <Pop><View style={{ width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: waiting ? color.warnBg : color.okBg, marginBottom: 6 }}><Ionicons name={waiting ? 'cloud-offline-outline' : 'checkmark'} size={44} color={waiting ? color.warn : color.ok} /></View></Pop>
           <Title>{waiting ? 'Bill saved on this phone' : 'Payment received'}</Title>
           {invoice ? <Text selectable style={{ fontSize: 38, fontFamily: display.bold, letterSpacing: -1, color: color.ink, fontVariant: ['tabular-nums'] }}>{rupees(Math.round(invoice.total * 100))}</Text> : null}
         </View>

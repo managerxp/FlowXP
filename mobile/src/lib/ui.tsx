@@ -4,7 +4,7 @@ import { isOfflineMessage } from './net.ts';
 import { t, tx } from './i18n.ts';
 import { createContext, useContext, type ReactNode } from 'react';
 import { Ionicons } from './icons.tsx';
-import { SkeletonRows } from './motion.tsx';
+import { FadeIn, SkeletonRows } from './motion.tsx';
 
 import { color, display, radius, shadow } from './theme.ts';
 /** The app's colours (lib/theme.ts): one shared object that follows the theme chosen in Settings > Display. */
@@ -59,7 +59,7 @@ export const Chips = <T extends string>({ items, value, onChange }: { items: { i
     {/* a ScrollView shrinks by default, which cut the chips off at the bottom when the screen was full */}
     {items.map((i) => (
       <P2 key={i.id} accessibilityRole="button" accessibilityState={{ selected: value === i.id }} onPress={() => onChange(i.id)}
-        style={{ minHeight: 48, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: value === i.id ? color.action : color.card, borderWidth: 1, borderColor: value === i.id ? color.action : color.lineStrong }}>
+        style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: value === i.id ? color.action : color.card, borderWidth: 1, borderColor: value === i.id ? color.action : color.lineStrong, ...(pressed ? { transform: [{ scale: 0.96 }] } : null) })}>
         <T2 style={{ color: value === i.id ? color.onAction : color.ink, fontWeight: '600' }}>{t(i.label)}</T2>
       </P2>
     ))}
@@ -101,9 +101,11 @@ export const InsetContext = createContext(false);
 export const Group = ({ children, flush = false }: { children: ReactNode; flush?: boolean }) => {
   const inset = useContext(InsetContext);
   return (
+  <FadeIn lift={6}>
   <V2 style={{ marginHorizontal: flush || inset ? 0 : 16, borderRadius: radius.card, borderCurve: 'continuous', borderWidth: 1, borderColor: color.line, backgroundColor: color.card, overflow: 'hidden', boxShadow: shadow.card }}>
     <V2 style={{ marginTop: -1 }}>{children}</V2>
   </V2>
+  </FadeIn>
 );
 };
 
