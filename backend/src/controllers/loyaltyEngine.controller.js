@@ -3,6 +3,7 @@
  * All the rules are in modules/loyaltyEngine.js. Every route is scoped to the signed-in business.
  */
 import pool from '../config/database.js';
+import config from '../config/env.js';
 import { withTransaction } from '../modules/wholesale/common.js';
 import { recordAudit } from '../modules/events.js';
 import * as engine from '../modules/loyaltyEngine.js';
@@ -29,7 +30,7 @@ export const listProgrammes = wrap(async (req, res) => {
   const rows = (await pool.query(
     `SELECT p.*, (SELECT COUNT(*) FROM loyalty_memberships m WHERE m.programme_id = p.programme_id)::int AS members
      FROM loyalty_programmes p WHERE p.business_id = $1 ORDER BY p.is_active DESC, p.programme_id`, [bid(req)])).rows;
-  ok(res, rows);
+  ok(res, rows.map((p) => ({ ...p, join_url: `${config.appOrigin}/card/join/${p.join_code}` })));   // the phone app does not know the website's address
 });
 
 export const createProgramme = wrap(async (req, res) => {

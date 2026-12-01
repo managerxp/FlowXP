@@ -1,6 +1,6 @@
 /*
  * Coupons on the phone (owner and admin): offer codes. The same as the website's Loyalty page; the server checks every value again and all the
- * counting happens there. Pure: forms, bodies, checks and wording. Stamp and points cards are made on the website and designed on the phone (cardDesign.ts).
+ * counting happens there. Pure: forms, bodies, checks and wording. Stamp and points cards are set up in cardSetup.ts and designed in cardDesign.ts.
  */
 import { t } from './i18n.ts';
 import { rupees, toPaise } from './money.ts';

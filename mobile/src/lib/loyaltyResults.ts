@@ -24,5 +24,5 @@ export const RESULTS_TEXTS = [
   'Card results', 'How your loyalty cards are doing', 'You do not have access to the card results.', 'Last 7 days', 'Last 30 days', 'Last 90 days', 'Last year',
   'Members', '{n} joined in this period', 'Came in', '{n} members earned or used', 'Came back', 'Members with 2+ visits', 'Spend on cards', '{n} visits', 'Rewards claimed', 'Worth {value}',
   'Members are owed', 'Value of balances not yet used', 'Agreed to offers', 'Scanned the bill QR', 'stamped or earned by scanning the bill', 'By card', 'Given {given}, used {used}, claimed {n}', 'Most claimed rewards',
-  'Something in the card books needs a look ({n} found). Nothing was changed. Ask support to check.', 'No cards yet. Make one on the web under Loyalty & coupons.'
+  'Something in the card books needs a look ({n} found). Nothing was changed. Ask support to check.', 'No cards yet. Make one under More, Loyalty cards.'
 ];

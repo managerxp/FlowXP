@@ -25,7 +25,7 @@ export default function LoyaltyResults() {
   return (
     <SetupShell title="Card results" sub="How your loyalty cards are doing" ok={ok} denied="You do not have access to the card results.">
       <Chips items={PERIODS} value={days} onChange={setDays} />
-      {!data ? (error ? <Failed message={error} onRetry={reload} /> : <Loading />) : !data.cards.length || !tt ? <Empty>No cards yet. Make one on the web under Loyalty & coupons.</Empty> : (
+      {!data ? (error ? <Failed message={error} onRetry={reload} /> : <Loading />) : !data.cards.length || !tt ? <Empty>No cards yet. Make one under More, Loyalty cards.</Empty> : (
         <Panel>
           {problemCount(data) > 0 ? <Soft style={{ color: color.warn }}>{fill(t('Something in the card books needs a look ({n} found). Nothing was changed. Ask support to check.'), { n: String(problemCount(data)) })}</Soft> : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>

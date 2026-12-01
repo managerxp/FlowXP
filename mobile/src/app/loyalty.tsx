@@ -12,7 +12,7 @@ import { Button, Empty, ErrorText, Failed, Line, Loading, Title, s } from '../li
 
 const why = (e: unknown) => (e instanceof ApiError || e instanceof Error ? e.message : t('Could not save. Check the connection and try again.'));
 
-/* Coupons (owner and admin): offer codes. Stamp and points cards are made on the website and designed under More, Design loyalty cards. */
+/* Coupons (owner and admin): offer codes. Stamp and points cards are made under More, Loyalty cards. */
 const Coupons = () => {
   const [rows, setRows] = useState<Coupon[] | null>(null);
   const [error, setError] = useState('');

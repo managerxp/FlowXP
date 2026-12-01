@@ -123,7 +123,7 @@ const JoinForm = ({ phone, onJoined }: { phone: string; onJoined: (id: number) =
   const [consent, setConsent] = useState(false);
   const a = useAct();
   useEffect(() => { api.get<Programme[]>('/loyalty/programmes').then((r) => { const on = r.filter((x) => x.is_active); setList(on); if (on[0]) setPid(String(on[0].programme_id)); }).catch(() => setList([])); }, []);
-  if (list && !list.length) return <Soft>{t('There is no loyalty card yet. The owner can make one under Loyalty & coupons.')}</Soft>;
+  if (list && !list.length) return <Soft>{t('There is no loyalty card yet. The owner can make one under More, Loyalty cards.')}</Soft>;
   return (
     <Card>
       <SectionTitle>Not a member yet. Join them now</SectionTitle>

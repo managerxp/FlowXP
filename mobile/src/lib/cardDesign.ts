@@ -38,7 +38,7 @@ export const cardBody = (l: CardLook): { card: CardLook } => ({ card: { ...l, bg
 export const canDesign = (role: string | undefined): boolean => role === 'OWNER' || role === 'ADMIN';
 
 export const DESIGN_TEXTS = [
-  'Design loyalty cards', 'Change how your cards look', 'Loyalty card', 'Card design', 'You do not have access to the card designer.', 'No cards yet. Make one on the web under Loyalty & coupons.',
+  'Design loyalty cards', 'Change how your cards look', 'Loyalty card', 'Card design', 'You do not have access to the card designer.', 'No cards yet. Make one under More, Loyalty cards.',
   'Colours', 'Pick your own colour', 'Colour (like #0f766e)', 'Stamp colour', 'Icon', 'More icons', 'Fewer icons', 'Heading on the card', 'Message inside the card', 'Leave empty to use the card name.',
   'Save the look', 'Saved', 'Could not save. Check the connection and try again.', 'Use a colour like #0f766e.', '{n} of {total} stamps', 'points',
   'Star', 'Coffee mug', 'Heart', 'Gift', 'Scissors', 'Food', 'Car', 'Dumbbell', 'Caesar crown', 'Sparkles', 'Smile', 'Cake', 'Pizza', 'Shirt', 'Spanner', 'Bike'
