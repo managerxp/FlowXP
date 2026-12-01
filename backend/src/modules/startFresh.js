@@ -6,7 +6,7 @@
  */
 const WIPE = [   // children before parents; each has a business_id column
   'refunds', 'credit_notes', 'debit_notes', 'payments', 'invoices', 'orders', 'held_bills', 'inventory_transactions',
-  'expenses', 'other_income', 'day_closes', 'recycle_bin', 'money_transfers', 'estimates', 'purchase_orders', 'loyalty_redemptions', 'points_ledger', 'customer_feedback', 'reservations', 'waitlist_entries',
+  'expenses', 'other_income', 'day_closes', 'day_summaries', 'recycle_bin', 'money_transfers', 'estimates', 'purchase_orders', 'loyalty_redemptions', 'points_ledger', 'customer_feedback', 'reservations', 'waitlist_entries',
   'stock_counts', 'stock_transfers', 'transfer_requests', 'messages', 'notifications',
 ];
 

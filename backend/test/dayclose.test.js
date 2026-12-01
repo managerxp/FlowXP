@@ -64,3 +64,53 @@ test('end of day and the recycle bin', { skip }, async () => {
   assert.deepEqual((await pool.query('SELECT * FROM expenses WHERE expense_id = $1', [id])).rows[0], before);
   assert.equal((await call(bin.restore, at(A), { params: { id: String(rows[0].id) } })).code, 404);
 });
+
+test('day end: settings, the reminder time, saved daily reports, the warning and one reminder', { skip }, async () => {
+  const end = await import('../src/modules/dayEnd.js');
+  assert.equal(end.cleanSettings({ reminder_time: '25:00' }).problem, 'Choose the reminder time');
+  assert.equal(end.cleanSettings({ day_ends_at: 7 }).problem, 'A day can end between midnight and 6 am');
+  const late = { reminder_on: true, reminder_time: '00:30', day_ends_at: 3 };   // a shop open past midnight
+  assert.equal(end.reminderDue(late, 23 * 60), false);
+  assert.equal(end.reminderDue(late, 45), true);
+  assert.equal(end.reminderDue(late, 3 * 60 + 5), false, 'a new trading day has begun');
+  assert.equal(end.reminderDue({ ...late, reminder_on: false }, 45), false);
+
+  const shop = (await pool.query(`INSERT INTO businesses (name, owner_user_id, business_type, subscription_status, created_at) VALUES ('Late',$1,'RETAIL','ACTIVE', now() - interval '30 days') RETURNING business_id`, [user])).rows[0].business_id;
+  const outlet = (await pool.query(`INSERT INTO branches (business_id, name, is_primary) VALUES ($1,'Main',TRUE) RETURNING branch_id`, [shop])).rows[0].branch_id;
+  await pool.query(`INSERT INTO business_users (business_id, user_id, role) VALUES ($1,$2,'OWNER')`, [shop, user]);
+  const cashSale = (ago) => pool.query(`INSERT INTO payments (business_id, branch_id, payment_method, amount_paise, created_by, created_at) VALUES ($1,$2,'CASH',5000,$3, ((now() AT TIME ZONE 'Asia/Kolkata')::date - $4::int + time '12:00') AT TIME ZONE 'Asia/Kolkata')`, [shop, outlet, user, ago]);
+  await cashSale(2);
+
+  assert.equal(await end.overdueSince(pool, shop, outlet), null, 'a shop that never uses End of Day is not nagged');
+  assert.equal(await end.saveSummaries(pool, shop), end.KEEP_BACK_DAYS);
+  assert.equal(await end.saveSummaries(pool, shop), 0, 'each day is saved once');
+  let days = await end.savedDays(pool, shop, outlet);
+  assert.equal(days.length, 1, 'quiet days are not listed');
+  assert.equal(Number(days[0].cash_other_in_paise), 5000);
+  assert.equal(days[0].counted, false);
+
+  // a closing made two days ago at 11 pm covers that day; yesterday's sale then is left open
+  await pool.query(`INSERT INTO day_closes (business_id, branch_id, closed_at, opening_paise, cash_in_paise, cash_out_paise, expected_paise, counted_paise, net_sales_paise, bills)
+    VALUES ($1,$2, ((now() AT TIME ZONE 'Asia/Kolkata')::date - 2 + time '23:00') AT TIME ZONE 'Asia/Kolkata', 0, 5000, 0, 5000, 5000, 0, 0)`, [shop, outlet]);
+  days = await end.savedDays(pool, shop, outlet);
+  assert.equal(days[0].counted, true, 'closing shows on the saved report');
+  assert.equal(await end.overdueSince(pool, shop, outlet), null);
+  await cashSale(1);
+  const yesterday = (await pool.query(`SELECT to_char((now() AT TIME ZONE 'Asia/Kolkata')::date - 1, 'YYYY-MM-DD') AS d`)).rows[0].d;
+  assert.equal(await end.overdueSince(pool, shop, outlet), yesterday);
+
+  const on = { reminder_on: true, reminder_time: '00:00', day_ends_at: 0 };
+  const now = await end.tradingNow(pool, shop, 0);
+  assert.equal(await end.sendReminders(pool, shop, on, now), 0, 'nothing sold today, nothing to remind about');
+  await pool.query(`INSERT INTO payments (business_id, branch_id, payment_method, amount_paise, created_by) VALUES ($1,$2,'CASH',700,$3)`, [shop, outlet, user]);
+  assert.equal(await end.sendReminders(pool, shop, on, now), 1);
+  assert.equal(await end.sendReminders(pool, shop, on, now), 0, 'once a day');
+  await end.scanDayEnd(shop, pool);
+
+  const owner = { businessId: shop, branchId: outlet, scopeBranchId: outlet, role: 'OWNER', permissions: {}, planFeatures: {} };
+  assert.equal((await call(day.saveSettings, owner, { body: { reminder_on: true, reminder_time: '22:00', day_ends_at: 3 } })).code, 200);
+  const seen = (await call(day.current, owner)).body.data;
+  assert.deepEqual(seen.settings, { reminder_on: true, reminder_time: '22:00', day_ends_at: 3 });
+  assert.equal(seen.days.length, 1);
+  assert.equal((await call(day.overdue, owner)).code, 200);
+});

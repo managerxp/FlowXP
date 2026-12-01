@@ -29,6 +29,7 @@ const TABLES = [
   ['expenses', 'SELECT * FROM expenses WHERE business_id = $1 ORDER BY expense_id'],
   ['other-income', 'SELECT * FROM other_income WHERE business_id = $1 ORDER BY income_id'],
   ['day-closes', 'SELECT * FROM day_closes WHERE business_id = $1 ORDER BY close_id'],
+  ['daily-reports', 'SELECT * FROM day_summaries WHERE business_id = $1 ORDER BY business_date, branch_id'],
   ['estimates', 'SELECT * FROM estimates WHERE business_id = $1 ORDER BY estimate_id']
 ];
 const SECRET_COLUMNS = new Set(['share_token']);

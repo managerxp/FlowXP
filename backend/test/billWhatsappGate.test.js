@@ -20,7 +20,14 @@ test('plan without messaging, or a bill marked not to send, sends nothing; other
     const client = await pool.connect();
     try { await client.query('BEGIN'); const inv = await createInvoiceInTransaction(client, { businessId: biz, branchId: branch }, owner, { customerId: ravi, items: [{ product_id: product, quantity: 1 }], payment: { amount: 'FULL' } }); await client.query('COMMIT'); return inv; } finally { client.release(); }
   };
-  const count = async () => { await new Promise((r) => setTimeout(r, 1500)); return (await pool.query(`SELECT COUNT(*)::int AS n FROM messages WHERE business_id = $1`, [biz])).rows[0].n; };
+  // the send runs in the background: when one is expected, wait for it (a slow computer takes longer than the usual pause)
+  const count = async (want = 0) => {
+    for (let i = 0; ; i++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      const { n } = (await pool.query(`SELECT COUNT(*)::int AS n FROM messages WHERE business_id = $1`, [biz])).rows[0];
+      if (n >= want || i >= 20) return n;
+    }
+  };
   const fire = (inv, planFeatures, body = {}) => recordInvoiceCreated({ get: () => undefined, headers: {}, body, auth: { userId: owner }, tenant: { businessId: biz, planFeatures }, ip: '127.0.0.1' }, inv);
 
   fire(await bill(), { messaging: false });
@@ -28,7 +35,7 @@ test('plan without messaging, or a bill marked not to send, sends nothing; other
   fire(await bill(), { messaging: true }, { send_whatsapp: false });
   assert.equal(await count(), 0, 'this bill was ticked "don\'t send"');
   fire(await bill(), { messaging: true });
-  assert.equal(await count(), 1, 'on a plan with messaging the bill goes out');
+  assert.equal(await count(1), 1, 'on a plan with messaging the bill goes out');
 });
 
 test('the Rate Us button goes to the shop\'s Google page, or to the bill when the shop has none, and never to anything else', { skip }, async () => {

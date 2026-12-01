@@ -8,6 +8,7 @@ import { rupees, toPaise } from '../lib/money.ts';
 import { formatDate } from '../lib/display.ts';
 import { Card, Input, Msg, Panel, SetupShell, useAct, useList } from '../lib/formKit.tsx';
 import { CASH_IN_REASONS, CASH_OUT_REASONS, METHOD_LABEL, NOTES, countNotes, difference, type Day } from '../lib/dayBook.ts';
+import { DailyReports, DayEndSettingsCard, OverdueBox } from '../lib/DayEndUi.tsx';
 import { Button, Chips, Failed, Group, Line, Loading, SectionTitle, Soft, color } from '../lib/ui.tsx';
 
 const money = (n: number) => rupees(toPaise(n));
@@ -56,6 +57,7 @@ export default function DayCloseScreen() {
       <Panel>
         {day.error && !d ? <Failed message={day.error} onRetry={day.reload} /> : !d ? <Loading /> : (
           <>
+            {d.overdue_since ? <OverdueBox since={d.overdue_since} /> : null}
             {d.last_closed_at ? <Soft>{`${t('Since last closing')}: ${when(d.last_closed_at)}`}</Soft> : <Soft>Since this morning</Soft>}
             <Group>
               <Line left="Net sales" sub={t('{n} bills', { n: d.bills })} right={money(d.net_sales)} />
@@ -109,6 +111,8 @@ export default function DayCloseScreen() {
 
             {d.history.length ? <SectionTitle>Earlier closings</SectionTitle> : null}
             {d.history.length ? <Group>{d.history.map((h) => <Line key={h.close_id} left={when(h.closed_at)} sub={[t('{n} bills', { n: h.bills }), money(h.net_sales), h.closed_by ? t('by {name}', { name: h.closed_by }) : ''].filter(Boolean).join(' · ')} right={differenceText(h.counted, h.expected)} />)}</Group> : null}
+            <DailyReports days={d.days ?? []} />
+            <DayEndSettingsCard day={d} onSaved={day.reload} />
           </>
         )}
       </Panel>

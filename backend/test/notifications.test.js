@@ -122,7 +122,7 @@ test('preferences: in-app can be switched off, and email is opt-in and queued, n
   const { rows } = await pool.query(`SELECT payload FROM jobs WHERE type = 'email' ORDER BY job_id DESC LIMIT 1`);
   assert.equal(rows[0].payload.to, 'owner@n.test');
 
-  assert.deepEqual((await N.preferencesFor(tenant('cashier'), people.cashier.id)).map((p) => p.category).sort(), ['orders', 'ready']);   // a cashier hears only about the floor: no stock, no money
+  assert.deepEqual((await N.preferencesFor(tenant('cashier'), people.cashier.id)).map((p) => p.category).sort(), ['dayclose', 'orders', 'ready']);   // a cashier hears about the floor and closing the day: no stock, no money
   const ownerPrefs = await N.preferencesFor(tenant('owner'), people.owner.id);
   assert.equal(ownerPrefs.find((p) => p.category === 'stock').email, true);
 });

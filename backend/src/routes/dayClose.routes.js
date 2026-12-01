@@ -10,6 +10,8 @@ const read = [requireAuth, withBusiness(), feature, requirePermission('billing')
 const write = [requireAuth, withBusiness({ requireActive: true }), feature, requirePermission('billing'), requireOutlet, idempotent()];
 
 router.get('/', ...read, day.current);
+router.get('/overdue', ...read, day.overdue);
+router.put('/settings', requireAuth, withBusiness({ requireActive: true }), feature, requirePermission('settings'), day.saveSettings);
 router.post('/', ...write, day.close);
 router.post('/cash', ...write, day.moveCash);
 

@@ -11,6 +11,7 @@ import { hasScanBar } from '../../lib/scanBar.ts';
 import { SHOP_TYPES } from '../../lib/categorySuggest.ts';
 import { barHeights } from '../../lib/ranges.ts';
 import { SyncBadge } from '../../lib/SyncBadge.tsx';
+import { OverdueBanner } from '../../lib/DayEndUi.tsx';
 import { Page } from '../../lib/responsive.tsx';
 import { GettingStarted, useLearning } from '../../lib/learn.tsx';
 import { shouldOfferTour } from '../../lib/onboarding.ts';
@@ -197,6 +198,7 @@ function ShopHome() {
           </View>
           <View style={{ paddingHorizontal: 16 }}><SyncBadge /></View>
           <SavedNote at={savedAt} />
+          <OverdueBanner />
           {error && !data ? <Failed message={error} onRetry={() => { void refresh(); }} /> : null}
 
           {m ? <Hero sales={m.today_sales} change={change} bills={m.today_invoice_count} yesterday={m.yesterday_sales} worth={data?.sales?.today_items === undefined ? null : { items: data.sales.today_items, profit: data.sales.today_profit ?? null, uncosted: data.sales.uncosted_lines ?? 0 }} go={() => router.navigate('/sales')} /> : null}

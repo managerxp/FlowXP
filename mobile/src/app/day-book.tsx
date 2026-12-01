@@ -7,6 +7,7 @@ import { rupees, toPaise } from '../lib/money.ts';
 import { Panel, SetupShell, useList } from '../lib/formKit.tsx';
 import { Hero } from '../lib/Hero.tsx';
 import type { Day } from '../lib/dayBook.ts';
+import { OverdueBox } from '../lib/DayEndUi.tsx';
 import { Group, Line, SectionTitle } from '../lib/ui.tsx';
 
 type Entry = { left: string; sub: string; icon: React.ComponentProps<typeof Line>['icon']; go: string; show: boolean };
@@ -43,6 +44,7 @@ export default function DayBook() {
   return (
     <SetupShell title="Day Book" sub="End of Day, profit, cash and bank in one place" ok={can('billing', 'reports', 'expenses')} denied="You do not have access to this.">
       <Panel>
+        {d?.overdue_since ? <OverdueBox since={d.overdue_since} onClose={() => router.push('/day-close')} /> : null}
         {d ? <Hero label={t(d.last_closed_at ? 'Since last closing' : 'Since this morning')} value={money(d.net_sales)}
           note={`${t('{n} bills', { n: d.bills })} · ${t('{n} items', { n: d.items })}`}
           stats={[{ label: 'Cash in drawer', value: money(d.expected) }, { label: 'Dues open', value: money(d.dues_open) }]} /> : null}

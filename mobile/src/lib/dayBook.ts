@@ -2,11 +2,20 @@
    Money in these answers is rupees. */
 
 export type DayClose = { close_id: number; closed_at: string; expected: number; counted: number; difference: number; net_sales: number; bills: number; closed_by: string | null };
+export type DayEndSettings = { reminder_on: boolean; reminder_time: string; day_ends_at: number };
+export type SavedDay = { date: string; bills: number; counted: boolean; net_sales: number; cash_sales: number; cash_other_in: number; cash_out: number; pay_later: number; methods: { method: string; bills: number; amount: number }[] };
 export type Day = {
+  settings?: DayEndSettings; can_set?: boolean; overdue_since?: string | null; days?: SavedDay[];
   today: string; last_closed_at: string | null; net_sales: number; bills: number; items: number;
   opening: number; cash_sales: number; cash_other_in: number; cash_out: number; expected: number;
   methods: { method: string; bills: number; amount: number }[]; pay_later: { bills: number; amount: number }; dues_open: number; history: DayClose[];
 };
+
+/** Closing times to pick from, every half hour from 6 pm to 3 am. */
+export const REMINDER_TIMES: string[] = Array.from({ length: 19 }, (_, i) => { const m = (18 * 60 + i * 30) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; });
+export const DAY_END_HOURS = [0, 1, 2, 3, 4, 5, 6];
+/** '22:30' -> '10:30 pm'. */
+export const clockText = (hhmm: string): string => { const [h, m] = hhmm.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
 
 export const NOTES = [500, 200, 100, 50, 20, 10] as const;
 /** The cash counted note by note, plus loose coins and torn or odd money typed as one figure. */
@@ -53,6 +62,8 @@ export const BIN_KIND: Record<Binned['kind'], string> = { EXPENSE: 'Expense', OT
 export const restorePath = (r: Pick<Binned, 'id' | 'kind'>): string => (r.kind === 'PRODUCT' ? `/recycle-bin/products/${r.id}/restore` : `/recycle-bin/${r.id}/restore`);
 
 export const DAY_TEXTS = [
+  'Not closed since {day}', 'Count the cash and close the day, so each day has its own count.', 'Daily reports', 'Not counted', 'Reminder and day end', 'Remind to close the day',
+  'Sends a notification to those who bill, if the day is still open at this time.', 'A day ends at', 'Midnight', 'Open past midnight? Pick a later hour, so late bills stay with the day they belong to.',
   'Day Book', 'End of Day, profit, cash and bank in one place', 'Since last closing', 'Since this morning', '{n} bills', '{n} items', 'Cash in drawer', 'Dues open', 'Money', 'Selling',
   'End of Day', 'Count cash, match sales and close the day', 'Profit and loss', 'What is left after cost and expenses', 'Cash and bank', 'Where your money is', 'Recycle bin', 'Put back what was deleted',
   'Expenses', 'Rent, salary, electricity: what you spent', 'Other income', 'Interest, rent received, scrap: money in that is not from a bill', 'Suppliers and stock coming in', 'Who you buy from, and receive a delivery',

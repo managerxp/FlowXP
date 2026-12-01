@@ -8,6 +8,7 @@ import { rupees } from '../../lib/money.ts';
 import { dmy, n, parseDmy, scaleBars, waNumber, type GymHome } from '../../lib/gymApp.ts';
 import { Page } from '../../lib/responsive.tsx';
 import { t } from '../../lib/i18n.ts';
+import { OverdueBanner } from '../../lib/DayEndUi.tsx';
 import { Chips, Empty, Failed, Line, Group, Loading, SectionTitle, Soft, Stat, Title, color, s, TextInput } from '../../lib/ui.tsx';
 
 type Period = 'month' | 'last' | 'three' | 'custom';
@@ -53,6 +54,7 @@ export default function Dashboard() {
         <View style={{ padding: 16 }}><Title>Dashboard</Title><Soft>{dmy(x?.today)}</Soft></View>
         <Chips items={TABS} value={tab} onChange={setTab} />
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 60, gap: 8 }} refreshControl={<RefreshControl refreshing={d.busy && !!d.data} onRefresh={() => { void d.refresh(); }} />}>
+          <OverdueBanner />
           {d.busy && !x ? <Loading /> : null}
           {d.error && !x ? <Failed message={d.error} onRetry={() => { void d.refresh(); }} /> : null}
 

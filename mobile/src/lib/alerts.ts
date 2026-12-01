@@ -1,7 +1,7 @@
 /* Phone alerts: the small decisions, kept apart from the phone's notification service so they can be tested. (The part that talks to the phone is push.ts.) */
 
 /** Screens an alert may open. The server names one in the alert; anything else is ignored, so an alert can never send the app somewhere it does not expect. */
-const SCREENS = ['/kitchen', '/tables', '/appointments', '/stock', '/home'] as const;
+const SCREENS = ['/kitchen', '/tables', '/appointments', '/stock', '/home', '/day-close'] as const;
 export type AlertScreen = (typeof SCREENS)[number];
 
 /** Where tapping an alert goes. The alert's own screen if it is one we know; else by what it was about; else nowhere. */
@@ -10,6 +10,7 @@ export const screenFor = (data: unknown): AlertScreen | null => {
   if (typeof d.route === 'string' && (SCREENS as readonly string[]).includes(d.route)) return d.route as AlertScreen;
   switch (d.category) {
     case 'stock': return '/stock';
+    case 'dayclose': return '/day-close';
     case 'kitchen': return '/kitchen';
     case 'orders': case 'ready': case 'integrations': return '/tables';
     case 'bookings': return '/appointments';

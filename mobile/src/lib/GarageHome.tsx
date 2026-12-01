@@ -11,6 +11,7 @@ import { Page } from './responsive.tsx';
 import { api, currentBusiness, useSession } from './session.ts';
 import { t } from './i18n.ts';
 import { SyncBadge } from './SyncBadge.tsx';
+import { OverdueBanner } from './DayEndUi.tsx';
 import { Button, Failed, Line, Loading, SectionTitle, Soft, Title, color, s } from './ui.tsx';
 import { display } from './theme.ts';
 
@@ -44,6 +45,7 @@ export default function GarageHome() {
             <Soft>{t('What is in the garage and what came in today.')}</Soft>
             <SyncBadge />
           </View>
+          <View style={{ paddingTop: 8 }}><OverdueBanner /></View>
           <View style={{ gap: 8, paddingHorizontal: 16, paddingTop: 12 }}>
             {can('billing') ? <Button title="New job card" onPress={() => router.push({ pathname: '/job-cards', params: { new: '1' } })} style={{ minHeight: 60 }} /> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>

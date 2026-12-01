@@ -19,6 +19,7 @@ import { notify } from './notifications.js';
 import { registerScan } from './jobs.js';
 import { inWeeklyWindow, scanWeekly } from './weeklySummary.js';
 import { scanAnomalies } from './anomalies.js';
+import { scanDayEnd } from './dayEnd.js';
 import { addDaysISO, businessToday } from '../utils/dates.js';
 import { toRupees } from '../utils/money.js';
 
@@ -229,6 +230,8 @@ const SCANS = [
   { name: 'weekly', every: 180, restaurantOnly: false, run: scanWeekly, when: (b) => inWeeklyWindow(b.timezone) },
   // yesterday's numbers against the usual pattern, from 9 am local, for every kind of business; dedupe keeps each alert to once a day
   { name: 'anomalies', every: 360, restaurantOnly: false, run: scanAnomalies, when: (b) => localHour(b.timezone) >= 9 },
+  // saved daily reports and the closing-time reminder (so a reminder is at most 10 minutes late)
+  { name: 'dayend', every: 10, restaurantOnly: false, run: scanDayEnd },
 ];
 
 export const runScheduledScans = async () => {
