@@ -214,6 +214,8 @@ Thank you for telling us what you think.`,
     // created in Meta with named variables {{code}} and {{text}}, so the values are sent by name
     name: 'flow_otp', promo: false,
     vars: ['code', 'business'], paramNames: ['code', 'text'], lang: 'en_US',   // Meta made this one in English (US)
+    // an Authentication template: its Copy code button needs the code too, and Meta refuses a value longer than 15 characters
+    urlButtons: ['code'], max: { business: 15 },
     body: (p) => `OTP Code: ${p.code}. This is your OTP code for ${p.business}. For your security, do not share this code.`,
     text: (p) => `OTP Code: ${p.code}. This is your OTP code for ${p.business}. For your security, do not share this code.`
   },
@@ -350,7 +352,7 @@ export const render = (kind, values) => {
   const t = TEMPLATES[kind];
   if (!t) throw new Error(`Unknown message kind ${kind}`);
   for (const v of [...t.vars, ...(t.urlButtons || []), ...(t.also || []), ...(t.headerVar ? [t.headerVar] : [])]) if (values[v] == null || String(values[v]).trim() === '') throw new Error(`Message ${kind} needs ${v}`);
-  return { text: t.text(values), promo: t.promo, template: { name: t.name, ...(t.paramNames ? { paramNames: t.paramNames } : {}), ...(t.lang ? { lang: t.lang } : {}), params: t.vars.map((v) => String(values[v])), ...(t.headerVar ? { header: String(values[t.headerVar]) } : {}), ...(t.urlButtons ? { buttons: t.urlButtons.map((v) => String(values[v])) } : {}) } };
+  return { text: t.text(values), promo: t.promo, template: { name: t.name, ...(t.paramNames ? { paramNames: t.paramNames } : {}), ...(t.lang ? { lang: t.lang } : {}), params: t.vars.map((v) => String(values[v]).slice(0, t.max?.[v]).trim()), ...(t.headerVar ? { header: String(values[t.headerVar]) } : {}), ...(t.urlButtons ? { buttons: t.urlButtons.map((v) => String(values[v])) } : {}) } };
 };
 
 /** The template as the owner pastes it into Meta: variables as {{1}}, {{2}}... */

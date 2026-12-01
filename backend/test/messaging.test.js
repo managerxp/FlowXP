@@ -58,6 +58,12 @@ test('the Meta template text uses numbered variables in order', () => {
   for (const kind of Object.keys(TEMPLATES).filter((k) => k !== 'OTP')) assert.match(metaBody(kind), /\{\{1\}\}/);   // OTP has named variables
 });
 
+test('the sign-in code goes with its Copy code button, and a long shop name is cut to the 15 characters Meta allows', async () => {
+  const { render } = await import('../src/modules/messaging/templates.js');
+  const { template } = render('OTP', { code: '123456', business: 'Iron House Fitness Club' });
+  assert.deepEqual([template.params, template.buttons], [['123456', 'Iron House Fitn'], ['123456']]);
+});
+
 test('phone numbers become international, once', () => {
   assert.equal(toE164('98765 43210'), '919876543210');
   assert.equal(toE164('+91 98765 43210'), '919876543210');
