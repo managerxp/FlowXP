@@ -90,7 +90,8 @@ export const sellMembership = async (db, tenant, userId, memberId, input, { allo
   const plan = (await db.query(`SELECT * FROM gym_plans WHERE plan_id = $1 AND business_id = $2`, [Number(input.plan_id), tenant.businessId])).rows[0];
   if (!plan || !plan.is_active) throw new GymError(400, 'That plan is not available');
   if (plan.kind !== 'MEMBERSHIP') throw new GymError(400, 'Sell packs from the packs screen');
-  const { date: today } = await localParts(db, tenant.businessId);
+  const { date: serverToday } = await localParts(db, tenant.businessId);
+  const today = input.offline?.invoiceDate || serverToday;   // a sale the phone took with no signal is dated the day it was taken
   let start = input.start_date ? String(input.start_date).slice(0, 10) : null;
   if (start && !/^\d{4}-\d{2}-\d{2}$/.test(start)) throw new GymError(400, 'The start date must be a date (YYYY-MM-DD)');
   let renewedFrom = null;
@@ -118,7 +119,7 @@ export const sellMembership = async (db, tenant, userId, memberId, input, { allo
       items: [{ description: `${plan.name} (${start} to ${end})`, quantity: 1, unit_price: toRupees(plan.price_paise), tax_rate: Number(plan.tax_rate), discount: discount || undefined }],
       taxInclusive: input.tax_inclusive === true,
       payment: input.payment, payments: input.payments, couponCode: input.coupon_code, notes: input.notes || `Gym membership: ${plan.name}`,
-      invoiceDate: today
+      invoiceDate: today, ...(input.offline ? { clientKey: input.offline.clientKey, offlineNumber: input.offline.offlineNumber, allowNegativeStock: true } : {})
     });
   }
   const taxable = invoice ? Math.round((invoice.subtotal - invoice.discount) * 100) : 0;

@@ -16,6 +16,7 @@ import { balanceOf as walletBalance } from '../modules/gym/wallet.js';
 import { endMemberSessions } from '../modules/gym/portal.js';
 import { sendWelcome, sendSubscribed } from '../modules/gym/automation.js';
 import { GymError, audit, inTx, ok, page, withRupees, wrapAll } from '../modules/gym/common.js';
+import { earlierSale, isSameSale, offlineOptions } from '../modules/offlineSale.js';
 
 const id = (req, name = 'id') => { const n = Number(req.params[name]); if (!Number.isInteger(n) || n <= 0) throw new GymError(404, 'Not found'); return n; };
 const health = (req) => members.canSeeHealth(hasPermission, req.tenant);
@@ -117,10 +118,22 @@ const exportCsv = async (req, res) => {
 
 const opts = (req) => ({ allowDiscount: manager(req), allowComplimentary: manager(req) });
 
+/* A membership sold or renewed by a phone with no signal comes back under its own key: the same sale sent twice answers with the first bill. */
+const sellOnce = async (req, res, sale) => {
+  const earlier = await earlierSale(req).catch(() => null);
+  if (earlier) { res.set('Idempotent-Replay', 'true'); ok(res, earlier, 201); return null; }
+  try { return await inTx(async (db) => sale(db, await offlineOptions(req))); }
+  catch (e) {
+    if (isSameSale(e)) { const again = await earlierSale(req).catch(() => null); if (again) { res.set('Idempotent-Replay', 'true'); ok(res, again, 201); return null; } }
+    throw e;
+  }
+};
+
 const sell = async (req, res) => {
   const memberId = id(req);
   await visible(req, memberId);
-  const sold = await inTx((db) => memberships.sellMembership(db, req.tenant, req.auth.userId, memberId, req.body || {}, opts(req)));
+  const sold = await sellOnce(req, res, (db, offline) => memberships.sellMembership(db, req.tenant, req.auth.userId, memberId, { ...(req.body || {}), ...(offline.clientKey || offline.invoiceDate ? { offline } : {}) }, opts(req)));
+  if (!sold) return;
   if (sold.invoice) recordInvoiceCreated(req, sold.invoice);
   audit(req, 'gym.membership_sold', 'gym_membership', sold.membership_id, null, { member_id: memberId, start: sold.start_date, end: sold.end_date, invoice_id: sold.invoice?.invoice_id ?? null });
   ok(res, sold, 201);
@@ -138,7 +151,8 @@ const ownMembership = async (req) => {
 
 const renew = async (req, res) => {
   const { membershipId, memberId } = await ownMembership(req);
-  const sold = await inTx((db) => memberships.sellMembership(db, req.tenant, req.auth.userId, memberId, { ...req.body, renewed_from: membershipId }, opts(req)));
+  const sold = await sellOnce(req, res, (db, offline) => memberships.sellMembership(db, req.tenant, req.auth.userId, memberId, { ...req.body, renewed_from: membershipId, ...(offline.clientKey || offline.invoiceDate ? { offline } : {}) }, opts(req)));
+  if (!sold) return;
   if (sold.invoice) recordInvoiceCreated(req, sold.invoice);
   audit(req, 'gym.membership_renewed', 'gym_membership', sold.membership_id, null, { renewed_from: membershipId, invoice_id: sold.invoice?.invoice_id ?? null });
   ok(res, sold, 201);

@@ -2,8 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { newKey } from '../lib/api.ts';
-import { api, useGstOn } from '../lib/session.ts';
+import { ApiError, newKey } from '../lib/api.ts';
+import { api, useGstOn, useSession } from '../lib/session.ts';
+import { useScope } from '../lib/local.ts';
+import { useLoad } from '../lib/useLoad.ts';
+import { unreachable } from '../lib/till.ts';
+import { refreshCounts, syncAll } from '../lib/sync.ts';
 import { goBack } from '../lib/nav.ts';
 import { SearchBox } from '../lib/SearchBox.tsx';
 import { membersPath } from '../lib/gym.ts';
@@ -21,6 +25,8 @@ type Done = { invoice_id: number; invoice_number: string; total: number; wallet_
    a member who pays only part, or nothing, is simply owed the rest, and it shows on their page. A walk-in must pay in full. */
 export default function GymShop() {
   const gstOn = useGstOn();
+  const session = useSession();
+  const kept = useScope();
   const params = useLocalSearchParams<{ member_id?: string; name?: string }>();
   const [member, setMember] = useState<Found | null>(params.member_id ? { member_id: Number(params.member_id), name: params.name ?? '', member_code: '', phone: null } : null);
   const [mText, setMText] = useState('');
@@ -28,7 +34,6 @@ export default function GymShop() {
   const [mFound, setMFound] = useState<Found[]>([]);
   const [pText, setPText] = useState('');
   const [pq, setPq] = useState('');
-  const [products, setProducts] = useState<Product[] | null>(null);
   const [cart, setCart] = useState<Record<number, { p: Product; qty: number }>>({});
   const [pay, setPay] = useState<Pay>('FULL');
   const [method, setMethod] = useState('CASH');
@@ -41,7 +46,8 @@ export default function GymShop() {
   useEffect(() => { const x = setTimeout(() => setMq(mText.trim()), 300); return () => clearTimeout(x); }, [mText]);
   useEffect(() => { const x = setTimeout(() => setPq(pText.trim()), 300); return () => clearTimeout(x); }, [pText]);
   useEffect(() => { const p = membersPath(mq, 5); if (!p) { setMFound([]); return; } let live = true; void api.get<Found[] | { rows: Found[] }>(p).then((r) => { if (live) setMFound(rowsOf(r)); }).catch(() => {}); return () => { live = false; }; }, [mq]);
-  useEffect(() => { let live = true; setProducts(null); void api.get<Product[]>(`/gym/shop/products?limit=40${pq ? `&q=${encodeURIComponent(pq)}` : ''}`).then((r) => { if (live) setProducts(rowsOf(r as Product[])); }).catch((e) => { if (live) { setProducts([]); setError(e instanceof Error ? e.message : ''); } }); return () => { live = false; }; }, [pq]);
+  const list = useLoad<Product[]>(`gym-shop-products:${session.businessId}:${session.branchId}:${pq}`, () => api.get<Product[] | { rows: Product[] }>(`/gym/shop/products?limit=40${pq ? `&q=${encodeURIComponent(pq)}` : ''}`).then((r) => rowsOf(r as Product[])));   // kept on the phone, so the list is there with no signal
+  const products = list.data;
 
   const lines = Object.values(cart);
   const total = lines.reduce((a, l) => a + Number(l.p.selling_price) * l.qty, 0);
@@ -57,8 +63,20 @@ export default function GymShop() {
     setBusy(true);
     try {
       const body = { items: lines.map((l) => ({ product_id: l.p.product_id, quantity: l.qty })), ...(member ? { member_id: member.member_id } : {}), method, ...(pay === 'FULL' ? { amount: 'FULL' } : pay === 'PART' ? { amount: Number(part) } : {}) };
-      setDone(await api.post<Done>('/gym/shop/sale', body, { idempotencyKey: key.current }));
-    } catch (e) { setError(e instanceof Error ? e.message : t('Could not save. Check the connection and try again.')); } finally { setBusy(false); }
+      setDone(await api.post<Done>('/gym/shop/sale', body, { idempotencyKey: key.current, timeoutMs: 8000 }));
+    } catch (e) {
+      if (unreachable(e) && kept) {
+        // no signal: a sale paid in full is kept on this phone and sent later with the same key. GST and a balance owed are the server's to work out.
+        if (gstOn || pay !== 'FULL') { setError(t(gstOn ? 'GST is worked out by FlowXP, so this bill needs the internet.' : 'Part payment or pay later needs the internet. Take the whole payment to sell offline.')); return; }
+        const body = { items: lines.map((l) => ({ product_id: l.p.product_id, quantity: l.qty })), ...(member ? { member_id: member.member_id } : {}), method, amount: 'FULL' };
+        const entry = await kept.outbox.add({ id: key.current, body, path: '/gym/shop/sale', preview: { lines: lines.map((l) => ({ name: l.p.name, quantity: l.qty, unitPricePaise: toPaise(l.p.selling_price) })), subtotalPaise: toPaise(total), taxPaise: 0, totalPaise: toPaise(total), method, paidPaise: toPaise(total) } });
+        if (!entry) { setError(t('Too many bills are waiting to send. Connect to the internet before making more.')); return; }
+        void refreshCounts(); void syncAll();
+        router.replace({ pathname: '/receipt', params: { fresh: '1', local: entry.id } });
+        return;
+      }
+      setError(e instanceof ApiError || e instanceof Error ? e.message : t('Could not save. Check the connection and try again.'));
+    } finally { setBusy(false); }
   };
 
   if (done) {

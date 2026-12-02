@@ -9,6 +9,7 @@ const { runMigrations } = await import('../src/config/migrate.js');
 const members = (await import('../src/controllers/gymMembers.controller.js')).default;
 const shop = (await import('../src/controllers/gymShop.controller.js')).default;
 const walletApi = (await import('../src/controllers/gymWallet.controller.js')).default;
+const setup = (await import('../src/controllers/gymSetup.controller.js')).default;
 
 test.after(cleanup);
 
@@ -66,4 +67,30 @@ test('stock alerts list products at or under their minimum', { skip }, async () 
   const a = okBody(await A.call(shop.alerts, { query: {} }));
   assert.ok(a.low_stock.some((r) => r.product_id === shaker), 'the shaker (min 3) is low');
   assert.ok(Array.isArray(a.batches));
+});
+
+test('a sale the phone took with no signal keeps its key and day, is never refused for stock, and sent again answers with the first bill', { skip }, async () => {
+  const day = new Date().toISOString().slice(0, 10);
+  const offline = (key) => ({ headers: { 'x-offline-sale': '1', 'x-sale-date': day, 'idempotency-key': key } });
+  const before = await stock(shaker);
+  const first = okBody(await A.call(shop.sell, { body: { items: [{ product_id: shaker, quantity: before + 5 }], method: 'CASH', amount: 'FULL' }, ...offline('gym-off-1') }), 201);
+  assert.equal(first.still_owed, 0);
+  assert.equal((await pool.query(`SELECT client_key FROM invoices WHERE invoice_id = $1`, [first.invoice_id])).rows[0].client_key, 'gym-off-1');
+  assert.ok(await stock(shaker) < 0, 'the shelf shows the shortfall instead of refusing the sale');
+  const again = okBody(await A.call(shop.sell, { body: { items: [{ product_id: shaker, quantity: before + 5 }], method: 'CASH', amount: 'FULL' }, ...offline('gym-off-1') }), 201);
+  assert.equal(again.invoice_id, first.invoice_id);
+  assert.equal(Number((await pool.query(`SELECT count(*) FROM invoices WHERE client_key = 'gym-off-1'`)).rows[0].count), 1);
+});
+
+test('a membership the phone sold with no signal is dated the day it was taken and sent again answers with the first bill', { skip }, async () => {
+  const day = new Date().toISOString().slice(0, 10);
+  const plan = okBody(await A.call(setup.planCreate, { body: { name: 'Offline monthly', duration_days: 30, price: 1000, tax_rate: 18 } }), 201).plan_id;
+  const m = okBody(await A.call(members.create, { body: { name: 'Divya', phone: '9876500972' } }), 201).member_id;
+  const headers = { 'x-offline-sale': '1', 'x-sale-date': day, 'idempotency-key': 'gym-off-m1' };
+  const sold = okBody(await A.call(members.sell, { params: { id: m }, body: { plan_id: plan, payment: { method: 'CASH', amount: 'FULL' } }, headers }), 201);
+  assert.equal(String(sold.start_date).slice(0, 10), day);
+  assert.equal(sold.invoice.payment_status, 'PAID');
+  const again = okBody(await A.call(members.sell, { params: { id: m }, body: { plan_id: plan, payment: { method: 'CASH', amount: 'FULL' } }, headers }), 201);
+  assert.equal(again.invoice.invoice_id, sold.invoice.invoice_id);
+  assert.equal(Number((await pool.query(`SELECT count(*) FROM gym_memberships WHERE member_id = $1`, [m])).rows[0].count), 1, 'one membership, not two');
 });

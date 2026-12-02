@@ -43,7 +43,7 @@ export const sell = async (db, tenant, userId, b) => {
   const cash = b.amount === 'REST' ? 'FULL' : b.amount;
   const restByMethod = b.use_wallet && cash === 'FULL';   // the wallet pays first, then the chosen method pays the rest
   const invoice = await createInvoiceInTransaction(db, tenant, userId, {
-    customerId: member?.customer_id ?? null, items, notes: 'Gym shop sale',
+    customerId: member?.customer_id ?? null, items, notes: 'Gym shop sale', ...(b.offline ?? {}),
     payment: cash != null && cash !== '' && !restByMethod ? { method, amount: cash, reference_number: b.reference_number } : undefined
   });
   let walletPaid = 0;

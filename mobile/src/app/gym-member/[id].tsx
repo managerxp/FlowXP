@@ -3,6 +3,10 @@ import { Alert, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { newKey } from '../../lib/api.ts';
+import { useScope } from '../../lib/local.ts';
+import { unreachable } from '../../lib/till.ts';
+import { refreshCounts, syncAll } from '../../lib/sync.ts';
+import { toPaise } from '../../lib/money.ts';
 import { api, useSession, useGstOn } from '../../lib/session.ts';
 import { goBack } from '../../lib/nav.ts';
 import { useLoad } from '../../lib/useLoad.ts';
@@ -23,6 +27,7 @@ const day = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDa
 /* One member: their current membership, selling or renewing it (pick a plan, say how it was paid), freezing it, letting them in, and their latest visits. The server works out price, dates and rules. */
 export default function GymMember() {
   const gstOn = useGstOn();
+  const kept = useScope();
   const { id } = useLocalSearchParams<{ id: string }>();
   const session = useSession();
   const scope = `${session.businessId}:${session.branchId}`;
@@ -55,7 +60,21 @@ export default function GymMember() {
     if (bad) { setError(t(bad)); return; }
     const body = sellBody(planId as number, pay, method, Number(part));
     // a member with something to renew is renewed, so the new term follows the old one; otherwise it is a fresh sale
-    void run(() => (ren ? api.post(`/gym/memberships/${ren.membership_id}/renew`, body, { idempotencyKey: newKey() }) : api.post(`/gym/members/${id}/memberships`, body, { idempotencyKey: newKey() })), ren ? t('Renewed.') : t('Membership sold.'));
+    const path = ren ? `/gym/memberships/${ren.membership_id}/renew` : `/gym/members/${id}/memberships`;
+    const key = newKey();
+    void run(async () => {
+      try { await api.post(path, body, { idempotencyKey: key, timeoutMs: 8000 }); }
+      catch (e) {
+        if (!(unreachable(e) && kept && plan)) throw e;
+        // no signal: a membership paid in full is kept on this phone and sent later with the same key; the server sets the term and checks the plan when it arrives
+        if (pay !== 'FULL') throw new Error(t('Part payment or pay later needs the internet. Take the whole payment to sell offline.'));
+        const price = toPaise(plan.price); const tax = gstOn ? Math.round((price * Number(plan.tax_rate || 0)) / 100) : 0;
+        const entry = await kept.outbox.add({ id: key, body, path, preview: { lines: [{ name: plan.name, quantity: 1, unitPricePaise: price }], subtotalPaise: price, taxPaise: tax, totalPaise: price + tax, method, paidPaise: price + tax } });
+        if (!entry) throw new Error(t('Too many bills are waiting to send. Connect to the internet before making more.'));
+        void refreshCounts(); void syncAll();
+        router.replace({ pathname: '/receipt', params: { fresh: '1', local: entry.id } });
+      }
+    }, ren ? t('Renewed.') : t('Membership sold.'));
   };
   const freeze = () => {
     const n = Number(days);
