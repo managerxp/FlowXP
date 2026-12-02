@@ -26,54 +26,33 @@ import { ANDROID_APP_URL, ANDROID_IS_PLAY } from '../lib/appLinks.js';
 
 /* ── 1. Hero ──────────────────────────────────────────────────────────── */
 
-/* Small cards that float around the laptop: what the product does, said as it would appear on screen. */
-const FLOATS = [
-  { icon: MessageCircle, text: 'Bill sent on WhatsApp', note: 'INV-1042 · ₹1,315', pos: 'left-[-1%] top-[16%] sm:left-[-5%]', d: '0s' },
-  { icon: FileCheck2, text: 'GST ready for your accountant', note: 'GSTR-1 and 3B', pos: 'right-[-1%] top-[6%] sm:right-[-6%]', d: '1.4s' },
-  { icon: Boxes, text: 'Stock updated', note: 'After every sale', pos: 'left-[1%] bottom-[7%] sm:left-[-4%]', d: '2.6s' }
-];
-const KINDS = [[Store, 'Shops'], [UtensilsCrossed, 'Restaurants'], [Scissors, 'Salons'], [Dumbbell, 'Gyms'], [Pill, 'Pharmacies'], [Wrench, 'Garages'], [Truck, 'Wholesale'], [Gamepad2, 'Gaming']];
-
+/* Text on the left, the real product on the right and bleeding off the edge, so the laptop is on screen at first glance. */
 const Hero = () => (
   <section className="relative overflow-hidden">
-    <div aria-hidden="true" className="hero-stage absolute inset-x-2 bottom-[18%] top-2 rounded-[2rem] sm:inset-x-3 sm:top-3" />
-    <Container className="relative pb-24 pt-14 text-center sm:pb-28 sm:pt-20">
-      <p className="rise mx-auto inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-small font-medium text-ink-700 backdrop-blur-sm" style={{ '--d': '0ms' }}>
-        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-brand-500" />Billing software and business system for India
-      </p>
-      <BlurText as="h1" text="One system for every bill, every shelf and every customer."
-                className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center text-display font-semibold text-ink-900" />
-      <p className="rise mx-auto mt-6 max-w-2xl text-lead text-ink-500" style={{ '--d': '450ms' }}>
-        FlowXP connects your counter, your phone, your kitchen, your stock, your GST and your customers' WhatsApp, so the whole business runs from one place.
-      </p>
-      <div className="rise mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4" style={{ '--d': '550ms' }}>
-        <Button to="/signup" size="lg">Start 7-day free trial</Button>
-        <TextLink href="#ecosystem">See how it fits together</TextLink>
+    <div aria-hidden="true" className="hero-stage absolute inset-x-2 bottom-4 top-2 rounded-[2rem] sm:inset-x-3 sm:top-3" />
+    <Container className="relative grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:pb-20 lg:pt-14">
+      <div className="text-center lg:text-left">
+        <BlurText as="h1" text="Billing software that tells you what to do next."
+                  className="flex flex-wrap justify-center text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl lg:justify-start xl:text-[3.4rem] xl:leading-[1.08]" />
+        <p className="rise mx-auto mt-6 max-w-md text-lead text-ink-500 lg:mx-0" style={{ '--d': '450ms' }}>
+          Bills, stock, GST and WhatsApp for your whole business, with a daily note on what needs you.
+        </p>
+        <div className="rise mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:justify-start" style={{ '--d': '550ms' }}>
+          <Button to="/signup" size="lg">Start 7-day free trial</Button>
+          <TextLink href="#ecosystem">See how it fits together</TextLink>
+        </div>
       </div>
-      <ul aria-label="Made for" className="rise mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-2" style={{ '--d': '650ms' }}>
-        {KINDS.map(([Icon, label]) => (
-          <li key={label} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-small text-ink-700"><Icon aria-hidden="true" strokeWidth={1.75} className="h-4 w-4 text-brand-500" />{label}</li>
-        ))}
-      </ul>
 
-      <div className="relative mx-auto mt-14 max-w-5xl text-left sm:mt-16">
-        <div className="rise" style={{ '--d': '750ms' }}>
+      <div className="relative pb-6 lg:-mr-24 lg:pb-10 xl:-mr-40">
+        <div className="rise" style={{ '--d': '650ms' }}>
           <Laptop src="/product/app-dashboard.webp" eager
                   alt="The FlowXP dashboard on a laptop: today's sales, bills, average bill, a 14-day sales bar chart and today against a usual day." />
         </div>
-        <div className="rise absolute -bottom-8 -right-2 z-10 w-[28%] min-w-[7.5rem] max-w-[13rem] sm:-right-8" style={{ '--d': '950ms' }}>
+        <div className="rise absolute bottom-0 left-2 w-[24%] min-w-[6.5rem] max-w-[11rem] lg:-left-8" style={{ '--d': '900ms' }}>
           <div className="float" style={{ '--fd': '1s' }}>
             <PhoneFrame src="/product/app-phone-dashboard.webp" alt="The FlowXP dashboard on a phone: today's sales and how they compare with yesterday." />
           </div>
         </div>
-        {FLOATS.map(({ icon: Icon, text, note, pos, d }) => (
-          <div key={text} className={`rise absolute z-10 hidden max-w-[15rem] sm:block ${pos}`} style={{ '--d': '1100ms' }}>
-            <div className="float flex items-center gap-3 rounded-xl border border-line bg-surface p-3 pr-4 shadow-lg" style={{ '--fd': d }}>
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600"><Icon aria-hidden="true" strokeWidth={1.75} className="h-5 w-5" /></span>
-              <span className="leading-tight"><span className="block text-small font-semibold text-ink-900">{text}</span><span className="block text-caption text-ink-500">{note}</span></span>
-            </div>
-          </div>
-        ))}
       </div>
     </Container>
   </section>
