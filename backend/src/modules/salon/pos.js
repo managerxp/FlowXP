@@ -280,12 +280,27 @@ export const createSalonInvoice = async (client, tenant, userId, input, { dryRun
     return { ...base, description: c.description, unit_price: c.unitPaise / 100, tax_rate: c.taxRate };
   });
 
+  // a sale taken with no signal: the phone's day, number and key are kept, and the whole payment is "whatever the bill comes to" (the server's total may differ a little from the phone's;
+  // a difference of more than a rupee is written on the bill for a person to look at)
+  const offline = input.offline === true;
+  const payments = enginePayments(input, giftCards, settings);
+  const flags = [];
+  const offlineDay = /^\d{4}-\d{2}-\d{2}$/.test(String(input.saleDay || '')) && Math.abs(new Date(`${input.saleDay}T00:00:00Z`) - new Date(`${today}T00:00:00Z`)) <= 8 * 86400000 ? input.saleDay : today;
+  const offlinePayments = offline && payments && input.expected_total != null && payments.length === 1 && payments[0].method !== 'GIFT_CARD' && Math.abs(Number(payments[0].amount) - Number(input.expected_total)) < 0.005
+    ? [{ ...payments[0], amount: 'FULL' }] : payments;
+
   const invoice = await createInvoiceInTransaction(client, tenant, userId, {
     customerId, items: coreItems, discount: input.discount, discountPolicy: input.discountPolicy, notes: input.notes || null, couponCode: input.coupon_code || null,
-    redeemPoints: input.redeem_points || null, spendMembershipId: input.spend_membership_id || null, payments: enginePayments(input, giftCards, settings),
+    redeemPoints: input.redeem_points || null, spendMembershipId: input.spend_membership_id || null, payments: offlinePayments,
+    ...(offline ? { invoiceDate: offlineDay, clientKey: input.clientKey || undefined, offlineNumber: input.offlineNumber || undefined } : {}),
     earnKinds: cart.map((c) => ({ type: POINTS_TYPE[c.type], earnable: c.earnable })), earnMultiplier: memberMultiplier,
     taxInclusive: settings.tax_inclusive
   });
+
+  if (offline) {
+    if (input.expected_total != null && Math.abs(Number(invoice.total) - Number(input.expected_total)) > 1) flags.push(`the phone showed ₹${input.expected_total}, the server priced it at ₹${invoice.total}`);
+    await client.query(`UPDATE invoices SET notes = concat_ws(' | ', NULLIF(notes, ''), $2::text) WHERE invoice_id = $1`, [invoice.invoice_id, `Taken offline${flags.length ? `. Check: ${flags.join('; ')}` : ''}`]);
+  }
 
   const rows = (await client.query(
     `SELECT item_id, description, quantity, unit_price_paise, discount_paise, tax_amount_paise, line_total_paise FROM invoice_items WHERE invoice_id = $1 ORDER BY item_id`, [invoice.invoice_id])).rows;
@@ -351,7 +366,7 @@ export const createSalonInvoice = async (client, tenant, userId, input, { dryRun
   }
 
   return {
-    invoice, offers: offers.map((o) => ({ offer_id: o.offer_id, name: o.name, amount: toRupees(o.amountPaise) })), issued, commissions: commissions.length,
+    invoice, review: flags, offers: offers.map((o) => ({ offer_id: o.offer_id, name: o.name, amount: toRupees(o.amountPaise) })), issued, commissions: commissions.length,
     membership_discount_pct: Number(membership?.benefits?.discount_pct || 0) || null,
     lines: rows.map((r, i) => ({
       item_id: r.item_id, type: cart[i].type, use: cart[i].use?.kind ?? null, description: r.description, staff_id: cart[i].staffId, quantity: Number(r.quantity),

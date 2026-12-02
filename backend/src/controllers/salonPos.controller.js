@@ -137,12 +137,31 @@ const summarise = (out) => ({
   lines: out.lines, offers: out.offers, membership_discount_pct: out.membership_discount_pct, loyalty_points: out.invoice.loyalty_points ?? null
 });
 
+/* A sale the phone took with no signal arrives later with X-Offline-Sale: 1, X-Sale-Date and (when the phone numbered it) X-Offline-Number. It is kept under the phone's own
+   Idempotency-Key, on the invoice itself, so a phone offline for days that sends it again still gets the same bill back after the 48-hour duplicate guard has forgotten the key. */
+const isOffline = (req) => req.get?.('X-Offline-Sale') === '1' || req.headers?.['x-offline-sale'] === '1';
+const headerOf = (req, name) => req.get?.(name) || req.headers?.[name.toLowerCase()] || null;
+
+const replayOf = async (req) => {
+  const key = headerOf(req, 'Idempotency-Key');
+  if (!key) return null;
+  const row = (await pool.query(`SELECT * FROM invoices WHERE business_id = $1 AND client_key = $2`, [req.tenant.businessId, key])).rows[0];
+  if (!row) return null;
+  return { invoice: { invoice_id: row.invoice_id, invoice_number: row.invoice_number, invoice_date: row.invoice_date, total: toRupees(row.total_paise), amount_paid: toRupees(row.amount_paid_paise), balance_due: toRupees(row.balance_due_paise), payment_status: row.payment_status }, lines: [], review: [] };
+};
+
 const run = async (req, res, dryRun) => {
+  if (!dryRun) {
+    const earlier = await replayOf(req).catch(() => null);
+    if (earlier) { res.set('Idempotent-Replay', 'true'); return ok(res, earlier, 201); }
+  }
+  const offline = !dryRun && isOffline(req);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     // a quote shows what the bill would be and asks nothing; the sale itself holds a bill discount above the cap for a manager's PIN
-    const out = await createSalonInvoice(client, req.tenant, req.auth.userId, dryRun ? (req.body || {}) : { ...(req.body || {}), discountPolicy: discountPolicy(req, req.body?.approval, { lines: false }) }, { dryRun });
+    const offlineInput = offline ? { offline: true, saleDay: headerOf(req, 'X-Sale-Date'), offlineNumber: headerOf(req, 'X-Offline-Number'), clientKey: headerOf(req, 'Idempotency-Key') } : {};
+    const out = await createSalonInvoice(client, req.tenant, req.auth.userId, dryRun ? (req.body || {}) : { ...(req.body || {}), ...offlineInput, discountPolicy: discountPolicy(req, req.body?.approval, { lines: false }) }, { dryRun });
     if (dryRun) {
       await client.query('ROLLBACK');
       return ok(res, summarise(out));
@@ -159,6 +178,10 @@ const run = async (req, res, dryRun) => {
     ok(res, { ...out, summary: summarise(out) }, 201);
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
+    if (error.code === '23505' && String(error.constraint) === 'uq_invoices_client_key') {   // the same sale arrived twice at once
+      const earlier = await replayOf(req).catch(() => null);
+      if (earlier) { res.set('Idempotent-Replay', 'true'); return ok(res, earlier, 201); }
+    }
     throw error;
   } finally {
     client.release();

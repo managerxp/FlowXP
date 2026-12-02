@@ -3,11 +3,14 @@ import { ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from './api.ts';
+import { useScope } from './local.ts';
+import { unreachable } from './till.ts';
+import { refreshCounts, syncAll } from './sync.ts';
 import { api, currentBusiness, useSession } from './session.ts';
 import { clearSale, setCustomer, useSale } from './sale.ts';
 import { useLoad } from './useLoad.ts';
 import {
-  addGiftCard, addPackage, addPlan, addRetail, addService, linesFromAppointment, quoteBody, removeLine, roughPaise, salonProblem, saleBody, setRetailQty, setUse, staffFor, usesFor,
+  addGiftCard, addPackage, addPlan, addRetail, addService, linesFromAppointment, localQuote, offlineProblem, quoteBody, removeLine, roughPaise, salonProblem, saleBody, setRetailQty, setUse, staffFor, usesFor,
   type AppointmentCart, type Entitlements, type Extras, type RetailItem, type SalonCatalog, type SalonLine, type SalonService
 } from './salon.ts';
 import { rupees, toPaise } from './money.ts';
@@ -31,6 +34,8 @@ export function SalonTill() {
   const { appointment } = useLocalSearchParams<{ appointment?: string }>();
   const catalog = useLoad<SalonCatalog>(`salon-catalog:${scope}`, () => api.get<SalonCatalog>('/salon/pos/catalog'));
   const cat = catalog.data;
+  const kept = useScope();
+  const [offline, setOffline] = useState(false);   // no answer from the server: the price list saved on this phone is used, and the bill is kept to send later
   const [lines, setLines] = useState<SalonLine[]>([]);
   const [tab, setTab] = useState<Tab>('services');
   const [category, setCategory] = useState('all');
@@ -54,6 +59,7 @@ export function SalonTill() {
   const [giftAmount, setGiftAmount] = useState('');
   const [giftNote, setGiftNote] = useState('');
   const extras: Extras = { offerCode, redeemPoints: Number(points) || 0, gift: gift?.usable ? { code: gift.code, balance: gift.balance } : undefined };
+  const rateOf = (l: SalonLine) => (l.type === 'SERVICE' ? cat?.services.find((x) => x.service_id === l.service_id)?.tax_rate : l.type === 'PRODUCT' ? retail.find((x) => x.product_id === l.product_id)?.tax_rate : 0) ?? 0;
   const key = useRef(newKey());   // one key for this bill: a retry after a dropped signal returns the same invoice, never a second one
   const changed = () => { key.current = newKey(); setQuote(null); setProblem(''); };
 
@@ -91,7 +97,16 @@ export function SalonTill() {
     if (salonProblem(lines, customer?.id ?? null)) { setQuote(null); return; }
     let live = true;
     const t = setTimeout(() => {
-      void api.post<Quote>('/salon/pos/quote', quoteBody(lines, customer?.id ?? null, apptId, extras)).then((q) => { if (live) { setQuote(q); setQuoteError(''); } }).catch((e: Error) => { if (live) { setQuote(null); setQuoteError(e.message); } });
+      void api.post<Quote>('/salon/pos/quote', quoteBody(lines, customer?.id ?? null, apptId, extras)).then((q) => { if (live) { setOffline(false); setQuote(q); setQuoteError(''); } }).catch((e: Error) => {
+        if (!live) return;
+        if (unreachable(e) && cat) {
+          // no signal: work the bill out here from the saved price list, when it is a plain one
+          const why = offlineProblem(lines, extras);
+          setOffline(true); setQuote(why ? null : localQuote(lines, cat.tax, rateOf).quote); setQuoteError(why);
+          return;
+        }
+        setQuote(null); setQuoteError(e.message);
+      });
     }, 300);
     return () => { live = false; clearTimeout(t); };
   }, [lines, customer?.id, apptId, offerCode, points]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -118,12 +133,26 @@ export function SalonTill() {
     if (!quote) return setProblem(quoteError || 'Wait a moment for the total');
     if (!plan.ok) return setProblem(plan.problem ? t(plan.problem) : t('Enter how much is being paid now.'));
     setBusy(true); setProblem('');
+    // the same body for the first try and for a retry from the phone's queue (the server's duplicate guard compares them); expected_total is what the customer was shown
+    const body = { ...saleBody(lines, customer?.id ?? null, apptId, quote.total, method, reference, extras, upiCollect ? 0 : plan.payNowPaise), expected_total: quote.total };
+    const finish = () => { clearSale(); setLines([]); setApptId(null); setOfferCode(''); setPoints(''); setGift(null); setGiftCode(''); setHow('FULL'); setNowText(''); key.current = newKey(); };
     try {
-      const out = await api.post<{ invoice: { invoice_id: number } }>('/salon/pos/invoices', saleBody(lines, customer?.id ?? null, apptId, quote.total, method, reference, extras, upiCollect ? 0 : plan.payNowPaise), { idempotencyKey: key.current });
-      clearSale(); setLines([]); setApptId(null); setOfferCode(''); setPoints(''); setGift(null); setGiftCode(''); setHow('FULL'); setNowText(''); key.current = newKey();
+      const out = await api.post<{ invoice: { invoice_id: number } }>('/salon/pos/invoices', body, { idempotencyKey: key.current, timeoutMs: 8000 });
+      finish();
       router.replace({ pathname: '/receipt', params: { fresh: '1', id: String(out.invoice.invoice_id) } });
-    } catch (e) { setProblem(e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Could not take the payment'); }
-    finally { setBusy(false); }
+    } catch (e) {
+      if (unreachable(e) && kept && cat) {
+        const why = offlineProblem(lines, extras) || (howNow !== 'FULL' ? 'Part payment or paying later needs the internet. Take the whole payment to make the bill offline.' : '');
+        if (why) { setProblem(why); setBusy(false); return; }
+        // no usable connection: keep the sale on this phone and send it later with the same key
+        const entry = await kept.outbox.add({ id: key.current, body, preview: { ...localQuote(lines, cat.tax, rateOf).preview, method, paidPaise: toPaise(quote.total) }, path: '/salon/pos/invoices' });
+        if (!entry) { setProblem('Too many bills are waiting to send. Connect to the internet before making more.'); setBusy(false); return; }
+        finish(); void refreshCounts(); void syncAll();
+        router.replace({ pathname: '/receipt', params: { fresh: '1', local: entry.id } });
+        setBusy(false); return;
+      }
+      setProblem(e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Could not take the payment');
+    } finally { setBusy(false); }
   };
 
   const services = (cat?.services ?? []).filter((x) => (category === 'all' || String(x.category_id) === category) && (!text.trim() || x.name.toLowerCase().includes(text.trim().toLowerCase())));
@@ -137,6 +166,7 @@ export function SalonTill() {
           <Button title="Appointments" kind="quiet" onPress={() => router.push('/appointments')} />
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
+          {offline ? <Text accessibilityLiveRegion="polite" style={{ color: color.warn, fontWeight: '600', paddingHorizontal: 16, paddingBottom: 8 }}>{t('No internet. Prices come from the list saved on this phone. The bill is kept here and sent by itself.')}</Text> : null}
           <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16 }}>
             <Button title={customer ? 'Change client' : 'Choose client'} kind="quiet" onPress={() => router.push({ pathname: '/customers', params: { pick: '1' } })} style={{ flex: 1 }} />
             {customer ? <Button title="No client" kind="quiet" onPress={() => { setCustomer(null); edit(lines.filter((l) => l.type !== 'PACKAGE' && l.type !== 'MEMBERSHIP').map((l) => (l.type === 'SERVICE' ? { ...l, use: undefined } : l))); }} /> : null}

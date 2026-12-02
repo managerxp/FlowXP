@@ -69,6 +69,30 @@ export const usesFor = (e: Entitlements | null, serviceId: number, lines: SalonL
 export const roughPaise = (lines: SalonLine[]): number =>
   lines.reduce((a, l) => a + (l.type === 'SERVICE' ? (l.use ? 0 : toPaise(l.price)) : l.type === 'PRODUCT' ? toPaise(l.price) * l.quantity : toPaise(l.price)), 0);
 
+/** What a salon bill can be made with no signal: plain services and retail, with no package, membership, gift card, offer code or points (those are the server's to check). */
+export const offlineProblem = (lines: SalonLine[], extras: Extras): string => {
+  if (lines.some((l) => l.type === 'PACKAGE' || l.type === 'MEMBERSHIP' || l.type === 'GIFT_CARD' || (l.type === 'SERVICE' && l.use))) return 'A package, membership, gift card or free service needs the internet. Remove it to make the bill offline.';
+  if (extras.offerCode?.trim() || (extras.redeemPoints ?? 0) > 0 || extras.gift) return 'An offer code, points or a gift card need the internet. Remove it to make the bill offline.';
+  return '';
+};
+
+/** The bill as this phone works it out from the saved price list, for use when the server cannot be reached. The server prices it again when it arrives and flags a difference. */
+export const localQuote = (lines: SalonLine[], tax: { inclusive: boolean; gst_enabled: boolean; round_off: boolean }, rates: (l: SalonLine) => number) => {
+  let subtotal = 0; let taxPaise = 0;
+  const parts = lines.map((l) => {
+    const qty = l.type === 'PRODUCT' ? l.quantity : 1;
+    const gross = toPaise(l.price) * qty;
+    const rate = tax.gst_enabled ? rates(l) : 0;
+    const t = rate > 0 ? (tax.inclusive ? Math.round(gross - gross / (1 + rate / 100)) : Math.round((gross * rate) / 100)) : 0;
+    const net = tax.inclusive ? gross - t : gross;
+    subtotal += net; taxPaise += t;
+    return { name: l.name, quantity: qty, unitPricePaise: Math.round(net / qty) };
+  });
+  const exact = subtotal + taxPaise;
+  const total = tax.round_off ? Math.round(exact / 100) * 100 : exact;
+  return { quote: { subtotal: subtotal / 100, discount: 0, tax: taxPaise / 100, round_off: (total - exact) / 100, total: total / 100, offers: [] as { name: string }[], membership_discount_pct: 0 }, preview: { lines: parts, subtotalPaise: subtotal, taxPaise, totalPaise: total } };
+};
+
 /** The items the server's quote and sale take. */
 export const itemsBody = (lines: SalonLine[]) => lines.map((l) => {
   if (l.type === 'SERVICE') return { type: 'SERVICE', service_id: l.service_id, staff_id: l.staff_id, quantity: 1, ...(l.use ? { use: l.use.kind === 'PACKAGE' ? { kind: 'PACKAGE', cp_id: l.use.cp_id } : { kind: 'MEMBERSHIP' } } : {}) };

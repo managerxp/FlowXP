@@ -349,3 +349,20 @@ test('a feature the plan does not include is refused at the till', { skip }, asy
   const fine = await go({ items: [{ type: 'SERVICE', service_id: haircut, staff_id: ravi }] }, { tenant: limited });
   assert.equal(fine.invoice.total, 590, 'ordinary services still work');
 });
+
+test('a bill the phone took with no signal keeps its key and number, is paid in full whatever the server totals, and flags a different total', { skip }, async () => {
+  const day = new Date().toISOString().slice(0, 10);
+  const same = await go({ items: [{ type: 'SERVICE', service_id: haircut, staff_id: ravi }], payments: [{ method: 'CASH', amount: 590 }], offline: true, saleDay: day, clientKey: 'off-salon-1', expected_total: 590 });
+  assert.equal(same.invoice.total, 590);
+  assert.equal(same.invoice.payment_status, 'PAID');
+  assert.deepEqual(same.review, []);
+  const kept = await row(`SELECT client_key, notes FROM invoices WHERE invoice_id = $1`, [same.invoice.invoice_id]);
+  assert.equal(kept.client_key, 'off-salon-1');
+  assert.match(kept.notes, /Taken offline/);
+  // the phone worked out a different price list: the customer's ₹560 is paid in full, and the difference is written on the bill
+  const off = await go({ items: [{ type: 'SERVICE', service_id: haircut, staff_id: ravi }], payments: [{ method: 'CASH', amount: 560 }], offline: true, saleDay: day, clientKey: 'off-salon-2', expected_total: 560 });
+  assert.equal(off.invoice.payment_status, 'PAID');
+  assert.equal(off.invoice.balance_due, 0);
+  assert.equal(off.review.length, 1);
+  assert.match(off.review[0], /phone showed ₹560/);
+});
