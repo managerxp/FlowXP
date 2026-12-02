@@ -21,44 +21,10 @@ import PricingTable from './PricingTable.jsx';
 import { ArrowRight, Boxes, ChevronDown, FileCheck2, Lightbulb, ReceiptText, Store } from 'lucide-react';
 import BlurText from '../components/reactbits/BlurText.jsx';
 import SpotlightCard from '../components/reactbits/SpotlightCard.jsx';
-import { Check, CellGrid, Cross, FinalCta, FULL, H2, KIND, MAIN, PhoneShot, Shot, TextLink } from './parts.jsx';
+import { Check, CellGrid, Cross, FinalCta, H2, KIND, Laptop, MAIN, PhoneFrame, PhoneShot, Shot, TextLink } from './parts.jsx';
+import WhatsAppDemo from './WhatsAppDemo.jsx';
 import { InstallButton } from '../components/InstallButton.jsx';
 import { ANDROID_APP_URL, ANDROID_IS_PLAY } from '../lib/appLinks.js';
-
-/*
- * The "what needs your attention" panel: the kind of thing FlowXP tells an
- * owner, with figures from the demo business, each line labelled as what it
- * is (something that happened, something to check, a suggestion). It is an
- * example, and says so.
- */
-const ATTENTION = [
-  ['happened', 'Sales are up 16.6% on the previous 30 days.', 'From recorded bills'],
-  ['check', 'One cashier\'s discounts are 2.9% of sales. Everyone else gives 0.2%.', 'See the 41 bills'],
-  ['suggest', '10 items are at their reorder point. Reorder before the weekend.', 'Create purchase order']
-];
-
-const AttentionPanel = ({ className = '', style }) => (
-  <aside aria-label="Example: what FlowXP tells an owner" style={style}
-         className={`rounded-(--radius-card) border border-line bg-surface p-4 shadow-lg ${className}`}>
-    <p className="flex items-center gap-2 text-small font-semibold text-ink-900">
-      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-brand-500" />
-      Needs your attention today
-    </p>
-    <ul className="mt-3 space-y-3">
-      {ATTENTION.map(([kind, text, action], i) => (
-        <li key={text} className="rise border-t border-line pt-3 first:border-0 first:pt-0" style={{ '--d': '700ms', '--i': i * 2 }}>
-          <span className={`inline-flex rounded-full px-2 py-0.5 text-caption font-medium ${KIND[kind][1]}`}>{KIND[kind][0]}</span>
-          <p className="mt-1.5 text-small leading-snug text-ink-900">{text}</p>
-          {/* The action chips make the panel taller than the screenshot it
-              floats over; where it overlays (sm and up) the sentence already
-              says what to do, so they are left out there. */}
-          <span className="mt-2 inline-flex rounded-md border border-line px-2 py-1 text-caption font-medium text-ink-700 sm:hidden">{action}</span>
-        </li>
-      ))}
-    </ul>
-    <p className="mt-3 border-t border-line pt-2 text-caption text-ink-500">Example from the FlowXP demo business</p>
-  </aside>
-);
 
 /* ── 1. Hero ──────────────────────────────────────────────────────────── */
 
@@ -78,16 +44,15 @@ const Hero = () => (
         <TextLink href="#how-it-works">See how it works</TextLink>
       </div>
 
-      {/* The product, at the width of the page: the first thing that proves what FlowXP is. */}
-      <div className="relative mx-auto mt-14 max-w-6xl text-left sm:mt-16">
-        <div className="rise rounded-(--radius-panel) bg-surface/70 p-2 shadow-lg ring-1 ring-line backdrop-blur-sm sm:p-3" style={{ '--d': '650ms' }}>
-          <Shot src="/product/pos.webp" size={FULL} eager className="shadow-none"
-                alt="The FlowXP billing screen with six items on a ₹1,315 bill, GST worked out, and a Charge button." />
+      {/* The product: the real dashboard on a laptop, the real phone screen beside it. */}
+      <div className="relative mx-auto mt-14 max-w-5xl text-left sm:mt-16">
+        <div className="rise" style={{ '--d': '650ms' }}>
+          <Laptop src="/product/app-dashboard.webp" eager
+                  alt="The FlowXP dashboard on a laptop: today's sales, bills, average bill, a 14-day sales chart and today against a usual day." />
         </div>
-        <AttentionPanel
-          style={{ '--d': '950ms' }}
-          className="rise relative z-10 mx-auto -mt-10 w-[92%] max-w-[300px] sm:absolute sm:-bottom-12 sm:-right-4 sm:mt-0 sm:w-[280px] lg:-right-10"
-        />
+        <div className="rise absolute -bottom-8 -right-2 w-[28%] min-w-[7.5rem] max-w-[13rem] sm:-right-8" style={{ '--d': '900ms' }}>
+          <PhoneFrame src="/product/app-phone-dashboard.webp" alt="The FlowXP dashboard on a phone: today's sales and how they compare with yesterday." />
+        </div>
       </div>
     </Container>
   </section>
@@ -707,6 +672,7 @@ const Home = () => (
     <Hero />
     <CapabilityStrip />
     <OneBill />
+    <WhatsAppDemo />
     <ForYourBusiness />
     <Insights />
     <Outlets />

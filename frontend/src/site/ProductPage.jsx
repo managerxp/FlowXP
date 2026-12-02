@@ -8,7 +8,7 @@
  */
 import { Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
-import { CellGrid, Check, FeatureRow, FinalCta, FULL, PageHero, Shot, Tag, TextLink } from './parts.jsx';
+import { CellGrid, Check, FeatureRow, FinalCta, FULL, Laptop, PageHero, Tag, TextLink } from './parts.jsx';
 
 const AREAS = [
   ['billing', 'Billing'], ['stock', 'Stock and buying'], ['gst', 'GST'], ['customers', 'Customers'],
@@ -62,7 +62,7 @@ const ProductPage = () => (
       title="Everything you need to sell, stock and file GST."
       lead="Billing, payments, stock, purchases, GST, customers, reports and your team, in one place that your staff can learn in an afternoon. The pictures on this page are the real screens."
       points={['Nothing to install: it runs in the browser', 'Works on the laptop, tablet or phone you have (Android app in testing)', 'Every change is recorded with who made it']}
-      visual={<Shot src="/product/pos.webp" size={FULL} eager alt="The FlowXP billing screen with six items on a ₹1,315 bill, GST worked out and a Charge button." />}
+      visual={<Laptop src="/product/app-billing.webp" size={FULL} eager alt="The FlowXP billing screen with five items on a ₹577.50 bill, GST worked out and a Charge button." />}
     />
     <JumpBar />
 
