@@ -3,6 +3,9 @@ import { Linking, Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { currentBusiness, useSession, api } from '../../lib/session.ts';
 import { ApiError } from '../../lib/api.ts';
+import { useScope } from '../../lib/local.ts';
+import { unreachable } from '../../lib/till.ts';
+import { refreshCounts, syncAll } from '../../lib/sync.ts';
 import { allowed, hasFeature } from '../../lib/access.ts';
 import { t } from '../../lib/i18n.ts';
 import { rupees } from '../../lib/money.ts';
@@ -50,6 +53,7 @@ const AddPart = ({ jobId, done }: { jobId: string; done: () => void }) => {
 export default function JobCardScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const me = currentBusiness(useSession());
+  const kept = useScope();
   const job = useList<JobFull>(`/autoparts/jobcards/${id}`);
   const [labour, setLabour] = useState({ description: '', price: '' });
   const [remember, setRemember] = useState(false);
@@ -154,7 +158,24 @@ export default function JobCardScreen() {
             {pointsInfo ? <PointsBox points={pointsInfo} totalPaise={Math.round((j.estimate?.total_paise ?? 0))} value={redeem} onChange={setRedeem} /> : null}
             <Field label="Customer pays"><Chips items={PAY_METHODS.map((m) => ({ id: m.id, label: t(m.label) }))} value={pay.method} onChange={(v) => setPay({ ...pay, method: v })} /></Field>
             {pay.method !== 'CREDIT' ? <Input label="Amount" hint="Blank: the whole bill" numeric value={pay.amount} onChange={(v) => setPay({ ...pay, amount: v })} max={9} /> : null}
-            <Button title="Make the bill" busy={a.busy} onPress={() => { void a.run(billProblem(pay.method, pay.amount), async () => { const out = await api.post<{ invoice: { invoice_id: number } }>(`/autoparts/jobcards/${id}/bill`, { ...billBody(pay.method, pay.amount), ...(Number(redeem) > 0 && pointsInfo?.membership_id ? { redeem_points: Number(redeem), spend_membership_id: pointsInfo.membership_id } : {}) }); job.reload(); router.push({ pathname: '/receipt', params: { fresh: '1', id: String(out.invoice.invoice_id) } }); }, 'Bill made'); }} />
+            <Button title="Make the bill" busy={a.busy} onPress={() => { void a.run(billProblem(pay.method, pay.amount), async () => {
+              const redeemBody = Number(redeem) > 0 && pointsInfo?.membership_id ? { redeem_points: Number(redeem), spend_membership_id: pointsInfo.membership_id } : {};
+              const body = { ...billBody(pay.method, pay.amount), ...redeemBody };
+              const key = `jobbill-${id}`;   // one key per job: pressing again after it was kept on the phone is still one bill
+              try {
+                const out = await api.post<{ invoice: { invoice_id: number } }>(`/autoparts/jobcards/${id}/bill`, body, { idempotencyKey: key, timeoutMs: 8000 });
+                job.reload(); router.push({ pathname: '/receipt', params: { fresh: '1', id: String(out.invoice.invoice_id) } });
+              } catch (e) {
+                if (!(unreachable(e) && kept)) throw e;
+                // no signal: the bill is kept on this phone and sent later. Points, part payment and credit need the server.
+                if (Object.keys(redeemBody).length || pay.method === 'CREDIT' || pay.amount.trim() !== '') throw new Error(t('Points, part payment and credit need the internet. Take the whole payment to make the bill offline.'));
+                const est = j.estimate;
+                const entry = await kept.outbox.add({ id: key, body, path: `/autoparts/jobcards/${id}/bill`, preview: { lines: j.lines.map((l) => ({ name: l.description, quantity: l.quantity, unitPricePaise: l.unit_price_paise })), subtotalPaise: est.parts_paise + est.labour_paise, taxPaise: est.tax_paise, totalPaise: est.total_paise, method: pay.method, paidPaise: est.total_paise } });
+                if (!entry) throw new Error(t('Too many bills are waiting to send. Connect to the internet before making more.'));
+                void refreshCounts(); void syncAll();
+                router.push({ pathname: '/receipt', params: { fresh: '1', local: entry.id } });
+              }
+            }, 'Bill made'); }} />
           </Card>
         ) : null}
         {garage && j.status === 'BILLED' ? (j.delivered_at ? <Soft>{t('Delivered')}</Soft> : <Button title="Hand over the vehicle" kind="quiet" busy={a.busy} onPress={() => { void a.run('', async () => { await api.post(`/autoparts/jobcards/${id}/deliver`, {}); job.reload(); }, 'Saved'); }} />) : null}

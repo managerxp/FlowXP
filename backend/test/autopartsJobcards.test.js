@@ -227,3 +227,16 @@ test('a make and model typed on a job card are remembered once, in the right typ
   assert.equal(upd.model, 'Z2'); assert.notEqual(upd.model_id, fresh.model_id, 'changing only the model finds or adds that model under the same company');
   for (const id of [j.job_id, typed.job_id, fresh.job_id]) okBody(await call(jobs.status, { params: { id }, body: { status: 'CANCELLED' } }));
 });
+
+test('a job billed by a phone with no signal keeps its key and day, and sent again answers with the first bill', { skip }, async () => {
+  const day = new Date().toISOString().slice(0, 10);
+  const headers = { 'x-offline-sale': '1', 'x-sale-date': day, 'idempotency-key': 'job-off-1' };
+  const id = okBody(await open(), 201).job_id;
+  okBody(await call(jobs.lineAdd, { params: { id }, body: { kind: 'LABOUR', description: 'Wheel alignment', unit_price: 500 } }), 201);
+  const first = okBody(await call(jobs.bill, { params: { id }, body: { payment: { amount: 'FULL', method: 'CASH' } }, headers }), 201);
+  assert.equal(first.job.status, 'BILLED');
+  assert.equal((await pool.query(`SELECT client_key FROM invoices WHERE invoice_id = $1`, [first.invoice.invoice_id])).rows[0].client_key, 'job-off-1');
+  const again = okBody(await call(jobs.bill, { params: { id }, body: { payment: { amount: 'FULL', method: 'CASH' } }, headers }), 201);
+  assert.equal(again.invoice.invoice_id, first.invoice.invoice_id);
+  assert.equal(Number((await pool.query(`SELECT count(*) FROM invoices WHERE client_key = 'job-off-1'`)).rows[0].count), 1);
+});

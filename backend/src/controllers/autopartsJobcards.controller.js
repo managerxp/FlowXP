@@ -10,6 +10,7 @@ import * as master from '../modules/mechanic/vehicleMaster.js';
 import { today as garageToday } from '../modules/mechanic/today.js';
 import { book as moneyBook } from '../modules/mechanic/money.js';
 import { businessToday } from '../utils/dates.js';
+import { earlierSale, isSameSale, offlineOptions } from '../modules/offlineSale.js';
 
 const id = (req, label = 'Id') => int(req.params.id, label, { min: 1, required: true });
 const uid = (req) => req.auth?.userId ?? req.tenant?.userId ?? null;
@@ -65,7 +66,15 @@ export default wrapAll({
   lineUpdate: async (req, res) => ok(res, await inTx((db) => jobs.updateLine(db, req.tenant, uid(req), id(req), req.body || {}))),
   lineRemove: async (req, res) => ok(res, await inTx((db) => jobs.removeLine(db, req.tenant, id(req)))),
   bill: async (req, res) => {
-    const r = await inTx((db) => jobs.billJob(db, req.tenant, uid(req), id(req), { ...(req.body || {}), clientKey: req.headers['idempotency-key'] || undefined }));
+    // a bill the phone made with no signal arrives later under its own key: sent again, it answers with the first bill (see modules/offlineSale.js)
+    const earlier = await earlierSale(req).catch(() => null);
+    if (earlier) { res.set('Idempotent-Replay', 'true'); return ok(res, { invoice: earlier.invoice, job: null }, 201); }
+    let r;
+    try { r = await inTx(async (db) => jobs.billJob(db, req.tenant, uid(req), id(req), { ...(req.body || {}), clientKey: req.headers['idempotency-key'] || undefined, ...(await offlineOptions(req)) })); }
+    catch (e) {
+      if (isSameSale(e)) { const again = await earlierSale(req).catch(() => null); if (again) { res.set('Idempotent-Replay', 'true'); return ok(res, { invoice: again.invoice, job: null }, 201); } }
+      throw e;
+    }
     recordInvoiceCreated(req, r.invoice);
     audit(req, 'autoparts.job_billed', 'job_card', r.job.job_id, null, { job_no: r.job.job_no, invoice_id: r.invoice.invoice_id });
     ok(res, { job: r.job, invoice: r.invoice }, 201);
