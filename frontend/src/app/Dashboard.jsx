@@ -16,7 +16,7 @@ import {
 import { api, formatCurrency } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { AnimatedNumber, Button, Card, DashboardHeader, Skeleton, StatusBadge } from '../components/ui.jsx';
-import { AreaChart, Donut, Gauge, HourBars } from '../components/charts.jsx';
+import { DayBars, Donut, Gauge, HourBars } from '../components/charts.jsx';
 import MetricCard from '../components/MetricCard.jsx';
 import { RETAIL_TYPES } from '../lib/business.js';
 import { useSwr } from '../lib/useSwr.js';
@@ -188,8 +188,10 @@ export const SalesChart = ({ trend }) => {
   const points = trend.map((d, i) => ({
     key: d.date, value: d.total, note: `${d.invoice_count} bill${d.invoice_count === 1 ? '' : 's'}`,
     label: i === last ? 'Today so far' : weekday(d.date),
-    axis: i === last ? 'Today' : (last - i) % 3 === 0 ? shortDay(d.date) : ''
+    axis: i === last ? 'Today' : (last - i) % 3 === 0 ? shortDay(d.date) : '',
+    tick: i === last ? 'Today' : weekday(d.date).slice(0, 3)
   }));
+  const average = last > 0 ? trend.slice(0, -1).reduce((s, d) => s + d.total, 0) / last : 0;
   return (
     <Card className="flex h-full flex-col p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -198,12 +200,12 @@ export const SalesChart = ({ trend }) => {
           <p className="tabular mt-1 text-small text-ink-500">{tr('{{formatCurrency}} from {{bills}} bills', { formatCurrency: formatCurrency(total), bills })}</p>
         </div>
         <span className="flex items-center gap-3 text-caption text-ink-500">
-          <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-0.5 w-4 rounded bg-brand-500" />{tr('Sales')}</span>
+          <span className="flex items-center gap-1.5"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-brand-200" />{tr('Sales')}</span>
           <span className="flex items-center gap-1.5"><span aria-hidden="true" className="w-4 border-t border-dashed border-ink-400" />{tr('Average')}</span>
         </span>
       </div>
-      <div className="mt-8 flex flex-1 flex-col">
-        <AreaChart points={points} format={formatCurrency} caption={tr('Sales for each of the last 14 days')} className="flex flex-1 flex-col" height="min-h-56 flex-1" partialLast />
+      <div className="mt-6 flex flex-1 flex-col">
+        <DayBars points={points} average={average} format={formatCurrency} caption={tr('Sales for each of the last 14 days')} />
       </div>
     </Card>
   );

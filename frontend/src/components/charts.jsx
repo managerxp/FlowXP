@@ -201,6 +201,41 @@ export const Donut = ({ parts, format, centerValue, centerLabel, label }) => {
 
 /* ── Hour bars ───────────────────────────────────────────────────────────────
    hours: [{ hour (0–23), value, count }], filled across the hours the day actually used; the busiest in brand. */
+/*
+ * One bar for each day: a fixed-height panel, the average as a dashed line, the day in focus (today, or the one under the pointer) in
+ * the strong blue and called out above the bars in words. points: [{ key, value, label, tick, note }]; `tick` is the short name under a bar.
+ */
+export const DayBars = ({ points, format, caption, average, focus = points.length - 1 }) => {
+  const [hover, setHover] = useState(null);
+  if (!points.length) return null;
+  const max = Math.max(...points.map((p) => p.value), average || 0, 1);
+  const at = hover ?? focus;
+  const shown = points[at];
+  return (
+    <figure className="flex h-full flex-col">
+      <p className="tabular h-5 text-small text-ink-700"><span className="font-semibold text-ink-900">{shown.label}</span> · {format(shown.value)}{shown.note ? ` · ${shown.note}` : ''}</p>
+      <div className="relative mt-3 min-h-48 flex-1" onMouseLeave={() => setHover(null)}>
+        {[25, 50, 75].map((y) => <span key={y} aria-hidden="true" className="absolute inset-x-0 border-t border-line" style={{ bottom: `${y}%` }} />)}
+        {average > 0 && <span aria-hidden="true" className="absolute inset-x-0 border-t border-dashed border-ink-400" style={{ bottom: `${(average / max) * 100}%` }} />}
+        <div className="relative flex h-full items-end gap-1 sm:gap-2">
+          {points.map((p, i) => (
+            <button key={p.key} type="button" aria-label={`${p.label}: ${format(p.value)}${p.note ? `, ${p.note}` : ''}`}
+                    onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
+                    className="group flex h-full min-w-0 flex-1 items-end focus:outline-none">
+              <span className={`block w-full rounded-t-md transition-colors duration-(--duration-fast) ${i === at ? 'bg-brand-500' : 'bg-brand-200 group-hover:bg-brand-400'} group-focus-visible:ring-2 group-focus-visible:ring-brand-700`}
+                    style={{ height: `${p.value ? Math.max(3, (p.value / max) * 100) : 1}%` }} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div aria-hidden="true" className="mt-2 flex gap-1 text-[11px] text-ink-500 sm:gap-2">
+        {points.map((p, i) => <span key={p.key} className={`min-w-0 flex-1 truncate text-center ${i === at ? 'font-semibold text-ink-900' : ''}`}>{p.tick}</span>)}
+      </div>
+      <table className="sr-only"><caption>{caption}</caption><tbody>{points.map((p) => <tr key={p.key}><th>{p.label}</th><td>{format(p.value)}</td><td>{p.note}</td></tr>)}</tbody></table>
+    </figure>
+  );
+};
+
 const hourText = (h) => new Date(2000, 0, 1, h).toLocaleTimeString('en-IN', { hour: 'numeric' });
 export const HourBars = ({ hours, format, caption }) => {
   const [hover, setHover] = useState(null);
