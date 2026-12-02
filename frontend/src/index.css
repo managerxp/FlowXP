@@ -351,3 +351,12 @@ main:has(> .final-cta:last-child) + .site-footer { padding-top: 6rem; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 .float { animation: float 6s ease-in-out infinite; animation-delay: var(--fd, 0s); }
 @media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+
+/* Home hero (blue): a lighter glow from the top right and a fine white dot grid fading toward the bottom. */
+.hero-blue {
+  background:
+    radial-gradient(60% 70% at 85% 0%, rgb(61 125 251 / 0.55), transparent 70%),
+    radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px);
+  background-size: auto, 24px 24px;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}

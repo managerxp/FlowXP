@@ -17,7 +17,7 @@ import { Link } from 'react-router-dom';
 import { Button, Container, Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
 import { FAQ } from './content.js';
-import { Boxes, Car, ChevronDown, Dumbbell, FileCheck2, Gamepad2, MessageCircle, Monitor, Pill, ShoppingBasket, Scissors, Shirt, Smartphone, Sparkles, Store, Truck, UtensilsCrossed, Users, Wrench } from 'lucide-react';
+import { ArrowRight, Boxes, Car, ChevronDown, Dumbbell, FileCheck2, Gamepad2, MessageCircle, Monitor, Pill, ShoppingBasket, Scissors, Shirt, Smartphone, Sparkles, Store, Truck, UtensilsCrossed, Users, Wrench } from 'lucide-react';
 import BlurText from '../components/reactbits/BlurText.jsx';
 import { Check, FinalCta, H2, KIND, Laptop, PhoneFrame, Shot, TextLink } from './parts.jsx';
 import WhatsAppDemo from './WhatsAppDemo.jsx';
@@ -26,33 +26,54 @@ import { ANDROID_APP_URL, ANDROID_IS_PLAY } from '../lib/appLinks.js';
 
 /* ── 1. Hero ──────────────────────────────────────────────────────────── */
 
-/* Text on the left, the real product on the right and bleeding off the edge, so the laptop is on screen at first glance. */
+/* One small notice that changes every few seconds: what FlowXP is doing for the shop right now. It shows the
+   product working without a row of feature chips. Hidden on phones, where the screen is better used by the app. */
+const LIVE = [
+  [MessageCircle, 'Bill sent on WhatsApp', 'INV-1042 to Anita, ₹1,315'],
+  [Boxes, 'Stock running low', 'Paneer, 4 packs left. Reorder?'],
+  [FileCheck2, 'GST ready', "This month's return is ready to share"]
+];
+const HeroLive = () => {
+  const [i, setI] = useState(0);
+  useEffect(() => { const t = setInterval(() => setI((n) => (n + 1) % LIVE.length), 3400); return () => clearInterval(t); }, []);
+  const [Icon, title, note] = LIVE[i];
+  return (
+    <div aria-hidden="true" className="absolute -left-3 top-8 hidden w-60 sm:block lg:-left-10">
+      <div key={i} className="rise flex items-center gap-3 rounded-2xl border border-white/60 bg-surface p-3 pr-4 shadow-xl" style={{ '--d': '0ms' }}>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500 text-white"><Icon strokeWidth={1.75} className="h-5 w-5" /></span>
+        <span className="leading-tight"><span className="block text-small font-semibold text-ink-900">{title}</span><span className="block text-caption text-ink-500">{note}</span></span>
+      </div>
+    </div>
+  );
+};
+
 const Hero = () => (
-  <section className="relative overflow-hidden">
-    <div aria-hidden="true" className="hero-stage absolute inset-x-2 bottom-4 top-2 rounded-[2rem] sm:inset-x-3 sm:top-3" />
-    <Container className="relative grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:pb-20 lg:pt-14">
+  <section className="relative overflow-hidden rounded-b-[2.5rem] bg-brand-600 text-white">
+    <div aria-hidden="true" className="hero-blue absolute inset-0" />
+    <Container className="relative grid items-center gap-12 pb-20 pt-14 sm:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6 lg:pb-24 lg:pt-16">
       <div className="text-center lg:text-left">
         <BlurText as="h1" text="Billing software that tells you what to do next."
-                  className="flex flex-wrap justify-center text-4xl font-semibold tracking-tight text-ink-900 sm:text-5xl lg:justify-start xl:text-[3.4rem] xl:leading-[1.08]" />
-        <p className="rise mx-auto mt-6 max-w-md text-lead text-ink-500 lg:mx-0" style={{ '--d': '450ms' }}>
+                  className="flex flex-wrap justify-center text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:justify-start xl:text-[3.5rem] xl:leading-[1.06]" />
+        <p className="rise mx-auto mt-6 max-w-md text-lead text-white/80 lg:mx-0" style={{ '--d': '450ms' }}>
           Bills, stock, GST and WhatsApp for your whole business, with a daily note on what needs you.
         </p>
-        <div className="rise mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:justify-start" style={{ '--d': '550ms' }}>
-          <Button to="/signup" size="lg">Start 7-day free trial</Button>
-          <TextLink href="#ecosystem">See how it fits together</TextLink>
+        <div className="rise mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-4 lg:justify-start" style={{ '--d': '550ms' }}>
+          <Link to="/signup" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-white px-6 text-body font-semibold text-brand-700 shadow-lg transition-[transform,background-color] duration-(--duration-fast) hover:bg-brand-50 active:scale-[0.98]">Start 7-day free trial</Link>
+          <a href="#ecosystem" className="inline-flex min-h-12 items-center gap-1.5 text-body font-semibold text-white underline-offset-4 hover:underline">See how it fits together <ArrowRight aria-hidden="true" className="h-4 w-4" /></a>
         </div>
       </div>
 
       <div className="relative pb-6 lg:-mr-24 lg:pb-10 xl:-mr-40">
-        <div className="rise" style={{ '--d': '650ms' }}>
+        <div className="rise drop-shadow-[0_30px_40px_rgb(0_20_80/0.45)]" style={{ '--d': '650ms' }}>
           <Laptop src="/product/app-dashboard.webp" eager
                   alt="The FlowXP dashboard on a laptop: today's sales, bills, average bill, a 14-day sales bar chart and today against a usual day." />
         </div>
-        <div className="rise absolute bottom-0 left-2 w-[24%] min-w-[6.5rem] max-w-[11rem] lg:-left-8" style={{ '--d': '900ms' }}>
+        <div className="rise absolute bottom-0 left-2 w-[24%] min-w-[6.5rem] max-w-[11rem] drop-shadow-[0_20px_30px_rgb(0_20_80/0.5)] lg:-left-8" style={{ '--d': '900ms' }}>
           <div className="float" style={{ '--fd': '1s' }}>
             <PhoneFrame src="/product/app-phone-dashboard.webp" alt="The FlowXP dashboard on a phone: today's sales and how they compare with yesterday." />
           </div>
         </div>
+        <HeroLive />
       </div>
     </Container>
   </section>
