@@ -7,6 +7,7 @@
  * scrolls so content never shows through it.
  */
 import { useEffect, useRef, useState } from 'react';
+import { Suspense } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Car, ChevronDown, Coffee, CookingPot, Dumbbell, Gamepad2, Pill, Scissors, Shirt, Wrench, ShoppingBasket, Store, UtensilsCrossed, Warehouse } from 'lucide-react';
@@ -303,7 +304,7 @@ const SiteLayout = () => {
   return (
     <div className="flex min-h-full flex-col bg-page">
       <Header />
-      <main className="flex-1"><Outlet /></main>
+      <main className="flex-1"><Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}><Outlet /></Suspense></main>
       <Footer />
       <AskFlowXP />
       <CookieNotice />

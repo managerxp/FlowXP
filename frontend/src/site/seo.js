@@ -7,6 +7,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ALIASES, READY } from './industries/data.js';
+import { FAQ } from './content.js';
 
 const ORIGIN = 'https://flowxp.in';
 const BRAND = 'FlowXP';
@@ -77,6 +78,21 @@ const setCanonical = (href) => {
   el.setAttribute('href', href);
 };
 
+/* Structured data that must match the page: the visible questions on the home page, and where a page sits in the site. */
+const setJsonLd = (data) => {
+  let el = document.head.querySelector('script[data-seo-ld]');
+  if (!data) { el?.remove(); return; }
+  if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.setAttribute('data-seo-ld', ''); document.head.appendChild(el); }
+  el.textContent = JSON.stringify(data);
+};
+const jsonLdFor = (page, title, url) => {
+  if (page.notFound) return null;
+  if (page.path === '/') return { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+  const parts = page.path.split('/').filter(Boolean);
+  const crumbs = [['Home', `${ORIGIN}/`], ...parts.map((_, i) => [i === parts.length - 1 ? title.replace(` | ${BRAND}`, '') : parts[i][0].toUpperCase() + parts[i].slice(1).replace(/-/g, ' '), `${ORIGIN}/${parts.slice(0, i + 1).join('/')}`])];
+  return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) };
+};
+
 export const useSeo = () => {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -94,5 +110,8 @@ export const useSeo = () => {
     setMeta('name', 'twitter:title', title);
     setMeta('name', 'twitter:description', page.description);
     setMeta('name', 'robots', page.notFound ? 'noindex, follow' : 'index, follow');
+    setMeta('property', 'og:image', `${ORIGIN}/og-image.jpg`);
+    setMeta('name', 'twitter:image', `${ORIGIN}/og-image.jpg`);
+    setJsonLd(jsonLdFor(page, title, url));
   }, [pathname]);
 };

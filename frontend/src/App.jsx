@@ -12,16 +12,18 @@ import { useAuth } from './context/AuthContext.jsx';
 import { AdminAuthProvider } from './admin/AdminAuthContext.jsx';
 import SiteLayout from './site/SiteLayout.jsx';
 import Home from './site/Home.jsx';
-import ProductPage from './site/ProductPage.jsx';
-import IndustriesPage from './site/IndustriesPage.jsx';
-import IndustryDetail from './site/industries/IndustryDetail.jsx';
-import GuidePage from './site/GuidePage.jsx';
-import AboutPage from './site/AboutPage.jsx';
-import ContactPage from './site/ContactPage.jsx';
-import AIPage from './site/AIPage.jsx';
-import Pricing from './site/Pricing.jsx';
+const ProductPage = lazy(() => import('./site/ProductPage.jsx'));
+const IndustriesPage = lazy(() => import('./site/IndustriesPage.jsx'));
+const IndustryDetail = lazy(() => import('./site/industries/IndustryDetail.jsx'));
+const GuidePage = lazy(() => import('./site/GuidePage.jsx'));
+const AboutPage = lazy(() => import('./site/AboutPage.jsx'));
+const ContactPage = lazy(() => import('./site/ContactPage.jsx'));
+const AIPage = lazy(() => import('./site/AIPage.jsx'));
+const Pricing = lazy(() => import('./site/Pricing.jsx'));
 import NotFoundPage from './site/NotFoundPage.jsx';
-import { ForgotPassword, Login, Signup } from './auth/AuthPages.jsx';
+const Login = lazy(() => import('./auth/AuthPages.jsx').then((m) => ({ default: m.Login })));
+const Signup = lazy(() => import('./auth/AuthPages.jsx').then((m) => ({ default: m.Signup })));
+const ForgotPassword = lazy(() => import('./auth/AuthPages.jsx').then((m) => ({ default: m.ForgotPassword })));
 import { Button, EmptyState, PageLoader } from './components/ui.jsx';
 
 /* The legal pages are long text almost nobody opens on their first visit;
@@ -277,6 +279,7 @@ const AppNotFound = () => (
 );
 
 const App = () => (
+  <Suspense fallback={<PageLoader />}>
   <Routes>
     {/* Public */}
     <Route element={<SiteLayout />}>
@@ -532,6 +535,7 @@ const App = () => (
     </Route>
 
   </Routes>
+  </Suspense>
 );
 
 export default App;

@@ -12,119 +12,108 @@
  * Motion (index.css): the hero rises in once on load, sections reveal once as
  * they scroll into view, cards lift slightly on hover. Nothing loops.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Container, Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
 import { FAQ } from './content.js';
-import PricingTable from './PricingTable.jsx';
-import { ArrowRight, Boxes, ChevronDown, FileCheck2, Lightbulb, ReceiptText, Store } from 'lucide-react';
+import { Boxes, Car, ChevronDown, Dumbbell, FileCheck2, Gamepad2, MessageCircle, Monitor, Pill, ShoppingBasket, Scissors, Shirt, Smartphone, Sparkles, Store, Truck, UtensilsCrossed, Users, Wrench } from 'lucide-react';
 import BlurText from '../components/reactbits/BlurText.jsx';
-import SpotlightCard from '../components/reactbits/SpotlightCard.jsx';
-import { Check, CellGrid, Cross, FinalCta, H2, KIND, Laptop, MAIN, PhoneFrame, PhoneShot, Shot, TextLink } from './parts.jsx';
+import { Check, FinalCta, H2, KIND, Laptop, PhoneFrame, Shot, TextLink } from './parts.jsx';
 import WhatsAppDemo from './WhatsAppDemo.jsx';
 import { InstallButton } from '../components/InstallButton.jsx';
 import { ANDROID_APP_URL, ANDROID_IS_PLAY } from '../lib/appLinks.js';
 
 /* ── 1. Hero ──────────────────────────────────────────────────────────── */
 
+/* Small cards that float around the laptop: what the product does, said as it would appear on screen. */
+const FLOATS = [
+  { icon: MessageCircle, text: 'Bill sent on WhatsApp', note: 'INV-1042 · ₹1,315', pos: 'left-[-1%] top-[16%] sm:left-[-5%]', d: '0s' },
+  { icon: FileCheck2, text: 'GST ready for your accountant', note: 'GSTR-1 and 3B', pos: 'right-[-1%] top-[6%] sm:right-[-6%]', d: '1.4s' },
+  { icon: Boxes, text: 'Stock updated', note: 'After every sale', pos: 'left-[1%] bottom-[7%] sm:left-[-4%]', d: '2.6s' }
+];
+const KINDS = [[Store, 'Shops'], [UtensilsCrossed, 'Restaurants'], [Scissors, 'Salons'], [Dumbbell, 'Gyms'], [Pill, 'Pharmacies'], [Wrench, 'Garages'], [Truck, 'Wholesale'], [Gamepad2, 'Gaming']];
+
 const Hero = () => (
   <section className="relative overflow-hidden">
-    {/* The stage: a soft brand panel behind the top of the hero, ending part way down the screenshot so the
-        product rises out of it onto the page. */}
-    <div aria-hidden="true" className="hero-stage absolute inset-x-2 bottom-[30%] top-2 rounded-[2rem] sm:inset-x-3 sm:top-3" />
-    <Container className="relative pb-20 pt-16 text-center sm:pb-24 sm:pt-24">
-      <BlurText as="h1" text="Billing software that tells you what to do next."
-                className="mx-auto flex max-w-4xl flex-wrap justify-center text-display font-semibold text-ink-900" />
-      <p className="rise mx-auto mt-6 max-w-xl text-lead text-ink-500" style={{ '--d': '450ms' }}>
-        Bills, stock and GST in one place, then a daily note on what is selling and what needs you.
+    <div aria-hidden="true" className="hero-stage absolute inset-x-2 bottom-[18%] top-2 rounded-[2rem] sm:inset-x-3 sm:top-3" />
+    <Container className="relative pb-24 pt-14 text-center sm:pb-28 sm:pt-20">
+      <p className="rise mx-auto inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-small font-medium text-ink-700 backdrop-blur-sm" style={{ '--d': '0ms' }}>
+        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-brand-500" />Billing software and business system for India
+      </p>
+      <BlurText as="h1" text="One system for every bill, every shelf and every customer."
+                className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center text-display font-semibold text-ink-900" />
+      <p className="rise mx-auto mt-6 max-w-2xl text-lead text-ink-500" style={{ '--d': '450ms' }}>
+        FlowXP connects your counter, your phone, your kitchen, your stock, your GST and your customers' WhatsApp, so the whole business runs from one place.
       </p>
       <div className="rise mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4" style={{ '--d': '550ms' }}>
         <Button to="/signup" size="lg">Start 7-day free trial</Button>
-        <TextLink href="#how-it-works">See how it works</TextLink>
+        <TextLink href="#ecosystem">See how it fits together</TextLink>
       </div>
-
-      {/* The product: the real dashboard on a laptop, the real phone screen beside it. */}
-      <div className="relative mx-auto mt-14 max-w-5xl text-left sm:mt-16">
-        <div className="rise" style={{ '--d': '650ms' }}>
-          <Laptop src="/product/app-dashboard.webp" eager
-                  alt="The FlowXP dashboard on a laptop: today's sales, bills, average bill, a 14-day sales chart and today against a usual day." />
-        </div>
-        <div className="rise absolute -bottom-8 -right-2 w-[28%] min-w-[7.5rem] max-w-[13rem] sm:-right-8" style={{ '--d': '900ms' }}>
-          <PhoneFrame src="/product/app-phone-dashboard.webp" alt="The FlowXP dashboard on a phone: today's sales and how they compare with yesterday." />
-        </div>
-      </div>
-    </Container>
-  </section>
-);
-
-/* ── 2. Capability strip ──────────────────────────────────────────────── */
-
-const CAPABILITIES = [
-  ['Billing', 'GST bills in seconds, on any device'],
-  ['Payments', 'Cash, UPI, card, credit, split'],
-  ['Stock', 'Updates itself with every sale'],
-  ['GST', 'Returns ready for your accountant'],
-  ['Customers', 'Dues, history, loyalty'],
-  ['AI insights', 'What to check and what to do next']
-];
-
-const CapabilityStrip = () => (
-  <section aria-label="What FlowXP covers" className="border-b border-line bg-surface">
-    <Container>
-      <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-0 lg:divide-x lg:divide-line">
-        {CAPABILITIES.map(([title, body], i) => (
-          <Reveal as="li" key={title} index={i} className="py-6 lg:px-5 lg:first:pl-0">
-            <p className="text-small font-semibold text-ink-900">{title}</p>
-            <p className="mt-1 text-small text-ink-500">{body}</p>
-          </Reveal>
+      <ul aria-label="Made for" className="rise mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-2" style={{ '--d': '650ms' }}>
+        {KINDS.map(([Icon, label]) => (
+          <li key={label} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-small text-ink-700"><Icon aria-hidden="true" strokeWidth={1.75} className="h-4 w-4 text-brand-500" />{label}</li>
         ))}
       </ul>
+
+      <div className="relative mx-auto mt-14 max-w-5xl text-left sm:mt-16">
+        <div className="rise" style={{ '--d': '750ms' }}>
+          <Laptop src="/product/app-dashboard.webp" eager
+                  alt="The FlowXP dashboard on a laptop: today's sales, bills, average bill, a 14-day sales bar chart and today against a usual day." />
+        </div>
+        <div className="rise absolute -bottom-8 -right-2 z-10 w-[28%] min-w-[7.5rem] max-w-[13rem] sm:-right-8" style={{ '--d': '950ms' }}>
+          <div className="float" style={{ '--fd': '1s' }}>
+            <PhoneFrame src="/product/app-phone-dashboard.webp" alt="The FlowXP dashboard on a phone: today's sales and how they compare with yesterday." />
+          </div>
+        </div>
+        {FLOATS.map(({ icon: Icon, text, note, pos, d }) => (
+          <div key={text} className={`rise absolute z-10 hidden max-w-[15rem] sm:block ${pos}`} style={{ '--d': '1100ms' }}>
+            <div className="float flex items-center gap-3 rounded-xl border border-line bg-surface p-3 pr-4 shadow-lg" style={{ '--fd': d }}>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600"><Icon aria-hidden="true" strokeWidth={1.75} className="h-5 w-5" /></span>
+              <span className="leading-tight"><span className="block text-small font-semibold text-ink-900">{text}</span><span className="block text-caption text-ink-500">{note}</span></span>
+            </div>
+          </div>
+        ))}
+      </div>
     </Container>
   </section>
 );
 
-/* ── 3. One bill does the rest (diagram) ──────────────────────────────── */
+/* ── 3. The ecosystem ──────────────────────────────────────────────────── */
 
-const Node = ({ title, body, strong = false }) => (
-  <div className={`rounded-(--radius-card) border px-5 py-4 ${strong ? 'border-brand-500 bg-brand-500 shadow-md' : 'border-line bg-surface'}`}>
-    <p className={`text-body font-semibold ${strong ? 'text-white' : 'text-ink-900'}`}>{title}</p>
-    <p className={`mt-1 text-small ${strong ? 'text-white/85' : 'text-ink-500'}`}>{body}</p>
-  </div>
-);
+const PARTS = [
+  [Monitor, 'Counter billing', 'GST bills in seconds on the shop computer, with any printer.'],
+  [Smartphone, 'Phone app', 'Bill, scan and take payment on a phone, even with no signal.'],
+  [UtensilsCrossed, 'Tables and kitchen', 'Orders go from the table or a QR code to the kitchen screen.'],
+  [Boxes, 'Stock and buying', 'Stock moves with every sale. Reorder in one tap.'],
+  [FileCheck2, 'GST and reports', 'Returns ready for your accountant. Profit by day and by item.'],
+  [Users, 'Customers and loyalty', 'Dues, history, points and offers for your regulars.'],
+  [MessageCircle, 'WhatsApp', 'The bill, the UPI link and loyalty points reach the customer.'],
+  [Sparkles, 'Flow AI', 'Ask in plain words. Get what to check and what to do next.']
+];
 
-const Connector = () => (
-  <div aria-hidden="true" className="flex items-center justify-center py-2 lg:px-2 lg:py-0">
-    <span className="draw block h-8 w-px bg-brand-500/40 lg:h-px lg:w-10" />
-  </div>
-);
-
-const OneBill = () => (
-  <Section
-    title="Make the bill once. FlowXP does the rest."
-    lead="However you sell, the sale goes into one system. Your stock, your customer's account, your GST and your reports all move with it, so nothing is written down twice."
-  >
-    <Reveal as="figure">
-      <div className="grid items-center lg:grid-cols-[1fr_auto_1fr_auto_1fr]">
-        <div className="space-y-3">
-          <Node title="At the counter" body="Scan a barcode or search, and bill in seconds." />
-          <Node title="On the phone" body="Take the order and send the bill as a link." />
-          <Node title="At the table or by QR" body="For restaurants and cafés, orders go straight to the kitchen." />
-        </div>
-        <Connector />
-        <Node strong title="One GST bill in FlowXP" body="The same products, prices and stock for every branch you run." />
-        <Connector />
-        <div className="space-y-3">
-          <Node title="Stock and purchases" body="Stock goes down, low items show up, reordering is one click." />
-          <Node title="Money and GST" body="Payments, customer dues and GST returns are updated." />
-          <Node title="Insights" body="FlowXP spots what changed and tells you what to do." />
-        </div>
-      </div>
-      <figcaption className="sr-only">
-        Sales from the counter, the phone and the table all become one GST bill in FlowXP, which updates stock and purchases, money and GST, and the insights.
-      </figcaption>
-    </Reveal>
+const Ecosystem = () => (
+  <Section id="ecosystem" center className="scroll-mt-16"
+           title="Everything your business does, connected."
+           lead="Make the bill once. Stock, GST, your customer's account, the kitchen and WhatsApp all move with it, on every device, for every branch.">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {PARTS.slice(0, 4).map(([Icon, title, body], i) => <PartCard key={title} Icon={Icon} title={title} body={body} index={i} />)}
+      <Reveal index={2} className="order-first rounded-(--radius-panel) bg-brand-500 p-6 text-white shadow-lg sm:col-span-2 lg:order-none lg:col-span-1 lg:row-span-1">
+        <img src="/logo.png" alt="" width="96" className="mb-3 h-8 w-auto brightness-0 invert" />
+        <p className="text-title font-semibold">One FlowXP account</p>
+        <p className="mt-1.5 text-small text-white/85">The same products, prices, customers and stock for every counter, phone and branch you run.</p>
+      </Reveal>
+      {PARTS.slice(4).map(([Icon, title, body], i) => <PartCard key={title} Icon={Icon} title={title} body={body} index={i + 3} />)}
+    </div>
   </Section>
+);
+
+const PartCard = ({ Icon, title, body, index }) => (
+  <Reveal index={index} className="lift rounded-(--radius-panel) border border-line bg-surface p-6">
+    <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon aria-hidden="true" strokeWidth={1.75} className="h-6 w-6" /></span>
+    <p className="mt-4 text-title font-semibold text-ink-900">{title}</p>
+    <p className="mt-1.5 text-small text-ink-500">{body}</p>
+  </Reveal>
 );
 
 /* ── 4. Built for your kind of business ───────────────────────────────── */
@@ -202,49 +191,33 @@ const BUSINESSES = [
   }
 ];
 
+const ICON = { retail: ShoppingBasket, food: UtensilsCrossed, services: Scissors, gym: Dumbbell, gaming: Gamepad2, 'auto-parts': Wrench, mechanic: Car, clothing: Shirt, pharmacy: Pill, wholesale: Truck };
+
 const ForYourBusiness = () => {
   const [active, setActive] = useState(BUSINESSES[0].key);
   const b = BUSINESSES.find((x) => x.key === active);
-  // The underline slides to the active tab rather than two borders swapping colour — the one place
-  // on the page a literal position change earns its keep, since it IS what "switching tab" means.
-  const tabRefs = useRef({});
-  const [indicator, setIndicator] = useState(null);
-  useEffect(() => {
-    const measure = () => { const el = tabRefs.current[active]; if (el) setIndicator({ left: el.offsetLeft, width: el.offsetWidth }); };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [active]);
-
   return (
     <Section
       id="industries"
       className="border-y border-line bg-surface"
       title="Built for the business you run."
-      lead="The billing, stock, GST and insights are the same for everyone. On top of that, FlowXP shows each kind of business the tools it needs."
+      lead="The billing, stock, GST and WhatsApp are the same for everyone. On top of that, FlowXP shows each kind of business the tools it needs."
     >
       <Reveal>
-        <div role="tablist" aria-label="Kind of business" className="relative flex gap-1 overflow-x-auto border-b border-line">
-          {BUSINESSES.map((x) => (
-            <button
-              key={x.key}
-              ref={(el) => { tabRefs.current[x.key] = el; }}
-              role="tab"
-              type="button"
-              id={`tab-${x.key}`}
-              aria-selected={x.key === active}
-              aria-controls="business-panel"
-              onClick={() => setActive(x.key)}
-              className={`shrink-0 px-4 py-3 text-body font-medium transition-colors duration-(--duration-normal) ${x.key === active ? 'text-ink-900' : 'text-ink-500 hover:text-ink-900'}`}
-            >
-              {x.label}
-            </button>
-          ))}
-          {indicator && (
-            <span aria-hidden="true" className="absolute bottom-0 h-0.5 bg-brand-500 transition-[left,width] duration-(--duration-normal) ease-(--ease-standard)" style={{ left: indicator.left, width: indicator.width }} />
-          )}
+        <div role="tablist" aria-label="Kind of business" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          {BUSINESSES.map((x) => {
+            const Icon = ICON[x.key];
+            const on = x.key === active;
+            return (
+              <button key={x.key} role="tab" type="button" id={`tab-${x.key}`} aria-selected={on} aria-controls="business-panel" onClick={() => setActive(x.key)}
+                      className={`flex min-h-14 items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-small font-medium transition-[background-color,border-color,box-shadow,transform] duration-(--duration-fast) active:scale-[0.98] ${on ? 'border-brand-500 bg-brand-50 text-brand-700 shadow-sm' : 'border-line bg-page text-ink-700 hover:border-line-strong hover:bg-surface-2'}`}>
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors duration-(--duration-fast) ${on ? 'bg-brand-500 text-white' : 'bg-surface text-brand-600 ring-1 ring-line'}`}><Icon aria-hidden="true" strokeWidth={1.75} className="h-5 w-5" /></span>
+                <span className="leading-tight">{x.label}</span>
+              </button>
+            );
+          })}
         </div>
-        <div key={b.key} id="business-panel" role="tabpanel" aria-labelledby={`tab-${b.key}`} className="fade-in grid items-center gap-10 pt-10 lg:grid-cols-12">
+        <div key={b.key} id="business-panel" role="tabpanel" aria-labelledby={`tab-${b.key}`} className="fade-in grid items-center gap-10 pt-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <h3 className="text-h3 font-semibold text-ink-900">{b.title}</h3>
             <p className="mt-3 text-lead text-ink-500">{b.body}</p>
@@ -314,218 +287,6 @@ const Insights = () => (
     </div>
   </Section>
 );
-
-/* ── Outlets: the whole business on one screen, shown large ─────────────── */
-
-const OUTLET_FACTS = [
-  ['One login', 'Switch between outlets, or look at all of them together.'],
-  ['Compared side by side', 'Revenue, orders, food cost and margin for each outlet.'],
-  ['Each outlet its own', 'Stock, prices, invoice series and staff, kept per outlet.']
-];
-
-const Outlets = () => (
-  <Section className="border-t border-line">
-    <div className="grid gap-x-12 gap-y-8 lg:grid-cols-12">
-      <Reveal className="lg:col-span-5">
-        <H2>Every outlet, on one screen.</H2>
-        <p className="mt-4 text-lead text-ink-500">Open one branch or all of them, and see which one is earning and which one needs you.</p>
-      </Reveal>
-      <dl className="grid gap-6 sm:grid-cols-3 lg:col-span-7 lg:pt-2">
-        {OUTLET_FACTS.map(([term, text], i) => (
-          <Reveal key={term} index={i} className="border-t border-line pt-4">
-            <dt className="text-body font-semibold text-ink-900">{term}</dt>
-            <dd className="mt-1.5 text-small text-ink-500">{text}</dd>
-          </Reveal>
-        ))}
-      </dl>
-    </div>
-    <Reveal className="mt-12 rounded-(--radius-panel) bg-brand-50 p-3 sm:p-6 lg:p-8">
-      <Shot src="/product/restaurant-outlets.webp"
-            alt="FlowXP outlets compared side by side on revenue, orders, food cost, contribution and estimated net, from the demo business." />
-    </Reveal>
-  </Section>
-);
-
-/* ── 6. How it works ──────────────────────────────────────────────────── */
-
-const STEPS = [
-  ['Set up', 'Add your business, GST number and products. Import a list or add them as you go.'],
-  ['Bill', 'Scan or search, take cash, UPI or card, and print or share the GST bill as a link.'],
-  ['Stock moves', 'Every sale and purchase updates stock. Low items show up before they run out.'],
-  ['GST is ready', 'At month end, download the GSTR-1 file and GSTR-3B figures for your accountant.'],
-  ['Decide', 'Each day, FlowXP shows what changed and what needs doing. You make the call.']
-];
-
-const STEP_ICONS = [Store, ReceiptText, Boxes, FileCheck2, Lightbulb];
-
-const HowItWorks = () => (
-  <Section id="how-it-works" className="scroll-mt-16 border-y border-line bg-surface">
-    <div className="grid gap-12 lg:grid-cols-12">
-      <Reveal className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
-        <H2>Start billing today. Get smarter every day after.</H2>
-        <p className="mt-4 max-w-md text-lead text-ink-500">Nothing to install and no machine to buy. Most businesses make their first bill within an hour.</p>
-        <div className="mt-8"><Button to="/signup">Start free trial</Button></div>
-      </Reveal>
-      <ol className="lg:col-span-6 lg:col-start-7">
-        {STEPS.map(([title, body], i) => {
-          const Icon = STEP_ICONS[i];
-          return (
-            <Reveal as="li" key={title} index={i} className="relative flex gap-5 pb-12 last:pb-0">
-              {i < STEPS.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-5 top-12 w-px -translate-x-1/2 bg-line-strong" />}
-              <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white shadow-sm">
-                <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
-              </span>
-              <div className="pt-1.5">
-                <h3 className="text-title font-semibold text-ink-900">{title}</h3>
-                <p className="mt-1.5 max-w-md text-body text-ink-500">{body}</p>
-              </div>
-            </Reveal>
-          );
-        })}
-      </ol>
-    </div>
-  </Section>
-);
-
-/* ── 7. Real screens ──────────────────────────────────────────────────── */
-
-/* Tiles on a 12-column grid: a tall brand tile (5 columns, two rows), then 7, and 4 + 3 beside it. Each tile is a
-   real screen, cropped to its top-left corner where the point is; SpotlightCard adds a soft light under the pointer. */
-const TileImg = ({ src, alt, zoom = 100, className = '' }) => (
-  <div className={`overflow-hidden rounded-tl-lg border-l border-t border-line bg-surface shadow-md ${className}`}>
-    {/* `zoom` widens the picture past its tile so the corner that shows is large enough to read. */}
-    <img src={src} alt={alt} width={MAIN.width} height={MAIN.height} loading="lazy" decoding="async"
-         style={{ width: `${zoom}%` }} className="block h-auto max-w-none" />
-  </div>
-);
-
-const Bento = () => (
-  <Section id="features" title="Simple enough for the counter. Detailed enough for the owner."
-           lead="Real FlowXP screens, from the demo business.">
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
-      <Reveal className="md:row-span-2 lg:col-span-5">
-        <SpotlightCard spotlightColor="rgba(255, 255, 255, 0.28)" className="flex h-full flex-col rounded-(--radius-panel) bg-brand-500 px-7 pt-8 text-white">
-          <h3 className="text-h3 font-semibold">Guests order from the table.</h3>
-          <p className="mt-2 max-w-sm text-body text-white/80">They scan the QR on the table, pick from the menu, and the order reaches the kitchen.</p>
-          <div className="mt-8 flex flex-1 items-end justify-center">
-            <div className="w-full max-w-[17rem] translate-y-8">
-              <PhoneShot src="/product/restaurant-qr.webp" className="max-w-none" alt="The FlowXP guest menu on a phone, opened from a table QR code." />
-            </div>
-          </div>
-        </SpotlightCard>
-      </Reveal>
-      <Reveal index={1} className="lg:col-span-7">
-        <SpotlightCard spotlightColor="rgba(0, 84, 250, 0.14)" className="flex h-full flex-col rounded-(--radius-panel) bg-brand-50 pl-7 pt-8">
-          <h3 className="pr-7 text-h3 font-semibold text-ink-900">Ask your business a question.</h3>
-          <p className="mt-2 max-w-md pr-7 text-body text-ink-500">Flow AI answers from your own bills and stock, and says when a figure is an estimate.</p>
-          <TileImg src="/product/restaurant-ai.webp" alt="Flow AI answering a question about the demo restaurant's sales." zoom={125} className="mt-6 h-56 sm:h-64" />
-        </SpotlightCard>
-      </Reveal>
-      <Reveal index={2} className="lg:col-span-4">
-        <SpotlightCard spotlightColor="rgba(0, 84, 250, 0.10)" className="flex h-full flex-col rounded-(--radius-panel) border border-line bg-surface pl-7 pt-8">
-          <h3 className="pr-7 text-title font-semibold text-ink-900">Know what you really earn.</h3>
-          <p className="mt-1.5 pr-7 text-small text-ink-500">Sales minus cost, fees and expenses, per product and branch.</p>
-          <TileImg src="/product/profit-main.webp" alt="FlowXP profitability report with net revenue, cost share and margin." zoom={190} className="mt-6 h-44" />
-        </SpotlightCard>
-      </Reveal>
-      <Reveal index={3} className="lg:col-span-3">
-        <SpotlightCard spotlightColor="rgba(255, 255, 255, 0.16)" className="flex h-full flex-col rounded-(--radius-panel) bg-ink-900 pl-7 pt-8 text-white">
-          <h3 className="pr-7 text-title font-semibold">Never run short.</h3>
-          <p className="mt-1.5 pr-7 text-small text-white/70">Low stock shows up before the weekend rush.</p>
-          <TileImg src="/product/reorder-main.webp" alt="FlowXP reorder list with items at their reorder point." zoom={230} className="mt-6 h-44" />
-        </SpotlightCard>
-      </Reveal>
-    </div>
-  </Section>
-);
-
-/* ── 8. Before and after ──────────────────────────────────────────────── */
-
-const BEFORE = [
-  'A billing machine that knows nothing about stock',
-  'Stock counted in a notebook, usually after it has run out',
-  'Bills re-typed into a spreadsheet for the accountant',
-  'Guessing which products actually make money',
-  'Discounts and cancellations nobody checks'
-];
-const AFTER = [
-  'One bill updates stock, customer dues and GST together',
-  'Low-stock alerts and purchase orders from the same screen',
-  'GST returns prepared from the bills you already made',
-  'Profit per product, per branch and per day',
-  'Unusual discounts, cancellations and refunds flagged for you'
-];
-
-const BeforeAfter = () => (
-  <Section className="border-y border-line bg-surface"  title="Less paperwork. Fewer surprises at month end.">
-    <div className="grid gap-5 md:grid-cols-2">
-      <Reveal className="rounded-(--radius-panel) border border-line bg-page p-6 sm:p-8">
-        <h3 className="text-body font-semibold text-ink-500">Without FlowXP</h3>
-        <ul className="mt-5 space-y-3.5">
-          {BEFORE.map((t) => <li key={t} className="flex gap-3 text-body text-ink-500"><Cross />{t}</li>)}
-        </ul>
-      </Reveal>
-      <Reveal index={1} className="rounded-(--radius-panel) border border-brand-100 bg-brand-50 p-6 sm:p-8">
-        <h3 className="text-body font-semibold text-ink-900">With FlowXP</h3>
-        <ul className="mt-5 space-y-3.5">
-          {AFTER.map((t) => <li key={t} className="flex gap-3 text-body text-ink-900"><Check />{t}</li>)}
-        </ul>
-      </Reveal>
-    </div>
-  </Section>
-);
-
-/* ── 9. Works with ────────────────────────────────────────────────────── */
-
-/* The two FlowXP leans on hardest get the wider cells — not an arbitrary
-   pattern, the two that most change how someone sells (orders arriving from
-   an app, bills going out over chat) earn the room. Everything else is the
-   same size: a bento grid is a hierarchy, not decoration, so only genuinely
-   bigger ideas get a bigger cell. */
-const WORKS_WITH = [
-  { title: 'Zomato and Swiggy', body: 'Online orders arrive straight into the kitchen and the day\'s bills, no re-typing.', soon: true, big: true },
-  { title: 'WhatsApp', body: 'The bill reaches your customer on WhatsApp with a View Bill button and a Rate Us button for your Google reviews. Payment reminders, bookings and workshop updates go the same way.', big: true },
-  { title: 'UPI, cards and cash', body: 'Split one bill across several payments.' },
-  { title: 'GST portal', body: 'GSTR-1, e-invoice and e-way bill files, ready to upload.' },
-  { title: 'Works offline', body: 'Keep billing when the internet drops.' },
-  { title: 'Receipt printers', body: '58 and 80 mm thermal printers.' },
-  { title: 'Barcode scanners', body: 'Any USB or Bluetooth scanner.' },
-  { title: 'Phone app', body: 'Install from the browser today. Android app in testing.' }
-];
-
-const WorksWith = () => {
-  const featured = WORKS_WITH.filter((w) => w.big);
-  const rest = WORKS_WITH.filter((w) => !w.big);
-  return (
-    <Section
-      title="Fits the counter you already have."
-      lead="Use the laptop, tablet or phone you own. Add a printer, scanner or cash drawer when you want one."
-    >
-      {/* The two featured cells are their own row, not columns mixed into the grid below — two different
-          span widths inside one CSS grid leaves an uneven, gap-ridden last row the moment the item count
-          doesn't divide evenly; a separate row sidesteps that arithmetic entirely. */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {featured.map(({ title, body, soon }, i) => (
-          <Reveal as="div" key={title} index={i} className="lift rounded-(--radius-card) border border-brand-100 bg-brand-50 p-6">
-            <p className="flex flex-wrap items-center gap-2 text-title font-semibold text-ink-900">
-              {title}
-              {soon && <span className="rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-medium text-ink-500">Coming soon</span>}
-            </p>
-            <p className="mt-1.5 text-body text-ink-500">{body}</p>
-          </Reveal>
-        ))}
-      </div>
-      <ul className="mt-3 grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-        {rest.map(({ title, body }, i) => (
-          <Reveal as="li" key={title} index={i % 4} className="lift rounded-(--radius-card) border border-line bg-surface p-5">
-            <p className="text-body font-semibold text-ink-900">{title}</p>
-            <p className="mt-1 text-small text-ink-500">{body}</p>
-          </Reveal>
-        ))}
-      </ul>
-    </Section>
-  );
-};
 
 /* ── 9b. The Android app ──────────────────────────────────────────────── */
 
@@ -604,15 +365,6 @@ const Trust = () => (
   </Section>
 );
 
-/* ── 11. Pricing, FAQ, final call ─────────────────────────────────────── */
-
-const PricingSection = () => (
-  <Section id="pricing" center  title="Simple plans. Start free."
-           lead="Every plan starts with the same 7-day free trial. Move to a paid plan when FlowXP has earned it.">
-    <Reveal><PricingTable /></Reveal>
-  </Section>
-);
-
 /* ── Client reviews: written, photographed and published by the Super Admin (Client reviews) ───── */
 const initials = (name) => String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 const Reviews = () => {
@@ -670,21 +422,14 @@ const Faq = () => (
 const Home = () => (
   <>
     <Hero />
-    <CapabilityStrip />
-    <OneBill />
-    <WhatsAppDemo />
+    <Ecosystem />
     <ForYourBusiness />
+    <WhatsAppDemo />
     <Insights />
-    <Outlets />
-    <HowItWorks />
-    <Bento />
-    <BeforeAfter />
-    <WorksWith />
     <PhoneApp />
     <FreeTools />
     <Trust />
     <Reviews />
-    <PricingSection />
     <Faq />
     <FinalCta title="Make your first bill on FlowXP today." lead="Add your products, print a test bill and see your first report. Seven days free, no card, no sales call." />
   </>

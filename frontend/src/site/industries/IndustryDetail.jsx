@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { Button, Container, Section } from '../../components/ui.jsx';
 import Reveal from '../../components/Reveal.jsx';
 import { Check, FinalCta, PageHero, PhoneShot, Shot, TextLink } from '../parts.jsx';
@@ -164,43 +164,20 @@ const JumpBar = ({ modules }) => {
     modules.forEach((m) => { const el = document.getElementById(m.id); if (el) io.observe(el); });
     return () => io.disconnect();
   }, [modules]);
-  const list = useRef(null);
-  const [edge, setEdge] = useState({ left: false, right: false });
-  useEffect(() => {
-    const el = list.current;
-    if (!el) return undefined;
-    const update = () => setEdge({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
-    update();
-    el.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => { el.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
-  }, [modules]);
-  // keep the chip being read in view
-  useEffect(() => {
-    const el = list.current;
-    const chipEl = el?.querySelector('[aria-current="true"]');
-    if (!el || !chipEl) return;
-    const r = chipEl.getBoundingClientRect(); const b = el.getBoundingClientRect();
-    if (r.left < b.left || r.right > b.right) el.scrollTo({ left: el.scrollLeft + r.left - b.left - 40, behavior: 'smooth' });
-  }, [active]);
-  const move = (dir) => list.current?.scrollBy({ left: dir * Math.max(240, list.current.clientWidth * 0.6), behavior: 'smooth' });
-  const arrow = 'absolute top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface text-ink-700 shadow-sm transition-colors duration-(--duration-fast) hover:bg-surface-2 hover:text-ink-900 active:scale-95';
   const chip = 'inline-flex min-h-9 items-center rounded-lg px-3 text-small font-medium transition-colors duration-(--duration-fast)';
   return (
-    <nav aria-label="On this page" className="sticky top-16 z-40 border-b border-line bg-page/95 backdrop-blur-sm">
-      <Container className="relative">
-        {edge.left && <button type="button" onClick={() => move(-1)} aria-label="Scroll sections left" className={`${arrow} left-0`}><ChevronLeft aria-hidden="true" strokeWidth={2} className="h-4 w-4" /></button>}
-        {edge.right && <button type="button" onClick={() => move(1)} aria-label="Scroll sections right" className={`${arrow} right-0`}><ChevronRight aria-hidden="true" strokeWidth={2} className="h-4 w-4" /></button>}
-        <ul ref={list} className="-mx-2 flex gap-1 overflow-x-auto py-2 [scrollbar-width:none]">
+    <nav aria-label="On this page" className="border-b border-line bg-page/95 backdrop-blur-sm lg:sticky lg:top-16 lg:z-40">
+      <Container>
+        <ul className="-mx-1 flex flex-wrap gap-1 py-2.5">
           {modules.map((m) => (
-            <li key={m.id} className="shrink-0">
+            <li key={m.id}>
               <a href={`#${m.id}`} aria-current={active === m.id ? 'true' : undefined} className={`${chip} ${active === m.id ? 'bg-brand-50 text-brand-700' : 'text-ink-500 hover:bg-surface-2 hover:text-ink-900'}`}>
                 {NAV[m.id] || m.title}
               </a>
             </li>
           ))}
-          <li className="shrink-0"><a href="#included" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>Everything included</a></li>
-          <li className="shrink-0"><a href="#faq" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>Questions</a></li>
+          <li><a href="#included" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>Everything included</a></li>
+          <li><a href="#faq" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>Questions</a></li>
         </ul>
       </Container>
     </nav>

@@ -346,3 +346,8 @@ main:has(> .final-cta:last-child) + .site-footer { padding-top: 6rem; }
 @layer base {
   main [class*="rounded-(--radius-card)"][class*="bg-surface"]:not([class*="bg-surface-"]) { box-shadow: var(--shadow-card); }
 }
+
+/* A gentle float for the cards and the phone around the hero laptop. Off with reduced motion. */
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.float { animation: float 6s ease-in-out infinite; animation-delay: var(--fd, 0s); }
+@media (prefers-reduced-motion: reduce) { .float { animation: none; } }
