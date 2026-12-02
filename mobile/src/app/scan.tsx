@@ -4,7 +4,8 @@ import { goBack } from '../lib/nav.ts';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCameraPermissions } from 'expo-camera';
 import { useScope } from '../lib/local.ts';
-import { add, saleStore } from '../lib/sale.ts';
+import { add, saleStore, useSale } from '../lib/sale.ts';
+import { rupees } from '../lib/money.ts';
 import { setCaptured } from '../lib/capture.ts';
 import { markDone } from '../lib/learn.tsx';
 import { scanFeedback } from '../lib/scanFeedback.ts';
@@ -12,7 +13,7 @@ import { Button, Screen, Soft, color } from '../lib/ui.tsx';
 import ScanView from '../lib/ScanView.tsx';
 import ScanScreen from '../lib/ScanScreen.tsx';
 import ScanTray from '../lib/ScanTray.tsx';
-import ScanBill from '../lib/ScanBill.tsx';
+import ScanBill, { useBillTotal } from '../lib/ScanBill.tsx';
 import QuickAddForm, { type QuickExtra } from '../lib/QuickAddForm.tsx';
 import { NO_HIT, findName, fitsBarcode, nameSources } from '../lib/barcodeName.ts';
 import { canQuickAdd, quickProblem, saveQuick, type QuickForm } from '../lib/stockCount.ts';
@@ -39,6 +40,8 @@ export default function Scan() {
   const [draft, setDraft] = useState<QuickForm | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const billed = useSale().cart.lines.length;
+  const billTotal = useBillTotal();
   const open = tray.find((x) => x.code === editing) ?? null;
   const ready = tray.filter(isReady);
 
@@ -144,7 +147,12 @@ export default function Scan() {
             <View style={{ flex: 1 }}><Button title="Done" kind="quiet" onPress={done} disabled={busy} /></View>
             <View style={{ flex: 2 }}><Button title={t('Add {n} to the bill', { n: ready.length })} onPress={() => { void addAll(); }} busy={busy} disabled={!ready.length} /></View>
           </View>
-        ) : <Button title="Done" onPress={done} />}
+        ) : capture || !billed ? <Button title="Done" onPress={done} /> : (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={{ flex: 1 }}><Button title="Done" kind="quiet" onPress={done} /></View>
+            <View style={{ flex: 2 }}><Button title={`${t('Take payment')} · ${rupees(billTotal)}`} onPress={() => router.push('/pay')} /></View>
+          </View>
+        )}
     </>}>
       {open && draft ? (
         <QuickAddForm key={open.code} code={open.code} form={draft} onChange={setDraft} hit={open.found ?? NO_HIT} looking={Boolean(open.looking)} gstOn={gstOn} initial={open.extra as QuickExtra | undefined} error={error} busy={false}

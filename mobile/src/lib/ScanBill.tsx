@@ -5,7 +5,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { lineName, linePricePaise, type Line } from './cart.ts';
+import { lineName, linePricePaise, totals, type Line } from './cart.ts';
+import { gstView } from './gst.ts';
+import { currentBusiness, useSession } from './session.ts';
 import { qty, rupees } from './money.ts';
 import { useSale, setQty } from './sale.ts';
 import { useSideBySide } from './ScanScreen.tsx';
@@ -39,8 +41,15 @@ const Row = ({ l, hit }: { l: Line; hit: number }) => {
   );
 };
 
+/** What the bill comes to so far (the same figure as the Take payment button on the Sell screen). */
+export const useBillTotal = (): number => {
+  const { cart, offers } = useSale();
+  return totals(cart, offers.byKey, gstView(currentBusiness(useSession()))).totalPaise;
+};
+
 export default function ScanBill() {
   const { cart } = useSale();
+  const total = useBillTotal();
   const { height } = useWindowDimensions();
   const side = useSideBySide();
   const seen = useRef(new Map<string, number>());          // line key -> quantity at the last look
@@ -66,6 +75,7 @@ export default function ScanBill() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '600', color: color.ink }}>{t('On the bill')}</Text>
         <View style={{ minWidth: 26, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: color.action, alignItems: 'center' }}><Text style={{ color: color.onAction, fontWeight: '600' }}>{qty(count)}</Text></View>
+        <Text style={{ flex: 1, textAlign: 'right', fontSize: 18, fontWeight: '600', color: color.ink, fontVariant: ['tabular-nums'] }}>{rupees(total)}</Text>
       </View>
       <ScrollView ref={top} style={side ? { flex: 1 } : { maxHeight: height * 0.34, flexGrow: 0 }} contentContainerStyle={{ gap: 6 }} keyboardShouldPersistTaps="handled">
         {lines.map((l) => <FadeIn key={l.key} lift={6}><Row l={l} hit={hits[l.key] ?? 0} /></FadeIn>)}
