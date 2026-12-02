@@ -360,3 +360,8 @@ main:has(> .final-cta:last-child) + .site-footer { padding-top: 6rem; }
   background-size: auto, 24px 24px;
   mask-image: linear-gradient(to bottom, #000 60%, transparent);
 }
+
+/* Hero laptop: rises into place from a slight backward tilt, once. */
+@keyframes hero-tilt { from { opacity: 0; transform: perspective(1400px) translateY(40px) rotateX(9deg) scale(0.97); } to { opacity: 1; transform: none; } }
+.hero-tilt { transform-origin: 50% 100%; animation: hero-tilt 1s var(--ease-decelerate) var(--d, 0ms) both; }
+@media (prefers-reduced-motion: reduce) { .hero-tilt { animation: none; } }
