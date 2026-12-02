@@ -34,7 +34,7 @@ const projectId = () => projectIdOf(Constants.expoConfig as never, Constants.eas
 /** Ring and pop up for orders and ready dishes ("alerts"); everything else is quiet ("default"). Created every time: it is cheap, and a phone that lost them gets them back. */
 const makeChannels = async (N: Notifications) => {
   if (Platform.OS !== 'android') return;
-  await N.setNotificationChannelAsync('alerts', { name: t('Orders and ready dishes'), importance: N.AndroidImportance.HIGH, vibrationPattern: [0, 300, 200, 300], sound: 'default' });
+  await N.setNotificationChannelAsync('alerts', { name: t('Orders and ready dishes'), importance: N.AndroidImportance.HIGH, vibrationPattern: [0, 300, 200, 300] });   // no sound option: Android rings its own default for a high-importance channel; 'default' here is read as a file name
   await N.setNotificationChannelAsync('default', { name: t('Other alerts'), importance: N.AndroidImportance.DEFAULT });
 };
 
