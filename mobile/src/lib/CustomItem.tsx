@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import Sheet from './Sheet.tsx';
-import { Button, ErrorText, Soft, color, s, TextInput } from './ui.tsx';
+import { Button, ErrorText, Soft, StepButton, color, s, TextInput } from './ui.tsx';
 import { Field } from './formKit.tsx';
 import { display } from './theme.ts';
 import { customPresets, GST_RATES, presetRate, type Preset } from './customItems.ts';
@@ -45,9 +45,9 @@ export default function CustomItem({ open, businessType, gstOn, onAdd, onClose }
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Text style={{ fontWeight: '600', color: color.ink }}>{t('How many')}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('One less')} onPress={() => setQty((q) => Math.max(1, q - 1))} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: color.tint, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 26, color: color.brand }}>−</Text></Pressable>
+              <StepButton kind="remove" label={t('One less')} onPress={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} />
               <Text style={{ fontSize: 22, fontFamily: display.bold, fontVariant: ['tabular-nums'], minWidth: 32, textAlign: 'center', color: color.ink }}>{qty}</Text>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('One more')} onPress={() => setQty((q) => q + 1)} style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: color.tint, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 26, color: color.brand }}>+</Text></Pressable>
+              <StepButton kind="add" label={t('One more')} onPress={() => setQty((q) => q + 1)} />
             </View>
           </View>
           {gstOn ? (

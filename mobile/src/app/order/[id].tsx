@@ -14,7 +14,7 @@ import { ITEM_LABEL, itemName, liveItems, orderTotals, type Order, type OrderIte
 import { qty, rupees, toPaise } from '../../lib/money.ts';
 import { Page } from '../../lib/responsive.tsx';
 import { Hint } from '../../lib/learn.tsx';
-import { Button, Empty, ErrorText, Failed, Group, Loading, Pill, SavedNote, SectionTitle, Soft, Title, color, s } from '../../lib/ui.tsx';
+import { Button, Empty, ErrorText, Failed, Group, Loading, Pill, SavedNote, SectionTitle, Soft, StepButton, Title, color, s } from '../../lib/ui.tsx';
 import { display, radius } from '../../lib/theme.ts';
 
 const TONE: Record<OrderItem['status'], string> = { get PENDING() { return color.warn; }, get PREPARING() { return color.brand; }, get READY() { return color.ok; }, get SERVED() { return color.soft; }, get CANCELLED() { return color.danger; } };
@@ -108,9 +108,9 @@ export default function OrderScreen() {
                     </View>
                     {editable ? (
                       <>
-                        <Pressable accessibilityRole="button" accessibilityLabel={`One less ${i.description}`} disabled={Boolean(busy)} onPress={() => { void setQtyOf(i, i.quantity - 1); }} style={stepper}><Text style={stepText}>−</Text></Pressable>
+                        <StepButton kind="remove" label={`One less ${i.description}`} disabled={Boolean(busy)} onPress={() => { void setQtyOf(i, i.quantity - 1); }} tone="tint" />
                         <Text style={{ minWidth: 28, textAlign: 'center', fontWeight: '600' }}>{qty(i.quantity)}</Text>
-                        <Pressable accessibilityRole="button" accessibilityLabel={`One more ${i.description}`} disabled={Boolean(busy)} onPress={() => { void setQtyOf(i, i.quantity + 1); }} style={stepper}><Text style={stepText}>+</Text></Pressable>
+                        <StepButton kind="add" label={`One more ${i.description}`} disabled={Boolean(busy)} onPress={() => { void setQtyOf(i, i.quantity + 1); }} tone="tint" />
                       </>
                     ) : <Text style={{ fontWeight: '600', color: color.ink }}>× {qty(i.quantity)}</Text>}
                     <Text style={{ minWidth: 70, textAlign: 'right', fontWeight: '600', fontVariant: ['tabular-nums'], color: color.ink }}>{rupees(toPaise(i.line_total))}</Text>
@@ -153,5 +153,3 @@ export default function OrderScreen() {
   );
 }
 
-const stepper = { width: 48, height: 48, borderRadius: 24, get backgroundColor() { return color.tint; }, alignItems: 'center' as const, justifyContent: 'center' as const };
-const stepText = { fontSize: 22, get color() { return color.brand; }, fontWeight: '600' as const };

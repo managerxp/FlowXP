@@ -8,6 +8,7 @@ import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
 import { Page } from '../lib/responsive.tsx';
 import { ROLES, choiceOf, effective, permissionsBody, type Choice, type PermissionRow } from '../lib/team.ts';
+import { Ionicons } from '../lib/icons.tsx';
 import { Button, Chips, ErrorText, Failed, Loading, Soft, Title, color, s } from '../lib/ui.tsx';
 
 /* What one person may do: the role's default for each thing, with an allow or deny where the owner wants this person to differ (owner only). */
@@ -48,7 +49,7 @@ export default function StaffPermissions() {
                 <View key={p.key} style={[s.card, { gap: 8 }]}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                     <Text style={{ flex: 1, color: color.ink, fontWeight: '600' }}>{p.label}</Text>
-                    <Text style={{ color: effective(p, choice) ? color.ok : color.danger, fontWeight: '600' }}>{effective(p, choice) ? '✓' : '✕'}</Text>
+                    <View accessible accessibilityLabel={effective(p, choice) ? 'Allowed' : 'Not allowed'}><Ionicons name={effective(p, choice) ? 'checkmark' : 'close'} size={20} color={effective(p, choice) ? color.ok : color.danger} /></View>
                   </View>
                   <Chips items={[{ id: 'default', label: p.role_default ? t('Role default (can)') : t("Role default (can't)") }, { id: 'allow', label: t('Allow') }, { id: 'deny', label: t('Deny') }]} value={choice} onChange={(v) => setChoices((o) => ({ ...o, [p.key]: v as Choice }))} />
                 </View>

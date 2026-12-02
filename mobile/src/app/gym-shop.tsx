@@ -11,7 +11,7 @@ import { METHODS, rowsOf, type Pay } from '../lib/gymMembers.ts';
 import { rupees, toPaise } from '../lib/money.ts';
 import { Page } from '../lib/responsive.tsx';
 import { t } from '../lib/i18n.ts';
-import { Button, Chips, ErrorText, Group, Line, Loading, SectionTitle, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
+import { Button, Chips, ErrorText, Group, Line, Loading, SectionTitle, Soft, StepButton, Title, color, s, TextInput } from '../lib/ui.tsx';
 
 type Product = { product_id: number; name: string; sku: string | null; selling_price: number | string; stock: number; track_inventory: boolean };
 type Found = { member_id: number; name: string; member_code: string; phone: string | null };
@@ -115,9 +115,9 @@ export default function GymShop() {
                 {lines.map((l) => (
                   <View key={l.p.product_id} style={[s.card, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
                     <View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{l.p.name}</Text><Soft>{rupees(toPaise(Number(l.p.selling_price) * l.qty))}</Soft></View>
-                    <Pressable accessibilityRole="button" accessibilityLabel={t('One fewer')} onPress={() => bump(l.p, -1)} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: color.wash, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: color.ink }}>−</Text></Pressable>
+                    <StepButton kind="remove" label={t('One fewer')} onPress={() => bump(l.p, -1)} />
                     <Text style={{ minWidth: 24, textAlign: 'center', color: color.ink, fontWeight: '600' }}>{l.qty}</Text>
-                    <Pressable accessibilityRole="button" accessibilityLabel={t('One more')} onPress={() => bump(l.p, 1)} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: color.wash, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 20, color: color.ink }}>+</Text></Pressable>
+                    <StepButton kind="add" label={t('One more')} onPress={() => bump(l.p, 1)} />
                   </View>
                 ))}
                 <Text style={{ color: color.ink, fontSize: 18, fontWeight: '600' }}>{t('About')} {rupees(toPaise(total))}</Text>

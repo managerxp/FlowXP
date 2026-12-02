@@ -70,7 +70,7 @@ export default function TabsLayout() {
       tabBar={wide ? (p) => <Rail {...(p as unknown as Omit<RailProps, 'hidden' | 'onScan'>)} hidden={hidden} onScan={scans ? openScan : undefined} /> : undefined}
       screenOptions={{
         headerShown: false,
-        animation: 'fade',   // moving between the main places fades instead of cutting
+        animation: 'none',   // the main places are peers, visited all day: switching is instant, never a transition
         tabBarPosition: wide ? 'left' : 'bottom',
         tabBarActiveTintColor: color.brand,
         tabBarInactiveTintColor: color.soft,

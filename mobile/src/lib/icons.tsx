@@ -6,6 +6,7 @@ import type { ColorValue, StyleProp, TextStyle } from 'react-native';
 import Flashlight from 'lucide-react-native/icons/flashlight';
 import Keyboard from 'lucide-react-native/icons/keyboard';
 import X from 'lucide-react-native/icons/x';
+import Minus from 'lucide-react-native/icons/minus';
 import ArrowDown from 'lucide-react-native/icons/arrow-down';
 import ArrowLeftRight from 'lucide-react-native/icons/arrow-left-right';
 import ArrowUp from 'lucide-react-native/icons/arrow-up';
@@ -129,6 +130,7 @@ const MAP = {
   'refresh-outline': RefreshCw,
   'language-outline': Languages,
   'add': Plus,
+  'remove': Minus,
   'alert': TriangleAlert,
   'alert-circle-outline': CircleAlert,
   'analytics-outline': ChartLine,

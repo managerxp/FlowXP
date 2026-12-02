@@ -22,7 +22,7 @@ import { ApiError, newKey } from '../../lib/api.ts';
 import { estimateOf, holdBill, toSnapshot, type HeldRow } from '../../lib/held.ts';
 import { useWide } from '../../lib/responsive.tsx';
 import { Ionicons } from '../../lib/icons.tsx';
-import { Button, Chips, ErrorText, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
+import { Button, Chips, ErrorText, Soft, StepButton, Title, color, s, TextInput } from '../../lib/ui.tsx';
 import { display, radius, shadow } from '../../lib/theme.ts';
 import Sheet from '../../lib/Sheet.tsx';
 import CustomItem from '../../lib/CustomItem.tsx';
@@ -302,9 +302,9 @@ export default function Sell() {
             <Soft>{rupees(linePricePaise(l))} each</Soft>
           </View>
           <Text style={{ minWidth: 64, textAlign: 'right', fontSize: 15, fontWeight: '600', color: color.ink, fontVariant: ['tabular-nums'] }}>{rupees(Math.round(linePricePaise(l) * l.quantity))}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={`One less ${l.product.name}`} onPress={() => setQty(l.key, l.quantity - 1)} style={stepper}><Text style={stepText}>−</Text></Pressable>
+          <StepButton kind="remove" label={`One less ${l.product.name}`} onPress={() => setQty(l.key, l.quantity - 1)} />
           <Text style={{ minWidth: 28, textAlign: 'center', fontSize: 16, fontWeight: '600' }}>{qty(l.quantity)}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={`One more ${l.product.name}`} onPress={() => setQty(l.key, l.quantity + 1)} style={stepper}><Text style={stepText}>+</Text></Pressable>
+          <StepButton kind="add" label={`One more ${l.product.name}`} onPress={() => setQty(l.key, l.quantity + 1)} />
         </View>
       )}
     />
@@ -399,5 +399,3 @@ export default function Sell() {
   );
 }
 
-const stepper = { width: 48, height: 48, borderRadius: 24, get backgroundColor() { return color.wash; }, alignItems: 'center' as const, justifyContent: 'center' as const };
-const stepText = { fontSize: 22, get color() { return color.ink; }, fontWeight: '600' as const };

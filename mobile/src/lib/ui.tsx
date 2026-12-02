@@ -4,7 +4,7 @@ import { isOfflineMessage } from './net.ts';
 import { t, tx } from './i18n.ts';
 import { createContext, useContext, type ReactNode } from 'react';
 import { Ionicons } from './icons.tsx';
-import { FadeIn, SkeletonRows } from './motion.tsx';
+import { SkeletonRows } from './motion.tsx';
 
 import { color, display, radius, shadow } from './theme.ts';
 /** The app's colours (lib/theme.ts): one shared object that follows the theme chosen in Settings > Display. */
@@ -18,10 +18,18 @@ export const Button = ({ title, onPress, kind: asked = 'primary', busy = false, 
       accessibilityRole="button" accessibilityState={{ disabled: busy || disabled, busy, ...(selected === undefined ? {} : { selected }) }} onPress={onPress} disabled={busy || disabled} android_ripple={{ color: '#ffffff33' }}
       style={({ pressed }) => [s.button, kind === 'primary' && s.primary, kind === 'quiet' && s.quiet, kind === 'danger' && s.dangerBtn, (disabled || busy) && { opacity: 0.5 }, pressed && { transform: [{ scale: 0.98 }] }, style]}
     >
-      {busy ? <ActivityIndicator color={kind === 'primary' ? color.onAction : color.ink} /> : <Text style={[s.buttonText, kind !== 'primary' && { color: kind === 'danger' ? color.danger : color.ink }]}>{selected ? '✓ ' : ''}{t(title)}</Text>}
+      {busy ? <ActivityIndicator color={kind === 'primary' ? color.onAction : color.ink} /> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{selected ? <Ionicons name="checkmark" size={18} color={kind === 'primary' ? color.onAction : color.ink} /> : null}<Text style={[s.buttonText, kind !== 'primary' && { color: kind === 'danger' ? color.danger : color.ink }]}>{t(title)}</Text></View>}
     </Pressable>
   );
 };
+
+/** The round - and + beside a quantity: one size (48), one look, drawn icons. `tone="tint"` is the blue one used where the order is already sent. */
+export const StepButton = ({ kind, label, onPress, disabled, tone = 'wash', size = 48 }: { kind: 'add' | 'remove'; label: string; onPress: () => void; disabled?: boolean; tone?: 'wash' | 'tint'; size?: number }) => (
+  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: Boolean(disabled) }} disabled={disabled} onPress={onPress}
+    style={({ pressed }) => ({ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: tone === 'tint' ? color.tint : color.wash, opacity: disabled ? 0.4 : 1, ...(pressed ? { transform: [{ scale: 0.94 }] } : null) })}>
+    <Ionicons name={kind} size={22} color={tone === 'tint' ? color.brand : color.ink} />
+  </Pressable>
+);
 
 export const Screen = ({ children, pad = true }: { children: ReactNode; pad?: boolean }) => <View style={[s.screen, pad && { padding: 16 }]}>{children}</View>;
 export const Title = ({ children }: { children: ReactNode }) => <Text accessibilityRole="header" style={s.title}>{tx(children)}</Text>;
@@ -59,7 +67,7 @@ export const Chips = <T extends string>({ items, value, onChange }: { items: { i
     {/* a ScrollView shrinks by default, which cut the chips off at the bottom when the screen was full */}
     {items.map((i) => (
       <P2 key={i.id} accessibilityRole="button" accessibilityState={{ selected: value === i.id }} onPress={() => onChange(i.id)}
-        style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: value === i.id ? color.action : color.card, borderWidth: 1, borderColor: value === i.id ? color.action : color.lineStrong, ...(pressed ? { transform: [{ scale: 0.96 }] } : null) })}>
+        style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: value === i.id ? color.action : color.card, borderWidth: 1, borderColor: value === i.id ? color.action : color.lineStrong, ...(pressed ? { transform: [{ scale: 0.97 }] } : null) })}>
         <T2 style={{ color: value === i.id ? color.onAction : color.ink, fontWeight: '600' }}>{t(i.label)}</T2>
       </P2>
     ))}
@@ -78,7 +86,7 @@ export const Stat = ({ label, value, note, tone }: { label: string; value: strin
 /** A label on the left and a value on the right, in a list. */
 export const Line = ({ left, right, sub, onPress, icon, lead, selected, extra }: { left: string; right?: string; sub?: string; onPress?: () => void; icon?: React.ComponentProps<typeof Ionicons>['name']; lead?: ReactNode; selected?: boolean; /** under the second line, e.g. a barcode label */ extra?: ReactNode }) => (
   <P2 disabled={!onPress} onPress={onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityState={selected === undefined ? undefined : { selected }} android_ripple={onPress ? { color: '#0b57ff22' } : undefined}
-    style={({ pressed }) => ({ minHeight: 56, paddingLeft: 11, paddingRight: 16, paddingVertical: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: pressed || selected ? color.press : color.card, borderLeftWidth: 5, borderLeftColor: selected ? color.brand : 'transparent', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 })}>
+    style={({ pressed }) => ({ minHeight: 56, paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: pressed || selected ? color.press : color.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 })}>
     {lead}
     {icon ? <V2 style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: color.wash, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon} size={20} color={color.ink} /></V2> : null}
     <V2 style={{ flex: 1 }}>
@@ -87,6 +95,7 @@ export const Line = ({ left, right, sub, onPress, icon, lead, selected, extra }:
       {extra}
     </V2>
     {right ? <T2 style={{ fontSize: 16, fontWeight: '600', color: color.ink, fontVariant: ['tabular-nums'] }}>{t(right)}</T2> : null}
+    {selected ? <Ionicons name="checkmark-circle" size={22} color={color.brand} /> : null}
   </P2>
 );
 
@@ -101,11 +110,9 @@ export const InsetContext = createContext(false);
 export const Group = ({ children, flush = false }: { children: ReactNode; flush?: boolean }) => {
   const inset = useContext(InsetContext);
   return (
-  <FadeIn lift={6}>
   <V2 style={{ marginHorizontal: flush || inset ? 0 : 16, borderRadius: radius.card, borderCurve: 'continuous', borderWidth: 1, borderColor: color.line, backgroundColor: color.card, overflow: 'hidden', boxShadow: shadow.card }}>
     <V2 style={{ marginTop: -1 }}>{children}</V2>
   </V2>
-  </FadeIn>
 );
 };
 
