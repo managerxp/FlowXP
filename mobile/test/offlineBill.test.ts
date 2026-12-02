@@ -20,3 +20,8 @@ test('with no saved shop details it still prints the name and a plain thank-you'
 test('only a bill without this phone\'s own number is marked as worked out here', () => {
   assert.ok(/\(about\)/.test(pendingReceiptText({ ...sale, local_no: 'P-AB3-0007' }, 'Sea Cafe', 32)));
 });
+
+test('a table bill made offline says which table, as the online bill does', () => {
+  const text = pendingReceiptText({ ...sale, preview: { ...sale.preview, table: 'Table 5' } }, 'Sea Cafe', 32, 'Asha');
+  assert.ok(/TABLE: 5/.test(text));
+});

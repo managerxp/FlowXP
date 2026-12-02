@@ -7,6 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../../lib/api.ts';
 import { api, currentBusiness, useSession } from '../../lib/session.ts';
 import { useLoad } from '../../lib/useLoad.ts';
+import { setTable } from '../../lib/sale.ts';
+import { unreachable } from '../../lib/till.ts';
 import { STATE_LABEL, byZone, tableState, type Order, type TableRow, type TableState } from '../../lib/orders.ts';
 import { rupees, toPaise } from '../../lib/money.ts';
 import { ago } from '../../lib/ranges.ts';
@@ -67,7 +69,11 @@ export default function Tables() {
     try {
       const order = await api.post<{ order_id: number }>('/orders', { order_type: 'DINE_IN', table_id: t.table_id }, { idempotencyKey: newKey() });
       void floor.refresh(); go(order.order_id);
-    } catch (e) { setProblem(e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Could not open the table'); void floor.refresh(); }
+    } catch (e) {
+      // no signal: the table's order cannot be opened, so the table is billed from the counter till and kept on the phone to send later
+      if (unreachable(e)) { setTable({ id: t.table_id, name: t.name }); router.navigate('/(tabs)/sell'); return; }
+      setProblem(e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Could not open the table'); void floor.refresh();
+    }
     finally { setBusy(null); }
   };
 

@@ -172,6 +172,7 @@ export const HI: Record<string, string> = {
   'Tap what you want to do.': 'जो करना है उस पर टैप करें।',
   'Offer': 'ऑफ़र', 'Menu': 'मेन्यू', 'Bill': 'बिल', 'See': 'देखें', 'sign in again': 'फिर साइन इन करें', 'no internet': 'इंटरनेट नहीं',
   '{n} item · GST {gst}': '{n} आइटम · GST {gst}', '{n} items · GST {gst}': '{n} आइटम · GST {gst}', 'Clear this bill?': 'यह बिल साफ़ करें?', 'All {n} items will be removed.': 'सभी {n} आइटम हट जाएँगे।',
+  'Not a table bill': 'टेबल का बिल नहीं', 'Table {name}': 'टेबल {name}', 'No internet, so no kitchen ticket can be sent. Tell the kitchen yourself. This table is billed here and kept on the phone to send later.': 'इंटरनेट नहीं है, इसलिए किचन टिकट नहीं भेजा जा सकता। किचन को खुद बताएँ। इस टेबल का बिल यहीं बनेगा और फ़ोन में रखा जाएगा, बाद में भेजा जाएगा।',
   'Keep the bill': 'बिल रखें', 'Customer: {name}. Tap to remove.': 'ग्राहक: {name}। हटाने के लिए टैप करें।', 'Hold this bill': 'यह बिल होल्ड करें', '{n} bill needs a decision': '{n} बिल पर फ़ैसला चाहिए', '{n} bills need a decision': '{n} बिलों पर फ़ैसला चाहिए', '{n} bill waiting to send': '{n} बिल भेजने के इंतज़ार में', '{n} bills waiting to send': '{n} बिल भेजने के इंतज़ार में',
   'Good morning': 'सुप्रभात', 'Good afternoon': 'नमस्कार', 'Good evening': 'शुभ संध्या', 'Last {n} days': 'पिछले {n} दिन',
   'Open your authenticator app and type the 6-digit code for FlowXP. Lost your phone? Type a recovery code instead.': 'अपना ऑथेंटिकेटर ऐप खोलें और FlowXP का 6 अंकों का कोड लिखें। फ़ोन खो गया? इसकी जगह रिकवरी कोड लिखें।',

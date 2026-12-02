@@ -177,6 +177,7 @@ export const pendingReceiptLines = (e: { local_no: string; taken_at: number; pre
   const numbered = isBillNumber(e); const about = numbered ? '' : ' (about)';
   const out: string[] = [...shopHead(shop, businessName, width), '-'.repeat(width)];
   out.push(row(e.local_no, todayISO(new Date(e.taken_at)) + clock(e.taken_at)));
+  if (e.preview.table) out.push(...wordWrap(`TABLE: ${e.preview.table.replace(/^table\s*/i, '')}`, width));   // as on the bill made online
   if (biller) out.push(...wordWrap(`Biller: ${biller}`, width));
   out.push('-'.repeat(width));
   // the same Item / Qty / Rate / Amount table as the real bill (amounts before tax, as worked out on this phone)

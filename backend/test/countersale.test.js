@@ -96,3 +96,25 @@ test('the packaging charge is a line of its own, added only when the till says s
   await pool.query(`UPDATE businesses SET packaging_charge_paise = 0 WHERE business_id = $1`, [cafe.biz]);
   assert.equal((await sell({ packaging: true })).total, 210, 'no charge set, nothing added');
 });
+
+test('a table billed by a phone with no signal: its order is written down as billed on the table, with no kitchen ticket, and a missing table does not refuse the bill', { skip }, async () => {
+  const cafe = await makeBusiness('tablecafe', 'RESTAURANT');
+  const branch = (await pool.query(`SELECT branch_id FROM branches WHERE business_id = $1`, [cafe.biz])).rows[0].branch_id;
+  const table = (await pool.query(`INSERT INTO dining_tables (business_id, branch_id, name, qr_token) VALUES ($1,$2,'Table 5','tok-offline-5') RETURNING table_id`, [cafe.biz, branch])).rows[0].table_id;
+  const dosa = await cafe.product('Masala dosa', 12000);
+  const day = new Date().toISOString().slice(0, 10);
+  const offline = (key) => ({ 'x-offline-sale': '1', 'x-sale-date': day, 'idempotency-key': key });
+
+  const res = await cafe.call(invoices.create, { headers: offline('tbl-off-1'), body: { table_id: table, items: [{ product_id: dosa, quantity: 2 }], payment: { method: 'CASH', amount: 'FULL' } } });
+  assert.equal(res.code, 201, res.body?.message);
+  const inv = res.body.data;
+  const order = (await pool.query(`SELECT order_type, table_id, status, invoice_id FROM orders WHERE order_id = $1`, [inv.order.order_id])).rows[0];
+  assert.deepEqual([order.order_type, order.table_id, order.status, order.invoice_id], ['DINE_IN', table, 'BILLED', inv.invoice_id]);
+  assert.equal(Number((await pool.query(`SELECT COUNT(*) FROM kot_tickets WHERE order_id = $1`, [inv.order.order_id])).rows[0].count), 0, 'no kitchen ticket');
+  assert.equal((await pool.query(`SELECT t.name FROM invoices i JOIN orders o ON o.order_id = i.order_id JOIN dining_tables t ON t.table_id = o.table_id WHERE i.invoice_id = $1`, [inv.invoice_id])).rows[0].name, 'Table 5', 'the printed bill can say which table');
+
+  // a table that was deleted since: the sale has already happened, so it is still taken (without the table)
+  const gone = await cafe.call(invoices.create, { headers: offline('tbl-off-2'), body: { table_id: 999999, items: [{ product_id: dosa, quantity: 1 }], payment: { method: 'CASH', amount: 'FULL' } } });
+  assert.equal(gone.code, 201, gone.body?.message);
+  assert.equal(gone.body.data.order, undefined);
+});

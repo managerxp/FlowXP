@@ -39,7 +39,7 @@ export default function Pay() {
   const session = useSession();
   const business = currentBusiness(session);
   const scope = useScope();
-  const { cart, kitchen, offers, customer, cuts: tillCuts } = useSale();
+  const { cart, kitchen, offers, customer, cuts: tillCuts, table } = useSale();
   const gst = gstView(business);
   const [sendWa, setSendWa] = useState(true);   // the bill goes to the customer on WhatsApp unless this is unticked (plans with messaging only)
   const [levies, setLevies] = useState<Levies>({});   // TCS, TDS, reverse charge ticked on this bill (only offered when the owner enabled them)
@@ -148,7 +148,7 @@ export default function Pay() {
     try {
       // the same key for every attempt at THIS sale: if the first one reached the server before the signal dropped, a retry returns that invoice.
       // With no signal the sale is kept on the phone and sent later, with that same key.
-      const taken = await takeSale({ api, outbox: scope.outbox, cart, method, reference: reference.trim() || undefined, key: keyForSale(), kitchen: toKitchen, customerId: customer?.id ?? null, payNowPaise: plan.payNowPaise, parts: split?.parts, gst, levies, printDetails: taxDetails ? detailsBody(details) : null, sendWhatsapp: sendWa, redeem: redeemBody, packagingPaise: packOn ? toPaise(packAmount) : 0, cuts: billCuts() });
+      const taken = await takeSale({ api, outbox: scope.outbox, cart, method, reference: reference.trim() || undefined, key: keyForSale(), kitchen: toKitchen, customerId: customer?.id ?? null, payNowPaise: plan.payNowPaise, parts: split?.parts, gst, levies, printDetails: taxDetails ? detailsBody(details) : null, sendWhatsapp: sendWa, redeem: redeemBody, packagingPaise: packOn ? toPaise(packAmount) : 0, cuts: billCuts(), tableId: table?.id ?? null, tableName: table?.name });
       if (taken.kind === 'full') { setError('Too many bills are waiting on this phone. Connect to the internet so they can be sent, then make this bill again.'); return; }
       clearSale(); markDone('first_bill');
       if (taken.kind === 'queued') {

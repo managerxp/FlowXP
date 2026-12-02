@@ -30,16 +30,16 @@ export const previewOf = (cart: Cart, method: string, paidPaise?: number | null,
 export const dayOf = (ms: number): string => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 export const takeSale = async (
-  { api, outbox, cart, method, reference, key, kitchen = false, customerId = null, payNowPaise, parts, tryMs = 8000, gst, levies, printDetails, sendWhatsapp = true, redeem = null, packagingPaise = 0, cuts = {} }:
-  { api: Api; outbox: Outbox; cart: Cart; method: string; reference?: string; key: string; kitchen?: boolean; customerId?: number | null; payNowPaise?: number | null; parts?: { method: string; amountPaise: number | null }[]; tryMs?: number; gst?: GstView; levies?: Levies; printDetails?: Record<string, string> | null; sendWhatsapp?: boolean; redeem?: { points: number; membershipId?: number | null } | null; /** the shop's packaging charge on this bill; 0 = none */ packagingPaise?: number; cuts?: CutsBody }
+  { api, outbox, cart, method, reference, key, kitchen = false, customerId = null, payNowPaise, parts, tryMs = 8000, gst, levies, printDetails, sendWhatsapp = true, redeem = null, packagingPaise = 0, cuts = {}, tableId = null, tableName }:
+  { api: Api; outbox: Outbox; cart: Cart; method: string; reference?: string; key: string; kitchen?: boolean; customerId?: number | null; payNowPaise?: number | null; parts?: { method: string; amountPaise: number | null }[]; tryMs?: number; gst?: GstView; levies?: Levies; printDetails?: Record<string, string> | null; sendWhatsapp?: boolean; redeem?: { points: number; membershipId?: number | null } | null; /** the shop's packaging charge on this bill; 0 = none */ packagingPaise?: number; cuts?: CutsBody; tableId?: number | null; tableName?: string }
 ): Promise<Taken> => {
-  const body = saleBody(cart, { method, reference, payNowPaise, parts }, { kitchen, customerId, gst, levies, printDetails, sendWhatsapp, redeem, packaging: packagingPaise > 0, cuts });
+  const body = saleBody(cart, { method, reference, payNowPaise, parts }, { kitchen, customerId, gst, levies, printDetails, sendWhatsapp, redeem, packaging: packagingPaise > 0, cuts, tableId });
   try {
     const invoice = await api.post<{ invoice_id: number; order?: { order_number: string } }>('/invoices', body, { idempotencyKey: key, timeoutMs: tryMs });
     return { kind: 'billed', invoiceId: invoice.invoice_id, token: invoice.order?.order_number ?? null };
   } catch (e) {
     if (!unreachable(e) || needsOnline(cuts)) throw e;   // a coupon, reward or discount is the server's to check: it is not queued
-    const entry = await outbox.add({ id: key, body, preview: previewOf(withPackaging(cart, packagingPaise), method, payNowPaise, gst, levies) });
+    const entry = await outbox.add({ id: key, body, preview: { ...previewOf(withPackaging(cart, packagingPaise), method, payNowPaise, gst, levies), ...(tableId && tableName ? { table: tableName } : {}) } });
     return entry ? { kind: 'queued', entry } : { kind: 'full' };
   }
 };

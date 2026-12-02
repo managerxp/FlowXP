@@ -8,7 +8,7 @@ import { isWholesale } from '../../lib/retail.ts';
 import { kvGet, kvSet, useScope } from '../../lib/local.ts';
 import { bump, parseUsage, popular, trim, type Usage } from '../../lib/billing.ts';
 import { startAutoSync, syncAll, useSyncState } from '../../lib/sync.ts';
-import { add, addCustomItem, clearSale, setCustomer, setKitchen, setOffers, setQty, useSale, saleStore } from '../../lib/sale.ts';
+import { add, addCustomItem, clearSale, setCustomer, setKitchen, setOffers, setQty, setTable, useSale, saleStore } from '../../lib/sale.ts';
 import { gstView } from '../../lib/gst.ts';
 import { KITCHEN_TYPES, lineName, linePricePaise, totals, type Line } from '../../lib/cart.ts';
 import { noOffers, previewOffers } from '../../lib/offers.ts';
@@ -74,7 +74,7 @@ export default function Sell() {
   const shop = SHOP_TYPES.includes(business?.business_type ?? '');   // category icons on products with no photo
   const gst = gstView(business);
   const outlet = business?.outlets.find((o) => o.branch_id === session.branchId);
-  const { cart, kitchen, offers, customer } = useSale();
+  const { cart, kitchen, offers, customer, table } = useSale();
   const [text, setText] = useState('');
   const [results, setResults] = useState<Product[]>([]);
   const [answered, setAnswered] = useState('');   // the search `results` answers; until it matches what is typed, they are still loading
@@ -229,6 +229,13 @@ export default function Sell() {
       <SyncBadge />
       <Hint id="sell" />
       {sync.stopped === 'offline' || sync.pending > 0 ? <Hint id="offline" /> : null}
+      {table ? (
+        <View style={[s.card, { gap: 8 }]}>
+          <Text style={{ color: color.ink, fontWeight: '600' }}>{t('Table {name}', { name: table.name.replace(/^table\s*/i, '') })}</Text>
+          <Soft>{t('No internet, so no kitchen ticket can be sent. Tell the kitchen yourself. This table is billed here and kept on the phone to send later.')}</Soft>
+          <Button title="Not a table bill" kind="quiet" onPress={() => setTable(null)} />
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <TextInput style={[s.input, { flex: 1 }]} value={text} onChangeText={setText} onSubmitEditing={submit} placeholder={kitchenShop ? 'Search for an item' : 'Search or scan a barcode'} returnKeyType="search" autoCorrect={false} accessibilityLabel="Search products" />
         {kitchenShop ? null : <Button title="Scan" kind="quiet" onPress={() => router.push('/scan')} />}

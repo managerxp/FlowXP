@@ -137,6 +137,21 @@ export const create = async (req, res) => {
       const sent = await sendKotCore(client, { businessId: req.tenant.businessId, orderId: counterOrder.order_id, createdBy: req.auth.userId, priority: body.priority });
       counterOrder.kot_id = sent.kot.kot_id;
       counterOrder.kot_number = sent.kot.kot_number;
+    } else if (body.table_id && isOffline(req) && KITCHEN_TYPES.includes(req.tenant.businessType) && Array.isArray(body.items)) {
+      /* A table's bill the phone made with no signal: the table's order is written down as already billed, so the bill and the table's history agree. No kitchen ticket
+         (the food was served long ago). A table that no longer exists is not a reason to refuse a sale that has happened: the bill is kept without it. */
+      const table = (await client.query(`SELECT table_id FROM dining_tables WHERE table_id = $1 AND business_id = $2 AND branch_id = $3`, [Number(body.table_id) || 0, req.tenant.businessId, req.tenant.branchId])).rows[0];
+      if (table) {
+        const orderNumber = await nextNumber(client, req.tenant.businessId, 'order_prefix', 'order_next_number');
+        counterOrder = (await client.query(
+          `INSERT INTO orders (business_id, branch_id, order_number, order_type, table_id, customer_id, notes, created_by)
+           VALUES ($1,$2,$3,'DINE_IN',$4,$5,$6,$7) RETURNING order_id, order_number`,
+          [req.tenant.businessId, req.tenant.branchId, orderNumber, table.table_id, body.customer_id || null, body.notes || null, req.auth.userId]
+        )).rows[0];
+        await insertOrderItems(client, req.tenant.businessId, counterOrder.order_id, body.items.map((i) => (i.product_id
+          ? { product_id: i.product_id, quantity: i.quantity, modifier_ids: i.modifier_ids, kitchen_notes: i.kitchen_notes }
+          : { description: i.description, unit_price: i.unit_price, quantity: i.quantity, kitchen_notes: i.kitchen_notes })));
+      }
     }
 
     const invoice = await createInvoiceInTransaction(client, req.tenant, req.auth.userId, {
