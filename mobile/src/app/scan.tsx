@@ -4,7 +4,7 @@ import { goBack } from '../lib/nav.ts';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCameraPermissions } from 'expo-camera';
 import { useScope } from '../lib/local.ts';
-import { add } from '../lib/sale.ts';
+import { add, saleStore } from '../lib/sale.ts';
 import { setCaptured } from '../lib/capture.ts';
 import { markDone } from '../lib/learn.tsx';
 import { scanFeedback } from '../lib/scanFeedback.ts';
@@ -12,6 +12,7 @@ import { Button, Screen, Soft, color } from '../lib/ui.tsx';
 import ScanView from '../lib/ScanView.tsx';
 import ScanScreen from '../lib/ScanScreen.tsx';
 import ScanTray from '../lib/ScanTray.tsx';
+import ScanBill from '../lib/ScanBill.tsx';
 import QuickAddForm, { type QuickExtra } from '../lib/QuickAddForm.tsx';
 import { NO_HIT, findName, fitsBarcode, nameSources } from '../lib/barcodeName.ts';
 import { canQuickAdd, quickProblem, saveQuick, type QuickForm } from '../lib/stockCount.ts';
@@ -89,8 +90,9 @@ export default function Scan() {
     }
     if (!product.is_available) { setMessage(t('{name} is not available at this outlet', { name: product.name })); return; }
     if (product.modifier_group_ids?.length) { router.push({ pathname: '/options', params: { id: String(product.product_id) } }); return; }
+    const had = saleStore.get().cart.lines.filter((l) => l.product.product_id === product.product_id).reduce((n, l) => n + l.quantity, 0);
     add(product); markDone('first_scan');
-    setMessage(t('Added {name}. Scan the next one, or tap Done.', { name: product.name }));
+    setMessage(had ? t('{name} is now {n}. Scan the next one, or tap Done.', { name: product.name, n: had + 1 }) : t('Added {name}. Scan the next one, or tap Done.', { name: product.name }));
   };
 
   const edit = (item: TrayItem | null) => { setEditing(item?.code ?? null); setDraft(item?.form ?? null); setError(''); };
@@ -135,6 +137,7 @@ export default function Scan() {
   return (
     <ScanScreen camera={<ScanView onCode={(code) => { void onCode(code); }} onBack={back} />} panel={<>
         {tray.length ? <ScanTray items={tray} onOpen={(code) => edit(tray.find((x) => x.code === code) ?? null)} onRemove={(code) => setTray((list) => dropItem(list, code))} /> : null}
+        {capture ? null : <ScanBill />}
         <Text accessibilityLiveRegion="polite" style={{ fontSize: 15, color: color.ink, textAlign: 'center' }}>{message}</Text>
         {tray.length ? (
           <View style={{ flexDirection: 'row', gap: 8 }}>
