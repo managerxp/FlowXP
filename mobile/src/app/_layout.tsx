@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Appearance, Text, View, useColorScheme } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import '../lib/nav.ts';   // guards router.push against a quick double tap
 import { useFonts } from 'expo-font';
 import { restoreSession, useSession } from '../lib/session.ts';
@@ -59,7 +60,7 @@ export default function Layout() {
   useEffect(() => { installCrashReporting(); installLocation(); installAlerts(); void loadLanguage(); void loadDisplay({ get: kvGet, set: kvSet }); void restoreSession(); }, []);
   if (!fontsReady && !fontError) return null;
   return (
-    <>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <OfflineBar />
       {/* a new language re-draws every screen: the key makes the whole stack start again, so nothing keeps the old words */}
@@ -71,6 +72,6 @@ export default function Layout() {
       </Stack>
       <HelpButton />
       <AppLockGate />
-    </>
+    </GestureHandlerRootView>
   );
 }
