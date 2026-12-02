@@ -3478,7 +3478,7 @@ export const HI: Record<string, string> = {
   'A price before the sale. Share it, then make the invoice.': 'बिक्री से पहले का दाम। इसे भेजें, फिर इनवॉइस बनाएँ।',
   'A price before the sale: share it, then make the invoice': 'बिक्री से पहले का दाम: भेजें, फिर इनवॉइस बनाएँ',
   'New estimate': 'नया अनुमान',
-  'Share': 'भेजें',
+  'Share': 'भेजें', 'Other apps': 'दूसरे ऐप',
   'Make invoice': 'इनवॉइस बनाएँ',
   'Cancel estimate': 'अनुमान रद्द करें',
   'No estimates yet. Tap New estimate to quote a price.': 'अभी कोई अनुमान नहीं। दाम बताने के लिए नया अनुमान दबाएँ।',

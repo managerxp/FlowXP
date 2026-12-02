@@ -21,6 +21,7 @@ import { loyaltyBox, pendingReceiptText, receiptText, shopOf, tokenText, type In
 import type { Entry } from '../lib/outbox.ts';
 import { rupees, toPaise } from '../lib/money.ts';
 import { qrTitleFor, upiPayLink } from '../lib/upiBill.ts';
+import Sheet from '../lib/Sheet.tsx';
 import { Page } from '../lib/responsive.tsx';
 import { Pop } from '../lib/motion.tsx';
 import { success } from '../lib/haptic.ts';
@@ -41,6 +42,7 @@ export default function Receipt() {
   const [printError, setPrintError] = useState('');
   const [shareError, setShareError] = useState('');
   const [sentNote, setSentNote] = useState('');
+  const [sharing, setSharing] = useState(false);
   const [sending, setSending] = useState(false);
   const [paper, setPaper] = useState<Paper>('58');
   const [paperReady, setPaperReady] = useState(false);
@@ -138,13 +140,9 @@ export default function Receipt() {
         ) : null}
         {text ? <View style={[s.card, { alignItems: 'center' }]}><Text selectable style={{ fontFamily: 'monospace', fontSize: 12.5, color: color.ink }}>{text}</Text></View> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {text ? <Button style={half} title="Send the bill" kind="quiet" onPress={() => { void Share.share({ message: text }); }} /> : null}
-          {invoice && canSendBill(invoice.customer_phone) ? <Button style={half} title="Send the bill from FlowXP" onPress={() => { setShareError(''); setSentNote(''); setSending(true); api.post<BillSent>('/messaging/send-bill', { invoice_id: invoice.invoice_id }).then((m) => setSentNote(billSentText(m))).catch((e: Error) => setShareError(e.message)).finally(() => setSending(false)); }} busy={sending} /> : null}
-          {text ? <Button style={half} title="Share as PDF" kind="quiet" onPress={() => { setShareError(''); shareReceiptPdf(text, paper).catch((e: Error) => setShareError(e.message)); }} /> : null}
           {invoice && canEway(business?.role, Boolean(invoice.customer_gstin)) ? <Button style={half} title={invoice.eway_bill_no ? t('E-way bill {number}', { number: invoice.eway_bill_no }) : 'E-way bill'} kind="quiet" onPress={() => router.push({ pathname: '/eway-bill', params: { id: String(invoice.invoice_id) } })} /> : null}
           {invoice && usesTaxInvoice(invoice, business?.business_type) ? (
           <>
-            <Button style={half} title="Share tax invoice (PDF)" kind="quiet" onPress={() => { setShareError(''); shareTaxInvoicePdf(api, invoice.invoice_id).catch((e: Error) => setShareError(e.message)); }} />
             <Button style={half} title="Print tax invoice" kind="quiet" onPress={() => { setShareError(''); printTaxInvoice(api, invoice.invoice_id).catch((e: Error) => setShareError(e.message)); }} />
             <Button style={half} title="Edit invoice details" kind="quiet" onPress={() => router.push({ pathname: '/invoice-details', params: { id: String(invoice.invoice_id) } })} />
           </>
@@ -158,10 +156,21 @@ export default function Receipt() {
         <ErrorText>{printError || shareError}</ErrorText>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           {text ? <Button title="Print the bill" kind="quiet" style={{ flex: 1 }} onPress={() => { setPrintError(''); void kvGet('paper').then((p) => printReceipt(printText, p === '80' ? '80' : '58', qrOptions)).then((how) => { if (how === 'fallback') setPrintError(t("Could not reach the printer, so the bill went to the phone's print screen instead.")); else if (token) return printReceipt(token, paper, { noDialog: true, big: true }).then(() => undefined); }).catch((e: Error) => setPrintError(e.message)); }} /> : null}
-          {invoice ? <Button title="WhatsApp" kind="quiet" style={{ flex: 1 }} onPress={() => { setShareError(''); shareBillOnWhatsApp(api, invoice.invoice_id).catch((e: Error) => setShareError(e.message)); }} /> : null}
+          {text ? <Button title={t('Share')} style={{ flex: 1 }} onPress={() => { setShareError(''); setSharing(true); }} /> : null}
         </View>
         <Button title={printedNote ? t('OK') : invoice?.table_name ? 'Back to the tables' : 'Next customer: new bill'} onPress={() => router.replace(invoice?.table_name ? '/tables' : '/sell')} />
       </View>
+      {sharing ? (
+        <Sheet title={t('Share the bill')} onClose={() => setSharing(false)}>
+          <View style={{ gap: 10 }}>
+            {invoice ? <Button title="WhatsApp" onPress={() => { setSharing(false); shareBillOnWhatsApp(api, invoice.invoice_id).catch((e: Error) => setShareError(e.message)); }} /> : null}
+            {invoice && canSendBill(invoice.customer_phone) ? <Button title="Send the bill from FlowXP" kind="quiet" busy={sending} onPress={() => { setSharing(false); setSentNote(''); setSending(true); api.post<BillSent>('/messaging/send-bill', { invoice_id: invoice.invoice_id }).then((m) => setSentNote(billSentText(m))).catch((e: Error) => setShareError(e.message)).finally(() => setSending(false)); }} /> : null}
+            <Button title="Share as PDF" kind="quiet" onPress={() => { setSharing(false); shareReceiptPdf(text, paper).catch((e: Error) => setShareError(e.message)); }} />
+            {invoice && usesTaxInvoice(invoice, business?.business_type) ? <Button title="Share tax invoice (PDF)" kind="quiet" onPress={() => { setSharing(false); shareTaxInvoicePdf(api, invoice.invoice_id).catch((e: Error) => setShareError(e.message)); }} /> : null}
+            <Button title={t('Other apps')} kind="quiet" onPress={() => { setSharing(false); void Share.share({ message: text }); }} />
+          </View>
+        </Sheet>
+      ) : null}
       </Page>
     </SafeAreaView>
   );
