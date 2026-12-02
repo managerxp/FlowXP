@@ -8,7 +8,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
 import { newKey } from '../lib/api.ts';
-import { kvGet, useScope } from '../lib/local.ts';
+import { kvGet, kvSet, useScope } from '../lib/local.ts';
 import { printReceipt, type Paper } from '../lib/print.ts';
 import { canEway } from '../lib/ewayBill.ts';
 import { billSentText, canSendBill, type BillSent } from '../lib/messaging.ts';
@@ -17,7 +17,7 @@ import { usesTaxInvoice, type TaxInvoice } from '../lib/taxInvoice.ts';
 import { COLUMNS } from '../lib/escpos.ts';
 import { t } from '../lib/i18n.ts';
 import { useSyncState } from '../lib/sync.ts';
-import { loyaltyBox, pendingReceiptText, receiptText, tokenText, type Invoice } from '../lib/receipt.ts';
+import { loyaltyBox, pendingReceiptText, receiptText, shopOf, tokenText, type Invoice, type ShopPrint } from '../lib/receipt.ts';
 import type { Entry } from '../lib/outbox.ts';
 import { rupees, toPaise } from '../lib/money.ts';
 import { qrTitleFor, upiPayLink } from '../lib/upiBill.ts';
@@ -54,7 +54,11 @@ export default function Receipt() {
     void scope.outbox.get(local).then((e) => { setPending(e); if (e?.invoice_id) setInvoiceId(String(e.invoice_id)); });
   }, [local, scope, sync.pending, sync.failed, sync.busy]);
 
-  const load = () => { if (!invoiceId) return; setError(''); api.get<Invoice & Pick<TaxInvoice, 'invoice_print'>>(`/invoices/${invoiceId}`).then(setInvoice).catch((e: Error) => setError(e.message)); };
+  // the shop's head and foot as the last online bill printed them, kept so a bill made with no internet prints the same (for this shop and outlet)
+  const shopKey = `shop_print_${session.businessId}_${session.branchId ?? ''}`;
+  const [shop, setShop] = useState<ShopPrint>({});
+  useEffect(() => { void kvGet(shopKey).then((v) => { if (v) setShop(JSON.parse(v) as ShopPrint); }).catch(() => {}); }, [shopKey]);
+  const load = () => { if (!invoiceId) return; setError(''); api.get<Invoice & Pick<TaxInvoice, 'invoice_print'>>(`/invoices/${invoiceId}`).then((inv) => { setInvoice(inv); void kvSet(shopKey, JSON.stringify(shopOf(inv))).catch(() => {}); }).catch((e: Error) => setError(e.message)); };
   useEffect(load, [invoiceId]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const name = business?.name || 'FlowXP';
@@ -64,7 +68,7 @@ export default function Receipt() {
   const qrLink = owed && business?.upi_vpa && invoice?.receipt?.show_upi_qr !== false ? upiPayLink(business.upi_vpa, business.name, owed, invoice!.invoice_number) : invoice && !owed && invoice.loyalty_claim_url ? invoice.loyalty_claim_url : undefined;
   const half = { flexGrow: 1, flexBasis: '45%' as const };   // the other choices sit two to a row, each the same size
   const token = invoice ? tokenText(invoice, name) : null;   // the daily token slip, printed after the bill
-  const text = invoice ? receiptText(invoice, name, COLUMNS[paper]) : pending ? pendingReceiptText(pending, name, COLUMNS[paper], session.user?.name) : '';
+  const text = invoice ? receiptText(invoice, name, COLUMNS[paper]) : pending ? pendingReceiptText(pending, name, COLUMNS[paper], session.user?.name, shop) : '';
   // printed with a code, the points go below it, so they leave the text and travel by themselves
   const printText = invoice && qrLink ? receiptText(invoice, name, COLUMNS[paper], false) : text;
   const qrOptions = qrLink ? { qr: qrLink, qrTitle: qrTitleFor(owed > 0), below: invoice ? loyaltyBox(invoice, COLUMNS[paper]).join('\n') : '' } : {};

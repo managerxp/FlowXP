@@ -84,10 +84,13 @@ export const loyaltyBox = (inv: Invoice, width = WIDTH): string[] => {
   return ['='.repeat(width), ...centred, '='.repeat(width)];
 };
 
-export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH, withPoints = true): string[] => {
-  const out: string[] = [];
-  const row = (l: string, r: string) => two(l, r, width);
-  out.push(businessName);
+/** What the shop prints at the top and bottom of every bill. Kept on the phone from the last bill it made online, so a bill made with no internet prints the same head and foot. */
+export type ShopPrint = Pick<Invoice, 'outlet' | 'seller' | 'receipt' | 'bill_of_supply'>;
+export const shopOf = (inv: Invoice): ShopPrint => ({ outlet: inv.outlet, seller: inv.seller, receipt: inv.receipt, bill_of_supply: inv.bill_of_supply });
+
+/** The shop's name, address, phone and GST number, centred. */
+const shopHead = (inv: ShopPrint, businessName: string, width: number): string[] => {
+  const out: string[] = [businessName];
   if (inv.bill_of_supply) out.push('BILL OF SUPPLY');   // a composite dealer's bill: no tax on it
   if (inv.outlet?.name && inv.outlet.name !== businessName) out.push(inv.outlet.name);
   const place = [inv.outlet?.address || inv.seller?.address, inv.outlet?.city || inv.seller?.city].filter(Boolean).join(', ');
@@ -98,7 +101,12 @@ export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH, 
   const gstin = inv.outlet?.gstin || inv.seller?.gstin;
   if (gstin && inv.receipt?.show_gstin !== false) out.push(`GSTIN ${gstin}`);
   // the shop's own details sit in the middle of the paper, each wrapped to it
-  out.splice(0, out.length, ...out.flatMap((l) => wordWrap(l, width)).map((l) => ' '.repeat(Math.floor((width - l.length) / 2)) + l));
+  return out.flatMap((l) => wordWrap(l, width)).map((l) => ' '.repeat(Math.floor((width - l.length) / 2)) + l);
+};
+
+export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH, withPoints = true): string[] => {
+  const out: string[] = shopHead(inv, businessName, width);
+  const row = (l: string, r: string) => two(l, r, width);
   out.push('-'.repeat(width));
   out.push(row(inv.invoice_number, String(inv.invoice_date).slice(0, 10) + clock(inv.created_at)));
   // a table's bill says which table, plainly; only a counter order has a token to call out
@@ -156,19 +164,18 @@ export const receiptLines = (inv: Invoice, businessName: string, width = WIDTH, 
 
 export const receiptText = (inv: Invoice, businessName: string, width = WIDTH, withPoints = true): string => receiptLines(inv, businessName, width, withPoints).join('\n');
 
-/** The receipt for a sale still waiting to reach FlowXP: what the till worked out, and plainly NOT the final bill. */
 /** "Paid by Cash". The amount is only repeated when it says something the total does not: a split, or a bill partly paid. */
 const paidRows = (payments: { method: string; amount: number }[], due: number, width: number): string[] => {
   const name = (m: string) => (m === 'UPI' ? m : m.charAt(0) + m.slice(1).toLowerCase().replace(/_/g, ' '));
   return payments.map((p) => (payments.length === 1 && due <= 0 ? `Paid by ${name(p.method)}` : two(`Paid by ${name(p.method)}`, money(p.amount), width)));
 };
 
-export const pendingReceiptLines = (e: { local_no: string; taken_at: number; preview: Preview }, businessName: string, width = WIDTH, biller?: string | null): string[] => {
+/** The receipt for a sale made with no internet. It prints exactly like the bill made online (the shop's own head and foot, the same table), in every kind of business: nothing on the paper
+    says it was offline. Only a bill with no number from this phone's own series (a P- number) is marked, because its amounts are still the phone's working. */
+export const pendingReceiptLines = (e: { local_no: string; taken_at: number; preview: Preview }, businessName: string, width = WIDTH, biller?: string | null, shop: ShopPrint = {}): string[] => {
   const row = (l: string, r: string) => two(l, r, width);
-  const centred = (l: string) => wordWrap(l, width).map((r) => ' '.repeat(Math.floor((width - r.length) / 2)) + r);
-  // with this phone's own series the number below IS the bill number; without one it is provisional and the amounts are the phone's working
   const numbered = isBillNumber(e); const about = numbered ? '' : ' (about)';
-  const out: string[] = [...[businessName, '*** PENDING BILL ***', numbered ? 'Made offline. It reaches FlowXP when the connection is back.' : 'Not final. The real bill number comes when it reaches FlowXP.', 'No kitchen ticket was made: tell them.'].flatMap(centred), '-'.repeat(width)];
+  const out: string[] = [...shopHead(shop, businessName, width), '-'.repeat(width)];
   out.push(row(e.local_no, todayISO(new Date(e.taken_at)) + clock(e.taken_at)));
   if (biller) out.push(...wordWrap(`Biller: ${biller}`, width));
   out.push('-'.repeat(width));
@@ -197,7 +204,7 @@ export const pendingReceiptLines = (e: { local_no: string; taken_at: number; pre
   if (paid > 0) out.push(...paidRows([{ method: e.preview.method, amount: Math.min(paid, e.preview.totalPaise) / 100 }], (e.preview.totalPaise - paid) / 100, width));
   if (paid < e.preview.totalPaise) out.push(row('BALANCE DUE', bare(e.preview.totalPaise - paid)));
   out.push('-'.repeat(width));
-  out.push(...footerRows('', width));
+  out.push(...footerRows(shop.receipt?.footer ?? 'Thank you', width, shop.receipt?.show_powered_by !== false));
   return out;
 };
-export const pendingReceiptText = (e: { local_no: string; taken_at: number; preview: Preview }, businessName: string, width = WIDTH, biller?: string | null): string => pendingReceiptLines(e, businessName, width, biller).join('\n');
+export const pendingReceiptText = (e: { local_no: string; taken_at: number; preview: Preview }, businessName: string, width = WIDTH, biller?: string | null, shop?: ShopPrint): string => pendingReceiptLines(e, businessName, width, biller, shop).join('\n');

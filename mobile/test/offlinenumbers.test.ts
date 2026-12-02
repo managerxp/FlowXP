@@ -6,9 +6,9 @@ const preview = { lines: [{ name: 'Tea', quantity: 2, unitPricePaise: 5000 }], s
 
 test('a slip with the phone’s own series is the bill number; without one it stays provisional', () => {
   const numbered = pendingReceiptText({ local_no: 'M1-0001', taken_at: Date.now(), preview }, 'Shop', 32, 'Priya');
-  assert.ok(numbered.includes('PENDING BILL') && numbered.includes('M1-0001') && numbered.includes('Biller: Priya') && !numbered.includes('(about)') && !numbered.includes('real bill number'));
+  assert.ok(!/pending|offline/i.test(numbered) && numbered.includes('M1-0001') && numbered.includes('Biller: Priya') && !numbered.includes('(about)') && !numbered.includes('real bill number'));
   const provisional = pendingReceiptText({ local_no: 'P-ABC-0001', taken_at: Date.now(), preview }, 'Shop');
-  assert.ok(provisional.includes('Not final') && provisional.includes('TOTAL (about)'));
+  assert.ok(provisional.includes('TOTAL (about)'));
   assert.ok([numbered, provisional].every((t) => t.split('\n').every((l) => l.length <= 32)));
 });
 
