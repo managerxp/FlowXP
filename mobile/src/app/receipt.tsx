@@ -23,6 +23,7 @@ import { rupees, toPaise } from '../lib/money.ts';
 import { qrTitleFor, upiPayLink } from '../lib/upiBill.ts';
 import { Page } from '../lib/responsive.tsx';
 import { Pop } from '../lib/motion.tsx';
+import { success } from '../lib/haptic.ts';
 import { Button, ErrorText, Soft, Title, color, s } from '../lib/ui.tsx';
 
 /* The bill as FlowXP made it (its number, GST and round-off), or, for a sale still waiting to be sent, the provisional receipt, plainly
@@ -83,6 +84,8 @@ export default function Receipt() {
       } }
     ]);
   };
+  const buzzed = useRef(false);
+  useEffect(() => { if (fresh && (invoice || pending) && !buzzed.current) { buzzed.current = true; success(); } }, [fresh, invoice, pending]);   // once, when a bill just made is on screen
   const auto = useRef(false);
   useEffect(() => {
     if (!fresh || !paperReady || !text || auto.current || (!invoice && !pending)) return;

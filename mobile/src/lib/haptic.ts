@@ -1,0 +1,9 @@
+import * as Haptics from 'expo-haptics';
+
+/* One quiet tap for a moment the person caused, always beside something visible (never the only sign). Phones without a vibration motor, and people who switched
+   touch feedback off in the phone's settings, simply feel nothing; a failure is never shown. */
+const quiet = (job: Promise<void>) => { job.catch(() => {}); };
+/** Something snapped back or caught. */
+export const light = () => quiet(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
+/** Money received, a bill made. */
+export const success = () => quiet(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
