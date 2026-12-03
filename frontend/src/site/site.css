@@ -140,8 +140,8 @@ html, body { overflow-x: clip; }
 @media (hover: hover) { .site-root .lift:hover::before { transform: scaleX(1); } }
 
 /* The closing band: the brand colour with two slow lights, so the last thing on a page is not flat. */
-.cta-band { background: linear-gradient(135deg, var(--color-brand-600), var(--color-brand-500) 55%, var(--color-brand-400)); }
-.cta-band::before, .cta-band::after {
+.cta-band { isolation: isolate; background: linear-gradient(135deg, var(--color-brand-600), var(--color-brand-500) 55%, var(--color-brand-400)); }
+.cta-band::before, .cta-band::after { z-index: -1;
   content: ''; position: absolute; width: 22rem; height: 22rem; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, var(--color-glow), transparent);
 }
@@ -188,3 +188,9 @@ html, body { overflow-x: clip; }
   content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: 0.9rem; border-radius: 50%;
   background: var(--color-brand-500); color: var(--color-surface); font-size: 0.9rem; font-weight: 600;
 }
+
+/* Home: a part's icon fills with the brand colour when its card is pointed at; the brand card keeps its text above the lights. */
+.part-icon { transition: background-color var(--duration-normal) var(--ease-standard), color var(--duration-normal) var(--ease-standard), transform var(--duration-normal) var(--ease-standard); }
+@media (hover: hover) { .lift:hover .part-icon { background: var(--color-brand-500); color: var(--color-surface); transform: scale(1.06); } }
+details > summary { border-radius: var(--radius-card); }
+details[open] { border-color: var(--color-brand-200); }

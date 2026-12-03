@@ -99,7 +99,7 @@ const Ecosystem = () => (
            lead="Make the bill once. Stock, GST, your customer's account, the kitchen and WhatsApp all move with it, on every device, for every branch.">
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {PARTS.slice(0, 4).map(([Icon, title, body], i) => <PartCard key={title} Icon={Icon} title={title} body={body} index={i} />)}
-      <Reveal index={2} className="order-first rounded-(--radius-panel) bg-brand-500 p-6 text-white shadow-lg sm:col-span-2 lg:order-none lg:col-span-1 lg:row-span-1">
+      <Reveal index={2} className="cta-band relative order-first overflow-hidden rounded-(--radius-panel) p-6 text-white shadow-lg sm:col-span-2 lg:order-none lg:col-span-1 lg:row-span-1">
         <img src="/logo.png" alt="" width="96" className="mb-3 h-8 w-auto brightness-0 invert" />
         <p className="text-title font-semibold">One FlowXP account</p>
         <p className="mt-1.5 text-small text-white/85">The same products, prices, customers and stock for every counter, phone and branch you run.</p>
@@ -111,7 +111,7 @@ const Ecosystem = () => (
 
 const PartCard = ({ Icon, title, body, index }) => (
   <Reveal index={index} className="lift rounded-(--radius-panel) border border-line bg-surface p-6">
-    <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon aria-hidden="true" strokeWidth={1.75} className="h-6 w-6" /></span>
+    <span className="part-icon grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon aria-hidden="true" strokeWidth={1.75} className="h-6 w-6" /></span>
     <p className="mt-4 text-title font-semibold text-ink-900">{title}</p>
     <p className="mt-1.5 text-small text-ink-500">{body}</p>
   </Reveal>
@@ -228,7 +228,7 @@ const ForYourBusiness = () => {
             <div className="mt-6"><TextLink to={b.to}>See every feature, with screens</TextLink></div>
           </div>
           <div className="lg:col-span-7">
-            <Shot src={b.src} alt={b.alt} />
+            <Shot src={b.src} alt={b.alt} className="feature-shot" />
           </div>
         </div>
       </Reveal>
@@ -280,7 +280,7 @@ const Insights = () => (
                 <h3 className="text-title font-semibold text-ink-900">{d.q}</h3>
               </div>
               <p className="mt-2 text-body text-ink-500">{d.body}</p>
-              <p className="mt-3 text-body font-medium text-ink-900">{d.eg}</p>
+              <p className="mt-3 border-l-2 border-brand-500 pl-3 text-body font-medium text-ink-900">{d.eg}</p>
             </Reveal>
           ))}
         </ul>
@@ -355,9 +355,9 @@ const TRUST = [
 
 const Trust = () => (
   <Section className="border-y border-line bg-surface"  title="Built so nothing gets lost.">
-    <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="promises grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
       {TRUST.map(([title, body], i) => (
-        <Reveal key={title} index={i} className="border-t-2 border-ink-900 pt-5">
+        <Reveal key={title} index={i} className="promise border-t-2 border-ink-900 pt-5">
           <h3 className="text-body font-semibold text-ink-900">{title}</h3>
           <p className="mt-2 text-body text-ink-500">{body}</p>
         </Reveal>
