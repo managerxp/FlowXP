@@ -11,7 +11,7 @@ import { Logo } from '../lib/Logo.tsx';
 import { PRIVACY_URL, TERMS_URL } from '../lib/account.ts';
 import { t } from '../lib/i18n.ts';
 
-type LoginReply = { token?: string; requires_2fa?: boolean; requires_email_otp?: boolean; challenge?: string };
+type LoginReply = { token?: string; requires_2fa?: boolean; requires_email_otp?: boolean; challenge?: string; via?: 'whatsapp' | 'email'; phone?: string };
 
 /* Sign in. The email is remembered so the next time it is only the password; the code step (if the account has one) says exactly what to type. */
 export default function Login() {
@@ -19,7 +19,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [challenge, setChallenge] = useState<string | null>(null);
-  const [mailChallenge, setMailChallenge] = useState<string | null>(null);   // an account whose email is not confirmed yet
+  const [mailChallenge, setMailChallenge] = useState<LoginReply | null>(null);   // an account whose email is not confirmed yet
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -40,7 +40,7 @@ export default function Login() {
       } else {
         const reply = await api.post<LoginReply>('/auth/login', { email: email.trim(), password }, { signIn: true });
         if (reply.requires_2fa && reply.challenge) { setChallenge(reply.challenge); return; }
-        if (reply.requires_email_otp && reply.challenge) { setMailChallenge(reply.challenge); return; }
+        if (reply.requires_email_otp && reply.challenge) { setMailChallenge(reply); return; }
         await finish(reply);
       }
     } catch (e) {
@@ -52,7 +52,7 @@ export default function Login() {
     <SafeAreaView style={s.screen}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 20, gap: 12, maxWidth: 480, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
-          {mailChallenge ? <EmailCode challenge={mailChallenge} email={email.trim()} onVerified={async (token) => { await finish({ token }); }} onBack={() => setMailChallenge(null)} /> : <>
+          {mailChallenge ? <EmailCode challenge={mailChallenge.challenge as string} via={mailChallenge.via} phone={mailChallenge.phone} email={email.trim()} onVerified={async (token) => { await finish({ token }); }} onBack={() => setMailChallenge(null)} /> : <>
           <Logo width={220} />
           <Soft>{challenge ? t('Open your authenticator app and type the 6-digit code for FlowXP. Lost your phone? Type a recovery code instead.') : t('Sign in with the email and password you use on flowxp.in.')}</Soft>
           {challenge ? (

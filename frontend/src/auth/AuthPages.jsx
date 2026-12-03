@@ -166,7 +166,9 @@ const useFinishAuth = () => {
  */
 const RESEND_WAIT_S = 30;
 
-const EmailCodeStep = ({ challenge: initialChallenge, email, aside, onDone, onBack }) => {
+/* `via` says where the code went: 'whatsapp' (trial signup sends it to the mobile number) or 'email'. On WhatsApp there is
+   always a way out: "send it to my email instead", since an emailed code always arrives. */
+const EmailCodeStep = ({ challenge: initialChallenge, via: initialVia = 'email', phone, email, aside, onDone, onBack }) => {
   const { t } = useTranslation('auth');
   const { t: te } = useTranslation('errors');
   const { busy, error, submit } = useSubmit();
@@ -176,6 +178,8 @@ const EmailCodeStep = ({ challenge: initialChallenge, email, aside, onDone, onBa
   const [resending, setResending] = useState(false);
   const [resendError, setResendError] = useState('');
   const [wait, setWait] = useState(0);                            // seconds until Resend can be pressed again
+  const [via, setVia] = useState(initialVia);
+  const wa = via === 'whatsapp';
 
   useEffect(() => {
     if (wait <= 0) return undefined;
@@ -186,12 +190,13 @@ const EmailCodeStep = ({ challenge: initialChallenge, email, aside, onDone, onBa
   const onSubmit = (event) => submit(event, async () => {
     onDone(await api('/auth/verify-email', { method: 'POST', body: { challenge, code } }));
   });
-  const resend = async () => {
-    if (resending || wait > 0) return;
+  const resend = async (to) => {
+    if (resending || (wait > 0 && !to)) return;   // switching WhatsApp to email is allowed at once
     setResent(false); setResendError(''); setResending(true);
     try {
-      const data = await api('/auth/resend-email-otp', { method: 'POST', body: { challenge } });
+      const data = await api('/auth/resend-email-otp', { method: 'POST', body: { challenge, ...(to ? { via: to } : {}) } });
       if (data?.challenge) setChallenge(data.challenge);
+      if (data?.via) setVia(data.via);
       setResent(true); setCode(''); setWait(RESEND_WAIT_S);
     } catch (caught) {
       // say what happened: an expired sign-up session or the rate limit looked like "the button does nothing"
@@ -206,21 +211,31 @@ const EmailCodeStep = ({ challenge: initialChallenge, email, aside, onDone, onBa
   return (
     <AuthLayout
       aside={aside}
-      title={t('emailCode.title')}
-      lead={email ? <Trans t={t} i18nKey="emailCode.lead" values={{ email }} components={{ strong: <strong className="font-semibold text-ink-900 [overflow-wrap:anywhere]" /> }} /> : t('emailCode.leadNoEmail')}
-      footer={onBack && <button type="button" className="font-medium text-brand-600 hover:text-brand-700" onClick={onBack}>{email ? t('emailCode.wrongEmail') : t('emailCode.back')}</button>}
+      title={wa ? t('waCode.title') : t('emailCode.title')}
+      lead={wa
+        ? <Trans t={t} i18nKey="waCode.lead" values={{ phone }} components={{ strong: <strong className="font-semibold text-ink-900 tabular" /> }} />
+        : email ? <Trans t={t} i18nKey="emailCode.lead" values={{ email }} components={{ strong: <strong className="font-semibold text-ink-900 [overflow-wrap:anywhere]" /> }} /> : t('emailCode.leadNoEmail')}
+      footer={onBack && <button type="button" className="font-medium text-brand-600 hover:text-brand-700" onClick={onBack}>{wa ? t('waCode.wrongNumber') : email ? t('emailCode.wrongEmail') : t('emailCode.back')}</button>}
     >
       <form onSubmit={onSubmit} className="space-y-4">
         <Alert>{error || resendError}</Alert>
-        {resent && <p role="status" className="rounded-lg border border-success/30 bg-success/10 px-3.5 py-2.5 text-sm text-success">{t('emailCode.resent')}</p>}
+        {resent && <p role="status" className="rounded-lg border border-success/30 bg-success/10 px-3.5 py-2.5 text-sm text-success">{wa ? t('waCode.resent') : t('emailCode.resent')}</p>}
         <Field id="code" label={t('emailCode.code')}>
           <CodeField id="code" value={code} onChange={(e) => setCode(e.target.value)} />
         </Field>
         <Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? t('emailCode.checking') : t('emailCode.verify')}</Button>
         <button type="button" disabled={resending || wait > 0} aria-disabled={resending || wait > 0}
-                className="text-small font-medium text-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-ink-400 disabled:hover:text-ink-400" onClick={resend}>
+                className="text-small font-medium text-brand-600 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-ink-400 disabled:hover:text-ink-400" onClick={() => resend()}>
           {resending ? t('emailCode.sending') : wait > 0 ? t('emailCode.resendIn', { s: wait }) : t('emailCode.resend')}
         </button>
+        {wa && email && (
+          <p className="text-small text-ink-500">
+            {t('waCode.noCode')}{' '}
+            <button type="button" disabled={resending} className="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 disabled:cursor-not-allowed disabled:text-ink-400" onClick={() => resend('email')}>
+              {t('waCode.useEmail')}
+            </button>
+          </p>
+        )}
       </form>
     </AuthLayout>
   );
@@ -243,13 +258,12 @@ export const Signup = () => {
   const emailSuggestion = suggestEmail(form.email);
 
   const onSubmit = (event) => submit(event, async () => {
-    const data = await api('/auth/signup', { method: 'POST', body: { ...form, accepted_terms: agreed } });
-    setChallenge(data.challenge);
+    setChallenge(await api('/auth/signup', { method: 'POST', body: { ...form, accepted_terms: agreed } }));
   });
 
   // The brief's five-minute-to-first-bill target starts once this code is entered, not before —
   // an unverified email is not yet an account that can sign in.
-  if (challenge) return <EmailCodeStep aside="signup" challenge={challenge} email={form.email.trim()} onBack={() => setChallenge(null)} onDone={finish} />;
+  if (challenge) return <EmailCodeStep aside="signup" challenge={challenge.challenge} via={challenge.via} phone={challenge.phone} email={form.email.trim()} onBack={() => setChallenge(null)} onDone={finish} />;
 
   return (
     <AuthLayout
@@ -276,7 +290,7 @@ export const Signup = () => {
               </p>
             )}
           </Field>
-          <Field id="phone" label={t('signup.phone')}>
+          <Field id="phone" label={t('signup.phone')} hint={t('signup.phoneHint')}>
             <Input id="phone" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" required />
           </Field>
           <Field id="password" label={t('signup.password')} hint={t('signup.passwordHint')}>
@@ -441,12 +455,12 @@ export const Login = () => {
     const data = await api('/auth/login', { method: 'POST', body: form });
     // Checked before 2FA: an account that never finished verifying its email can't have set 2FA up yet
     // either, but if it somehow had both pending, finishing email verification is the one that unblocks it.
-    if (data.requires_email_otp) { setOtpChallenge(data.challenge); return; }
+    if (data.requires_email_otp) { setOtpChallenge(data); return; }
     if (data.requires_2fa) { setSecond({ challenge: data.challenge }); return; }
     finish(data);
   });
 
-  if (otpChallenge) return <EmailCodeStep challenge={otpChallenge} email={form.email.trim()} onBack={() => setOtpChallenge(null)} onDone={finish} />;
+  if (otpChallenge) return <EmailCodeStep challenge={otpChallenge.challenge} via={otpChallenge.via} phone={otpChallenge.phone} email={form.email.trim()} onBack={() => setOtpChallenge(null)} onDone={finish} />;
   if (pinPeople.length && !usePassword && !second && !justReset) {
     return <PinSignIn people={pinPeople} onDone={finish} onPassword={() => setUsePassword(true)} onGone={(id) => setPinPeople((p) => p.filter((x) => x.user_id !== id))} />;
   }

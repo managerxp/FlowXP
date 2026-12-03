@@ -34,6 +34,7 @@ import CommandPalette from '../components/CommandPalette.jsx';
 import GuideHelper from '../components/GuideHelper.jsx';
 import IncomingDeliveryAlert from '../components/IncomingDeliveryAlert.jsx';
 import KitchenPrintWarning from '../components/KitchenPrintWarning.jsx';
+import ConfirmContact from '../components/ConfirmContact.jsx';
 import { AUTO_PARTS_TYPES, CLOTHING_TYPES, GAMING_TYPES, GYM_TYPES, PHARMACY_TYPES, RESTAURANT_TYPES, PLATFORMS_ON, RETAIL_TYPES, WHOLESALE_TYPES } from '../lib/business.js';
 import { useMode } from './books/mode.js';
 import { ScreenLockGate } from './ScreenLock.jsx';
@@ -559,6 +560,7 @@ const AppShell = () => {
       {PLATFORMS_ON && <IncomingDeliveryAlert />}
       <KitchenPrintWarning />
       <div className="print:hidden"><SubscriptionBanner subscription={business.subscription} /></div>
+      <div className="print:hidden"><ConfirmContact /></div>
       <OfflineStatus />
 
       <div className="flex flex-1">

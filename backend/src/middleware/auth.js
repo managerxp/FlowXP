@@ -124,8 +124,8 @@ export const signToken = (user, { expiresIn = config.jwtExpiresIn } = {}) =>
  * session. `purpose` keeps a 2FA challenge from being replayed as an email-OTP challenge or vice versa —
  * each readChallenge() call names the one purpose it will accept.
  */
-export const signChallenge = (user, { purpose = '2fa', expiresIn = '5m' } = {}) =>
-  jwt.sign({ sub: user.user_id, purpose, tv: user.token_version ?? 0 }, config.jwtSecret, { expiresIn, algorithm: 'HS256' });
+export const signChallenge = (user, { purpose = '2fa', expiresIn = '5m', via } = {}) =>
+  jwt.sign({ sub: user.user_id, purpose, tv: user.token_version ?? 0, ...(via ? { via } : {}) }, config.jwtSecret, { expiresIn, algorithm: 'HS256' });
 
 export const readChallenge = (token, purpose = '2fa') => {
   try {
@@ -216,7 +216,7 @@ export const requireAuth = async (req, res, next) => {
 
   try {
     const { rows } = await pool.query(
-      `SELECT u.user_id, u.name, u.email, u.phone, u.email_verified, u.is_super_admin, u.admin_role, u.admin_disabled, u.token_version, u.totp_enabled, u.language
+      `SELECT u.user_id, u.name, u.email, u.phone, u.email_verified, u.phone_verified_at, u.is_super_admin, u.admin_role, u.admin_disabled, u.token_version, u.totp_enabled, u.language
        FROM users u WHERE u.user_id = $1`,
       [payload.sub]
     );

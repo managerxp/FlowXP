@@ -11,6 +11,9 @@ import { setupTestDb } from './helpers/db.js';
 const { pool, skip, cleanup } = await setupTestDb();
 const { runMigrations } = await import('../src/config/migrate.js');
 const auth = await import('../src/controllers/auth.controller.js');
+// never the real WhatsApp provider from a test: signup would send a real code to the made-up number below
+const { setProvider } = await import('../src/modules/messaging/provider.js');
+setProvider(() => ({ status: 'SKIPPED' }));
 
 test.after(cleanup);
 

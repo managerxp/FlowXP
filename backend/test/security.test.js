@@ -14,6 +14,9 @@ const auth = await import('../src/controllers/auth.controller.js');
 const security = await import('../src/controllers/security.controller.js');
 const admin = await import('../src/controllers/admin.controller.js');
 const mw = await import('../src/middleware/auth.js');
+// never the real WhatsApp provider from a test: signup would send a real code to the made-up numbers below. SKIPPED = the code is emailed (logged with SMTP_HOST empty)
+const { setProvider } = await import('../src/modules/messaging/provider.js');
+setProvider(() => ({ status: 'SKIPPED' }));
 const sec = await import('../src/modules/security.js');
 const { looksLikeImage } = await import('../src/middleware/upload.js');
 

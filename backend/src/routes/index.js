@@ -183,6 +183,9 @@ router.post('/webhooks/whatsapp', webhooks.whatsappEvents);   // delivery and re
 
 router.get('/auth/me', requireAuth, auth.me);
 router.patch('/auth/language', requireAuth, auth.setLanguage);
+// signed in: confirm the email (or the mobile number on WhatsApp) that signup did not confirm
+router.post('/auth/confirm/send', requireAuth, resendLimiter, auth.sendConfirmCode);
+router.post('/auth/confirm', requireAuth, loginLimiter, auth.confirmCode);
 
 /* Account security. These only need a signed-in person (not a business), so an owner whose business requires
    two-step verification can still reach them to set it up. Password and code checks share the login limiter. */

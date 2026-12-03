@@ -15,7 +15,7 @@ import { Button, ErrorText, Soft, Title, color, s, TextInput } from '../lib/ui.t
 export default function Signup() {
   const [f, setF] = useState<SignupForm>(emptySignup());
   const [show, setShow] = useState(false);
-  const [challenge, setChallenge] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<{ challenge?: string; via?: 'whatsapp' | 'email'; phone?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = <K extends keyof SignupForm>(k: K, v: SignupForm[K]) => setF((x) => ({ ...x, [k]: v }));
@@ -26,8 +26,8 @@ export default function Signup() {
     if (bad) return setError(bad);
     setBusy(true); setError('');
     try {
-      const reply = await api.post<{ challenge?: string }>('/auth/signup', signupBody(f), { signIn: true });
-      if (reply.challenge) setChallenge(reply.challenge); else setError('Could not start your account. Try again.');
+      const reply = await api.post<{ challenge?: string; via?: 'whatsapp' | 'email'; phone?: string }>('/auth/signup', signupBody(f), { signIn: true });
+      if (reply.challenge) setChallenge(reply); else setError('Could not start your account. Try again.');
     } catch (e) {
       setError(e instanceof NetworkError ? 'No internet. Check your connection and try again.' : e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'Could not create the account. Try again.');
     } finally { setBusy(false); }
@@ -38,7 +38,7 @@ export default function Signup() {
     <SafeAreaView style={s.screen}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, padding: 20, gap: 12, maxWidth: 480, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
-          {challenge ? <EmailCode challenge={challenge} email={f.email.trim()} onVerified={verified} onBack={() => setChallenge(null)} /> : (
+          {challenge ? <EmailCode challenge={challenge.challenge as string} via={challenge.via} phone={challenge.phone} email={f.email.trim()} onVerified={verified} onBack={() => setChallenge(null)} /> : (
             <>
               <Logo width={170} />
               <Title>Start your free trial</Title>
@@ -47,8 +47,9 @@ export default function Signup() {
               <Text style={{ fontWeight: '600', color: color.ink, marginTop: 8 }}>About you</Text>
               <TextInput style={s.input} value={f.name} onChangeText={(v) => set('name', v)} placeholder="Your name" autoComplete="name" accessibilityLabel="Your name" />
               <TextInput style={s.input} value={f.email} onChangeText={(v) => set('email', v)} placeholder="Email" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" accessibilityLabel="Email" />
-              {mend ? <Pressable accessibilityRole="button" onPress={() => set('email', mend)} style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ color: color.warn }}>{`Did you mean ${mend}? Tap to use it.`}</Text></Pressable> : <Soft>We send a 6-digit code here to confirm it is yours.</Soft>}
+              {mend ? <Pressable accessibilityRole="button" onPress={() => set('email', mend)} style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ color: color.warn }}>{`Did you mean ${mend}? Tap to use it.`}</Text></Pressable> : <Soft>You can confirm it later, from inside FlowXP.</Soft>}
               <TextInput style={s.input} value={f.phone} onChangeText={(v) => set('phone', v)} placeholder="Mobile number" keyboardType="phone-pad" autoComplete="tel" accessibilityLabel="Mobile number" />
+              <Soft>We send a 6-digit code on WhatsApp to confirm it is yours.</Soft>
               <View>
                 <TextInput style={[s.input, { paddingRight: 84 }]} value={f.password} onChangeText={(v) => set('password', v)} placeholder="Password, at least 8 characters" secureTextEntry={!show} autoComplete="new-password" autoCapitalize="none" accessibilityLabel="Password" />
                 <Pressable accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} onPress={() => setShow((v) => !v)} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, minWidth: 72, alignItems: 'center', justifyContent: 'center' }}>

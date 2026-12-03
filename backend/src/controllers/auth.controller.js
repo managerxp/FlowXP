@@ -12,6 +12,10 @@ import { withGstDefaults } from '../modules/gstOptions.js';
 import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import pool from '../config/database.js';
+import config from '../config/env.js';
+import { deliver } from '../modules/messaging/provider.js';
+import { render } from '../modules/messaging/templates.js';
+import { normalisePhone } from '../modules/phone.js';
 import { readChallenge, signChallenge, signToken, setSessionCookie } from '../middleware/auth.js';
 import { alertNewDevice, decryptSecret, lockedMinutes, recordLogin, recoveryCodesLeft, useRecoveryCode, verifyTotp } from '../modules/security.js';
 import { newTrialWindow, subscriptionSummary } from '../modules/subscription.js';
@@ -40,18 +44,43 @@ const OTP_TTL_MS = 10 * 60 * 1000;
  * lockout, keyed off login_events, covers brute-forcing it — no separate attempts counter needed).
  */
 const RESEND_GAP_MS = 30 * 1000;
-export const issueEmailOtp = async (user) => {
+/* A WhatsApp code is hashed with a 'whatsapp:' prefix, so a code that went to the email can never confirm the mobile number
+   (an email code keeps the plain hash the staff sign-in also checks). */
+const codeHash = (via, code) => crypto.createHash('sha256').update(via === 'whatsapp' ? `whatsapp:${code}` : code).digest('hex');
+const whatsappTo = (phone) => { const d = normalisePhone(phone); return d ? `${config.messaging.countryCode}${d}` : null; };
+
+/**
+ * One 6-digit code for the person, sent on WhatsApp (FlowXP's own number, the flow_otp template) when `via` asks for it
+ * and the number is set, otherwise by email. A WhatsApp send that is refused or not set up falls back to the email at once,
+ * so nobody is left waiting for a code that will never come. Returns where it went: 'whatsapp' or 'email'.
+ */
+export const issueCode = async (user, via = 'email', { fallback = true } = {}) => {
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-  const hash = crypto.createHash('sha256').update(code).digest('hex');
+  let went = 'email';
+  const to = via === 'whatsapp' ? whatsappTo(user.phone) : null;
+  if (to) {
+    try {
+      const message = render('OTP', { business: 'FlowXP', code });
+      if ((await deliver({ channel: 'WHATSAPP', to, kind: 'OTP', text: message.text, template: message.template })).status === 'SENT') went = 'whatsapp';
+    } catch (error) { console.error('[auth] WhatsApp code not sent:', error.message); }
+  }
+  // confirming the number from inside the account: an emailed code could not confirm it, so say so instead
+  if (via === 'whatsapp' && went !== 'whatsapp' && !fallback) return null;
   await pool.query(
     `UPDATE users SET email_otp_hash = $2, email_otp_expires_at = $3 WHERE user_id = $1`,
-    [user.user_id, hash, new Date(Date.now() + OTP_TTL_MS)]
+    [user.user_id, codeHash(went, code), new Date(Date.now() + OTP_TTL_MS)]
   );
   // Not awaited: the code is already saved, so the person moves on to "enter the code" at once while the email
   // goes out in the background (sendMail retries and never throws; Resend code is there if it never arrives).
-  sendEmailOtp(user.email, user.name, code).catch((error) => console.error("[auth] code email failed:", error.message));
+  if (went === 'email') sendEmailOtp(user.email, user.name, code).catch((error) => console.error("[auth] code email failed:", error.message));
+  return went;
 };
-const emailOtpChallenge = (user) => signChallenge(user, { purpose: 'email_otp', expiresIn: '10m' });
+export const issueEmailOtp = (user) => issueCode(user, 'email');
+// `via` rides in the challenge, so the code screen knows what it is confirming and says where to look
+const codeChallenge = (user, via) => signChallenge(user, { purpose: 'email_otp', expiresIn: '10m', via });
+/** Not signed in yet: needs a confirmed email or a confirmed mobile number. */
+const unconfirmed = (user) => !user.email_verified && !user.phone_verified_at;
+const maskPhone = (phone) => { const d = normalisePhone(phone); return d ? `•••••• ${d.slice(-4)}` : null; };
 
 /* A real hash of a random password, so an unknown address costs the same time as a wrong password. (A malformed
    string would make bcrypt return at once, and the difference in timing would tell an attacker which addresses exist.) */
@@ -63,6 +92,7 @@ const publicUser = (user) => ({
   email: user.email,
   phone: user.phone,
   email_verified: user.email_verified,
+  phone_verified: Boolean(user.phone_verified_at),
   language: user.language ?? null   // the person's own choice; null = never chose
 });
 
@@ -177,11 +207,12 @@ export const signup = async (req, res) => {
       resource_id: business.business_id
     });
 
-    // First sign-in on a brand new account is always unverified — send the code before handing out a session.
-    await issueEmailOtp(user);
+    // First sign-in on a brand new account is always unconfirmed. The code goes on WhatsApp to the mobile number (the
+    // email is confirmed later, from inside the account); when WhatsApp cannot take it, it is emailed instead.
+    const via = await issueCode(user, 'whatsapp');
     res.status(201).json({
       success: true,
-      data: { requires_email_otp: true, challenge: emailOtpChallenge(user) }
+      data: { requires_email_otp: true, challenge: codeChallenge(user, via), via, phone: maskPhone(user.phone) }
     });
   } catch (dbError) {
     await client.query('ROLLBACK').catch(() => {});
@@ -257,7 +288,7 @@ export const login = async (req, res) => {
     }
 
     const { rows } = await pool.query(
-      `SELECT user_id, name, email, phone, password_hash, email_verified, is_super_admin, token_version, totp_enabled
+      `SELECT user_id, name, email, phone, password_hash, email_verified, phone_verified_at, is_super_admin, token_version, totp_enabled
        FROM users WHERE email = $1`,
       [address]
     );
@@ -286,9 +317,9 @@ export const login = async (req, res) => {
     // Finishing a first sign-in that never got past the email code: send a fresh one rather than assume the
     // old email is still sitting in their inbox. Checked before 2FA — an account can't have set 2FA up
     // without already having signed in once, so the two gates never both apply in practice.
-    if (!user.email_verified) {
-      await issueEmailOtp(user);
-      return res.json({ success: true, data: { requires_email_otp: true, challenge: emailOtpChallenge(user) } });
+    if (unconfirmed(user)) {
+      const via = await issueCode(user, user.phone ? 'whatsapp' : 'email');
+      return res.json({ success: true, data: { requires_email_otp: true, challenge: codeChallenge(user, via), via, phone: maskPhone(user.phone) } });
     }
     if (user.totp_enabled) {
       return res.json({ success: true, data: { requires_2fa: true, challenge: signChallenge(user) } });
@@ -353,7 +384,7 @@ export const verifyEmailOtp = async (req, res) => {
 
   try {
     const user = (await pool.query(
-      `SELECT user_id, name, email, phone, email_verified, is_super_admin, token_version, totp_enabled, email_otp_hash, email_otp_expires_at
+      `SELECT user_id, name, email, phone, email_verified, phone_verified_at, is_super_admin, token_version, totp_enabled, email_otp_hash, email_otp_expires_at
        FROM users WHERE user_id = $1`, [claim.sub])).rows[0];
     // a password change or sign-out-everywhere since the code was sent voids the challenge
     if (!user || user.token_version !== (claim.tv ?? 0)) return res.status(401).json({ success: false, message: 'That took too long. Sign in again.' });
@@ -366,7 +397,8 @@ export const verifyEmailOtp = async (req, res) => {
 
     const given = String(code ?? '').replace(/\s/g, '');
     const expired = !user.email_otp_expires_at || new Date(user.email_otp_expires_at) <= new Date();
-    const hash = given ? crypto.createHash('sha256').update(given).digest('hex') : null;
+    const via = claim.via === 'whatsapp' ? 'whatsapp' : 'email';
+    const hash = given ? codeHash(via, given) : null;
     const valid = !expired && user.email_otp_hash && hash === user.email_otp_hash;
 
     if (!valid) {
@@ -374,10 +406,14 @@ export const verifyEmailOtp = async (req, res) => {
       return res.status(401).json({ success: false, message: expired ? 'That code has expired. Request a new one.' : 'That code is not right.' });
     }
 
-    await pool.query(`UPDATE users SET email_verified = TRUE, email_otp_hash = NULL, email_otp_expires_at = NULL WHERE user_id = $1`, [user.user_id]);
-    user.email_verified = true;   // so the session payload below reflects it immediately, not the pre-update read
-    recordAudit(req, { user_id: user.user_id, action: 'user.email_verified', resource_type: 'user', resource_id: user.user_id });
-    await finishLogin(req, res, user, 'EMAIL_OTP');
+    if (via === 'whatsapp') {
+      user.phone_verified_at = (await pool.query(`UPDATE users SET phone_verified_at = CURRENT_TIMESTAMP, email_otp_hash = NULL, email_otp_expires_at = NULL WHERE user_id = $1 RETURNING phone_verified_at`, [user.user_id])).rows[0].phone_verified_at;
+    } else {
+      await pool.query(`UPDATE users SET email_verified = TRUE, email_otp_hash = NULL, email_otp_expires_at = NULL WHERE user_id = $1`, [user.user_id]);
+      user.email_verified = true;   // so the session payload below reflects it immediately, not the pre-update read
+    }
+    recordAudit(req, { user_id: user.user_id, action: via === 'whatsapp' ? 'user.phone_verified' : 'user.email_verified', resource_type: 'user', resource_id: user.user_id });
+    await finishLogin(req, res, user, via === 'whatsapp' ? 'WA_OTP' : 'EMAIL_OTP');
   } catch (error) {
     console.error('[auth] verify-email failed:', error.message);
     res.status(500).json({ success: false, message: 'Could not verify your email' });
@@ -392,7 +428,7 @@ export const resendEmailOtp = async (req, res) => {
   if (!claim) return res.status(401).json({ success: false, message: 'That took too long. Sign in again.' });
 
   try {
-    const user = (await pool.query(`SELECT user_id, name, email, token_version FROM users WHERE user_id = $1`, [claim.sub])).rows[0];
+    const user = (await pool.query(`SELECT user_id, name, email, phone, token_version FROM users WHERE user_id = $1`, [claim.sub])).rows[0];
     if (!user || user.token_version !== (claim.tv ?? 0)) return res.status(401).json({ success: false, message: 'That took too long. Sign in again.' });
 
     const locked = await lockedMinutes(pool, user.email);
@@ -400,14 +436,67 @@ export const resendEmailOtp = async (req, res) => {
 
     // one new code at most every 30 seconds per person: a script cannot use this to flood a mailbox or run up the email bill
     const last = (await pool.query(`SELECT email_otp_expires_at FROM users WHERE user_id = $1`, [user.user_id])).rows[0]?.email_otp_expires_at;
-    if (last && Date.now() - (new Date(last).getTime() - OTP_TTL_MS) < RESEND_GAP_MS) return res.status(429).json({ success: false, message: 'A code was just sent. Wait half a minute before asking for another.' });
+    // (switching a WhatsApp code to the email is allowed at once, and only once: the new challenge says email)
+    const switching = req.body?.via === 'email' && claim.via === 'whatsapp';
+    if (!switching && last && Date.now() - (new Date(last).getTime() - OTP_TTL_MS) < RESEND_GAP_MS) return res.status(429).json({ success: false, message: 'A code was just sent. Wait half a minute before asking for another.' });
 
-    await issueEmailOtp(user);
+    // { via: 'email' } is "send it to my email instead" (the WhatsApp code did not come); otherwise the same place as before
+    const via = await issueCode(user, req.body?.via === 'email' ? 'email' : claim.via === 'whatsapp' ? 'whatsapp' : 'email');
     // a fresh challenge too: the new code lives 10 minutes, and the page's session should not die before it
-    res.json({ success: true, message: 'A new code is on its way.', data: { challenge: emailOtpChallenge(user) } });
+    res.json({ success: true, message: 'A new code is on its way.', data: { challenge: codeChallenge(user, via), via, phone: maskPhone(user.phone) } });
   } catch (error) {
     console.error('[auth] resend-email-otp failed:', error.message);
     res.status(500).json({ success: false, message: 'Could not send a new code' });
+  }
+};
+
+/* ==========================================================================
+   POST /api/auth/confirm/send { what: 'email' | 'whatsapp' }   POST /api/auth/confirm { what, code }
+
+   Signed in: confirm what signup did not. Signup confirms the mobile number on WhatsApp, so the email is confirmed
+   here later (and the number, when its WhatsApp code never came and the email code let the person in).
+   ========================================================================== */
+const CONFIRM_FIELDS = `user_id, name, email, phone, email_verified, phone_verified_at, token_version, totp_enabled, language, email_otp_hash, email_otp_expires_at`;
+const confirmWhat = (body) => (body?.what === 'whatsapp' ? 'whatsapp' : 'email');
+const done = (user, what) => (what === 'whatsapp' ? Boolean(user.phone_verified_at) : user.email_verified);
+
+export const sendConfirmCode = async (req, res) => {
+  const what = confirmWhat(req.body);
+  try {
+    const user = (await pool.query(`SELECT ${CONFIRM_FIELDS} FROM users WHERE user_id = $1`, [req.auth.userId])).rows[0];
+    if (done(user, what)) return res.json({ success: true, data: { confirmed: true } });
+    if (what === 'whatsapp' && !normalisePhone(user.phone)) return res.status(400).json({ success: false, message: 'Add your mobile number first.' });
+    const last = user.email_otp_expires_at;
+    if (last && Date.now() - (new Date(last).getTime() - OTP_TTL_MS) < RESEND_GAP_MS) return res.status(429).json({ success: false, message: 'A code was just sent. Wait half a minute before asking for another.' });
+    const went = await issueCode(user, what, { fallback: false });
+    if (!went) return res.status(503).json({ success: false, message: 'WhatsApp could not take the code just now. Try again in a little while.' });
+    res.json({ success: true, data: { sent: went, phone: maskPhone(user.phone), email: user.email } });
+  } catch (error) {
+    console.error('[auth] confirm send failed:', error.message);
+    res.status(500).json({ success: false, message: 'Could not send a code' });
+  }
+};
+
+export const confirmCode = async (req, res) => {
+  const what = confirmWhat(req.body);
+  try {
+    const user = (await pool.query(`SELECT ${CONFIRM_FIELDS} FROM users WHERE user_id = $1`, [req.auth.userId])).rows[0];
+    const locked = await lockedMinutes(pool, user.email);
+    if (locked) return res.status(429).json({ success: false, message: LOCKED(locked) });
+    const given = String(req.body?.code ?? '').replace(/\s/g, '');
+    const expired = !user.email_otp_expires_at || new Date(user.email_otp_expires_at) <= new Date();
+    if (expired || !given || !user.email_otp_hash || codeHash(what, given) !== user.email_otp_hash) {
+      await recordLogin(pool, { userId: user.user_id, email: user.email, req, outcome: 'EMAIL_OTP_FAILED' });
+      return res.status(400).json({ success: false, message: expired ? 'That code has expired. Ask for a new one.' : 'That code is not right.' });
+    }
+    const updated = (await pool.query(
+      `UPDATE users SET ${what === 'whatsapp' ? 'phone_verified_at = CURRENT_TIMESTAMP' : 'email_verified = TRUE'}, email_otp_hash = NULL, email_otp_expires_at = NULL
+       WHERE user_id = $1 RETURNING ${CONFIRM_FIELDS}`, [user.user_id])).rows[0];
+    recordAudit(req, { user_id: user.user_id, action: what === 'whatsapp' ? 'user.phone_verified' : 'user.email_verified', resource_type: 'user', resource_id: user.user_id });
+    res.json({ success: true, data: { user: publicUser(updated) } });
+  } catch (error) {
+    console.error('[auth] confirm failed:', error.message);
+    res.status(500).json({ success: false, message: 'Could not check the code' });
   }
 };
 

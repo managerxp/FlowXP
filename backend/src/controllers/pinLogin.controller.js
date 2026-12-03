@@ -77,7 +77,7 @@ export const people = async (req, res) => {
   const { rows } = await pool.query(
     `SELECT u.user_id, u.name, (p.user_id = (SELECT user_id FROM pin_logins x WHERE x.device_hash = $1 ORDER BY x.last_used_at DESC LIMIT 1)) AS last
      FROM pin_logins p JOIN users u ON u.user_id = p.user_id
-     WHERE p.device_hash = $1 AND ${LIVE} AND NOT u.is_super_admin AND u.email_verified ORDER BY p.last_used_at DESC`, [device]);
+     WHERE p.device_hash = $1 AND ${LIVE} AND NOT u.is_super_admin AND (u.email_verified OR u.phone_verified_at IS NOT NULL) ORDER BY p.last_used_at DESC`, [device]);
   res.json({ success: true, data: rows.map((r) => ({ user_id: r.user_id, name: String(r.name || '').trim().split(/\s+/)[0] || 'User', last: r.last })) });
 };
 
@@ -103,8 +103,8 @@ export const loginWithPin = async (req, res) => {
   if (!device || !Number.isInteger(userId)) return fail(res, 401, 'Sign in with your password on this computer first.');
   try {
     const result = await tryPin(req, device, userId, req.body?.pin);
-    const user = (await pool.query(`SELECT user_id, name, email, phone, email_verified, is_super_admin, token_version, totp_enabled FROM users WHERE user_id = $1`, [userId])).rows[0];
-    if (result === null || !user || user.is_super_admin || !user.email_verified) return fail(res, 401, 'This PIN is no longer set up here. Sign in with your password.');
+    const user = (await pool.query(`SELECT user_id, name, email, phone, email_verified, phone_verified_at, is_super_admin, token_version, totp_enabled FROM users WHERE user_id = $1`, [userId])).rows[0];
+    if (result === null || !user || user.is_super_admin || (!user.email_verified && !user.phone_verified_at)) return fail(res, 401, 'This PIN is no longer set up here. Sign in with your password.');
     if (result !== true) {
       await recordLogin(pool, { userId, email: user.email, req, outcome: 'BAD_PIN' });
       return res.status(401).json({ success: false, message: wrong(result), code: result > 0 ? 'PIN_WRONG' : 'PIN_REVOKED', tries_left: result, data: { tries_left: result } });
