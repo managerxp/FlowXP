@@ -315,21 +315,6 @@ const APP_POINTS = [
   ['Seven languages.', 'English, Hindi, Tamil, Telugu, Kannada, Malayalam and Bengali, with short plain words and big buttons.']
 ];
 
-const FreeTools = () => (
-  <Section id="tools" className="border-t border-line bg-surface" title="Free tools, no sign-up." lead="Work out GST, find an HSN code or check a GST number. What you type stays in your browser.">
-    <ul className="grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-      {[['gst-calculator', 'GST calculator', 'Add GST or take it out, with CGST and SGST.'], ['hsn-codes', 'HSN code guide', 'The usual heading for everyday shop items.'], ['gstin-checker', 'GSTIN checker', 'Catch a mistyped GST number.'], ['margin-calculator', 'Margin calculator', 'Profit on an item, or the price to charge.']].map(([slug, name, body], i) => (
-        <Reveal as="li" key={slug} index={i} className="bg-page">
-          <Link to={`/tools/${slug}`} className="block h-full p-6 transition-colors duration-(--duration-fast) hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500">
-            <span className="block text-title font-semibold text-ink-900">{name}</span>
-            <span className="mt-1.5 block text-small text-ink-500">{body}</span>
-          </Link>
-        </Reveal>
-      ))}
-    </ul>
-  </Section>
-);
-
 const PhoneApp = () => (
   <Section id="app" className="border-t border-line">
     <div className="grid gap-x-12 gap-y-10 lg:grid-cols-12">
@@ -356,8 +341,28 @@ const PhoneApp = () => (
         ))}
       </ul>
     </div>
+
+    {/* Free tools: the other thing that works with no account, so it shares the section */}
+    <div id="tools" className="mt-16 scroll-mt-20 border-t border-line pt-12 sm:mt-20">
+      <Reveal className="mb-8 max-w-2xl">
+        <h3 className="text-h3 font-semibold text-ink-900">Free tools, no sign-up.</h3>
+        <p className="mt-3 text-body text-ink-500">Work out GST, find an HSN code or check a GST number. What you type stays in your browser.</p>
+      </Reveal>
+      <ul className="grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        {TOOLS.map(([slug, name, body], i) => (
+          <Reveal as="li" key={slug} index={i} className="bg-surface">
+            <Link to={`/tools/${slug}`} className="block h-full p-6 transition-colors duration-(--duration-fast) hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500">
+              <span className="block text-title font-semibold text-ink-900">{name}</span>
+              <span className="mt-1.5 block text-small text-ink-500">{body}</span>
+            </Link>
+          </Reveal>
+        ))}
+      </ul>
+    </div>
   </Section>
 );
+
+const TOOLS = [['gst-calculator', 'GST calculator', 'Add GST or take it out, with CGST and SGST.'], ['hsn-codes', 'HSN code guide', 'The usual heading for everyday shop items.'], ['gstin-checker', 'GSTIN checker', 'Catch a mistyped GST number.'], ['margin-calculator', 'Margin calculator', 'Profit on an item, or the price to charge.']];
 
 /* ── 10. Built so nothing gets lost ───────────────────────────────────── */
 
@@ -444,7 +449,6 @@ const Home = () => (
     <WhatsAppDemo />
     <Insights />
     <PhoneApp />
-    <FreeTools />
     <Trust />
     <Reviews />
     <Faq />
