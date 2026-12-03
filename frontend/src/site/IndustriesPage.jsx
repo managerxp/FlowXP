@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
-import { CellGrid, FinalCta, PageHero, Shot } from './parts.jsx';
+import { CellGrid, FinalCta, PageHero, PageShot } from './parts.jsx';
 import { CORE, READY } from './industries/data.js';
 
 /* Spans on a 12-column grid: 7/5, 5/7, 6/6, so no row is three equal cards. */
@@ -37,7 +37,7 @@ const IndustriesPage = () => (
       title="One system, set up for how you sell."
       lead="Choose your trade when you sign up, and FlowXP switches on the tools it needs."
       points={['Choose your kind of business when you sign up', 'Run different kinds of businesses under one login', 'The same billing, stock and GST underneath']}
-      visual={<Shot src="/product/kitchen-main.webp" eager alt="FlowXP kitchen display with open orders by table, the dishes and minutes since sent." />}
+      visual={<PageShot src="/product/kitchen-main.webp" eager alt="FlowXP kitchen display with open orders by table, the dishes and minutes since sent." />}
     />
 
     <Section title="Nine kinds of business, built in detail." lead="Each has its own screens, tuned for how that trade actually runs. Open one to see every feature, with the real screens.">

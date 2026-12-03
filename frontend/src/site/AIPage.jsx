@@ -16,7 +16,7 @@ import { useReducedMotion } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { Button, Container, Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
-import { Check, Connector, FeatureRow, FinalCta, H2, Node, Shot, Tag, TextLink } from './parts.jsx';
+import { Check, Connector, FeatureRow, FinalCta, H2, Node, PageShot, Tag, TextLink } from './parts.jsx';
 
 /* ── 1. Hero ──────────────────────────────────────────────────────────── */
 
@@ -45,10 +45,10 @@ const Hero = () => (
 
       <div className="relative lg:col-span-7">
         <div className="rise rounded-(--radius-panel) bg-brand-50 p-3 sm:p-6" style={{ '--d': '180ms' }}>
-          <Shot src="/product/forecast-main.webp" eager
+          <PageShot src="/product/forecast-main.webp" eager
                 alt="FlowXP forecast: expected orders and sales for each of the next seven days, an hour-by-hour chart for Sunday, and a note on how accurate the forecast was over the last 14 days." />
         </div>
-        <Shot
+        <PageShot
           src="/product/reorder-main.webp"
           alt="FlowXP reorder suggestions: one item to order now, three soon, ₹4,675 of suggested purchases grouped by supplier, each with a button to review it as an order."
           style={{ '--d': '480ms' }}

@@ -20,6 +20,13 @@ export const Shot = ({ src, alt, size = MAIN, eager = false, className = '', sty
   <Laptop src={src} alt={alt} size={size} eager={eager} className={className} style={style} />
 );
 
+/* A product page shown as itself: a clean framed screenshot, no laptop. Used on the industry pages; the home page keeps the laptop. */
+export const PageShot = ({ src, alt, size = MAIN, eager = false, className = '', style }) => (
+  <figure style={style} className={`mx-auto w-full overflow-hidden rounded-xl border border-line bg-white shadow-[0_24px_50px_-28px_rgb(1,21,49,0.4)] ${className}`}>
+    <img src={src} alt={alt} width={size.width} height={size.height} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-auto w-full" />
+  </figure>
+);
+
 export const PhoneShot = ({ src, alt, className = '' }) => (
   <PhoneFrame src={src} alt={alt} className={`max-w-[14rem] ${className}`} />
 );

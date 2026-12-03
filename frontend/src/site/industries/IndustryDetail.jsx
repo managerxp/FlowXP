@@ -10,7 +10,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import { ChevronDown, X } from 'lucide-react';
 import { Button, Container, Section } from '../../components/ui.jsx';
 import Reveal from '../../components/Reveal.jsx';
-import { Check, FinalCta, PageHero, PhoneShot, Shot, TextLink } from '../parts.jsx';
+import { Check, FinalCta, PageHero, PageShot, PhoneShot, TextLink } from '../parts.jsx';
 import { ALIASES, READY, UNDERNEATH } from './data.js';
 import NotFoundPage from '../NotFoundPage.jsx';
 
@@ -59,7 +59,7 @@ const Visual = ({ shots }) => {
         {main && (
           <div className="min-w-0 flex-1">
             <div className="group relative">
-              <Shot src={main.src} alt={main.alt} />
+              <PageShot src={main.src} alt={main.alt} />
               <button type="button" onClick={() => setZoom(main)} aria-label="Enlarge this screenshot" className="absolute inset-0 cursor-zoom-in rounded-(--radius-card) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500" />
             </div>
             {desk.length > 1 && (
@@ -126,7 +126,7 @@ const Module = ({ m, index }) => {
   );
   if (shape === 2) {
     return (
-      <div id={m.id} className="scroll-mt-32">
+      <div id={m.id} className="scroll-mt-20 lg:scroll-mt-48">
         <Reveal className="grid gap-x-12 gap-y-6 lg:grid-cols-12">
           <div className="lg:col-span-5">{text}</div>
           <div className="lg:col-span-6 lg:col-start-7"><Points points={m.points} /></div>
@@ -138,7 +138,7 @@ const Module = ({ m, index }) => {
     );
   }
   return (
-    <div id={m.id} className="grid scroll-mt-32 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+    <div id={m.id} className="grid scroll-mt-20 lg:scroll-mt-48 items-start gap-8 lg:grid-cols-12 lg:gap-12">
       <Reveal className={`lg:col-span-5 ${shape === 1 ? 'lg:order-2' : ''}`}>
         {text}
         <div className="mt-5"><Points points={m.points} /></div>
@@ -253,7 +253,7 @@ const IndustryDetail = () => {
         lead={industry.lede}
         points={industry.heroPoints}
         split="6-6"
-        visual={<Shot src={industry.hero.src} eager alt={industry.hero.alt} />}
+        visual={<PageShot src={industry.hero.src} eager alt={industry.hero.alt} />}
       >
         <>
           <Button to="/signup" size="lg">Start 7-day free trial</Button>
