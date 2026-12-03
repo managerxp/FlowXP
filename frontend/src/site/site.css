@@ -1,8 +1,9 @@
 /* Hallmark · shape: kept · genre: modern-minimal · theme: brand · redesign: full (phase 1, the system layer)
- * paper: oklch(98% 0.006 255) · accent: oklch(55% 0.22 262) · display: Satoshi · body: Plus Jakarta Sans · hero: Settled (/) · nav: kept · footer: kept · signature: the rotating live notice over the laptop, with a drifting light behind it
+ * paper: oklch(98% 0.006 255) · accent: oklch(55% 0.22 262) · display: Satoshi · body: Plus Jakarta Sans · hero: Split, the real dashboard in a laptop with one feature pop-up at a time around it · nav: kept · footer: kept · signature: the pop-ups showing FlowXP at work over the real dashboard
  * axes: light/grotesk-sans/blue · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, the signed-in app is untouched and shares the tokens, so this layer is scoped to .site-root */
-/* waive 47b: the laptop notch is the frame around a real screenshot, kept from the existing home hero */
+/* Hallmark · home rebuilt 2026-12-03: split hero, ruled grids for parts and tools, pill tabs, FAQ as a ruled list; the laptop frame stays on the home hero by request */
+/* waive 47b: the laptop is the owner's ask, a frame around a real screenshot of the dashboard */
 
 /*
  * The public website's own layer, on top of the shared tokens in ../index.css. Everything is scoped to .site-root so the
@@ -14,6 +15,9 @@
   /* the laptop and the phone around a screenshot, and the WhatsApp chat, were colour literals in the markup */
   --color-bezel: #0b0d12;
   --color-bezel-dot: #1b2233;
+  --color-rim-1: #9aa1ad;
+  --color-rim-2: #d9dde3;
+  --color-rim-3: #5d6470;
   --color-alu-1: #d9dde4;
   --color-alu-2: #c4c9d2;
   --color-alu-3: #a9aeb8;
@@ -29,6 +33,8 @@
   --color-wa-link: #0a72a8;
   --color-sheen: rgb(255 255 255 / 0.28);
   --shadow-shot: 0 24px 50px -28px rgb(1 21 49 / 0.4);
+  --shadow-hero-shot: 0 30px 60px -30px rgb(10 30 80 / 0.28);
+  --mask-solid: #000;
   --shadow-chip: 0 1px 1px rgb(0 0 0 / 0.12);
   --shadow-laptop: 0 0 0 1px rgb(255 255 255 / 0.08) inset, 0 30px 60px -30px rgb(1 21 49 / 0.45);
   --shadow-base: 0 18px 30px -12px rgb(1 21 49 / 0.35);
@@ -198,3 +204,20 @@ details[open] { border-color: var(--color-brand-200); }
 /* Legal contents: the section being read is marked with a brand edge. */
 .toc-link { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 2px solid transparent; padding-left: 0.75rem; max-width: 100%; transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 .toc-link[aria-current='location'] { border-left-color: var(--color-brand-500); color: var(--color-ink-900); font-weight: 500; }
+
+/* Home hero (2026-12-03): one quiet backdrop of hairline rules that fades out, and the dashboard screen running off the right edge. */
+.hero-rules {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 64px 64px; opacity: 0.55;
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 20%, var(--mask-solid) 20%, transparent 75%);
+}
+.hero-shot { box-shadow: var(--shadow-hero-shot), 0 0 0 1px var(--color-line); }
+.site-root h2 { text-wrap: balance; }
+
+/* The phone's metal rim: a lit edge on one side, shade on the other, and side buttons in the same metal. */
+.phone-rim { background: linear-gradient(135deg, var(--color-rim-2), var(--color-rim-1) 30%, var(--color-rim-3) 55%, var(--color-rim-1) 80%, var(--color-rim-2)); box-shadow: var(--shadow-phone); }
+.phone-btn { position: absolute; width: 1.8%; border-radius: 2px; background: linear-gradient(90deg, var(--color-rim-3), var(--color-rim-2)); }
+
+/* Home hero pop-ups: one feature at a time over the laptop. */
+.hero-pop { box-shadow: var(--shadow-hero-shot), 0 0 0 1px var(--color-line); }

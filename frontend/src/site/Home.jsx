@@ -12,73 +12,95 @@
  * Motion (index.css): the hero rises in once on load, sections reveal once as
  * they scroll into view, cards lift slightly on hover. Nothing loops.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Button, Container, Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
 import { FAQ } from './content.js';
-import { ArrowRight, Boxes, Car, ChevronDown, Dumbbell, FileCheck2, Gamepad2, MessageCircle, Monitor, Pill, ShoppingBasket, Scissors, Shirt, Smartphone, Sparkles, Store, Truck, UtensilsCrossed, Users, Wrench } from 'lucide-react';
+import { Boxes, Car, ChevronDown, Dumbbell, FileCheck2, Gamepad2, MessageCircle, Monitor, Pill, ShoppingBasket, Scissors, Shirt, Smartphone, Sparkles, Store, Truck, UtensilsCrossed, Users, Wrench } from 'lucide-react';
 import BlurText from '../components/reactbits/BlurText.jsx';
 import IndustryRibbon from './IndustryRibbon.jsx';
-import { Check, FinalCta, H2, KIND, Laptop, PhoneFrame, Shot, TextLink } from './parts.jsx';
+import { Check, FinalCta, H2, KIND, Laptop, PageShot, TextLink } from './parts.jsx';
+import SpotlightCard from '../components/reactbits/SpotlightCard.jsx';
 import WhatsAppDemo from './WhatsAppDemo.jsx';
 import { InstallButton } from '../components/InstallButton.jsx';
 import { ANDROID_APP_URL, ANDROID_IS_PLAY } from '../lib/appLinks.js';
 
 /* ── 1. Hero ──────────────────────────────────────────────────────────── */
 
-/* One small notice that changes every few seconds: what FlowXP is doing for the shop right now. It shows the
-   product working without a row of feature chips. Hidden on phones, where the screen is better used by the app. */
-const LIVE = [
-  [MessageCircle, 'Bill sent on WhatsApp', 'INV-1042 to Anita, ₹1,315'],
-  [Boxes, 'Stock running low', 'Paneer, 4 packs left. Reorder?'],
-  [FileCheck2, 'GST ready', "This month's return is ready to share"]
+/* Split hero: the words on the left, the real dashboard in a laptop on the right. Around the laptop, one pop-up at a time
+   shows a feature at work (what FlowXP does for the shop the moment it happens), each in its own spot, every few seconds.
+   With reduced motion the first one stays put. The laptop drifts up a little as the page scrolls (motion's useScroll). */
+const FACTS = ['Seven days free', 'No card needed', 'Works offline'];
+const POPS = [
+  { Icon: MessageCircle, title: 'Bill sent on WhatsApp', note: 'INV-1042 to Anita, ₹1,315', at: 'left-0 top-[8%] sm:-left-8' },
+  { Icon: UtensilsCrossed, title: 'Order sent to the kitchen', note: 'Table 6, two dishes', at: 'right-0 top-[30%] sm:-right-6' },
+  { Icon: Boxes, title: 'Stock running low', note: 'Paneer, 4 packs left. Reorder?', at: 'left-0 bottom-[22%] sm:-left-10' },
+  { Icon: Sparkles, title: 'Flow AI', note: 'Sales are up 16.6% on last month', at: 'right-0 bottom-[6%] sm:right-4' },
+  { Icon: FileCheck2, title: 'GST ready', note: "This month's return, ready to share", at: 'left-[18%] -top-4' }
 ];
-const HeroLive = () => {
+
+const HeroPops = () => {
+  const still = useReducedMotion();
   const [i, setI] = useState(0);
-  useEffect(() => { const t = setInterval(() => setI((n) => (n + 1) % LIVE.length), 3400); return () => clearInterval(t); }, []);
-  const [Icon, title, note] = LIVE[i];
+  useEffect(() => {
+    if (still) return undefined;
+    const t = setInterval(() => setI((n) => (n + 1) % POPS.length), 2800);
+    return () => clearInterval(t);
+  }, [still]);
+  const { Icon, title, note, at } = POPS[i];
   return (
-    <div aria-hidden="true" className="absolute -left-3 top-12 hidden w-60 sm:block lg:-left-10">
-      <div key={i} className="rise flex items-center gap-3 rounded-2xl border border-white/60 bg-surface p-3 pr-4 shadow-xl" style={{ '--d': '0ms' }}>
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500 text-white"><Icon strokeWidth={1.75} className="h-5 w-5" /></span>
-        <span className="leading-tight"><span className="block text-small font-semibold text-ink-900">{title}</span><span className="block text-caption text-ink-500">{note}</span></span>
-      </div>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      <AnimatePresence mode="wait">
+        <motion.div key={i} className={`absolute ${at}`}
+                    initial={{ opacity: 0, y: 10, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: still ? 0 : 0.35, ease: [0.23, 1, 0.32, 1] }}>
+          <div className="hero-pop flex w-48 items-center gap-2.5 rounded-xl bg-surface p-2.5 pr-3 sm:w-64 sm:gap-3 sm:rounded-2xl sm:p-3 sm:pr-4">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-500 text-white sm:h-10 sm:w-10 sm:rounded-xl"><Icon strokeWidth={1.75} className="h-4 w-4 sm:h-5 sm:w-5" /></span>
+            <span className="min-w-0 leading-tight"><span className="block text-small font-semibold text-ink-900">{title}</span><span className="mt-0.5 block text-caption text-ink-500">{note}</span></span>
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 };
 
-const Hero = () => (
-  <section className="relative overflow-hidden">
-    <div aria-hidden="true" className="hero-aura" />
-    <div aria-hidden="true" className="hero-stage absolute inset-x-2 bottom-[30%] top-2 rounded-[2rem] sm:inset-x-3 sm:top-3" />
-    <Container className="relative pb-20 pt-16 text-center sm:pb-24 sm:pt-24 2xl:pb-16 2xl:pt-14">
-      <BlurText as="h1" text="Billing software that tells you what to do next."
-                className="mx-auto flex max-w-4xl flex-wrap justify-center text-display font-semibold text-ink-900" />
-      <p className="rise mx-auto mt-6 max-w-xl text-lead text-ink-500" style={{ '--d': '450ms' }}>
-        Bills, stock and GST in one place, then a daily note on what is selling and what needs you.
-      </p>
-      <div className="rise mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4" style={{ '--d': '550ms' }}>
-        <Button to="/signup" size="lg">Start 7-day free trial</Button>
-        <TextLink href="#ecosystem">See how it works</TextLink>
-      </div>
-
-      {/* The product rises into place from slightly tilted; the phone floats; the notice changes every few seconds. */}
-      <div className="relative mx-auto mt-12 max-w-4xl text-left sm:mt-14 2xl:max-w-[42rem]">
-        <div className="hero-tilt" style={{ '--d': '650ms' }}>
-          <Laptop src="/product/app-dashboard.webp" eager
-                  alt="The FlowXP dashboard on a laptop: today's sales, bills, average bill, a 14-day sales bar chart and today against a usual day." />
-        </div>
-        <div className="rise absolute -bottom-8 -right-2 w-[28%] min-w-[7.5rem] max-w-[13rem] drop-shadow-xl sm:-right-8" style={{ '--d': '900ms' }}>
-          <div className="float" style={{ '--fd': '1s' }}>
-            <PhoneFrame src="/product/app-phone-dashboard.webp" alt="The FlowXP dashboard on a phone: today's sales and how they compare with yesterday." />
+const Hero = () => {
+  const ref = useRef(null);
+  const still = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : -50]);
+  return (
+    <section ref={ref} className="hero relative flex items-center overflow-hidden lg:min-h-[calc(100svh-8.5rem)]">
+      <div aria-hidden="true" className="hero-rules" />
+      <Container className="relative grid w-full items-center gap-14 pb-16 pt-12 sm:pt-16 lg:grid-cols-12 lg:gap-10 lg:pb-20 lg:pt-20">
+        <div className="lg:col-span-5">
+          <BlurText as="h1" text="Billing software that tells you what to do next."
+                    className="flex max-w-xl flex-wrap text-display font-semibold text-ink-900" />
+          <p className="rise mt-5 max-w-md text-lead text-ink-500" style={{ '--d': '450ms' }}>
+            Bills, stock and GST in one place, then a daily note on what is selling and what needs you.
+          </p>
+          <div className="rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-4" style={{ '--d': '550ms' }}>
+            <Button to="/signup" size="lg">Start 7-day free trial</Button>
+            <TextLink href="#ecosystem">See how it works</TextLink>
           </div>
+          <ul className="rise mt-8 flex flex-wrap gap-x-4 gap-y-2 text-small text-ink-500" style={{ '--d': '650ms' }}>
+            {FACTS.map((f) => <li key={f} className="flex items-center gap-1.5"><Check />{f}</li>)}
+          </ul>
         </div>
-        <HeroLive />
-      </div>
-    </Container>
-  </section>
-);
+
+        <div className="relative px-2 sm:px-6 lg:col-span-7 lg:px-0">
+          <motion.div style={{ y }} className="hero-tilt">
+            <Laptop src="/product/app-dashboard.webp" eager
+                    alt="The FlowXP dashboard on a laptop: today's sales, bills, average bill, a 14-day sales bar chart and today against a usual day." />
+          </motion.div>
+          <HeroPops />
+        </div>
+      </Container>
+    </section>
+  );
+};
 
 /* ── 3. The ecosystem ──────────────────────────────────────────────────── */
 
@@ -94,27 +116,21 @@ const PARTS = [
 ];
 
 const Ecosystem = () => (
-  <Section id="ecosystem" center className="scroll-mt-16"
+  <Section id="ecosystem" className="scroll-mt-16"
            title="Everything your business does, connected."
            lead="Make the bill once. Stock, GST, your customer's account, the kitchen and WhatsApp all move with it, on every device, for every branch.">
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {PARTS.slice(0, 4).map(([Icon, title, body], i) => <PartCard key={title} Icon={Icon} title={title} body={body} index={i} />)}
-      <Reveal index={2} className="cta-band relative order-first overflow-hidden rounded-(--radius-panel) p-6 text-white shadow-lg sm:col-span-2 lg:order-none lg:col-span-1 lg:row-span-1">
-        <img src="/logo.png" alt="" width="96" className="mb-3 h-8 w-auto brightness-0 invert" />
-        <p className="text-title font-semibold">One FlowXP account</p>
-        <p className="mt-1.5 text-small text-white/85">The same products, prices, customers and stock for every counter, phone and branch you run.</p>
-      </Reveal>
-      {PARTS.slice(4).map(([Icon, title, body], i) => <PartCard key={title} Icon={Icon} title={title} body={body} index={i + 3} />)}
-    </div>
+    <Reveal>
+      <ul className="grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        {PARTS.map(([Icon, title, body]) => (
+          <SpotlightCard as="li" key={title} spotlightColor="color-mix(in srgb, var(--color-brand-500) 9%, transparent)" className="bg-surface p-6">
+            <Icon aria-hidden="true" strokeWidth={1.75} className="h-5 w-5 text-brand-600" />
+            <h3 className="mt-5 text-body font-semibold text-ink-900">{title}</h3>
+            <p className="mt-1.5 text-small text-ink-500">{body}</p>
+          </SpotlightCard>
+        ))}
+      </ul>
+    </Reveal>
   </Section>
-);
-
-const PartCard = ({ Icon, title, body, index }) => (
-  <Reveal index={index} className="lift rounded-(--radius-panel) border border-line bg-surface p-6">
-    <span className="part-icon grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon aria-hidden="true" strokeWidth={1.75} className="h-6 w-6" /></span>
-    <p className="mt-4 text-title font-semibold text-ink-900">{title}</p>
-    <p className="mt-1.5 text-small text-ink-500">{body}</p>
-  </Reveal>
 );
 
 /* ── 4. Built for your kind of business ───────────────────────────────── */
@@ -205,20 +221,19 @@ const ForYourBusiness = () => {
       lead="The billing, stock, GST and WhatsApp are the same for everyone. On top of that, FlowXP shows each kind of business the tools it needs."
     >
       <Reveal>
-        <div role="tablist" aria-label="Kind of business" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <div role="tablist" aria-label="Kind of business" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
           {BUSINESSES.map((x) => {
             const Icon = ICON[x.key];
             const on = x.key === active;
             return (
               <button key={x.key} role="tab" type="button" id={`tab-${x.key}`} aria-selected={on} aria-controls="business-panel" onClick={() => setActive(x.key)}
-                      className={`flex min-h-14 items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-small font-medium transition-[background-color,border-color,box-shadow,transform] duration-(--duration-fast) active:scale-[0.98] ${on ? 'border-brand-500 bg-brand-50 text-brand-700 shadow-sm' : 'border-line bg-page text-ink-700 hover:border-line-strong hover:bg-surface-2'}`}>
-                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors duration-(--duration-fast) ${on ? 'bg-brand-500 text-white' : 'bg-surface text-brand-600 ring-1 ring-line'}`}><Icon aria-hidden="true" strokeWidth={1.75} className="h-5 w-5" /></span>
-                <span className="leading-tight">{x.label}</span>
+                      className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-small font-medium transition-[background-color,border-color,color] duration-(--duration-fast) active:scale-[0.98] ${on ? 'border-ink-900 bg-ink-900 text-white' : 'border-line bg-page text-ink-700 hover:border-line-strong'}`}>
+                <Icon aria-hidden="true" strokeWidth={1.75} className="h-4 w-4" />{x.label}
               </button>
             );
           })}
         </div>
-        <div key={b.key} id="business-panel" role="tabpanel" aria-labelledby={`tab-${b.key}`} className="fade-in grid items-center gap-10 pt-12 lg:grid-cols-12">
+        <div key={b.key} id="business-panel" role="tabpanel" aria-labelledby={`tab-${b.key}`} className="fade-in grid items-center gap-10 pt-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <h3 className="text-h3 font-semibold text-ink-900">{b.title}</h3>
             <p className="mt-3 text-lead text-ink-500">{b.body}</p>
@@ -228,7 +243,7 @@ const ForYourBusiness = () => {
             <div className="mt-6"><TextLink to={b.to}>See every feature, with screens</TextLink></div>
           </div>
           <div className="lg:col-span-7">
-            <Shot src={b.src} alt={b.alt} className="feature-shot" />
+            <PageShot src={b.src} alt={b.alt} />
           </div>
         </div>
       </Reveal>
@@ -302,10 +317,10 @@ const APP_POINTS = [
 
 const FreeTools = () => (
   <Section id="tools" className="border-t border-line bg-surface" title="Free tools, no sign-up." lead="Work out GST, find an HSN code or check a GST number. What you type stays in your browser.">
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
       {[['gst-calculator', 'GST calculator', 'Add GST or take it out, with CGST and SGST.'], ['hsn-codes', 'HSN code guide', 'The usual heading for everyday shop items.'], ['gstin-checker', 'GSTIN checker', 'Catch a mistyped GST number.'], ['margin-calculator', 'Margin calculator', 'Profit on an item, or the price to charge.']].map(([slug, name, body], i) => (
-        <Reveal as="li" key={slug} index={i}>
-          <Link to={`/tools/${slug}`} className="lift block h-full rounded-(--radius-card) border border-line bg-page p-5">
+        <Reveal as="li" key={slug} index={i} className="bg-page">
+          <Link to={`/tools/${slug}`} className="block h-full p-6 transition-colors duration-(--duration-fast) hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500">
             <span className="block text-title font-semibold text-ink-900">{name}</span>
             <span className="mt-1.5 block text-small text-ink-500">{body}</span>
           </Link>
@@ -405,14 +420,14 @@ const Faq = () => (
           Something else? <Link to="/contact" className="font-medium text-brand-600 hover:text-brand-700">Talk to us</Link>.
         </p>
       </Reveal>
-      <Reveal index={1} className="space-y-3 lg:col-span-8">
+      <Reveal index={1} className="divide-y divide-line border-y border-line lg:col-span-8">
         {FAQ.map((item) => (
-          <details key={item.q} className="group rounded-(--radius-card) border border-line bg-surface px-5 shadow-sm transition-shadow duration-(--duration-fast) open:shadow-md">
+          <details key={item.q} className="group">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-body font-medium text-ink-900 [&::-webkit-details-marker]:hidden">
               {item.q}
               <ChevronDown aria-hidden="true" strokeWidth={2} className="h-4 w-4 shrink-0 text-ink-500 transition-transform duration-(--duration-normal) group-open:rotate-180" />
             </summary>
-            <p className="pb-5 pr-6 text-body text-ink-500">{item.a}</p>
+            <p className="max-w-prose pb-5 pr-6 text-body text-ink-500">{item.a}</p>
           </details>
         ))}
       </Reveal>

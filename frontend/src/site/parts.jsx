@@ -44,14 +44,24 @@ export const Laptop = ({ src, alt, size = FULL, eager = false, className = '', s
   </figure>
 );
 
-/* A phone with a punch-hole camera, for the app's screen or a WhatsApp chat (children). Give it a fixed width from outside. */
+/* A phone drawn like the real thing: a metal rim with side buttons, a thin black bezel, an island for the camera. It shows
+   the app's screen (src) or a WhatsApp chat (children). Corners are elliptical percentages, so it looks the same at any width;
+   give it a width from outside. */
 export const PhoneFrame = ({ src, alt, children, className = '' }) => (
-  <figure className={`relative mx-auto aspect-[9/19] w-full rounded-[1.6rem] bg-(--color-bezel) p-[3.2%] sm:rounded-[2.6rem] shadow-(--shadow-phone) ${className}`}>
-    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[1.25rem] bg-white sm:rounded-[2.1rem]">
-      {/* a clear strip at the top for the camera, so it never sits over the app's own header */}
-      {src && <div aria-hidden="true" className="h-[4.2%] shrink-0 bg-white" />}
-      {src ? <img src={src} alt={alt} loading="lazy" decoding="async" className="block min-h-0 w-full flex-1 object-cover object-top" /> : children}
-      <span aria-hidden="true" className="absolute left-1/2 top-[1.6%] z-10 h-[2.6%] w-[5.5%] -translate-x-1/2 rounded-full bg-(--color-bezel)" />
+  <figure className={`relative mx-auto aspect-[9/19.5] w-full ${className}`}>
+    <span aria-hidden="true" className="phone-btn -left-[1.3%] top-[17%] h-[4.5%]" />
+    <span aria-hidden="true" className="phone-btn -left-[1.3%] top-[25%] h-[8.5%]" />
+    <span aria-hidden="true" className="phone-btn -left-[1.3%] top-[35.5%] h-[8.5%]" />
+    <span aria-hidden="true" className="phone-btn -right-[1.3%] top-[28%] h-[12%]" />
+    <div className="phone-rim h-full w-full rounded-[16%/7.4%] p-[1.4%]">
+      <div className="h-full w-full rounded-[15%/7%] bg-(--color-bezel) p-[2.8%]">
+        <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[12.5%/5.8%] bg-white">
+          {/* a clear strip at the top for the island, so it never sits over the app's own header */}
+          {src && <div aria-hidden="true" className="h-[5.5%] shrink-0 bg-white" />}
+          {src ? <img src={src} alt={alt} loading="lazy" decoding="async" className="block min-h-0 w-full flex-1 object-cover object-top" /> : children}
+          <span aria-hidden="true" className="absolute left-1/2 top-[1.4%] z-10 h-[3.4%] w-[30%] -translate-x-1/2 rounded-full bg-(--color-bezel)" />
+        </div>
+      </div>
     </div>
   </figure>
 );

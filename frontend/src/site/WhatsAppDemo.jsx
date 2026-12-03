@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { BadgeCheck, Check, ExternalLink, Gift, QrCode, ReceiptText } from 'lucide-react';
 import { Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
-import { PhoneFrame } from './parts.jsx';
+import { H2, PhoneFrame } from './parts.jsx';
 
 const SHOP = 'The Food Hub';
 
@@ -86,11 +86,12 @@ export default function WhatsAppDemo() {
   const [i, setI] = useState(0);
   const m = MESSAGES[i];
   return (
-    <Section id="whatsapp" title="The bill reaches your customer on WhatsApp." lead="FlowXP sends from your own business number, so customers see your shop's name, not a stranger's. These are the messages as they arrive.">
+    <Section id="whatsapp">
       <div className="grid items-center gap-12 lg:grid-cols-12">
         <Reveal className="lg:col-span-6">
-          <p className="inline-flex items-center gap-2 rounded-full bg-(--color-wa-tint) px-3 py-1 text-small font-medium text-(color:--color-wa-bar)">Live now</p>
-          <ul className="mt-6 space-y-4">
+          <H2>The bill reaches your customer on WhatsApp.</H2>
+          <p className="mt-4 text-lead text-ink-500">FlowXP sends from your own business number, so customers see your shop's name, not a stranger's. These are the messages as they arrive.</p>
+          <ul className="mt-8 space-y-4">
             {POINTS.map((t) => (
               <li key={t} className="flex gap-3 text-body text-ink-700"><Check aria-hidden="true" strokeWidth={2.25} className="mt-1 h-4 w-4 shrink-0 text-brand-500" />{t}</li>
             ))}

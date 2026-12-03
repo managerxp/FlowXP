@@ -70,7 +70,8 @@ const AskFlowXP = () => {
   const [, bump] = useState(0);
 
   useEffect(() => {
-    const onResize = () => { setPos((p) => clampPos(p)); bump((n) => n + 1); };
+    /* a button the visitor never moved stays in the corner; a moved one stays where they put it, kept on screen */
+    const onResize = () => { let placed = false; try { placed = !!localStorage.getItem(POS); } catch { /* private mode */ } setPos((p) => (placed ? clampPos(p) : homePos())); bump((n) => n + 1); };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
