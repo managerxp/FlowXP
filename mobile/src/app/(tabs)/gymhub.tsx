@@ -31,6 +31,10 @@ export default function GymHub() {
       { left: 'Membership plans', sub: 'What the gym sells, for how long and for how much', icon: 'pricetags-outline', go: '/gym-plans', show: setup },
       { left: 'Classes and trainers', sub: 'Today’s classes: who booked, who came', icon: 'calendar-outline', go: '/gym-classes', show: can('gym_desk', 'gym_trainer') }
     ] },
+    { title: 'Joining and money', items: [
+      { left: 'Enquiries', sub: 'Who asked about joining, and who to call today', icon: 'call-outline', go: '/gym-enquiries', show: can('gym_desk', 'gym_members') && hasFeature(business, 'gym_enquiries') },
+      { left: 'Dues', sub: 'Who owes the gym money, and for how long', icon: 'cash-outline', go: '/gym-dues', show: can('gym_desk', 'gym_members', 'reports') && hasFeature(business, 'gym_dues') }
+    ] },
     { title: 'Shop and supplements', items: [
       { left: 'Sell supplements', sub: 'Protein, shakers and more, to a member or a walk-in', icon: 'cart-outline', go: '/gym-shop', show: can('gym_desk') },
       { left: 'Products', sub: 'Your product list: prices, photos and what is in stock', icon: 'cube-outline', go: '/products', show: can('products', 'inventory') },
