@@ -158,7 +158,7 @@ const JumpBar = ({ modules, more }) => {
     modules.forEach((m) => { const el = document.getElementById(m.id); if (el) io.observe(el); });
     return () => io.disconnect();
   }, [modules]);
-  const chip = 'inline-flex min-h-9 items-center rounded-lg px-3 text-small font-medium transition-colors duration-(--duration-fast)';
+  const chip = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-lg px-3 text-small font-medium transition-colors duration-(--duration-fast)';
   return (
     <nav aria-label="On this page" className="border-b border-line bg-page/95 backdrop-blur-sm lg:sticky lg:top-16 lg:z-40">
       <Container>
@@ -170,9 +170,9 @@ const JumpBar = ({ modules, more }) => {
               </a>
             </li>
           ))}
-          {more && <li><a href="#more" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>More tools</a></li>}
-          <li><a href="#included" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>Everything included</a></li>
-          <li><a href="#faq" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>Questions</a></li>
+          {more && <li className="shrink-0"><a href="#more" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>More tools</a></li>}
+          <li className="shrink-0"><a href="#included" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>Everything included</a></li>
+          <li className="shrink-0"><a href="#faq" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>Questions</a></li>
         </ul>
       </Container>
     </nav>

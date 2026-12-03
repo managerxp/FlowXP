@@ -213,7 +213,7 @@ details[open] { border-color: var(--color-brand-200); }
   mask-image: radial-gradient(ellipse 70% 60% at 30% 20%, var(--mask-solid) 20%, transparent 75%);
 }
 .hero-shot { box-shadow: var(--shadow-hero-shot), 0 0 0 1px var(--color-line); }
-.site-root h2 { text-wrap: balance; }
+.site-root :is(h2, h3) { text-wrap: balance; }
 
 /* The phone's metal rim: a lit edge on one side, shade on the other, and side buttons in the same metal. */
 .phone-rim { background: linear-gradient(135deg, var(--color-rim-2), var(--color-rim-1) 30%, var(--color-rim-3) 55%, var(--color-rim-1) 80%, var(--color-rim-2)); box-shadow: var(--shadow-phone); }

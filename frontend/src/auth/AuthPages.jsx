@@ -51,7 +51,7 @@ const AuthLayout = ({ title, lead, children, footer, aside = 'login', top }) => 
   const { t } = useTranslation('auth');
   const side = ASIDES[aside];
   return (
-    <div className="grid min-h-full bg-surface lg:grid-cols-2">
+    <div className="auth-page grid min-h-full bg-surface lg:grid-cols-2">
       <div className="flex flex-col px-5 py-5 sm:px-10 sm:py-6">
         <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link to="/" aria-label={t('layout.homeAria')}><Logo /></Link>
