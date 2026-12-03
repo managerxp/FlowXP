@@ -93,9 +93,10 @@ export default function Tables() {
     <SafeAreaView style={s.screen} edges={['top']}>
       <Page max={1000}>
         <ScrollView refreshControl={<RefreshControl refreshing={floor.busy} onRefresh={() => { void floor.refresh(); void open.refresh(); }} />} contentContainerStyle={{ paddingBottom: 24 }}>
-          <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <View style={{ flex: 1 }}><Title>{diningRoom ? 'Tables' : 'Orders'}</Title><Soft>Updates by itself</Soft></View>
+          <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <View style={{ flex: 1, minWidth: 120 }}><Title>{diningRoom ? 'Tables' : 'Orders'}</Title><Soft>Updates by itself</Soft></View>
             <Button title="Takeaway order" onPress={() => { void takeaway(); }} busy={busy === 'new'} />
+            {diningRoom ? <Button title="Manage tables" kind="quiet" onPress={() => router.push('/table-setup')} /> : null}
           </View>
           <SavedNote at={floor.savedAt} />
           {diningRoom ? <Hint id="tables" /> : null}
@@ -123,7 +124,7 @@ export default function Tables() {
           ) : null}
 
           {!diningRoom && open.data && away.length === 0 ? <Empty>No takeaway or delivery orders are open. Tap Takeaway order to start one.</Empty> : null}
-          {diningRoom && floor.data && floor.data.length === 0 ? <Empty>No tables are set up at this outlet yet. Add them on the FlowXP website under Tables, then pull down here to refresh.</Empty> : null}
+          {diningRoom && floor.data && floor.data.length === 0 ? <><Empty>No tables are set up at this outlet yet. Add them here, then pull down to refresh.</Empty><View style={{ paddingHorizontal: 16 }}><Button title="Add tables" onPress={() => router.push('/table-setup')} /></View></> : null}
           {shown.map((g) => (
             <View key={g.zone}>
               {groups.length > 1 ? <SectionTitle>{g.zone || 'Main'}</SectionTitle> : null}

@@ -19,6 +19,11 @@ import type { PrintSettings } from '../lib/taxInvoice.ts';
 import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, Soft, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
 import LogoSetting from '../lib/LogoSetting.tsx';
 import { logoUrlOf } from '../lib/logo.ts';
+import { sampleReceipt } from '../lib/receiptPreview.ts';
+import { printReceipt } from '../lib/print.ts';
+import { readPrinters } from '../lib/printerLink.ts';
+import { printerFor } from '../lib/printerSetup.ts';
+import { kvGet } from '../lib/local.ts';
 
 const LABEL: Record<string, string> = { name: 'Business name', phone: 'Phone', email: 'Email', address: 'Address', city: 'City', state: 'State', postal_code: 'PIN code', gstin: 'GSTIN' };
 
@@ -88,6 +93,31 @@ const RECEIPT_SECTIONS: [string, string[]][] = [
   ['Bottom of the bill', ['show_terms', 'show_powered_by']],
   ['Printer', ['auto_cut', 'print_token', 'kitchen_screen']]
 ];
+/** What the receipt will look like with the switches as they are now (not yet saved), and a button to print that same page on the phone's receipt printer. The paper width is the printer's, set on the Printers page. */
+const ReceiptPreview = ({ rec, r, food }: { rec: BusinessRecord; r: Receipt; food: boolean }) => {
+  const [paper, setPaper] = useState<'58' | '80'>('58');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const [problem, setProblem] = useState('');
+  useEffect(() => { void Promise.all([readPrinters().catch(() => []), kvGet('paper').catch(() => null)]).then(([list, saved]) => setPaper(printerFor(list, 'receipt')?.paper ?? (saved === '80' ? '80' : '58'))); }, []);
+  const text = sampleReceipt(rec, r, paper === '80' ? 48 : 32, food);
+  const test = async () => {
+    setBusy(true); setNote(''); setProblem('');
+    try { await printReceipt(text, paper); setNote(t('Test sent. If nothing printed, check the printer is on, in range, and has paper.')); }
+    catch (e) { setProblem(t(e instanceof Error ? e.message : 'Could not print.')); } finally { setBusy(false); }
+  };
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={{ color: color.soft, fontSize: 12, fontWeight: '600', textTransform: 'uppercase' }}>{t('Preview')} · {paper} mm</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ borderWidth: 1, borderColor: color.line, borderRadius: 8, backgroundColor: '#ffffff' }} contentContainerStyle={{ padding: 12 }}>
+        <Text selectable style={{ color: '#111111', fontFamily: 'monospace', fontSize: 11, lineHeight: 15 }}>{text}</Text>
+      </ScrollView>
+      <Button title="Test print" onPress={() => { void test(); }} busy={busy} />
+      {note ? <Soft>{note}</Soft> : null}
+      <ErrorText>{problem}</ErrorText>
+    </View>
+  );
+};
 const ReceiptCard = ({ rec, reload, food, tokenOk }: { rec: BusinessRecord; reload: () => Promise<void>; food: boolean; tokenOk: boolean }) => {
   const before = receiptOf(rec);
   const [r, setR] = useState<Receipt>(before);
@@ -97,8 +127,7 @@ const ReceiptCard = ({ rec, reload, food, tokenOk }: { rec: BusinessRecord; relo
   return (
     <Card title={gstOn ? 'Receipt and tax invoice details' : 'Receipt details'} hint={gstOn ? 'What prints on receipts, and the PAN, bank details and terms a tax invoice carries.' : 'What prints on receipts, and your bank details and terms.'} save={async () => { const d = receiptPatch(before, r); if (!d) return t('Nothing changed.'); await patch(d); await reload(); return null; }}>
       <LogoSetting url={logoUrlOf(rec.receipt_settings)} onChange={() => { void reload(); }} />
-      <Text style={{ color: color.soft, fontSize: 13 }}>{t('Paper width')}</Text>
-      <Chips items={[{ id: '58', label: '58 mm' }, { id: '80', label: '80 mm' }]} value={String(r.paper_width)} onChange={(v) => set('paper_width', Number(v) as 58 | 80)} />
+      <ReceiptPreview rec={rec} r={r} food={food} />
       {text('footer', 'Footer message', { max: 200, big: true })}
       {text('header_text', 'Line under the business name', { max: 80 })}
       {RECEIPT_SECTIONS.map(([title, keys]) => {
