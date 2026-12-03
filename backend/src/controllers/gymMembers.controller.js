@@ -4,7 +4,7 @@
  */
 import pool from '../config/database.js';
 import { hasPermission } from '../middleware/auth.js';
-import { EXT_BY_MIME, putFile, removeFile } from '../modules/storage.js';
+import { EXT_BY_MIME, putFile, uniqueStamp, removeFile } from '../modules/storage.js';
 import { sniffImageType } from '../middleware/upload.js';
 import { recordInvoiceCreated } from '../modules/billing.js';
 import { recordAudit } from '../modules/events.js';
@@ -91,7 +91,7 @@ const photo = async (req, res) => {
   if (!mime) throw new GymError(400, 'That photo is not a JPEG, PNG or WebP image. On an iPhone, choose Most Compatible in the camera settings.');
   const old = (await pool.query(`SELECT photo_url FROM gym_members WHERE member_id = $1 AND business_id = $2`, [memberId, req.tenant.businessId])).rows[0];
   let url;
-  try { url = await putFile({ key: `gym/${req.tenant.businessId}/${memberId}-${Date.now()}${EXT_BY_MIME[mime]}`, buffer: req.file.buffer, contentType: mime }); }
+  try { url = await putFile({ key: `gym/${req.tenant.businessId}/${memberId}-${uniqueStamp()}${EXT_BY_MIME[mime]}`, buffer: req.file.buffer, contentType: mime }); }
   catch (error) { console.error('[gym] photo upload failed:', error.message); throw new GymError(502, 'Could not save the photo. Try again in a moment.'); }
   await pool.query(`UPDATE gym_members SET photo_url = $3 WHERE member_id = $1 AND business_id = $2`, [memberId, req.tenant.businessId, url]);
   if (old?.photo_url) removeFile(old.photo_url, req.tenant.businessId);

@@ -146,7 +146,7 @@ test('a product photo is stored under its business, and replacing it removes the
   const first = await upload(photo('image/png'));
   assert.equal(first.code, 200);
   const url1 = first.body.data.image_url;
-  assert.match(url1, new RegExp(`^/uploads/products/${biz}/${product}-\\d+\\.png$`));
+  assert.match(url1, new RegExp(`^/uploads/products/${biz}/${product}-\\d+-[0-9a-f]{12}\\.png$`));
   assert.ok(fs.existsSync(path.join(workdir, url1.replace(/^\//, ''))));
 
   await new Promise((r) => setTimeout(r, 5));
@@ -162,7 +162,7 @@ test('the same upload works against a bucket, and a failed save changes nothing'
   useBucket(); bucket.clear();
   const ok = await upload(photo('image/webp'));
   assert.equal(ok.code, 200);
-  assert.match(ok.body.data.image_url, new RegExp(`^https://cdn\\.example\\.com/flowxp-files/products/${biz}/${product}-\\d+\\.webp$`));
+  assert.match(ok.body.data.image_url, new RegExp(`^https://cdn\\.example\\.com/flowxp-files/products/${biz}/${product}-\\d+-[0-9a-f]{12}\\.webp$`));
   assert.equal(bucket.size, 1);
   const good = ok.body.data.image_url;
 

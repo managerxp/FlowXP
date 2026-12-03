@@ -14,7 +14,7 @@ import { cleanNames, fillNames } from '../modules/ai/productNames.js';
 import { checkName, firstError } from '../utils/validate.js';
 import { moveStock, stockAt } from '../modules/stock.js';
 import { outletSettingsFor } from '../modules/menu.js';
-import { EXT_BY_MIME, putFile, removeFile } from '../modules/storage.js';
+import { EXT_BY_MIME, putFile, uniqueStamp, removeFile } from '../modules/storage.js';
 import { looksLikeImage } from '../middleware/upload.js';
 import { branchFilter } from '../utils/scope.js';
 import { loadRecipes, recipeCostPaise, recipeMargin } from '../modules/recipes.js';
@@ -613,7 +613,7 @@ export const uploadImage = async (req, res) => {
   // Files are namespaced by business, so one tenant's files can never collide with another's.
   let imageUrl;
   try {
-    imageUrl = await putFile({ key: `products/${req.tenant.businessId}/${req.params.id}-${Date.now()}${EXT_BY_MIME[req.file.mimetype]}`, buffer: req.file.buffer, contentType: req.file.mimetype });
+    imageUrl = await putFile({ key: `products/${req.tenant.businessId}/${req.params.id}-${uniqueStamp()}${EXT_BY_MIME[req.file.mimetype]}`, buffer: req.file.buffer, contentType: req.file.mimetype });
   } catch (error) {
     console.error('[products] photo upload failed:', error.message);
     return res.status(502).json({ success: false, message: 'Could not save the photo. Try again in a moment.' });

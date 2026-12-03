@@ -4,7 +4,7 @@
  */
 import pool from '../config/database.js';
 import { recordAudit } from '../modules/events.js';
-import { EXT_BY_MIME, putFile, removeFile } from '../modules/storage.js';
+import { EXT_BY_MIME, putFile, uniqueStamp, removeFile } from '../modules/storage.js';
 import { looksLikeImage } from '../middleware/upload.js';
 
 const KINDS = { photo: 'photo_url', logo: 'logo_url' };
@@ -81,7 +81,7 @@ export const uploadImage = async (req, res) => {
   const old = (await pool.query(`SELECT ${column} AS url FROM testimonials WHERE testimonial_id = $1`, [id])).rows;
   if (!old.length) return res.status(404).json({ success: false, message: 'Not found' });
   let url;
-  try { url = await putFile({ key: `testimonials/${id}/${req.params.kind}-${Date.now()}${EXT_BY_MIME[req.file.mimetype]}`, buffer: req.file.buffer, contentType: req.file.mimetype }); }
+  try { url = await putFile({ key: `testimonials/${id}/${req.params.kind}-${uniqueStamp()}${EXT_BY_MIME[req.file.mimetype]}`, buffer: req.file.buffer, contentType: req.file.mimetype }); }
   catch (error) { console.error('[testimonials] upload failed:', error.message); return res.status(502).json({ success: false, message: 'Could not save the picture. Try again in a moment.' }); }
   const { rows } = await pool.query(`UPDATE testimonials SET ${column} = $2, updated_at = CURRENT_TIMESTAMP WHERE testimonial_id = $1 RETURNING *`, [id, url]);
   if (old[0].url) await removeFile(old[0].url);

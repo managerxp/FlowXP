@@ -104,6 +104,8 @@ const driver = () => (config.storage.driver === 's3' ? s3Driver : localDriver);
 export const storageDriver = () => driver().name;
 
 /** Store a file; returns the URL to keep. `key` is a relative path like products/12/34-1700000000.jpg. */
+/** A file-name part that cannot be guessed: the time plus 48 random bits (the address of a stored photo is public). */
+export const uniqueStamp = () => `${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
 export const putFile = ({ key, buffer, contentType }) => driver().put({ key, buffer, contentType });
 
 /** Is this stored address inside this business's own folder (products/<id>/ or logos/<id>/)? A photo or logo address can be typed into some fields, so what a business asks to delete is only ever its own. */

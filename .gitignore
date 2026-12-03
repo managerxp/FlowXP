@@ -19,3 +19,8 @@ flowxp-social/
 /docs/plan-map.png
 /pamphlet/out/
 /brag-output/
+
+# any other env file (keep the .example ones)
+.env.*
+!.env.example
+!*.env.example

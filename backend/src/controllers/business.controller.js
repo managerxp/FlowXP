@@ -16,7 +16,7 @@ import { backupZip } from '../modules/backup.js';
 import { RestoreError, restoreInto, unzip } from '../modules/restore.js';
 import { businessToday } from '../utils/dates.js';
 import pool from '../config/database.js';
-import { EXT_BY_MIME, putFile, removeFile } from '../modules/storage.js';
+import { EXT_BY_MIME, putFile, uniqueStamp, removeFile } from '../modules/storage.js';
 import { looksLikeImage } from '../middleware/upload.js';
 import { subscriptionSummary, newTrialWindow } from '../modules/subscription.js';
 import { recordAudit, recordEvent } from '../modules/events.js';
@@ -509,7 +509,7 @@ export const uploadLogo = async (req, res) => {
   const old = (await pool.query('SELECT receipt_settings FROM businesses WHERE business_id = $1', [req.tenant.businessId])).rows[0]?.receipt_settings?.logo_url;
   let url;
   try {
-    url = await putFile({ key: `logos/${req.tenant.businessId}/logo-${Date.now()}${EXT_BY_MIME[req.file.mimetype]}`, buffer: req.file.buffer, contentType: req.file.mimetype });
+    url = await putFile({ key: `logos/${req.tenant.businessId}/logo-${uniqueStamp()}${EXT_BY_MIME[req.file.mimetype]}`, buffer: req.file.buffer, contentType: req.file.mimetype });
   } catch (error) {
     console.error('[business] logo upload failed:', error.message);
     return res.status(502).json({ success: false, message: 'Could not save the logo. Try again in a moment.' });
