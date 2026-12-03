@@ -9,6 +9,7 @@ import { gstView } from '../../lib/gst.ts';
 import { METHOD_ORDER } from '../../lib/billing.ts';
 import { paymentBody, paymentProblem, since, type PayMethod } from '../../lib/customers.ts';
 import { goBack } from '../../lib/nav.ts';
+import { t } from '../../lib/i18n.ts';
 import { useLoad } from '../../lib/useLoad.ts';
 import { setCustomer } from '../../lib/sale.ts';
 import type { Customer } from '../../lib/types.ts';
@@ -19,6 +20,30 @@ import { remindOnWhatsApp, sendStatementOnWhatsApp } from '../../lib/share.ts';
 import { Button, Chips, Empty, ErrorText, Failed, Initials, Line, SavedNote, SectionTitle, Soft, Stat, Title, color, s, Group, TextInput } from '../../lib/ui.tsx';
 
 const money = (r: number) => rupees(toPaise(r));
+type Prefs = { pieces: number; bills: number; sizes: { size: string; pieces: number }[]; colours: { colour: string; pieces: number }[]; styles: { name: string; pieces: number }[] };
+
+/* Clothing: the sizes and colours this customer buys most, from their own bills, so the cashier can say "the black one in M?". */
+const Sizes = ({ id }: { id: string }) => {
+  const session = useSession();
+  const p = useLoad<Prefs>(`customer-sizes:${session.businessId}:${id}`, () => api.get<Prefs>(`/clothing/customers/${id}/preferences`));
+  if (!p.data) return null;
+  const row = (label: string, list: { n: string; pieces: number }[]) => (list.length ? <Soft>{t(label)}: {list.map((x) => `${x.n} (${x.pieces})`).join(', ')}</Soft> : null);
+  return (
+    <>
+      <SectionTitle>Sizes and colours</SectionTitle>
+      <View style={[s.card, { gap: 6, marginHorizontal: 16 }]}>
+        {!p.data.pieces ? <Soft>No clothing bought yet.</Soft> : (
+          <>
+            {row('Sizes', p.data.sizes.map((x) => ({ n: x.size, pieces: x.pieces })))}
+            {row('Colours', p.data.colours.map((x) => ({ n: x.colour, pieces: x.pieces })))}
+            {row('Bought most', p.data.styles.map((x) => ({ n: x.name, pieces: x.pieces })))}
+            <Soft>{t('{n} pieces on {b} bills', { n: p.data.pieces, b: p.data.bills })}</Soft>
+          </>
+        )}
+      </View>
+    </>
+  );
+};
 type Bill = { invoice_id: number; invoice_number: string; invoice_date: string; total: number; balance_due: number; payment_status: string; status: string };
 
 /* One customer: what they have bought, what they owe, their recent bills. Start a bill for them with one tap. */
@@ -107,6 +132,8 @@ export default function CustomerDetail() {
               </View>
             </View>
           ) : null}
+
+          {currentBusiness(session)?.business_type === 'CLOTHING' ? <Sizes id={String(id)} /> : null}
 
           <SectionTitle>Recent bills</SectionTitle>
           {bills.data?.length ? bills.data.map((b) => (

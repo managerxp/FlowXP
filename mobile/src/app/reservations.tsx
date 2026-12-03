@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
-import { api, useSession } from '../lib/session.ts';
+import { router } from 'expo-router';
+import { api, currentBusiness, useSession } from '../lib/session.ts';
+import { allowed } from '../lib/access.ts';
 import { goBack } from '../lib/nav.ts';
 import { useLoad } from '../lib/useLoad.ts';
 import type { TableRow } from '../lib/orders.ts';
@@ -69,6 +71,7 @@ export default function Reservations() {
           <View style={{ flex: 1 }}><Title>Bookings and waiting</Title><Soft>{tab === 'book' ? 'Today' : 'Walk-in guests, in order'}</Soft></View>
           <Button title="Back" kind="quiet" onPress={() => goBack()} />
         </View>
+        {allowed(currentBusiness(session), 'settings') ? <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}><Button title="Online booking page" kind="quiet" onPress={() => router.push('/reservation-settings')} /></View> : null}
         <Chips<Tab> items={[{ id: 'book', label: 'Bookings' }, { id: 'wait', label: 'Waiting list' }]} value={tab} onChange={(x) => { setTab(x); setProblem(''); setAdding(false); }} />
         <SavedNote at={tab === 'book' ? bookings.savedAt : waiting.savedAt} />
         <View style={{ paddingHorizontal: 16, paddingTop: 8 }}><ErrorText>{problem}</ErrorText></View>
