@@ -477,7 +477,7 @@ const Dashboard = () => {
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <DashboardHeader
           title={`${greeting()}${firstName ? `, ${firstName}` : ''}`}
-          lead={`${business.name}${activeOutlet?.name ? ` · ${activeOutlet.name}` : ''}`}
+          lead={`${business.name}${activeOutlet?.name ? `, ${activeOutlet.name}` : ''}`}
           action={<>
             {restaurant && <Button to="/app/orders" variant="secondary">{tr('Orders')}</Button>}
             <Button to="/app/billing"><Plus aria-hidden="true" className="h-4 w-4" />{tr('New sale')}</Button>
@@ -492,7 +492,7 @@ const Dashboard = () => {
     <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:gap-5 [&>*:first-child]:mb-1">
       <DashboardHeader
         title={`${greeting()}${firstName ? `, ${firstName}` : ''}`}
-        lead={`${business.name}${activeOutlet?.name ? ` · ${activeOutlet.name}` : ''} · ${longDate(m.today)}`}
+        lead={`${business.name}${activeOutlet?.name ? `, ${activeOutlet.name}` : ''}. ${longDate(m.today)}`}
         action={<>
           <Button to="/app/ai" variant="ghost" className="bg-surface/70 text-brand-700 ring-1 ring-brand-100 hover:bg-surface hover:text-brand-700"><Sparkles aria-hidden="true" className="h-4 w-4" />{tr('Ask Flow AI')}</Button>
           {sales && <Button to="/app/reports" variant="secondary">{tr('Reports')}</Button>}

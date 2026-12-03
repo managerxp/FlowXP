@@ -11,9 +11,14 @@
 :root:not([data-theme='dark']) .console {
   --color-page: #f6f6f3;
   --color-surface-2: #f2f2ee;
-  --color-surface-3: #e8e7e1;
+  --color-surface-3: #edece7;
   --color-line: #e5e3dc;
   --color-line-strong: #d2cfc6;
+  /* warning text sits on its own 10% tint in badges; the stock tone fell just under 4.5:1 there */
+  --color-warning: #9c3d06;
+  --color-danger: #b42318;
+  /* quiet text, one step darker so it holds 4.5:1 on the warmer grounds above */
+  --color-ink-400: #5d6d87;
   /* design.md § 13: borders do the work, a card carries at most a hairline of depth */
   --shadow-card: 0 1px 0 rgb(17 23 47 / 0.03);
   --shadow-sm: 0 1px 2px rgb(17 23 47 / 0.05);

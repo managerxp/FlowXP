@@ -59,7 +59,7 @@ export function PinOffer() {
     <>
       <div role="status" className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-small text-ink-800 print:hidden">
         <KeyRound aria-hidden="true" className="size-4 text-brand-600" />
-        <span className="min-w-0 flex-1">{tr('Sign in faster on this computer: set a 4-digit PIN and skip the password next time.')}</span>
+        <span className="min-w-0 flex-1 basis-56">{tr('Sign in faster on this computer: set a 4-digit PIN and skip the password next time.')}</span>
         <Button size="sm" onClick={() => setOpen(true)}>{tr('Set a PIN')}</Button>
         <Button size="sm" variant="secondary" onClick={later}>{tr('Not now')}</Button>
       </div>
