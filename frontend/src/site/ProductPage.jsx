@@ -30,12 +30,12 @@ const JumpBar = () => (
 
 /* Stand-in for a screen whose real version shows customers' phone numbers. */
 const ListPanel = ({ title, groups }) => (
-  <div className="rounded-(--radius-panel) border border-line bg-surface p-6 shadow-md sm:p-8">
+  <div className="rounded-(--radius-panel) border border-line bg-surface p-6 sm:p-8">
     <p className="text-small font-semibold text-ink-900">{title}</p>
     <div className="mt-5 grid gap-6 sm:grid-cols-2">
       {groups.map(([heading, items]) => (
         <div key={heading}>
-          <p className="text-caption font-semibold uppercase tracking-[0.12em] text-brand-600">{heading}</p>
+          <p className="text-small font-semibold text-ink-900">{heading}</p>
           <ul className="mt-3 space-y-2">
             {items.map((i) => <li key={i} className="flex gap-2.5 text-small text-ink-700"><Check />{i}</li>)}
           </ul>
@@ -67,7 +67,7 @@ const ProductPage = () => (
     <JumpBar />
 
     <Section>
-      <div className="space-y-24 lg:space-y-32">
+      <div className="space-y-16 lg:space-y-20">
         <FeatureRow
           id="billing"  title="Take the money. Give a proper GST bill."
           body="Scan a barcode or search, change quantities, add a discount or coupon, and take cash, UPI, card or credit, or several at once. CGST, SGST or IGST is worked out on every line."

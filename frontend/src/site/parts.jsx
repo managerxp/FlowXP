@@ -140,7 +140,7 @@ export const PageHero = ({ eyebrow, title, lead, children, points, visual, cta =
 /* Text on one side, a real screen (or `aside`) on the other; `flip` swaps
    them so a run of rows zig-zags. */
 export const FeatureRow = ({ id, tag, eyebrow, title, body, points, src, alt, aside, flip = false, children }) => (
-  <div id={id} className="grid scroll-mt-24 items-center gap-10 lg:grid-cols-12 lg:gap-14">
+  <div id={id} className="grid scroll-mt-32 items-center gap-8 lg:grid-cols-12 lg:gap-12">
     <Reveal className={`lg:col-span-5 ${flip ? 'lg:order-2' : ''}`}>
       {tag && <Tag kind={tag} />}
       {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
@@ -154,7 +154,7 @@ export const FeatureRow = ({ id, tag, eyebrow, title, body, points, src, alt, as
       {children}
     </Reveal>
     <Reveal index={1} className={`lg:col-span-7 ${flip ? 'lg:order-1' : ''}`}>
-      {aside ?? <Shot src={src} alt={alt} className="feature-shot" />}
+      {aside ?? <PageShot src={src} alt={alt} />}
     </Reveal>
   </div>
 );
