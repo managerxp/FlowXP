@@ -47,8 +47,10 @@ export const Laptop = ({ src, alt, size = FULL, eager = false, className = '', s
 /* A phone with a punch-hole camera, for the app's screen or a WhatsApp chat (children). Give it a fixed width from outside. */
 export const PhoneFrame = ({ src, alt, children, className = '' }) => (
   <figure className={`relative mx-auto aspect-[9/19] w-full rounded-[1.6rem] bg-(--color-bezel) p-[3.2%] sm:rounded-[2.6rem] shadow-(--shadow-phone) ${className}`}>
-    <div className="relative h-full w-full overflow-hidden rounded-[1.25rem] bg-white sm:rounded-[2.1rem]">
-      {src ? <img src={src} alt={alt} loading="lazy" decoding="async" className="block h-full w-full object-cover object-top" /> : children}
+    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[1.25rem] bg-white sm:rounded-[2.1rem]">
+      {/* a clear strip at the top for the camera, so it never sits over the app's own header */}
+      {src && <div aria-hidden="true" className="h-[4.2%] shrink-0 bg-white" />}
+      {src ? <img src={src} alt={alt} loading="lazy" decoding="async" className="block min-h-0 w-full flex-1 object-cover object-top" /> : children}
       <span aria-hidden="true" className="absolute left-1/2 top-[1.6%] z-10 h-[2.6%] w-[5.5%] -translate-x-1/2 rounded-full bg-(--color-bezel)" />
     </div>
   </figure>

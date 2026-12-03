@@ -55,9 +55,9 @@ const Visual = ({ shots }) => {
   const main = desk[i];
   return (
     <div className="rounded-(--radius-panel) bg-brand-50 p-3 sm:p-5">
-      <div className={`flex items-start gap-4 ${phones.length ? 'sm:gap-5' : ''}`}>
+      <div className={`flex flex-col items-start gap-4 sm:flex-row ${phones.length ? 'sm:gap-5' : ''}`}>
         {main && (
-          <div className="min-w-0 flex-1">
+          <div className="w-full min-w-0 flex-1">
             <div className="group relative">
               <PageShot src={main.src} alt={main.alt} />
               <button type="button" onClick={() => setZoom(main)} aria-label="Enlarge this screenshot" className="absolute inset-0 cursor-zoom-in rounded-(--radius-card) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500" />
@@ -77,9 +77,9 @@ const Visual = ({ shots }) => {
           </div>
         )}
         {phones.length > 0 && (
-          <div className={`flex gap-3 ${main ? 'w-24 shrink-0 flex-col sm:w-28' : 'mx-auto min-w-0 justify-center'}`}>
+          <div className={`flex gap-3 ${main ? 'w-full shrink-0 justify-center sm:w-36 sm:flex-col' : 'mx-auto min-w-0 justify-center'}`}>
             {phones.map((s) => (
-              <button key={s.src} type="button" onClick={() => setZoom(s)} aria-label="Enlarge this phone screenshot" className={`block cursor-zoom-in ${main ? '' : 'min-w-0 flex-1 max-w-[11rem]'}`}>
+              <button key={s.src} type="button" onClick={() => setZoom(s)} aria-label="Enlarge this phone screenshot" className={`block cursor-zoom-in ${main ? 'w-28 sm:w-full' : 'min-w-0 flex-1 max-w-[11rem]'}`}>
                 <PhoneShot src={s.src} alt={s.alt} className={main ? '' : 'max-w-full'} />
               </button>
             ))}

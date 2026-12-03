@@ -1814,3 +1814,4 @@ Flow: the receipt carries the bill's own QR (`/card/bill/<share_token>`). After 
 - Website redesign phase 5 (Hallmark): Legal contents marks the section being read, Tools result panel lit, 404 aura, industry page screenshots lift on hover. Lint 0 FAIL, build OK. Not pushed.
 - Website redesign phase 6 (Hallmark): AI hero uses lit panel, chat demo and contact form take the shared shadow. Desktop check of /ai hero done. Not pushed.
 - Ask FlowXP launcher: now a small round icon, draggable anywhere (position kept in localStorage), chat panel opens beside it on wide screens. Root cause of the earlier big/misplaced button: site.css sheen rule forced position:relative on it; now excludes .fixed buttons.
+- Industry page screenshots on phones: screenshot now full width with the phone below it (was a tiny side-by-side); phone camera sits in a clear strip so it no longer covers the app header.
