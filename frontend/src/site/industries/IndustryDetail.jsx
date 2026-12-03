@@ -24,6 +24,10 @@ const NAV = {
   online: 'Online booking', timer: 'Timer board', fnb: 'Food and drink', wallet: 'Wallet and packs', bookings: 'Bookings', events: 'Tournaments', insights: 'Reports', distreports: 'Distribution reports', frontdesk: 'Front desk', members: 'Members', portal: 'Member page', attendance: 'Attendance', classes: 'Classes', rewards: 'Rewards', gates: 'Gates', receiving: 'Receiving', expiry: 'Expiry', dashboard: 'Dashboard'
 };
 const VISIBLE_POINTS = 4;
+/* The first modules of each trade are its core (content files list them most-used first): shown in full. The rest sit in a
+   compact grid, one card each, with the screen a tap away, so a page reads in minutes rather than a long scroll. */
+const FEATURED = 6;
+const INCLUDED_VISIBLE = 5;
 
 const ShotLightbox = lazy(() => import('./ShotLightbox.jsx'));
 
@@ -141,7 +145,7 @@ const Module = ({ m, index }) => {
 };
 
 /* Stays under the site header while the page scrolls; marks the section being read. */
-const JumpBar = ({ modules }) => {
+const JumpBar = ({ modules, more }) => {
   const [active, setActive] = useState(modules[0].id);
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return undefined;
@@ -158,14 +162,15 @@ const JumpBar = ({ modules }) => {
   return (
     <nav aria-label="On this page" className="border-b border-line bg-page/95 backdrop-blur-sm lg:sticky lg:top-16 lg:z-40">
       <Container>
-        <ul className="-mx-1 flex flex-wrap gap-1 py-2.5">
+        <ul className="-mx-1 flex gap-1 overflow-x-auto py-2.5 lg:flex-wrap">
           {modules.map((m) => (
-            <li key={m.id}>
+            <li key={m.id} className="shrink-0">
               <a href={`#${m.id}`} aria-current={active === m.id ? 'true' : undefined} className={`${chip} ${active === m.id ? 'bg-brand-50 text-brand-700' : 'text-ink-500 hover:bg-surface-2 hover:text-ink-900'}`}>
                 {NAV[m.id] || m.title}
               </a>
             </li>
           ))}
+          {more && <li><a href="#more" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>More tools</a></li>}
           <li><a href="#included" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>Everything included</a></li>
           <li><a href="#faq" className={`${chip} text-ink-500 hover:bg-surface-2 hover:text-ink-900`}>Questions</a></li>
         </ul>
@@ -174,58 +179,119 @@ const JumpBar = ({ modules }) => {
   );
 };
 
-const Included = ({ groups }) => (
-  <Section id="included" className="border-t border-line bg-surface" title="Everything included" lead="The full list, so nothing is a surprise after you sign up.">
-    <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-      {groups.map((g, i) => (
-        <Reveal key={g.group} index={i % 4}>
-          <h3 className="text-body font-semibold text-ink-900">{g.group}</h3>
-          <ul className="mt-3 space-y-2">
-            {g.items.map((it) => <li key={it} className="flex gap-2.5 text-small text-ink-700"><Check />{it}</li>)}
+/* The rest of the trade's tools: a card each, the points behind "what it does", the screens in the lightbox. */
+const MoreCard = ({ m }) => {
+  const [zoom, setZoom] = useState(false);
+  return (
+    <li id={m.id} className="flex scroll-mt-32 flex-col bg-surface p-6">
+      <h3 className="text-title font-semibold text-ink-900">{m.title}</h3>
+      <p className="mt-2 text-small text-ink-500">{m.body}</p>
+      {m.points.length > 0 && (
+        <details className="group mt-3">
+          <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1.5 text-small font-medium text-ink-700 hover:text-ink-900 [&::-webkit-details-marker]:hidden">
+            What it does
+            <ChevronDown aria-hidden="true" strokeWidth={2} className="h-4 w-4 transition-transform duration-(--duration-normal) group-open:rotate-180" />
+          </summary>
+          <ul className="mt-1 space-y-2">
+            {m.points.map((pt) => <li key={pt} className="flex gap-2.5 text-small text-ink-700"><Check />{pt}</li>)}
           </ul>
-        </Reveal>
-      ))}
-    </div>
-  </Section>
-);
+        </details>
+      )}
+      {m.shots.length > 0 && (
+        <button type="button" onClick={() => setZoom(true)} className="group/shot mt-auto pt-5 text-left">
+          <span className="block aspect-[16/10] overflow-hidden rounded-lg border border-line bg-white">
+            <img src={(m.shots.find((s) => !s.phone) || m.shots[0]).src} alt="" width={1200} height={750} loading="lazy" decoding="async" className="block h-full w-full object-cover object-top transition-transform duration-500 group-hover/shot:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover/shot:scale-100" />
+          </span>
+          <span className="mt-2 block text-small font-medium text-brand-600 group-hover/shot:text-brand-700">{m.shots.length > 1 ? `See the ${m.shots.length} screens` : 'See the screen'}</span>
+        </button>
+      )}
+      {zoom && <Suspense fallback={null}><ShotLightbox shots={m.shots} index={0} onClose={() => setZoom(false)} /></Suspense>}
+    </li>
+  );
+};
 
-const Underneath = () => (
-  <Section title="Underneath, the same for every business" lead="Whichever trade you choose, these come with it.">
-    <dl className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
-      {UNDERNEATH.map(([term, text], i) => (
-        <Reveal key={term} index={i % 2}>
-          <dt className="text-body font-semibold text-ink-900">{term}</dt>
-          <dd className="mt-1.5 text-body text-ink-500">{text}</dd>
-        </Reveal>
-      ))}
-    </dl>
-  </Section>
-);
-
-const NotYet = ({ items, trade }) => (
-  <Section className="border-t border-line bg-surface" title="What is not built yet" lead={`Said plainly, so you are not guessing about ${trade}.`}>
-    <ul className="grid max-w-3xl gap-4">
-      {items.map((t) => (
-        <Reveal as="li" key={t} className="flex gap-3 text-body text-ink-700">
-          <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-400" />{t}
-        </Reveal>
-      ))}
+const More = ({ modules, trade }) => (
+  <Section id="more" className="border-t border-line bg-surface-2" title={`More for ${trade}`} lead="Everything else that comes with it, one card each. Tap a screen to look closer.">
+    <ul className="grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      {modules.map((m) => <MoreCard key={m.id} m={m} />)}
     </ul>
   </Section>
 );
 
-const Faq = ({ items }) => (
-  <Section id="faq" title="Questions owners ask">
-    <div className="max-w-3xl divide-y divide-line border-y border-line">
-      {items.map(([q, a]) => (
-        <details key={q} className="group py-1">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-body font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
-            {q}
-            <ChevronDown aria-hidden="true" strokeWidth={2} className="h-4 w-4 shrink-0 text-ink-500 transition-transform duration-(--duration-normal) group-open:rotate-180" />
+const IncludedGroup = ({ g }) => {
+  const shown = g.items.slice(0, INCLUDED_VISIBLE);
+  const rest = g.items.slice(INCLUDED_VISIBLE);
+  return (
+    <div>
+      <h3 className="text-body font-semibold text-ink-900">{g.group}</h3>
+      <ul className="mt-3 space-y-2">
+        {shown.map((it) => <li key={it} className="flex gap-2.5 text-small text-ink-700"><Check />{it}</li>)}
+      </ul>
+      {rest.length > 0 && (
+        <details className="group mt-2">
+          <summary className="flex min-h-10 w-fit cursor-pointer list-none items-center gap-1.5 text-small font-medium text-brand-600 hover:text-brand-700 [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">{rest.length} more</span><span className="hidden group-open:inline">Fewer</span>
+            <ChevronDown aria-hidden="true" strokeWidth={2} className="h-4 w-4 transition-transform duration-(--duration-normal) group-open:rotate-180" />
           </summary>
-          <p className="pb-5 pr-8 text-body text-ink-500">{a}</p>
+          <ul className="mt-1 space-y-2">
+            {rest.map((it) => <li key={it} className="flex gap-2.5 text-small text-ink-700"><Check />{it}</li>)}
+          </ul>
         </details>
-      ))}
+      )}
+    </div>
+  );
+};
+
+const Included = ({ groups }) => (
+  <Section id="included" className="border-t border-line bg-surface" title="Everything included" lead="The full list, so nothing is a surprise after you sign up.">
+    <Reveal className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      {groups.map((g) => <IncludedGroup key={g.group} g={g} />)}
+    </Reveal>
+    <div className="mt-14 border-t border-line pt-10">
+      <h3 className="text-title font-semibold text-ink-900">Underneath, the same for every business</h3>
+      <dl className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        {UNDERNEATH.map(([term, text]) => (
+          <div key={term}>
+            <dt className="text-small font-semibold text-ink-900">{term}</dt>
+            <dd className="mt-1 text-small text-ink-500">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </Section>
+);
+
+/* The questions, with what is not built yet said plainly beside them. */
+const Faq = ({ items, notYet, trade }) => (
+  <Section id="faq">
+    <div className="grid gap-12 lg:grid-cols-12">
+      <div className="lg:col-span-7">
+        <h2 className="text-h2 font-semibold text-ink-900">Questions owners ask</h2>
+        <div className="mt-8 divide-y divide-line border-y border-line">
+          {items.map(([q, a]) => (
+            <details key={q} className="group py-1">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-body font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
+                {q}
+                <ChevronDown aria-hidden="true" strokeWidth={2} className="h-4 w-4 shrink-0 text-ink-500 transition-transform duration-(--duration-normal) group-open:rotate-180" />
+              </summary>
+              <p className="pb-5 pr-8 text-body text-ink-500">{a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+      {notYet.length > 0 && (
+        <aside className="self-start rounded-(--radius-panel) border border-line bg-surface p-6 lg:col-span-4 lg:col-start-9">
+          <h2 className="text-title font-semibold text-ink-900">What is not built yet</h2>
+          <p className="mt-1.5 text-small text-ink-500">{`Said plainly, so you are not guessing about ${trade}.`}</p>
+          <ul className="mt-5 space-y-3">
+            {notYet.map((t) => (
+              <li key={t} className="flex gap-3 text-small text-ink-700">
+                <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-400" />{t}
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
     </div>
   </Section>
 );
@@ -235,6 +301,8 @@ const IndustryDetail = () => {
   if (ALIASES[slug]) return <Navigate to={`/industries/${ALIASES[slug]}`} replace />;
   const industry = READY.find((i) => i.slug === slug);
   if (!industry) return <NotFoundPage />;
+  const featured = industry.modules.slice(0, FEATURED);
+  const more = industry.modules.slice(FEATURED);
 
   return (
     <>
@@ -251,18 +319,17 @@ const IndustryDetail = () => {
         </>
       </PageHero>
 
-      <JumpBar modules={industry.modules} />
+      <JumpBar modules={featured} more={more.length > 0} />
 
       <Section className="pt-10 sm:pt-14">
         <div className="space-y-16 lg:space-y-24">
-          {industry.modules.map((m, i) => <Module key={m.id} m={m} index={i} />)}
+          {featured.map((m, i) => <Module key={m.id} m={m} index={i} />)}
         </div>
       </Section>
 
+      {more.length > 0 && <More modules={more} trade={industry.label.toLowerCase()} />}
       <Included groups={industry.included} />
-      <Underneath />
-      <NotYet items={industry.notYet} trade={industry.label.toLowerCase()} />
-      <Faq items={industry.faq} />
+      <Faq items={industry.faq} notYet={industry.notYet} trade={industry.label.toLowerCase()} />
 
       <FinalCta title={`Set up FlowXP for ${industry.label.toLowerCase()}.`} lead="Seven days free, no card. Choose this kind of business when you sign up and these tools switch on." />
     </>

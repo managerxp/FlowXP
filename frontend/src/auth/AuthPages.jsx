@@ -70,15 +70,16 @@ const AuthLayout = ({ title, lead, children, footer, aside = 'login', top }) => 
           </div>
         </main>
 
-        <p className="border-t border-line pt-5 text-caption text-ink-500 lg:mt-auto lg:border-0 lg:pt-0">
-          © {new Date().getFullYear()} ManagerXP ·{' '}
-          <Link to="/privacy" className="hover:text-ink-900">{t('layout.privacy')}</Link> ·{' '}
+        <p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-5 text-caption text-ink-500 lg:mt-auto lg:border-0 lg:pt-0">
+          <span>© {new Date().getFullYear()} ManagerXP</span>
+          <Link to="/privacy" className="hover:text-ink-900">{t('layout.privacy')}</Link>
           <Link to="/terms" className="hover:text-ink-900">{t('layout.terms')}</Link>
         </p>
       </div>
 
-      <aside aria-label={t('layout.asideAria')} className="hidden border-l border-line bg-brand-50 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:self-start lg:overflow-hidden lg:px-12 xl:px-16">
-        <div className="w-full max-w-xl">
+      <aside aria-label={t('layout.asideAria')} className="relative hidden border-l border-line bg-brand-50 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:self-start lg:overflow-hidden lg:px-12 xl:px-16">
+        <div aria-hidden="true" className="auth-rules" />
+        <div className="relative w-full max-w-xl">
           <div className="rise" style={{ '--d': '160ms' }}>
             <p className="text-h3 font-semibold text-ink-900">{t(`aside.${aside}.title`)}</p>
             <ul className="mt-5 space-y-2.5">

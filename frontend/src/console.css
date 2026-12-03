@@ -34,3 +34,11 @@
    admin and the sign-in pages. Neutralised here once rather than in every file; a printed document (.light-sheet) keeps its
    own headings, since a tax invoice's title is set by convention, and paper keeps them too (screen only). */
 @media screen { .uppercase[class*='tracking-']:not(.light-sheet *) { text-transform: none; letter-spacing: 0; } }
+
+/* Sign-in pages: the side panel carries the same hairline rules as the home hero, fading out from the top left. */
+.auth-rules {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--color-brand-100) 1px, transparent 1px), linear-gradient(90deg, var(--color-brand-100) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 20% 10%, var(--color-ink-900) 15%, transparent 70%);
+}

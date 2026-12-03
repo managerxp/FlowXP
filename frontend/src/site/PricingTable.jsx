@@ -53,8 +53,24 @@ const PricingTable = () => {
     );
   }
 
+  /* How many months a year of paying yearly saves, from the plans themselves (not a promise written here). */
+  const priced = plans.find((p) => Number(p.price_monthly_paise) && Number(p.price_yearly_paise));
+  const saved = priced ? Math.round(12 - Number(priced.price_yearly_paise) / Number(priced.price_monthly_paise)) : 0;
+
   return (
     <>
+      {priced && (
+        <div className="mb-10 flex justify-center">
+          <div role="radiogroup" aria-label="Billing period" className="inline-flex rounded-full border border-line bg-surface p-1">
+            {[['MONTHLY', 'Monthly'], ['YEARLY', saved > 0 ? `Yearly, ${saved} month${saved > 1 ? 's' : ''} free` : 'Yearly']].map(([value, label]) => (
+              <button key={value} type="button" role="radio" aria-checked={cycle === value} onClick={() => setCycle(value)}
+                      className={`min-h-10 rounded-full px-4 text-small font-medium transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${cycle === value ? 'bg-ink-900 text-white' : 'text-ink-700 hover:text-ink-900'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {plans.map((plan, index) => {
           /* The second plan is the recommended one. Highlighted by position

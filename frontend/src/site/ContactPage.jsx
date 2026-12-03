@@ -140,6 +140,13 @@ const ContactPage = () => (
       title="Talk to a person, not a chatbot."
       lead="We would rather answer your questions before you sign up than after. Write to us and someone from the FlowXP team will reply."
       cta={false}
+      visual={(
+        <div id="write" className="scroll-mt-24">
+          <h2 className="text-title font-semibold text-ink-900">Write to us here</h2>
+          <p className="mt-1 mb-5 text-small text-ink-500">Goes straight to the FlowXP inbox. We reply from the same address you write to us from.</p>
+          <ContactForm />
+        </div>
+      )}
     >
       <EmailLink />
     </PageHero>
@@ -153,16 +160,6 @@ const ContactPage = () => (
             <div className="mt-5"><TextLink href={w.href}>{w.action}</TextLink></div>
           </Reveal>
         ))}
-      </div>
-    </Section>
-
-    <Section className="border-t border-line">
-      <div className="grid gap-10 lg:grid-cols-12">
-        <Reveal className="lg:col-span-5">
-          <h2 className="text-h2 font-semibold text-ink-900">Or write to us here.</h2>
-          <p className="mt-4 max-w-md text-body text-ink-500">Goes straight to the FlowXP inbox. We reply from the same address you write to us from.</p>
-        </Reveal>
-        <Reveal index={1} className="lg:col-span-7"><ContactForm /></Reveal>
       </div>
     </Section>
 

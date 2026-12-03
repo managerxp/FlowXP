@@ -16,7 +16,7 @@ import { useReducedMotion } from 'motion/react';
 import { Sparkles } from 'lucide-react';
 import { Button, Container, Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
-import { Check, Connector, FeatureRow, FinalCta, H2, Node, PageShot, Tag, TextLink } from './parts.jsx';
+import { Check, Connector, FinalCta, H2, Node, PageShot, Tag, TextLink } from './parts.jsx';
 
 /* ── 1. Hero ──────────────────────────────────────────────────────────── */
 
@@ -148,17 +148,34 @@ const FEATURES = [
   }
 ];
 
-const Features = () => (
-  <Section
-    id="features"
-    className="border-y border-line bg-surface"
-    title="Four questions every owner asks. Answered from your own data."
-  >
-    <div className="space-y-20 lg:space-y-28">
-      {FEATURES.map((f, i) => <FeatureRow key={f.q} tag={f.kind} title={f.q} body={f.body} points={f.points} src={f.src} alt={f.alt} flip={i % 2 === 1} />)}
-    </div>
-  </Section>
-);
+/* One question at a time: the four as a list to pick from, the chosen one's answer and real screen beside it. */
+const Features = () => {
+  const [i, setI] = useState(0);
+  const f = FEATURES[i];
+  return (
+    <Section id="features" className="border-y border-line bg-surface" title="Four questions every owner asks. Answered from your own data.">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+        <div role="tablist" aria-label="Questions" aria-orientation="vertical" className="flex flex-col divide-y divide-line border-y border-line lg:col-span-4 lg:self-start">
+          {FEATURES.map((x, n) => (
+            <button key={x.q} type="button" role="tab" id={`aiq-${n}`} aria-selected={n === i} aria-controls="aiq-panel" onClick={() => setI(n)}
+                    className={`group relative py-4 pl-4 pr-2 text-left transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 ${n === i ? 'bg-page' : 'hover:bg-page/60'}`}>
+              <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-0.5 ${n === i ? 'bg-brand-500' : 'bg-transparent'}`} />
+              <Tag kind={x.kind} />
+              <span className={`mt-2 block text-title font-semibold ${n === i ? 'text-ink-900' : 'text-ink-700 group-hover:text-ink-900'}`}>{x.q}</span>
+            </button>
+          ))}
+        </div>
+        <div key={f.q} id="aiq-panel" role="tabpanel" aria-labelledby={`aiq-${i}`} className="fade-in lg:col-span-8">
+          <p className="max-w-prose text-lead text-ink-500">{f.body}</p>
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            {f.points.map((pt) => <li key={pt} className="flex gap-2 text-small text-ink-700"><Check />{pt}</li>)}
+          </ul>
+          <PageShot src={f.src} alt={f.alt} className="mt-8" />
+        </div>
+      </div>
+    </Section>
+  );
+};
 
 /* ── 5. Ask Flow AI ───────────────────────────────────────────────────── */
 

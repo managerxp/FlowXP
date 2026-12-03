@@ -4,7 +4,7 @@
  */
 import { Button, Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
-import { FinalCta, H2, PageHero } from './parts.jsx';
+import { FinalCta, H2, PageHero, PageShot } from './parts.jsx';
 
 /* The one promise that also shows up on the Pricing page ("Your data", in every plan) gets the lead spot here
    too — the same claim made twice, not two slightly different ones, is what makes it trustworthy. */
@@ -27,6 +27,7 @@ const AboutPage = () => (
       title="We build software for the counter."
       lead="FlowXP is made by ManagerXP. We spend our days with the counters, kitchens, shops and back offices of Indian businesses, and FlowXP is what we wish every one of them had: one simple place to bill, keep stock, file GST and understand the business."
       cta={false}
+      visual={<PageShot src="/product/pos-main.webp" eager alt="The FlowXP billing counter: products by category on the left, the bill with GST and payment methods on the right." />}
     />
 
     <Section title="Four promises we build around.">
