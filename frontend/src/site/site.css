@@ -220,4 +220,15 @@ details[open] { border-color: var(--color-brand-200); }
 .phone-btn { position: absolute; width: 1.8%; border-radius: 2px; background: linear-gradient(90deg, var(--color-rim-3), var(--color-rim-2)); }
 
 /* Home hero pop-ups: one feature at a time over the laptop. */
+/* The MacBook (Laptop in parts.jsx). Every size is a percentage of the laptop's width, so it scales as one object. */
+.mac-lid { padding: 0.4%; border-radius: 2.6% 2.6% 1% 1% / 4% 4% 1.6% 1.6%; background: linear-gradient(180deg, var(--color-rim-2), var(--color-rim-1) 70%, var(--color-rim-3)); box-shadow: var(--shadow-laptop); }
+.mac-bezel { position: relative; padding: 2.4% 1.7% 2%; border-radius: 2.3% 2.3% 0.8% 0.8% / 3.6% 3.6% 1.3% 1.3%; background: linear-gradient(180deg, var(--color-bezel-dot), var(--color-bezel) 8%); }
+.mac-cam { position: absolute; left: 50%; top: 0.9%; width: 0.75%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: var(--color-bezel-dot); box-shadow: 0 0 0 1px var(--color-bezel), inset 0 0 0 1px var(--color-glow); }
+.mac-screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 0.4% / 0.64%; background: var(--color-surface); }
+.mac-glare { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, var(--color-sheen) 0%, transparent 32%); opacity: 0.45; }
+.mac-hinge { width: 88%; margin-inline: auto; aspect-ratio: 100 / 0.9; border-radius: 0 0 40% 40% / 0 0 100% 100%; background: linear-gradient(180deg, var(--color-rim-3), var(--color-bezel)); }
+.mac-base { position: relative; width: 114%; margin-left: -7%; aspect-ratio: 100 / 2.6; border-radius: 0.6% 0.6% 6% 6% / 12% 12% 100% 100%;
+  background: linear-gradient(180deg, var(--color-alu-1) 0%, var(--color-alu-1) 14%, var(--color-alu-2) 40%, var(--color-alu-3) 100%); box-shadow: var(--shadow-base); }
+.mac-scoop { position: absolute; left: 50%; top: 0; width: 13%; height: 42%; transform: translateX(-50%); border-radius: 0 0 1rem 1rem / 0 0 100% 100%; background: linear-gradient(180deg, var(--color-alu-notch), var(--color-alu-2)); }
+
 .hero-pop { box-shadow: var(--shadow-hero-shot), 0 0 0 1px var(--color-line); }

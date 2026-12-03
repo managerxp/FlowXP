@@ -31,16 +31,22 @@ export const PhoneShot = ({ src, alt, className = '' }) => (
   <PhoneFrame src={src} alt={alt} className={`max-w-[14rem] ${className}`} />
 );
 
-/* The product on a laptop: a thin dark bezel with a camera, the real screen, and the aluminium base with its thumb notch. */
-export const Laptop = ({ src, alt, size = FULL, eager = false, className = '', style }) => (
+/* The product on a MacBook, drawn from its parts (site.css .mac-*): the aluminium lid edge, the black glass bezel with its
+   camera, a 16:10 screen with a faint glass glare, the hinge, and the wider base with its thumb scoop and rounded front.
+   Sizes are percentages, so it is the same laptop at any width. Pass children instead of src to put anything on the screen. */
+export const Laptop = ({ src, alt, size = FULL, eager = false, className = '', style, children }) => (
   <figure style={style} className={`mx-auto w-full ${className}`}>
-    <div className="rounded-t-[1.1rem] bg-(--color-bezel) p-[2.2%] pb-[1.6%] shadow-(--shadow-laptop)">
-      <div aria-hidden="true" className="mx-auto mb-[1.2%] h-1.5 w-1.5 rounded-full bg-(--color-bezel-dot) ring-1 ring-white/10" />
-      <img src={src} alt={alt} width={size.width} height={size.height} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-auto w-full rounded-[3px] bg-white" />
+    <div className="mac-lid">
+      <div className="mac-bezel">
+        <span aria-hidden="true" className="mac-cam" />
+        <div className="mac-screen">
+          {children ?? <img src={src} alt={alt} width={size.width} height={size.height} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-full w-full object-cover object-top" />}
+          <span aria-hidden="true" className="mac-glare" />
+        </div>
+      </div>
     </div>
-    <div aria-hidden="true" className="relative -ml-[2%] h-3 w-[104%] rounded-b-[1.2rem] bg-linear-to-b from-(--color-alu-1) via-(--color-alu-2) to-(--color-alu-3) shadow-(--shadow-base)">
-      <span className="absolute left-1/2 top-0 h-1.5 w-[16%] -translate-x-1/2 rounded-b-lg bg-(--color-alu-notch)" />
-    </div>
+    <div aria-hidden="true" className="mac-hinge" />
+    <div aria-hidden="true" className="mac-base"><span className="mac-scoop" /></div>
   </figure>
 );
 

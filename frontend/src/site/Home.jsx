@@ -33,23 +33,27 @@ import { ANDROID_APP_URL, ANDROID_IS_PLAY } from '../lib/appLinks.js';
    shows a feature at work (what FlowXP does for the shop the moment it happens), each in its own spot, every few seconds.
    With reduced motion the first one stays put. The laptop drifts up a little as the page scrolls (motion's useScroll). */
 const FACTS = ['Seven days free', 'No card needed', 'Works offline'];
-const POPS = [
-  { Icon: MessageCircle, title: 'Bill sent on WhatsApp', note: 'INV-1042 to Anita, ₹1,315', at: 'left-0 top-[8%] sm:-left-8' },
-  { Icon: UtensilsCrossed, title: 'Order sent to the kitchen', note: 'Table 6, two dishes', at: 'right-0 top-[30%] sm:-right-6' },
-  { Icon: Boxes, title: 'Stock running low', note: 'Paneer, 4 packs left. Reorder?', at: 'left-0 bottom-[22%] sm:-left-10' },
-  { Icon: Sparkles, title: 'Flow AI', note: 'Sales are up 16.6% on last month', at: 'right-0 bottom-[6%] sm:right-4' },
-  { Icon: FileCheck2, title: 'GST ready', note: "This month's return, ready to share", at: 'left-[18%] -top-4' }
+/* The laptop changes trade every two pop-ups, so a visitor sees their own kind of shop, not only a restaurant. */
+const SLIDES = [
+  { trade: 'Restaurant', src: '/product/restaurant-tables.webp', alt: 'FlowXP restaurant tables: every table with its running bill and how long it has been seated.',
+    pops: [[UtensilsCrossed, 'Order sent to the kitchen', 'Table 6, two dishes'], [Boxes, 'Stock running low', 'Paneer, 4 packs left. Reorder?']] },
+  { trade: 'Retail', src: '/product/retail-billing.webp', alt: 'FlowXP retail billing: products on the left, the bill with GST and the Charge button on the right.',
+    pops: [[MessageCircle, 'Bill sent on WhatsApp', 'INV-1042 to Anita, ₹1,315'], [FileCheck2, 'GST ready', "This month's return, ready to share"]] },
+  { trade: 'Salon', src: '/product/salon-dashboard.webp', alt: "FlowXP salon dashboard: today's sales, appointments and the week's takings.",
+    pops: [[Scissors, 'Appointment booked', 'Haircut and colour at 4:30 pm'], [Users, 'Membership renewed', 'Gold plan, 12 visits left']] },
+  { trade: 'Pharmacy', src: '/product/pharmacy-dashboard.webp', alt: 'FlowXP pharmacy dashboard: sales, batches close to expiry and medicines running low.',
+    pops: [[Pill, 'Batch expiring soon', 'Paracetamol 650, 30 days left'], [Sparkles, 'Flow AI', 'Sales are up on last month']] },
+  { trade: 'Gym', src: '/product/gym-dashboard.webp', alt: 'FlowXP gym dashboard: members, check-ins today and plans ending soon.',
+    pops: [[Dumbbell, 'Member checked in', 'Morning batch, 6:10 am'], [MessageCircle, 'Renewal reminder sent', 'Plans ending this week']] },
+  { trade: 'Wholesale', src: '/product/wholesale-orders.webp', alt: 'FlowXP wholesale orders: each order with the buyer, its status and the amount.',
+    pops: [[Truck, 'Order packed', 'Twelve cartons, ready to dispatch'], [Boxes, 'Payment due', 'Three buyers, due this week']] }
 ];
+const SPOTS = ['left-0 top-[8%] sm:-left-8', 'right-0 bottom-[10%] sm:-right-6', 'right-0 top-[12%] sm:-right-8', 'left-0 bottom-[14%] sm:-left-10'];
 
-const HeroPops = () => {
+const HeroPops = ({ i }) => {
   const still = useReducedMotion();
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (still) return undefined;
-    const t = setInterval(() => setI((n) => (n + 1) % POPS.length), 2800);
-    return () => clearInterval(t);
-  }, [still]);
-  const { Icon, title, note, at } = POPS[i];
+  const [Icon, title, note] = SLIDES[Math.floor(i / 2) % SLIDES.length].pops[i % 2];
+  const at = SPOTS[i % SPOTS.length];
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <AnimatePresence mode="wait">
@@ -71,6 +75,13 @@ const Hero = () => {
   const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : -50]);
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (still) return undefined;
+    const t = setInterval(() => setI((n) => (n + 1) % (SLIDES.length * 2)), 2800);
+    return () => clearInterval(t);
+  }, [still]);
+  const slide = Math.floor(i / 2) % SLIDES.length;
   return (
     <section ref={ref} className="hero relative flex items-center overflow-hidden lg:min-h-[calc(100svh-8.5rem)]">
       <div aria-hidden="true" className="hero-rules" />
@@ -90,12 +101,25 @@ const Hero = () => {
           </ul>
         </div>
 
-        <div className="relative px-2 sm:px-6 lg:col-span-7 lg:px-0">
-          <motion.div style={{ y }} className="hero-tilt">
-            <Laptop src="/product/app-dashboard.webp" eager
-                    alt="The FlowXP dashboard on a laptop: today's sales, bills, average bill, a 14-day sales bar chart and today against a usual day." />
+        <div className="px-2 sm:px-6 lg:col-span-7 lg:px-0">
+          <motion.div style={{ y }} className="hero-tilt relative">
+            <Laptop>
+              {SLIDES.map((s, n) => (
+                <img key={s.src} src={s.src} alt={n === slide ? s.alt : ''} aria-hidden={n !== slide} width="1800" height="1125"
+                     loading={n === 0 ? 'eager' : 'lazy'} decoding="async"
+                     className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-700 motion-reduce:transition-none ${n === slide ? 'opacity-100' : 'opacity-0'}`} />
+              ))}
+            </Laptop>
+            <HeroPops i={i} />
           </motion.div>
-          <HeroPops />
+          <div className="mt-8 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Show FlowXP for">
+            {SLIDES.map((s, n) => (
+              <button key={s.trade} type="button" aria-pressed={n === slide} onClick={() => setI(n * 2)}
+                      className={`min-h-11 rounded-full px-4 text-small font-medium transition-colors duration-(--duration-normal) active:scale-[0.97] motion-reduce:active:scale-100 ${n === slide ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200' : 'text-ink-500 hover:bg-surface-2 hover:text-ink-900'}`}>
+                {s.trade}
+              </button>
+            ))}
+          </div>
         </div>
       </Container>
     </section>
