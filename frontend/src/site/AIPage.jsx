@@ -246,7 +246,7 @@ const Conversation = () => {
           {DEMO.map((x, i) => (
             <li key={x.q}>
               <button type="button" onClick={() => ask(i)} aria-pressed={i === picked}
-                      className={`min-h-9 rounded-full border px-3.5 py-1.5 text-small transition-colors duration-(--duration-fast) active:scale-[0.98] ${i === picked ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line-strong bg-surface text-ink-700 hover:border-brand-500 hover:text-brand-600'}`}>
+                      className={`min-h-9 max-w-full truncate whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-left text-small transition-colors duration-(--duration-fast) active:scale-[0.98] ${i === picked ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line-strong bg-surface text-ink-700 hover:border-brand-500 hover:text-brand-600'}`}>
                 {x.q}
               </button>
             </li>

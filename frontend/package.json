@@ -34,6 +34,7 @@
     "@tailwindcss/vite": "^4.2.1",
     "@vitejs/plugin-react": "^5.1.1",
     "magic-string": "^1.4.3",
+    "puppeteer-core": "^26.0.0",
     "tailwindcss": "^4.2.1",
     "vite": "^7.3.1"
   }

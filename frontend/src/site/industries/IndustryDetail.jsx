@@ -5,9 +5,9 @@
  * Layouts rotate (split, split flipped, text-over-screen) so no more than two modules in a row share a shape.
  * Content lives in content/<slug>.js. An unknown slug goes back to the hub; the old café address goes to the merged page.
  */
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Button, Container, Section } from '../../components/ui.jsx';
 import Reveal from '../../components/Reveal.jsx';
 import { Check, FinalCta, PageHero, PageShot, PhoneShot, TextLink } from '../parts.jsx';
@@ -25,26 +25,7 @@ const NAV = {
 };
 const VISIBLE_POINTS = 4;
 
-/* A screen enlarged over the page, to read the small print on it. Escape or a click outside closes it. */
-const Zoom = ({ shot, onClose }) => {
-  const close = useRef(null);
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    close.current?.focus();
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = overflow; };
-  }, [onClose]);
-  return (
-    <div role="dialog" aria-modal="true" aria-label="Screenshot, enlarged" className="fixed inset-0 z-[70] flex items-center justify-center bg-ink-900/80 p-4 sm:p-8" onClick={onClose}>
-      <button ref={close} type="button" onClick={onClose} aria-label="Close" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-900 transition-transform duration-(--duration-fast) hover:scale-105 active:scale-95">
-        <X aria-hidden="true" className="h-5 w-5" strokeWidth={2} />
-      </button>
-      <img src={shot.src} alt={shot.alt} onClick={(e) => e.stopPropagation()} className={`max-h-full rounded-(--radius-card) bg-surface shadow-lg ${shot.phone ? 'w-auto max-w-[22rem]' : 'max-w-[min(100%,1200px)]'}`} />
-    </div>
-  );
-};
+const ShotLightbox = lazy(() => import('./ShotLightbox.jsx'));
 
 /* The screens of one module. Desktop screens: one main view with thumbnails to switch; phone screens stand beside it. */
 const Visual = ({ shots }) => {
@@ -95,7 +76,7 @@ const Visual = ({ shots }) => {
           </div>
         )}
       </div>
-      {zoom && <Zoom shot={zoom} onClose={() => setZoom(null)} />}
+      {zoom && <Suspense fallback={null}><ShotLightbox shots={shots} index={Math.max(0, shots.indexOf(zoom))} onClose={() => setZoom(null)} /></Suspense>}
     </div>
   );
 };

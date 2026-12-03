@@ -52,7 +52,7 @@ const Hero = () => (
   <section className="relative overflow-hidden">
     <div aria-hidden="true" className="hero-aura" />
     <div aria-hidden="true" className="hero-stage absolute inset-x-2 bottom-[30%] top-2 rounded-[2rem] sm:inset-x-3 sm:top-3" />
-    <Container className="relative pb-20 pt-16 text-center sm:pb-24 sm:pt-24">
+    <Container className="relative pb-20 pt-16 text-center sm:pb-24 sm:pt-24 2xl:pb-16 2xl:pt-14">
       <BlurText as="h1" text="Billing software that tells you what to do next."
                 className="mx-auto flex max-w-4xl flex-wrap justify-center text-display font-semibold text-ink-900" />
       <p className="rise mx-auto mt-6 max-w-xl text-lead text-ink-500" style={{ '--d': '450ms' }}>
@@ -64,7 +64,7 @@ const Hero = () => (
       </div>
 
       {/* The product rises into place from slightly tilted; the phone floats; the notice changes every few seconds. */}
-      <div className="relative mx-auto mt-14 max-w-5xl text-left sm:mt-16">
+      <div className="relative mx-auto mt-12 max-w-4xl text-left sm:mt-14 2xl:max-w-[42rem]">
         <div className="hero-tilt" style={{ '--d': '650ms' }}>
           <Laptop src="/product/app-dashboard.webp" eager
                   alt="The FlowXP dashboard on a laptop: today's sales, bills, average bill, a 14-day sales bar chart and today against a usual day." />

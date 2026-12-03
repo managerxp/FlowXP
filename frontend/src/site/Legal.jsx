@@ -1338,13 +1338,13 @@ const LegalPage = ({ heading, intro, sections }) => {
   <>
     <PageHero eyebrow="Legal" title={heading} lead={intro} cta={false} />
     <Container className="grid gap-12 py-14 sm:py-20 lg:grid-cols-12">
-      <nav aria-label="Contents" className="lg:col-span-3">
+      <nav aria-label="Contents" className="min-w-0 lg:col-span-3">
         <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
           <p className="text-caption font-semibold text-ink-500">Contents</p>
           <p className="mt-2 text-caption text-ink-400">Effective {EFFECTIVE_DATE}</p>
           <ul className="mt-3 space-y-2">
             {sections.map(([title]) => (
-              <li key={title}><a href={`#${slug(title)}`} aria-current={now === slug(title) ? 'location' : undefined} className="toc-link text-small text-ink-500 hover:text-ink-900">{title}</a></li>
+              <li key={title}><a href={`#${slug(title)}`} title={title} aria-current={now === slug(title) ? 'location' : undefined} className="toc-link text-small text-ink-500 hover:text-ink-900">{title}</a></li>
             ))}
           </ul>
         </div>

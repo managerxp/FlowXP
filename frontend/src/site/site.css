@@ -26,7 +26,7 @@
   --color-wa-line: #e9edef;
   --color-wa-tint: #e7f7ee;
   --color-wa-ink: #111b21;
-  --color-wa-link: #00a5f4;
+  --color-wa-link: #0a72a8;
   --color-sheen: rgb(255 255 255 / 0.28);
   --shadow-shot: 0 24px 50px -28px rgb(1 21 49 / 0.4);
   --shadow-chip: 0 1px 1px rgb(0 0 0 / 0.12);
@@ -196,5 +196,5 @@ details > summary { border-radius: var(--radius-card); }
 details[open] { border-color: var(--color-brand-200); }
 
 /* Legal contents: the section being read is marked with a brand edge. */
-.toc-link { display: block; border-left: 2px solid transparent; padding-left: 0.75rem; margin-left: -0.75rem; transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.toc-link { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 2px solid transparent; padding-left: 0.75rem; max-width: 100%; transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
 .toc-link[aria-current='location'] { border-left-color: var(--color-brand-500); color: var(--color-ink-900); font-weight: 500; }
