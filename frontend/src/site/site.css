@@ -60,7 +60,7 @@ html, body { overflow-x: clip; }
 .site-root header.sticky.border-line { box-shadow: var(--shadow-sticky); }
 
 /* The main call to action: a band of light sweeps across on hover and focus. */
-.site-root a.bg-brand-500, .site-root button.bg-brand-500 { position: relative; overflow: hidden; isolation: isolate; }
+.site-root a.bg-brand-500, .site-root button.bg-brand-500:not(.fixed) { position: relative; overflow: hidden; isolation: isolate; }
 .site-root a.bg-brand-500::after, .site-root button.bg-brand-500::after {
   content: ''; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%) skewX(-18deg);
   background: linear-gradient(90deg, transparent, var(--color-sheen), transparent);

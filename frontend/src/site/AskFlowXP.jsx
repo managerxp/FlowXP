@@ -14,6 +14,12 @@ import { api } from '../lib/api.js';
 import LatticeLoader from '../components/reactbits/LatticeLoader.jsx';
 
 const KEY = 'flowxp.ask';
+const POS = 'flowxp.ask.pos';   // where the visitor left the button (top-left of the button), kept for next time
+const BTN = 48;
+const PANEL_W = 368;
+const clampPos = (p) => ({ x: Math.min(Math.max(8, p.x), window.innerWidth - BTN - 8), y: Math.min(Math.max(8, p.y), window.innerHeight - BTN - 8) });
+const homePos = () => clampPos({ x: window.innerWidth - BTN - 24, y: window.innerHeight - BTN - 24 });
+const loadPos = () => { try { const p = JSON.parse(localStorage.getItem(POS) || 'null'); return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? clampPos(p) : homePos(); } catch { return homePos(); } };
 const MAX = 600;
 const SUGGESTIONS = [
   'Will it work for my pharmacy?',
@@ -58,6 +64,32 @@ const AskFlowXP = () => {
   const input = useRef(null);
   const end = useRef(null);
   const launcher = useRef(null);
+  const [pos, setPos] = useState(loadPos);
+  const drag = useRef(null);
+  const moved = useRef(false);
+  const [, bump] = useState(0);
+
+  useEffect(() => {
+    const onResize = () => { setPos((p) => clampPos(p)); bump((n) => n + 1); };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  /* Drag the button anywhere. Under 6px of movement it is still a tap, so a click opens the chat as before. */
+  const onDown = (e) => { moved.current = false; launcher.current.setPointerCapture(e.pointerId); drag.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, moved: false }; };
+  const onMove = (e) => {
+    const d = drag.current; if (!d) return;
+    const dx = e.clientX - d.sx; const dy = e.clientY - d.sy;
+    if (!d.moved && Math.hypot(dx, dy) < 6) return;
+    d.moved = true;
+    d.last = clampPos({ x: d.ox + dx, y: d.oy + dy });
+    setPos(d.last);
+  };
+  const onUp = () => {
+    const d = drag.current; drag.current = null;
+    moved.current = !!d?.moved;
+    if (d?.moved) { try { localStorage.setItem(POS, JSON.stringify(d.last)); } catch { /* private mode */ } }
+  };
 
   useEffect(() => { save(messages); }, [messages]);
   useEffect(() => { if (open) { input.current?.focus(); end.current?.scrollIntoView({ block: 'end' }); } }, [open]);
@@ -96,10 +128,20 @@ const AskFlowXP = () => {
   const reset = () => { setMessages([]); setError(null); setText(''); input.current?.focus(); };
   const closeOnPhone = () => { if (window.matchMedia('(max-width: 639px)').matches) setOpen(false); };
 
+  /* On a wide screen the panel opens beside the button, on whichever side has room. */
+  const wide = window.innerWidth >= 640;
+  const panelH = Math.min(576, window.innerHeight - 128);
+  const panelStyle = {
+    right: 'auto', bottom: 'auto', width: PANEL_W, height: panelH,
+    left: Math.min(Math.max(8, pos.x + BTN / 2 > window.innerWidth / 2 ? pos.x + BTN - PANEL_W : pos.x), window.innerWidth - PANEL_W - 8),
+    top: Math.min(Math.max(8, pos.y + BTN / 2 > window.innerHeight / 2 ? pos.y - panelH - 12 : pos.y + BTN + 12), window.innerHeight - panelH - 8)
+  };
+
   return (
     <>
       {open && (
         <section role="dialog" aria-modal="false" aria-label="Ask FlowXP"
+                 style={wide ? panelStyle : undefined}
                  className="ask-panel fixed inset-x-2 bottom-2 top-20 z-[60] flex flex-col overflow-hidden rounded-(--radius-panel) border border-line bg-surface shadow-lg sm:inset-x-auto sm:bottom-24 sm:right-6 sm:top-auto sm:h-[min(36rem,calc(100dvh-8rem))] sm:w-[23rem]">
           <header className="relative flex items-center gap-3 bg-brand-500 px-4 py-3.5 text-white">
             <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15"><Sparkles className="h-[18px] w-[18px]" /></span>
@@ -165,9 +207,12 @@ const AskFlowXP = () => {
       )}
 
       <button ref={launcher} type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={open ? 'Close Ask FlowXP' : 'Ask FlowXP a question'}
-              className={`fixed bottom-4 right-4 z-[60] flex h-12 items-center gap-2 rounded-full bg-brand-500 pl-3.5 pr-4 text-small font-semibold text-white shadow-lg transition-[background-color,transform] duration-(--duration-fast) hover:-translate-y-0.5 hover:bg-brand-600 active:scale-95 sm:bottom-6 sm:right-6 ${open ? 'max-sm:hidden' : ''}`}>
+              title="Ask FlowXP. Drag to move."
+              onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+              onClickCapture={(e) => { if (drag.current?.moved || moved.current) { e.preventDefault(); e.stopPropagation(); moved.current = false; } }}
+              style={{ left: pos.x, top: pos.y, width: BTN, height: BTN, touchAction: 'none' }}
+              className={`fixed z-[60] flex cursor-grab items-center justify-center rounded-full bg-brand-500 text-white shadow-lg transition-colors duration-(--duration-fast) hover:bg-brand-600 active:cursor-grabbing ${open ? 'max-sm:hidden' : ''}`}>
         {open ? <X aria-hidden="true" className="h-5 w-5" /> : <Sparkles aria-hidden="true" className="h-5 w-5" />}
-        <span>{open ? 'Close' : 'Ask FlowXP'}</span>
       </button>
     </>
   );
