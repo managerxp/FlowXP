@@ -51,24 +51,24 @@ const MESSAGES = [
 const Piece = ({ p }) => (Array.isArray(p) ? (p[0] === 'br' ? <br /> : <strong className="mx-[0.12em] font-semibold"><em>{p[1]}</em></strong>) : p);
 
 const Chat = ({ m }) => (
-  <div className="flex h-full flex-col bg-[#efe7dd] text-[#111b21]">
-    <div className="flex items-center gap-2.5 bg-[#0b6b5d] px-3.5 pb-2.5 pt-[12%] text-white">
-      <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[11px] font-semibold text-[#0b6b5d]">TF</span>
+  <div className="flex h-full flex-col bg-(--color-wa-wall) text-(color:--color-wa-ink)">
+    <div className="flex items-center gap-2.5 bg-(--color-wa-bar) px-3.5 pb-2.5 pt-[12%] text-white">
+      <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[11px] font-semibold text-(color:--color-wa-bar)">TF</span>
       <div className="min-w-0 leading-tight">
-        <p className="flex items-center gap-1 text-[13px] font-semibold">{SHOP}<BadgeCheck aria-hidden="true" className="h-3.5 w-3.5 fill-[#25d366] text-[#0b6b5d]" /></p>
+        <p className="flex items-center gap-1 text-[13px] font-semibold">{SHOP}<BadgeCheck aria-hidden="true" className="h-3.5 w-3.5 fill-(--color-wa-green) text-(color:--color-wa-bar)" /></p>
         <p className="text-[10.5px] text-white/75">Business account</p>
       </div>
     </div>
     <div className="flex-1 space-y-2 px-2.5 pt-3">
-      <p className="mx-auto w-fit rounded-md bg-white/70 px-2 py-0.5 text-[10px] text-[#54656f]">Today</p>
-      <div key={m.key} className="rise max-w-[93%] rounded-lg rounded-tl-none bg-white p-2 shadow-[0_1px_1px_rgb(0,0,0,0.12)]" style={{ '--d': '0ms' }}>
+      <p className="mx-auto w-fit rounded-md bg-white/70 px-2 py-0.5 text-[10px] text-(color:--color-wa-note)">Today</p>
+      <div key={m.key} className="rise max-w-[93%] rounded-lg rounded-tl-none bg-white p-2 shadow-(--shadow-chip)" style={{ '--d': '0ms' }}>
         <div className="space-y-1.5 px-1 pt-1 text-[11.5px] leading-[1.4]">
           {m.lines.map((parts, i) => <p key={i}>{parts.map((p, j) => <Piece key={j} p={p} />)}</p>)}
         </div>
-        <p className="px-1 pt-1.5 text-[10px] text-[#667781]">{m.footer}</p>
-        <p className="flex items-center justify-end gap-1 px-1 text-[10px] text-[#667781]">{m.time}</p>
+        <p className="px-1 pt-1.5 text-[10px] text-(color:--color-wa-meta)">{m.footer}</p>
+        <p className="flex items-center justify-end gap-1 px-1 text-[10px] text-(color:--color-wa-meta)">{m.time}</p>
         {m.buttons.map((b) => (
-          <p key={b} className="mt-1.5 flex items-center justify-center gap-1.5 border-t border-[#e9edef] pt-1.5 text-[12px] font-medium text-[#00a5f4]"><ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />{b}</p>
+          <p key={b} className="mt-1.5 flex items-center justify-center gap-1.5 border-t border-(--color-wa-line) pt-1.5 text-[12px] font-medium text-(color:--color-wa-link)"><ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />{b}</p>
         ))}
       </div>
     </div>
@@ -89,7 +89,7 @@ export default function WhatsAppDemo() {
     <Section id="whatsapp" title="The bill reaches your customer on WhatsApp." lead="FlowXP sends from your own business number, so customers see your shop's name, not a stranger's. These are the messages as they arrive.">
       <div className="grid items-center gap-12 lg:grid-cols-12">
         <Reveal className="lg:col-span-6">
-          <p className="inline-flex items-center gap-2 rounded-full bg-[#e7f7ee] px-3 py-1 text-small font-medium text-[#0b6b5d]"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#25d366]" />Live now</p>
+          <p className="inline-flex items-center gap-2 rounded-full bg-(--color-wa-tint) px-3 py-1 text-small font-medium text-(color:--color-wa-bar)">Live now</p>
           <ul className="mt-6 space-y-4">
             {POINTS.map((t) => (
               <li key={t} className="flex gap-3 text-body text-ink-700"><Check aria-hidden="true" strokeWidth={2.25} className="mt-1 h-4 w-4 shrink-0 text-brand-500" />{t}</li>

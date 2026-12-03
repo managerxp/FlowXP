@@ -19,6 +19,7 @@ import Reveal from '../components/Reveal.jsx';
 import { FAQ } from './content.js';
 import { ArrowRight, Boxes, Car, ChevronDown, Dumbbell, FileCheck2, Gamepad2, MessageCircle, Monitor, Pill, ShoppingBasket, Scissors, Shirt, Smartphone, Sparkles, Store, Truck, UtensilsCrossed, Users, Wrench } from 'lucide-react';
 import BlurText from '../components/reactbits/BlurText.jsx';
+import IndustryRibbon from './IndustryRibbon.jsx';
 import { Check, FinalCta, H2, KIND, Laptop, PhoneFrame, Shot, TextLink } from './parts.jsx';
 import WhatsAppDemo from './WhatsAppDemo.jsx';
 import { InstallButton } from '../components/InstallButton.jsx';
@@ -49,6 +50,7 @@ const HeroLive = () => {
 
 const Hero = () => (
   <section className="relative overflow-hidden">
+    <div aria-hidden="true" className="hero-aura" />
     <div aria-hidden="true" className="hero-stage absolute inset-x-2 bottom-[30%] top-2 rounded-[2rem] sm:inset-x-3 sm:top-3" />
     <Container className="relative pb-20 pt-16 text-center sm:pb-24 sm:pt-24">
       <BlurText as="h1" text="Billing software that tells you what to do next."
@@ -421,6 +423,7 @@ const Faq = () => (
 const Home = () => (
   <>
     <Hero />
+    <IndustryRibbon />
     <Ecosystem />
     <ForYourBusiness />
     <WhatsAppDemo />

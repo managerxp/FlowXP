@@ -102,7 +102,7 @@ const PricingTable = () => {
       </div>
 
       <p className="mt-8 text-center text-xs text-ink-400">
-        Every plan starts with the same 7-day free trial. No credit card required.
+        Every plan starts with the same 7-day free trial.
       </p>
     </>
   );

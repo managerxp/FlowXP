@@ -1,0 +1,108 @@
+/* Hallmark · shape: kept · genre: modern-minimal · theme: brand · redesign: full (phase 1, the system layer)
+ * paper: oklch(98% 0.006 255) · accent: oklch(55% 0.22 262) · display: Satoshi · body: Plus Jakarta Sans · hero: Settled (/) · nav: kept · footer: kept · signature: the rotating live notice over the laptop, with a drifting light behind it
+ * axes: light/grotesk-sans/blue · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V4 · weakest: E, the signed-in app is untouched and shares the tokens, so this layer is scoped to .site-root */
+/* waive 47b: the laptop notch is the frame around a real screenshot, kept from the existing home hero */
+
+/*
+ * The public website's own layer, on top of the shared tokens in ../index.css. Everything is scoped to .site-root so the
+ * signed-in app (which shares those tokens) does not change. Motion is transform and opacity only, and every loop stops
+ * under prefers-reduced-motion.
+ */
+
+:root {
+  /* the laptop and the phone around a screenshot, and the WhatsApp chat, were colour literals in the markup */
+  --color-bezel: #0b0d12;
+  --color-bezel-dot: #1b2233;
+  --color-alu-1: #d9dde4;
+  --color-alu-2: #c4c9d2;
+  --color-alu-3: #a9aeb8;
+  --color-alu-notch: #9aa0ab;
+  --color-wa-wall: #efe7dd;
+  --color-wa-bar: #0b6b5d;
+  --color-wa-green: #25d366;
+  --color-wa-meta: #667781;
+  --color-wa-note: #54656f;
+  --color-wa-line: #e9edef;
+  --color-wa-tint: #e7f7ee;
+  --color-wa-ink: #111b21;
+  --color-wa-link: #00a5f4;
+  --color-sheen: rgb(255 255 255 / 0.28);
+  --shadow-shot: 0 24px 50px -28px rgb(1 21 49 / 0.4);
+  --shadow-chip: 0 1px 1px rgb(0 0 0 / 0.12);
+  --shadow-laptop: 0 0 0 1px rgb(255 255 255 / 0.08) inset, 0 30px 60px -30px rgb(1 21 49 / 0.45);
+  --shadow-base: 0 18px 30px -12px rgb(1 21 49 / 0.35);
+  --shadow-phone: 0 0 0 1.5px #2a2f3a inset, 0 34px 60px -28px rgb(1 21 49 / 0.55);
+  --shadow-sticky: 0 10px 30px -22px rgb(1 21 49 / 0.35);
+  --color-aura-a: rgb(0 84 250 / 0.2);
+  --color-aura-b: rgb(120 170 255 / 0.28);
+}
+
+html, body { overflow-x: clip; }
+
+.site-root { position: relative; }
+
+/* A thin line across the top that fills as the page is read. Scroll-driven, so it costs no script; browsers
+   without scroll timelines simply do not show it. */
+.site-progress {
+  position: fixed; inset: 0 0 auto 0; z-index: 60; height: 2px; pointer-events: none;
+  background: var(--color-brand-500); transform-origin: left;
+}
+@supports (animation-timeline: scroll()) {
+  .site-progress { transform: scaleX(0); animation: site-progress linear both; animation-timeline: scroll(root block); }
+}
+@keyframes site-progress { to { transform: scaleX(1); } }
+
+/* The header gains a soft shadow once the page moves. */
+.site-root header.sticky { transition: box-shadow var(--duration-normal) var(--ease-standard), background-color var(--duration-normal) var(--ease-standard); }
+.site-root header.sticky.border-line { box-shadow: var(--shadow-sticky); }
+
+/* The main call to action: a band of light sweeps across on hover and focus. */
+.site-root a.bg-brand-500, .site-root button.bg-brand-500 { position: relative; overflow: hidden; isolation: isolate; }
+.site-root a.bg-brand-500::after, .site-root button.bg-brand-500::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, var(--color-sheen), transparent);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .site-root a.bg-brand-500:hover::after, .site-root button.bg-brand-500:hover::after { transform: translateX(120%) skewX(-18deg); transition: transform 700ms var(--ease-standard); }
+}
+
+/* Sections arrive a little further and settle slower than the app's, with the stagger the page already passes in --i. */
+.site-root .reveal { transform: translateY(26px) scale(0.985); transition-duration: 700ms; transition-delay: calc(var(--i, 0) * 80ms); }
+.site-root .reveal[data-shown] { transform: none; }
+
+/* Cards that lift take a brand-tinted edge, so the lift reads as light, not just a shadow. */
+@media (hover: hover) { .site-root .lift:hover { border-color: var(--color-brand-200); } }
+
+/* Two lights drift slowly behind the home hero. */
+.hero-aura { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hero-aura::before, .hero-aura::after {
+  content: ''; position: absolute; width: 38rem; height: 38rem; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--color-aura-a), transparent);
+}
+.hero-aura::before { left: -10rem; top: -12rem; animation: aura-a 22s ease-in-out infinite alternate; }
+.hero-aura::after { right: -12rem; top: 2rem; background: radial-gradient(closest-side, var(--color-aura-b), transparent); animation: aura-b 28s ease-in-out infinite alternate; }
+@keyframes aura-a { to { transform: translate3d(14rem, 6rem, 0) scale(1.15); } }
+@keyframes aura-b { to { transform: translate3d(-12rem, 8rem, 0) scale(0.9); } }
+
+/* The industries ribbon: one line of links that drifts left, pauses under the pointer, and wraps as a static list when motion is off. */
+.ribbon { overflow: hidden; border-block: 1px solid var(--color-line); background: var(--color-surface); }
+.ribbon-track { display: flex; width: max-content; animation: ribbon 55s linear infinite; }
+.ribbon:hover .ribbon-track, .ribbon:focus-within .ribbon-track { animation-play-state: paused; }
+.ribbon-list { display: flex; align-items: center; gap: 0.5rem; padding: 0.9rem 0.25rem; margin: 0; list-style: none; }
+.ribbon a {
+  display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1.1rem; border-radius: 999px;
+  color: var(--color-ink-700); font-weight: 500; font-size: 0.95rem; white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+.ribbon a:hover { background: var(--color-brand-50); color: var(--color-brand-700); }
+.ribbon a:focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: -2px; }
+@keyframes ribbon { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-aura::before, .hero-aura::after, .ribbon-track, .site-progress { animation: none; }
+  .ribbon-track { width: auto; flex-wrap: wrap; justify-content: center; }
+  .ribbon-list[aria-hidden='true'] { display: none; }
+  .site-root a.bg-brand-500::after, .site-root button.bg-brand-500::after { display: none; }
+  .site-root .reveal { transform: none; }
+}

@@ -90,7 +90,7 @@ const ContactForm = () => {
         {step > 0 && <button type="button" onClick={() => { setError(''); setStep(step - 1); }} className="font-medium text-brand-600 hover:text-brand-700">Back</button>}
       </div>
       <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
-        <div className="h-full rounded-full bg-brand-600 transition-[width] duration-(--duration-normal)" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+        <div className="h-full w-full origin-left rounded-full bg-brand-600 transition-transform duration-(--duration-normal)" style={{ transform: `scaleX(${(step + 1) / STEPS.length})` }} />
       </div>
 
       {step > 0 && (

@@ -22,7 +22,7 @@ export const Shot = ({ src, alt, size = MAIN, eager = false, className = '', sty
 
 /* A product page shown as itself: a clean framed screenshot, no laptop. Used on the industry pages; the home page keeps the laptop. */
 export const PageShot = ({ src, alt, size = MAIN, eager = false, className = '', style }) => (
-  <figure style={style} className={`mx-auto w-full overflow-hidden rounded-xl border border-line bg-white shadow-[0_24px_50px_-28px_rgb(1,21,49,0.4)] ${className}`}>
+  <figure style={style} className={`mx-auto w-full overflow-hidden rounded-xl border border-line bg-white shadow-(--shadow-shot) ${className}`}>
     <img src={src} alt={alt} width={size.width} height={size.height} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-auto w-full" />
   </figure>
 );
@@ -34,22 +34,22 @@ export const PhoneShot = ({ src, alt, className = '' }) => (
 /* The product on a laptop: a thin dark bezel with a camera, the real screen, and the aluminium base with its thumb notch. */
 export const Laptop = ({ src, alt, size = FULL, eager = false, className = '', style }) => (
   <figure style={style} className={`mx-auto w-full ${className}`}>
-    <div className="rounded-t-[1.1rem] bg-[#0b0d12] p-[2.2%] pb-[1.6%] shadow-[0_0_0_1px_rgb(255,255,255,0.08)_inset,0_30px_60px_-30px_rgb(1,21,49,0.45)]">
-      <div aria-hidden="true" className="mx-auto mb-[1.2%] h-1.5 w-1.5 rounded-full bg-[#1b2233] ring-1 ring-white/10" />
+    <div className="rounded-t-[1.1rem] bg-(--color-bezel) p-[2.2%] pb-[1.6%] shadow-(--shadow-laptop)">
+      <div aria-hidden="true" className="mx-auto mb-[1.2%] h-1.5 w-1.5 rounded-full bg-(--color-bezel-dot) ring-1 ring-white/10" />
       <img src={src} alt={alt} width={size.width} height={size.height} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-auto w-full rounded-[3px] bg-white" />
     </div>
-    <div aria-hidden="true" className="relative -ml-[2%] h-3 w-[104%] rounded-b-[1.2rem] bg-linear-to-b from-[#d9dde4] via-[#c4c9d2] to-[#a9aeb8] shadow-[0_18px_30px_-12px_rgb(1,21,49,0.35)]">
-      <span className="absolute left-1/2 top-0 h-1.5 w-[16%] -translate-x-1/2 rounded-b-lg bg-[#9aa0ab]" />
+    <div aria-hidden="true" className="relative -ml-[2%] h-3 w-[104%] rounded-b-[1.2rem] bg-linear-to-b from-(--color-alu-1) via-(--color-alu-2) to-(--color-alu-3) shadow-(--shadow-base)">
+      <span className="absolute left-1/2 top-0 h-1.5 w-[16%] -translate-x-1/2 rounded-b-lg bg-(--color-alu-notch)" />
     </div>
   </figure>
 );
 
 /* A phone with a punch-hole camera, for the app's screen or a WhatsApp chat (children). Give it a fixed width from outside. */
 export const PhoneFrame = ({ src, alt, children, className = '' }) => (
-  <figure className={`relative mx-auto aspect-[9/19] w-full rounded-[1.6rem] bg-[#0b0d12] p-[3.2%] sm:rounded-[2.6rem] shadow-[0_0_0_1.5px_#2a2f3a_inset,0_34px_60px_-28px_rgb(1,21,49,0.55)] ${className}`}>
+  <figure className={`relative mx-auto aspect-[9/19] w-full rounded-[1.6rem] bg-(--color-bezel) p-[3.2%] sm:rounded-[2.6rem] shadow-(--shadow-phone) ${className}`}>
     <div className="relative h-full w-full overflow-hidden rounded-[1.25rem] bg-white sm:rounded-[2.1rem]">
       {src ? <img src={src} alt={alt} loading="lazy" decoding="async" className="block h-full w-full object-cover object-top" /> : children}
-      <span aria-hidden="true" className="absolute left-1/2 top-[1.6%] z-10 h-[2.6%] w-[5.5%] -translate-x-1/2 rounded-full bg-[#0b0d12]" />
+      <span aria-hidden="true" className="absolute left-1/2 top-[1.6%] z-10 h-[2.6%] w-[5.5%] -translate-x-1/2 rounded-full bg-(--color-bezel)" />
     </div>
   </figure>
 );

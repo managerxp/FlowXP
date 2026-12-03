@@ -1330,7 +1330,7 @@ const LegalPage = ({ heading, intro, sections }) => (
     <Container className="grid gap-12 py-14 sm:py-20 lg:grid-cols-12">
       <nav aria-label="Contents" className="lg:col-span-3">
         <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-          <p className="text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">Contents</p>
+          <p className="text-caption font-semibold text-ink-500">Contents</p>
           <p className="mt-2 text-caption text-ink-400">Effective {EFFECTIVE_DATE}</p>
           <ul className="mt-3 space-y-2">
             {sections.map(([title]) => (

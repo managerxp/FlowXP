@@ -16,6 +16,7 @@ import { InstallButton } from '../components/InstallButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { READY } from './industries/data.js';
 import { useSeo } from './seo.js';
+import './site.css';
 import AskFlowXP from './AskFlowXP.jsx';
 import CookieNotice from './CookieNotice.jsx';
 
@@ -153,9 +154,9 @@ const FOOTER_GROUPS = [   // text: site:footer.<heading> and site:footer.<key>
 
 const MenuGlyph = ({ open }) => (
   <span className="relative block h-3 w-4">
-    <span className={`absolute left-0 right-0 h-[1.5px] bg-current transition-all duration-200 ${open ? 'top-1/2 -translate-y-1/2 rotate-45' : 'top-0'}`} />
+    <span className={`absolute left-0 right-0 h-[1.5px] bg-current transition-transform duration-200 ${open ? 'top-1/2 -translate-y-1/2 rotate-45' : 'top-0'}`} />
     <span className={`absolute left-0 right-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-current transition-opacity duration-150 ${open ? 'opacity-0' : 'opacity-100'}`} />
-    <span className={`absolute left-0 right-0 h-[1.5px] bg-current transition-all duration-200 ${open ? 'top-1/2 -translate-y-1/2 -rotate-45' : 'bottom-0'}`} />
+    <span className={`absolute left-0 right-0 h-[1.5px] bg-current transition-transform duration-200 ${open ? 'top-1/2 -translate-y-1/2 -rotate-45' : 'bottom-0'}`} />
   </span>
 );
 
@@ -278,7 +279,7 @@ const Footer = () => {
                 <li key={link.to}>
                   <Link to={link.to} className="group relative inline-block text-sm text-ink-500 transition-colors duration-(--duration-fast) hover:text-ink-900">
                     {t(`footer.${link.key}`)}
-                    <span aria-hidden="true" className="absolute -bottom-0.5 left-0 h-px w-0 bg-current transition-[width] duration-(--duration-normal) ease-(--ease-standard) group-hover:w-full" />
+                    <span aria-hidden="true" className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-(--duration-normal) ease-(--ease-standard) group-hover:scale-x-100" />
                   </Link>
                 </li>
               ))}
@@ -302,7 +303,8 @@ const SiteLayout = () => {
   useSeo();
 
   return (
-    <div className="flex min-h-full flex-col bg-page">
+    <div className="site-root flex min-h-full flex-col bg-page">
+      <div aria-hidden="true" className="site-progress" />
       <Header />
       <main className="flex-1"><Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}><Outlet /></Suspense></main>
       <Footer />
