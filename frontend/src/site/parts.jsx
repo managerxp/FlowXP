@@ -94,7 +94,7 @@ export const Tag = ({ kind, className = '' }) => (
  */
 export const PageHero = ({ eyebrow, title, lead, children, points, visual, cta = true, split = '5-7' }) => (
   <>
-    <section className={`overflow-hidden ${points ? '' : 'border-b border-line'}`}>
+    <section className={`page-hero overflow-hidden ${points ? '' : 'border-b border-line'}`}>
       <Container className={`grid items-center gap-12 pb-14 pt-12 sm:pt-16 lg:gap-12 lg:pt-20 ${visual ? 'lg:grid-cols-12 lg:pb-20' : 'lg:pb-16'}`}>
         <div className={visual ? (split === '6-6' ? 'lg:col-span-6' : 'lg:col-span-5') : 'max-w-3xl'}>
           {eyebrow && <Eyebrow className="rise">{eyebrow}</Eyebrow>}
@@ -108,7 +108,7 @@ export const PageHero = ({ eyebrow, title, lead, children, points, visual, cta =
         </div>
         {visual && (
           <div className={`rise relative ${split === '6-6' ? 'lg:col-span-6' : 'lg:col-span-7'}`} style={{ '--d': '180ms' }}>
-            <div className="rounded-(--radius-panel) bg-brand-50 p-3 sm:p-6">{visual}</div>
+            <div className="stage-panel p-3 sm:p-6">{visual}</div>
           </div>
         )}
       </Container>
@@ -142,7 +142,7 @@ export const FeatureRow = ({ id, tag, eyebrow, title, body, points, src, alt, as
       {children}
     </Reveal>
     <Reveal index={1} className={`lg:col-span-7 ${flip ? 'lg:order-1' : ''}`}>
-      {aside ?? <Shot src={src} alt={alt} />}
+      {aside ?? <Shot src={src} alt={alt} className="feature-shot" />}
     </Reveal>
   </div>
 );
@@ -166,7 +166,7 @@ export const Connector = () => (
 export const FinalCta = ({ title, lead, secondary = { to: '/contact', label: 'Talk to us' }, primary = { to: '/signup' } }) => (
   <section className="final-cta relative z-10 pt-8 sm:pt-12">
     <Container>
-      <Reveal className="relative -mb-24 overflow-hidden rounded-[2rem] bg-brand-500 px-6 py-14 text-center shadow-lg sm:-mb-28 sm:px-12 sm:py-16">
+      <Reveal className="cta-band relative -mb-24 overflow-hidden rounded-[2rem] px-6 py-14 text-center shadow-lg sm:-mb-28 sm:px-12 sm:py-16">
         <div aria-hidden="true" className="final-cta-glow pointer-events-none absolute inset-0" />
         <h2 className="relative mx-auto max-w-2xl text-h2 font-semibold text-white">{title}</h2>
         {lead && <p className="relative mx-auto mt-4 max-w-xl text-lead text-white/80">{lead}</p>}

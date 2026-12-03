@@ -34,6 +34,8 @@
   --shadow-base: 0 18px 30px -12px rgb(1 21 49 / 0.35);
   --shadow-phone: 0 0 0 1.5px #2a2f3a inset, 0 34px 60px -28px rgb(1 21 49 / 0.55);
   --shadow-sticky: 0 10px 30px -22px rgb(1 21 49 / 0.35);
+  --color-mask: rgb(0 0 0 / 0.55);
+  --color-glow: rgb(255 255 255 / 0.22);
   --color-aura-a: rgb(0 84 250 / 0.2);
   --color-aura-b: rgb(120 170 255 / 0.28);
 }
@@ -105,4 +107,52 @@ html, body { overflow-x: clip; }
   .ribbon-list[aria-hidden='true'] { display: none; }
   .site-root a.bg-brand-500::after, .site-root button.bg-brand-500::after { display: none; }
   .site-root .reveal { transform: none; }
+}
+
+/* ── Phase 2: the shared page blocks ───────────────────────────────────── */
+
+/* Labels are sentence case in the body face on the public site (they were small tracked capitals). */
+.site-root [class*='tracking-[0.14em]'] { text-transform: none; letter-spacing: 0; font-size: 0.875rem; }
+
+/* Every page hero gets the drifting light and a faint dotted field that fades out downward. */
+.page-hero { position: relative; isolation: isolate; }
+.page-hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--color-line-strong) 1px, transparent 1px); background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, var(--color-mask), transparent 80%);
+}
+
+/* The screen beside a page headline sits on a soft lit panel with a hairline edge, not a flat tint. */
+.stage-panel {
+  position: relative; border-radius: var(--radius-panel); border: 1px solid var(--color-brand-100);
+  background: radial-gradient(120% 90% at 85% 0%, var(--color-aura-b), transparent 60%), linear-gradient(160deg, var(--color-brand-50), var(--color-surface-2));
+  box-shadow: var(--shadow-shot);
+}
+.stage-panel img { transition: transform 600ms var(--ease-standard); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .stage-panel:hover img { transform: translateY(-4px); } }
+
+/* Cards: an accent line draws across the top edge on hover, so the lift reads as a selection. */
+.site-root .lift { position: relative; overflow: hidden; }
+.site-root .lift::before {
+  content: ''; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--color-brand-500);
+  transform: scaleX(0); transform-origin: left; transition: transform 450ms var(--ease-standard);
+}
+@media (hover: hover) { .site-root .lift:hover::before { transform: scaleX(1); } }
+
+/* The closing band: the brand colour with two slow lights, so the last thing on a page is not flat. */
+.cta-band { background: linear-gradient(135deg, var(--color-brand-600), var(--color-brand-500) 55%, var(--color-brand-400)); }
+.cta-band::before, .cta-band::after {
+  content: ''; position: absolute; width: 22rem; height: 22rem; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, var(--color-glow), transparent);
+}
+.cta-band::before { left: -6rem; top: -8rem; animation: aura-a 18s ease-in-out infinite alternate; }
+.cta-band::after { right: -8rem; bottom: -10rem; animation: aura-b 24s ease-in-out infinite alternate; }
+
+/* Feature rows: the screen lifts a little when the row is in view and hovered. */
+.feature-shot { transition: transform 600ms var(--ease-standard); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .feature-shot:hover { transform: translateY(-5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-band::before, .cta-band::after { animation: none; }
+  .stage-panel img, .feature-shot, .site-root .lift::before { transition: none; }
 }
