@@ -277,7 +277,7 @@ export const Signup = () => {
             )}
           </Field>
           <Field id="phone" label={t('signup.phone')} hint={t('signup.phoneHint')}>
-            <Input id="phone" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" />
+            <Input id="phone" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" required />
           </Field>
           <Field id="password" label={t('signup.password')} hint={t('signup.passwordHint')}>
             <PasswordInput id="password" value={form.password} onChange={set('password')} autoComplete="new-password" minLength={10} required />

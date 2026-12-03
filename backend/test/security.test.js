@@ -476,7 +476,7 @@ test('limits: one mailbox, one person and the whole API are counted separately a
 
 test('a new sign-in code cannot be asked for again within half a minute', { skip }, async () => {
   const res = fakeRes();
-  await auth.signup({ body: { name: 'Resend Test', email: 'resend-wait@flowxp.test', password: 'rosewood-lamp-7', business_name: 'Resend Shop', business_type: 'RETAIL', accepted_terms: true }, headers: {}, ip: '127.0.0.1' }, res);
+  await auth.signup({ body: { name: 'Resend Test', email: 'resend-wait@flowxp.test', phone: '9000000098', password: 'rosewood-lamp-7', business_name: 'Resend Shop', business_type: 'RETAIL', accepted_terms: true }, headers: {}, ip: '127.0.0.1' }, res);
   assert.equal(res.code, 201, JSON.stringify(res.body));
   const challenge = res.body.data.challenge;
   assert.ok(challenge, 'signup hands back a code challenge');

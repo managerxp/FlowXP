@@ -35,6 +35,14 @@ test('signup is refused without ticking the Terms/Privacy checkbox', { skip }, a
   assert.equal((await pool.query(`SELECT COUNT(*) n FROM users WHERE email = $1`, ['priya-signup-test@flowxp.test'])).rows[0].n, '0');
 });
 
+test('signup is refused without a mobile number', { skip }, async () => {
+  for (const phone of [undefined, '', '  ']) {
+    const res = await call(signupBody({ phone }));
+    assert.equal(res.code, 400);
+    assert.match(res.body.message, /mobile number/i);
+  }
+});
+
 test('signup succeeds once accepted, and records when', { skip }, async () => {
   const res = await call(signupBody());
   assert.equal(res.code, 201);

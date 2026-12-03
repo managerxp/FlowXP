@@ -13,7 +13,7 @@ test('the form says what is wrong, one thing at a time, before anything is sent'
   assert.match(signupProblem({ ...good, name: ' ' }), /your name/);
   assert.match(signupProblem({ ...good, email: 'asha@' }), /email/);
   assert.match(signupProblem({ ...good, phone: '12' }), /mobile/);
-  assert.equal(signupProblem({ ...good, phone: '' }), '', 'the mobile number is optional');
+  assert.match(signupProblem({ ...good, phone: ' ' }), /mobile number/, 'the mobile number is required');
   assert.match(signupProblem({ ...good, password: 'short' }), /8 characters/);
   assert.match(signupProblem({ ...good, businessName: '' }), /business/);
   assert.match(signupProblem({ ...good, businessType: '' }), /kind of business/);

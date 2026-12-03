@@ -26,7 +26,7 @@ export const suggestEmail = (email: string): string | null => {
 };
 /** At least ten characters, as the website asks. */
 export const passwordProblem = (password: string): string => (password.length < 8 ? 'The password needs at least 8 characters.' : '');
-export const phoneProblem = (phone: string): string => (phone.trim() && !/^[+]?[\d\s-]{8,15}$/.test(phone.trim()) ? 'Check the mobile number.' : '');
+export const phoneProblem = (phone: string): string => (!phone.trim() ? 'Type your mobile number.' : !/^[+]?[\d\s-]{8,15}$/.test(phone.trim()) ? 'Check the mobile number.' : '');
 
 /** What is wrong with the form, first thing first, or an empty string. */
 export const signupProblem = (f: SignupForm): string => {

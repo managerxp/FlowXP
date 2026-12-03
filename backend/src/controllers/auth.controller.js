@@ -75,7 +75,8 @@ export const signup = async (req, res) => {
   const error = firstError([
     checkName(name, 'Your name'),
     checkEmail(email),
-    checkPhone(phone),
+    // a trial needs a mobile number: account recovery, bills on WhatsApp, and a way to reach the owner
+    phone != null && String(phone).trim() ? checkPhone(phone) : 'Enter your mobile number',
     checkPassword(password),
     checkName(business_name, 'Business name'),
     checkSignupType(business_type),
