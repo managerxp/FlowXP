@@ -1812,3 +1812,4 @@ Flow: the receipt carries the bill's own QR (`/card/bill/<share_token>`). After 
 - Website redesign phase 3 (Hallmark): featured plan lit and raised, industry cards light sweep, About promises numbered, step lists hover/numbered badges (site.css). Lint 0 FAIL, build OK. Not pushed.
 - Website redesign phase 4 (Hallmark): Home sections (icon fill on card hover, brand card gradient band, numbered trust list, quoted examples, FAQ open edge); cta-band layering fixed. Lint 0 FAIL, build OK. Not pushed.
 - Website redesign phase 5 (Hallmark): Legal contents marks the section being read, Tools result panel lit, 404 aura, industry page screenshots lift on hover. Lint 0 FAIL, build OK. Not pushed.
+- Website redesign phase 6 (Hallmark): AI hero uses lit panel, chat demo and contact form take the shared shadow. Desktop check of /ai hero done. Not pushed.

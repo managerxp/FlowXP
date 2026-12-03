@@ -84,7 +84,7 @@ const ContactForm = () => {
   }
 
   return (
-    <div className="rounded-(--radius-panel) border border-line bg-surface p-6 sm:p-8">
+    <div className="rounded-(--radius-panel) border border-line bg-surface p-6 shadow-(--shadow-shot) sm:p-8">
       <div className="flex items-center justify-between text-small text-ink-400">
         <span>Question {step + 1} of {STEPS.length}</span>
         {step > 0 && <button type="button" onClick={() => { setError(''); setStep(step - 1); }} className="font-medium text-brand-600 hover:text-brand-700">Back</button>}

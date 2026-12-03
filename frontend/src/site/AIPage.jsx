@@ -44,7 +44,7 @@ const Hero = () => (
       </div>
 
       <div className="relative lg:col-span-7">
-        <div className="rise rounded-(--radius-panel) bg-brand-50 p-3 sm:p-6" style={{ '--d': '180ms' }}>
+        <div className="rise stage-panel p-3 sm:p-6" style={{ '--d': '180ms' }}>
           <PageShot src="/product/forecast-main.webp" eager
                 alt="FlowXP forecast: expected orders and sales for each of the next seven days, an hour-by-hour chart for Sunday, and a note on how accurate the forecast was over the last 14 days." />
         </div>
@@ -212,7 +212,7 @@ const Conversation = () => {
   };
   const d = DEMO[picked];
   return (
-    <div className="overflow-hidden rounded-(--radius-panel) border border-line bg-surface shadow-lg">
+    <div className="overflow-hidden rounded-(--radius-panel) border border-line bg-surface shadow-(--shadow-shot)">
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
         <p className="flex items-center gap-2 text-small font-semibold text-ink-900"><Sparkles aria-hidden="true" className="h-4 w-4 text-brand-500" strokeWidth={2} />Flow AI</p>
         <span className="text-caption text-ink-500">Example, demo business</span>
