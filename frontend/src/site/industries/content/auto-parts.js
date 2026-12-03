@@ -21,13 +21,13 @@ export default {
       id: 'workshop', title: 'Servicing: a job card for every bike and car',
       body: 'A vehicle comes in, you open a job card. Pick the kind of vehicle, then the company and the model: choose from the list or just type it. A company or model you type once is remembered for next time. Add the spare parts used and the labour, and the card becomes the bill when the work is done.',
       points: ['Company, model, model number or variant and year, picked from the usual Indian makes or typed: no long lists to scroll', 'One card per visit, with the registration number, the owner, the odometer and what is wrong', 'Parts are held for the job, so a part on a card cannot be sold to someone else, and it leaves stock when the job is billed', 'Labour from your own list of services (oil change, wheel alignment) in one tap, or typed on the spot and remembered', 'Status from open, in progress and waiting for parts to ready and billed; cancel a job and the parts go back on the shelf', 'A part recorded as not fitting that vehicle is flagged on the card', 'One tax invoice for parts and labour: parts with their HSN, labour with the vehicle repair SAC, GST worked out for you', 'The job bill counts in your daily sales and in the GST return like every other bill'],
-      shots: []
+      shots: [{ src: p('mechanic-jobcard'), alt: 'FlowXP job card with the status steps, fuel and belongings, estimate approved, labour lines and the estimate total.' }]
     },
     {
       id: 'garage', title: 'A garage that opens on its job cards',
       body: 'Tell FlowXP you also service vehicles and it switches on Mechanic mode: the app opens on your job cards, the menu is called Workshop, and the phone gets a Jobs button next to Home. A shop that only sells parts leaves it off and never sees these screens.',
       points: ['Mechanic mode is one switch in Settings, or one tick when you sign up. Nothing is deleted when you turn it off', 'Tell the customer on WhatsApp: we have your vehicle, here is the estimate, it is ready, here is the bill with its Rate Us button. Sent by FlowXP on the plans with messaging, or opens WhatsApp with the message written; you press send', 'Services due: vehicles whose next service date is coming, so you can call them', 'What the workshop earned: labour and parts, by day and by mechanic', 'Mechanics are staff: attendance, shifts, leave and the monthly payroll sheet in the same place', 'The same screens on the counter PC, a tablet and the Android phone, in English and five Indian languages'],
-      shots: []
+      shots: [{ src: p('mechanic-home'), alt: 'FlowXP garage home with the day in big numbers and the vehicles in the garage.' }]
     },
     {
       id: 'fitment', title: 'Fitment that is never assumed',

@@ -2,7 +2,7 @@
  * /industries/:slug: one trade in full, in a rhythm that does not repeat. Every module is a short heading, one sentence,
  * the few points that matter and the real screen, at a size that sits beside the text rather than over it. A module with
  * more than one screen shows one and lets the visitor switch with thumbnails; any screen can be enlarged to read it.
- * Layouts rotate (split, split flipped, text-over-screen) so no more than two modules in a row share a shape.
+ * Layouts alternate (text left, then text right), so every row is filled.
  * Content lives in content/<slug>.js. An unknown slug goes back to the hub; the old café address goes to the merged page.
  */
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -73,8 +73,8 @@ const Visual = ({ shots }) => {
         {!main && phones.length > 0 && (
           <div className={`flex gap-3 ${main ? 'w-full shrink-0 justify-center sm:w-36 sm:flex-col' : 'mx-auto min-w-0 justify-center'}`}>
             {phones.map((s) => (
-              <button key={s.src} type="button" onClick={() => setZoom(s)} aria-label="Enlarge this phone screenshot" className={`block cursor-zoom-in ${main ? 'w-28 sm:w-full' : 'min-w-0 flex-1 max-w-[11rem]'}`}>
-                <PhoneShot src={s.src} alt={s.alt} className={main ? '' : 'max-w-full'} />
+              <button key={s.src} type="button" onClick={() => setZoom(s)} aria-label="Enlarge this phone screenshot" className={`block cursor-zoom-in ${main ? 'w-28 sm:w-full' : 'w-40 shrink-0 sm:w-48'}`}>
+                <PhoneShot src={s.src} alt={s.alt} className={main ? '' : 'max-w-full py-2'} />
               </button>
             ))}
           </div>
@@ -109,30 +109,29 @@ const Points = ({ points }) => {
   );
 };
 
-/* Three shapes, rotated by position: text left, text right, and text above a screen set to one side. */
+/* Two shapes, alternating: text left with the screen right, then the reverse. (A third, text above a screen set to one
+   side, left half the row empty and was dropped.) */
 const Module = ({ m, index }) => {
-  const shape = index % 3; // 0 split, 1 split flipped, 2 text over screen
+  const shape = index % 2; // 0 split, 1 split flipped
   const text = (
     <>
       <h3 className="text-h3 font-semibold text-ink-900">{m.title}</h3>
       <p className="mt-3 max-w-prose text-lead text-ink-500">{m.body}</p>
     </>
   );
-  if (shape === 2) {
+  /* No screen for this one yet: the points fill the right side instead of leaving it empty. */
+  if (!m.shots.length) {
     return (
-      <div id={m.id} className="scroll-mt-20 lg:scroll-mt-48">
-        <Reveal className="grid gap-x-12 gap-y-6 lg:grid-cols-12">
-          <div className="lg:col-span-5">{text}</div>
-          <div className="lg:col-span-6 lg:col-start-7"><Points points={m.points} /></div>
-        </Reveal>
-        <Reveal index={1} className="mt-8 lg:ml-auto lg:w-8/12">
-          {m.shots.length > 0 && <Visual shots={m.shots} />}
-        </Reveal>
-      </div>
+      <Reveal id={m.id} className="grid scroll-mt-20 items-start gap-8 rounded-(--radius-panel) border border-line bg-surface p-6 sm:p-8 lg:scroll-mt-48 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-5">{text}</div>
+        <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:col-span-7">
+          {m.points.map((pt) => <li key={pt} className="flex gap-3 text-body text-ink-700"><Check />{pt}</li>)}
+        </ul>
+      </Reveal>
     );
   }
   return (
-    <div id={m.id} className="grid scroll-mt-20 lg:scroll-mt-48 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+    <div id={m.id} className="grid scroll-mt-20 lg:scroll-mt-48 items-center gap-8 lg:grid-cols-12 lg:gap-12">
       <Reveal className={`lg:col-span-5 ${shape === 1 ? 'lg:order-2' : ''}`}>
         {text}
         <div className="mt-5"><Points points={m.points} /></div>
