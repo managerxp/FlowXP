@@ -22,7 +22,7 @@ export const Shot = ({ src, alt, size = MAIN, eager = false, className = '', sty
 
 /* A product page shown as itself: a clean framed screenshot, no laptop. Used on the industry pages; the home page keeps the laptop. */
 export const PageShot = ({ src, alt, size = MAIN, eager = false, className = '', style }) => (
-  <figure style={style} className={`mx-auto w-full overflow-hidden rounded-xl border border-line bg-white shadow-(--shadow-shot) ${className}`}>
+  <figure style={style} className={`feature-shot mx-auto w-full overflow-hidden rounded-xl border border-line bg-white shadow-(--shadow-shot) ${className}`}>
     <img src={src} alt={alt} width={size.width} height={size.height} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-auto w-full" />
   </figure>
 );

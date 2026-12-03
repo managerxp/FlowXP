@@ -18,6 +18,7 @@
  * closes the Terms document below (its section 50), so it was left out of
  * the Privacy page rather than included twice under the wrong document.
  */
+import { useEffect, useState } from 'react';
 import { Container } from '../components/ui.jsx';
 import { PageHero } from './parts.jsx';
 
@@ -1324,7 +1325,16 @@ const Section = ({ title, body }) => (
 
 /* Readable prose: a short contents list on the side on wide screens, the
    sections in one comfortable column. */
-const LegalPage = ({ heading, intro, sections }) => (
+const LegalPage = ({ heading, intro, sections }) => {
+  /* The contents list marks the section being read. Without script every link still works. */
+  const [now, setNow] = useState('');
+  useEffect(() => {
+    const els = sections.map(([t]) => document.getElementById(slug(t))).filter(Boolean);
+    const io = new IntersectionObserver((es) => { const e = [...es].reverse().find((x) => x.isIntersecting); if (e) setNow(e.target.id); }, { rootMargin: '0px 0px -75% 0px' });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [sections]);
+  return (
   <>
     <PageHero eyebrow="Legal" title={heading} lead={intro} cta={false} />
     <Container className="grid gap-12 py-14 sm:py-20 lg:grid-cols-12">
@@ -1334,7 +1344,7 @@ const LegalPage = ({ heading, intro, sections }) => (
           <p className="mt-2 text-caption text-ink-400">Effective {EFFECTIVE_DATE}</p>
           <ul className="mt-3 space-y-2">
             {sections.map(([title]) => (
-              <li key={title}><a href={`#${slug(title)}`} className="text-small text-ink-500 hover:text-ink-900">{title}</a></li>
+              <li key={title}><a href={`#${slug(title)}`} aria-current={now === slug(title) ? 'location' : undefined} className="toc-link text-small text-ink-500 hover:text-ink-900">{title}</a></li>
             ))}
           </ul>
         </div>
@@ -1346,7 +1356,8 @@ const LegalPage = ({ heading, intro, sections }) => (
       </div>
     </Container>
   </>
-);
+  );
+};
 
 export const Privacy = () => (
   <LegalPage

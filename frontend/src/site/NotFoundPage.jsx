@@ -19,6 +19,7 @@ const NotFoundPage = () => {
   const { pathname } = useLocation();
   return (
     <section className="relative overflow-hidden">
+      <div aria-hidden="true" className="hero-aura" />
       <div aria-hidden="true" className="hero-stage absolute inset-x-2 bottom-1/3 top-2 rounded-[2rem] sm:inset-x-3 sm:top-3" />
       <Container className="relative pb-20 pt-16 text-center sm:pb-28 sm:pt-24">
         <p aria-hidden="true" className="rise tabular select-none text-[clamp(5rem,18vw,10rem)] font-semibold leading-none tracking-tighter text-brand-500/90">404</p>

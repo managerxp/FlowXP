@@ -47,7 +47,7 @@ const Rows = ({ rows }) => (
 const Panel = ({ form, result, empty }) => (
   <div className="grid gap-6 lg:grid-cols-2">
     <div className="space-y-5 rounded-(--radius-card) border border-line bg-surface p-5 sm:p-7">{form}</div>
-    <div aria-live="polite" className="rounded-(--radius-card) border border-brand-100 bg-brand-50 p-5 sm:p-7">{result || <p className="text-body text-ink-500">{empty}</p>}</div>
+    <div aria-live="polite" className="stage-panel p-5 sm:p-7">{result || <p className="text-body text-ink-500">{empty}</p>}</div>
   </div>
 );
 

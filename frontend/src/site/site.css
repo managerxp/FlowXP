@@ -194,3 +194,7 @@ html, body { overflow-x: clip; }
 @media (hover: hover) { .lift:hover .part-icon { background: var(--color-brand-500); color: var(--color-surface); transform: scale(1.06); } }
 details > summary { border-radius: var(--radius-card); }
 details[open] { border-color: var(--color-brand-200); }
+
+/* Legal contents: the section being read is marked with a brand edge. */
+.toc-link { display: block; border-left: 2px solid transparent; padding-left: 0.75rem; margin-left: -0.75rem; transition: color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.toc-link[aria-current='location'] { border-left-color: var(--color-brand-500); color: var(--color-ink-900); font-weight: 500; }
