@@ -1,0 +1,31 @@
+/* Hallmark · checked: 2026-12-03 · genre: modern-minimal (inferred) · shape: app screen · scope: app
+ * system: design.md (locked) · brand kept: FlowXP blue #0054fa, Plus Jakarta Sans, Satoshi for titles
+ * built: the project · redesign: restyle (every screen) + full on the two shells, the dashboard header and the admin overview · v2.0.0 */
+
+/*
+ * The signed-in app and the super admin console (.console on AppShell and AdminShell). design.md § 6 asks for a warm
+ * white ground with navy type and one controlled blue; the public site keeps its own cooler page. Only token values change
+ * here, so every screen restyles without its markup moving. Light theme only: the dark theme keeps its own values, and a
+ * printed bill (.light-sheet) resets to paper white.
+ */
+:root:not([data-theme='dark']) .console {
+  --color-page: #f6f6f3;
+  --color-surface-2: #f2f2ee;
+  --color-surface-3: #e8e7e1;
+  --color-line: #e5e3dc;
+  --color-line-strong: #d2cfc6;
+  /* design.md § 13: borders do the work, a card carries at most a hairline of depth */
+  --shadow-card: 0 1px 0 rgb(17 23 47 / 0.03);
+  --shadow-sm: 0 1px 2px rgb(17 23 47 / 0.05);
+}
+
+/* Sidebar: the active row carries a brand edge and a soft ground; the rest stay quiet until pointed at. */
+.console .nav-item { border-radius: var(--radius-control); }
+
+/* The page title row sits on a hairline, so every screen opens the same way. */
+.console-pagehead { border-bottom: 1px solid var(--color-line); padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
+
+/* Labels in tracked capitals (design.md and Hallmark's floor both say sentence case): about 130 of them across the app, the
+   admin and the sign-in pages. Neutralised here once rather than in every file; a printed document (.light-sheet) keeps its
+   own headings, since a tax invoice's title is set by convention, and paper keeps them too (screen only). */
+@media screen { .uppercase[class*='tracking-']:not(.light-sheet *) { text-transform: none; letter-spacing: 0; } }

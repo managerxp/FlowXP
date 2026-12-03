@@ -68,7 +68,7 @@ const RevenueChart = ({ points }) => {
   return (
     <div>
       <p className="tabular mb-1 h-5 text-small text-ink-700" aria-live="polite">
-        {shown ? <><span className="font-semibold text-ink-900">{shown.label}</span> · {formatCurrency(shown.value)}</> : <span className="text-ink-500">Hover a bar for the month's total</span>}
+        {shown ? <><span className="font-semibold text-ink-900">{shown.label}</span><span className="ml-2">{formatCurrency(shown.value)}</span></> : <span className="text-ink-500">Point at a bar for the month's total</span>}
       </p>
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={`Money collected each month, last 12 months. ${formatCurrency(total)} in all.`} onMouseLeave={() => setHover(null)}>
         {[0, 1, 2, 3, 4].map((i) => {
@@ -113,11 +113,12 @@ const Change = ({ now, before, unit }) => {
   );
 };
 
+/* One cell of the money ledger: the figure, then how it compares. The ledger is one panel split by hairlines, not four cards. */
 const Money = ({ label, value, children, strong }) => (
-  <div className={`flex min-w-0 flex-col rounded-(--radius-card) border p-5 ${strong ? 'border-brand-500 bg-brand-500 text-white' : 'border-line bg-surface'}`}>
-    <span className={`text-caption font-medium ${strong ? 'text-brand-100' : 'text-ink-500'}`}>{label}</span>
-    <span className="tabular mt-2 text-[28px] font-semibold leading-none tracking-tight">{value}</span>
-    <span className={`mt-3 ${strong ? '[&_*]:!text-white/85' : ''}`}>{children}</span>
+  <div className="flex min-w-0 flex-col bg-surface p-5 sm:p-6">
+    <span className="text-caption font-medium text-ink-500">{label}</span>
+    <span className={`font-display tabular mt-2 text-[28px] font-semibold leading-none tracking-tight ${strong ? 'text-brand-600' : 'text-ink-900'}`}>{value}</span>
+    <span className="mt-3">{children}</span>
   </div>
 );
 
@@ -149,7 +150,7 @@ const AdminDashboard = () => {
       {!stats ? <SkeletonCards count={4} /> : (
         <div className="space-y-6">
           {money && (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-px overflow-hidden rounded-(--radius-card) border border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
               <Money label="Collected this month" value={formatCurrency(p.this_month)} strong><Change now={p.this_month} before={p.last_month} unit="month" /></Money>
               <Money label="Collected this year" value={formatCurrency(p.this_year)}><Change now={p.this_year} before={p.last_year} unit="year" /></Money>
               <Money label="Monthly recurring (MRR)" value={formatCurrency(stats.mrr)}><span className="text-caption text-ink-500">From {b.paying} paying business{b.paying === 1 ? '' : 'es'}</span></Money>
@@ -160,9 +161,9 @@ const AdminDashboard = () => {
           <div className="grid gap-6 lg:grid-cols-3">
             {money && (
               <Card className="lg:col-span-2">
-                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <div className="mb-3">
                   <h2 className="text-title font-semibold text-ink-900">Money collected</h2>
-                  <span className="text-caption text-ink-500">Last 12 months · plans, add-ons and invoices, online or by hand</span>
+                  <p className="mt-0.5 text-caption text-ink-500">The last 12 months: plans, add-ons and invoices, paid online or by hand.</p>
                 </div>
                 <RevenueChart points={points} />
               </Card>
@@ -180,7 +181,7 @@ const AdminDashboard = () => {
                       <li key={x.order_id}>
                         <Link to={`/superadmin/businesses/${x.business_id}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-brand-700">
                           <span className="min-w-0 truncate text-ink-900">{x.business_name}</span>
-                          <span className="tabular shrink-0 text-ink-500">{formatCurrency(x.amount)} · {new Date(x.created_at).toLocaleDateString()}</span>
+                          <span className="flex shrink-0 items-baseline gap-3 text-ink-500"><span className="tabular font-medium text-ink-900">{formatCurrency(x.amount)}</span><span className="tabular">{new Date(x.created_at).toLocaleDateString()}</span></span>
                         </Link>
                       </li>
                     ))}
@@ -208,6 +209,7 @@ const AdminDashboard = () => {
           </div>
 
           <Card className="!p-3">
+            <h2 className="px-3 pb-1 pt-1 text-title font-semibold text-ink-900">Businesses and people</h2>
             <div className="grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-8">
               <Count label="Businesses" value={b.total} to="/superadmin/businesses" />
               <Count label="Active" value={b.active} tone="text-success" />

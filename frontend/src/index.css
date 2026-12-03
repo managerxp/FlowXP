@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./console.css";
 
 /* Satoshi (Indian Type Foundry free licence, self-hosted: assets/fonts/Satoshi-FFL.txt): page titles, panel titles and the big figures only, as on the phone app.
    It has no Indian scripts, so Hindi and the rest fall back to the next family per character. */

@@ -366,12 +366,12 @@ export const Table = ({ children }) => (
   </div>
 );
 export const Thead = ({ children }) => (
-  <thead className="border-b border-line bg-surface-2 text-left text-xs font-semibold uppercase tracking-wide text-ink-500">
+  <thead className="border-b border-line bg-surface-2 text-left text-caption font-medium text-ink-500">
     <tr>{children}</tr>
   </thead>
 );
-export const Th = ({ className = '', children }) => <th className={`px-4 py-3 font-semibold ${className}`}>{children}</th>;
-export const Td = ({ className = '', children, ...rest }) => <td className={`px-4 py-3 text-ink-900 ${className}`} {...rest}>{children}</td>;
+export const Th = ({ className = '', children }) => <th className={`px-4 py-2.5 font-medium ${className}`}>{children}</th>;
+export const Td = ({ className = '', children, ...rest }) => <td className={`px-4 py-3.5 text-ink-900 ${className}`} {...rest}>{children}</td>;
 export const Tr = ({ onClick, className = '', children }) => (
   <tr
     onClick={onClick}
@@ -688,12 +688,11 @@ export const useDialog = () => {
 /* The front page of each kind of business opens on the same brand stage as the website hero (dotted tint, see
    .hero-stage in index.css), so the app and the site read as one product. Same props as PageHeader. */
 export const DashboardHeader = ({ title, lead, action }) => (
-  <div className="rise relative mb-6 overflow-hidden rounded-(--radius-panel) border border-brand-100">
-    <div aria-hidden="true" className="hero-stage absolute inset-0" />
-    <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 py-6 sm:px-7 sm:py-7">
+  <div className="console-pagehead">
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
-        <h1 className="font-display text-h3 font-semibold text-ink-900">{title}</h1>
-        {lead && <p className="mt-1 max-w-2xl text-small text-ink-500">{lead}</p>}
+        <h1 className="font-display text-[1.75rem] font-semibold leading-tight tracking-tight text-ink-900">{title}</h1>
+        {lead && <p className="mt-1.5 max-w-2xl text-small text-ink-500">{lead}</p>}
       </div>
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
     </div>
@@ -701,10 +700,10 @@ export const DashboardHeader = ({ title, lead, action }) => (
 );
 
 export const PageHeader = ({ title, lead, action }) => (
-  <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+  <div className="console-pagehead flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
     <div className="min-w-0">
-      <h1 className="font-display text-2xl font-semibold tracking-tight text-ink-900">{title}</h1>
-      {lead && <p className="mt-1 max-w-2xl text-sm text-ink-500">{lead}</p>}
+      <h1 className="font-display text-[1.625rem] font-semibold leading-tight tracking-tight text-ink-900">{title}</h1>
+      {lead && <p className="mt-1.5 max-w-2xl text-sm text-ink-500">{lead}</p>}
     </div>
     {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
   </div>

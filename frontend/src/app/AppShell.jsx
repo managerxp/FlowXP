@@ -555,7 +555,7 @@ const AppShell = () => {
   const tabBar = tabs.length >= 2 && !/^\/app\/(billing|salon\/pos)/.test(location.pathname);
 
   return (
-    <div className="flex min-h-full flex-col bg-page">
+    <div className="console flex min-h-full flex-col bg-page">
       {PLATFORMS_ON && <IncomingDeliveryAlert />}
       <KitchenPrintWarning />
       <div className="print:hidden"><SubscriptionBanner subscription={business.subscription} /></div>
@@ -585,7 +585,7 @@ const AppShell = () => {
             {mainGroups.map((group) => (
               <div key={group.label || 'overview'} className={group.label ? 'nav-group' : ''}>
                 {group.label && (
-                  <p className={`nav-label px-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-400 ${collapsed ? 'lg:sr-only' : ''}`}>{trNav(group.label)}</p>
+                  <p className={`nav-label px-2.5 text-caption font-medium text-ink-400 ${collapsed ? 'lg:sr-only' : ''}`}>{trNav(group.label)}</p>
                 )}
                 <div className="space-y-0.5">
                   {group.items.map((item) => <NavItem key={item.to} item={item} collapsed={collapsed} onNavigate={closeNav} />)}
@@ -605,7 +605,7 @@ const AppShell = () => {
                   <div id="nav-more" className="fade-in mt-1 border-t border-line pt-0.5">
                     {moreGroups.map((group) => (
                       <div key={group.label} className="nav-group">
-                        <p className={`nav-label px-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-400 ${collapsed ? 'lg:sr-only' : ''}`}>{trNav(group.label)}</p>
+                        <p className={`nav-label px-2.5 text-caption font-medium text-ink-400 ${collapsed ? 'lg:sr-only' : ''}`}>{trNav(group.label)}</p>
                         <div className="space-y-0.5">
                           {group.items.map((item) => <NavItem key={item.to} item={item} collapsed={collapsed} onNavigate={closeNav} />)}
                         </div>
@@ -687,7 +687,7 @@ const AppShell = () => {
 
           {/* key remounts the boundary on navigation, so a crash on one screen
               does not follow you to the next. */}
-          <main className={`flex-1 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 lg:p-8 ${tabBar ? 'pb-24 lg:pb-8' : ''}`}>
+          <main className={`flex-1 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 lg:px-10 lg:py-8 ${tabBar ? 'pb-24 lg:pb-8' : ''}`}>
             <PinOffer />
             {blocked ? (
               <EmptyState
