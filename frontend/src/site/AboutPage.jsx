@@ -29,18 +29,20 @@ const AboutPage = () => (
       cta={false}
     />
 
-    <Section  title="Four promises we build around.">
-      <Reveal className="border-t-2 border-ink-900 pt-5">
+    <Section title="Four promises we build around.">
+      <div className="promises">
+      <Reveal className="promise border-t-2 border-ink-900 pt-5">
         <h3 className="text-h3 font-semibold text-ink-900">{LEAD_BELIEF[0]}</h3>
         <p className="mt-2 max-w-2xl text-lead text-ink-500">{LEAD_BELIEF[1]}</p>
       </Reveal>
       <div className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-3">
         {BELIEFS.map(([title, body], i) => (
-          <Reveal key={title} index={i} className="border-t-2 border-ink-900 pt-5">
+          <Reveal key={title} index={i} className="promise border-t-2 border-ink-900 pt-5">
             <h3 className="text-title font-semibold text-ink-900">{title}</h3>
             <p className="mt-2 text-body text-ink-500">{body}</p>
           </Reveal>
         ))}
+      </div>
       </div>
     </Section>
 

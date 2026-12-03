@@ -46,7 +46,7 @@ const NOT = [
 const Steps = () => (
   <Section title="Set up in one afternoon."
            lead="Nine small steps, in this order. You can bill after step three. The rest can wait for a quiet hour.">
-    <ol className="grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+    <ol className="step-grid grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
       {STEPS.map(([title, body], i) => (
         <Reveal as="li" key={title} index={i % 3} className="bg-surface p-6">
           <p className="text-small font-semibold text-brand-600">Step {i + 1}</p>

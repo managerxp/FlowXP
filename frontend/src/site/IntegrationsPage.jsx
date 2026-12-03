@@ -58,7 +58,7 @@ const STEPS = [
 const PrintSteps = () => (
   <Section className="border-y border-line bg-surface"  title="Paper when you want it, never required."
            lead="Share the bill as a link or by email. If you want paper, any receipt printer works through the browser, and the print agent makes it instant.">
-    <ol className="grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-3">
+    <ol className="step-grid step-num grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-3">
       {STEPS.map(([title, body], i) => (
         <Reveal as="li" key={title} index={i} className="bg-surface p-6">
           <p className="text-title font-semibold text-ink-900">{title}</p>

@@ -156,3 +156,35 @@ html, body { overflow-x: clip; }
   .cta-band::before, .cta-band::after { animation: none; }
   .stage-panel img, .feature-shot, .site-root .lift::before { transition: none; }
 }
+
+/* ── Phase 3: page-specific ────────────────────────────────────────────── */
+
+/* Pricing: the recommended plan is lit from above and sits a little higher than its neighbours. */
+.plan-featured { background: linear-gradient(180deg, var(--color-brand-50), var(--color-surface) 45%); box-shadow: var(--shadow-shot); }
+@media (min-width: 1024px) { .plan-featured { transform: translateY(-10px); } .site-root .plan-featured.lift:hover { transform: translateY(-14px); } }
+
+/* Industries hub: each screenshot fades into its card, with a light sweep as the card is entered. */
+.ind-shot { position: relative; }
+.ind-shot::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, var(--color-sheen) 50%, transparent 60%); transform: translateX(-100%);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { a:hover > .ind-shot::after { transform: translateX(100%); transition: transform 900ms var(--ease-standard); } }
+
+/* About: the promises are numbered with a counter, set large in the brand colour. */
+.promises { counter-reset: promise; }
+.promise { counter-increment: promise; }
+.promise::before {
+  content: counter(promise, decimal-leading-zero); display: block; margin-bottom: 0.6rem;
+  font-size: 1.5rem; font-weight: 600; line-height: 1; color: var(--color-brand-500); font-variant-numeric: tabular-nums;
+}
+
+/* Step lists: a cell warms when pointed at, and the print steps get a numbered badge. */
+.step-grid > li { transition: background-color var(--duration-normal) var(--ease-standard); }
+@media (hover: hover) { .step-grid > li:hover { background-color: var(--color-brand-50); } }
+.step-num { counter-reset: step; }
+.step-num > li { counter-increment: step; }
+.step-num > li::before {
+  content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: 0.9rem; border-radius: 50%;
+  background: var(--color-brand-500); color: var(--color-surface); font-size: 0.9rem; font-weight: 600;
+}

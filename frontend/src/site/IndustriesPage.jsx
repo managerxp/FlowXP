@@ -16,7 +16,7 @@ const SPANS = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-5', 'lg:col-span-7
 const IndustryCard = ({ slug, label, blurb, hero, i }) => (
   <Reveal as="div" index={i % 2} className={SPANS[i % SPANS.length]}>
     <Link to={`/industries/${slug}`} className="lift group flex h-full flex-col overflow-hidden rounded-(--radius-card) border border-line bg-surface">
-      <div className="overflow-hidden border-b border-line bg-brand-50">
+      <div className="ind-shot overflow-hidden border-b border-line bg-brand-50">
         <img src={hero.src} alt="" width={1200} height={750} loading="lazy" decoding="async" className="block aspect-[16/9] w-full object-cover object-top transition-transform duration-(--duration-moderate) ease-(--ease-standard) group-hover:scale-[1.02]" />
       </div>
       <div className="flex flex-1 flex-col p-6">

@@ -65,7 +65,7 @@ const PricingTable = () => {
             <Card
               key={plan.plan_code}
               data-price-card
-              className={`relative ${featured ? 'border-brand-500 ring-1 ring-brand-500' : ''}`}
+              className={`lift relative ${featured ? 'plan-featured border-brand-500 ring-1 ring-brand-500' : ''}`}
             >
               {featured && (
                 <span className="absolute -top-2.5 left-6 rounded-full bg-brand-500 px-2.5 py-0.5 text-[11px] font-semibold text-white">
