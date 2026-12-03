@@ -29,10 +29,13 @@ export default function GymHub() {
   const groups: { title: string; items: Item[] }[] = [
     { title: 'Manage plans', items: [
       { left: 'Membership plans', sub: 'What the gym sells, for how long and for how much', icon: 'pricetags-outline', go: '/gym-plans', show: setup },
+      { left: 'Trainers', sub: 'Your trainers and how busy each one is', icon: 'barbell-outline', go: '/gym-trainers', show: can('gym_desk', 'gym_trainer', 'gym_setup') && hasFeature(business, 'gym_classes') },
       { left: 'Classes and trainers', sub: 'Today’s classes: who booked, who came', icon: 'calendar-outline', go: '/gym-classes', show: can('gym_desk', 'gym_trainer') }
     ] },
     { title: 'Joining and money', items: [
       { left: 'Enquiries', sub: 'Who asked about joining, and who to call today', icon: 'call-outline', go: '/gym-enquiries', show: can('gym_desk', 'gym_members') && hasFeature(business, 'gym_enquiries') },
+      { left: 'Wallet and credits', sub: 'Money members have left with you', icon: 'wallet-outline', go: '/gym-wallets', show: can('gym_desk', 'gym_members', 'reports') && hasFeature(business, 'gym_wallet') },
+      { left: 'Rewards', sub: 'Points, rewards to hand over, what is owed', icon: 'gift-outline', go: '/gym-rewards', show: can('gym_desk', 'gym_members', 'gym_setup') && hasFeature(business, 'gym_rewards') },
       { left: 'Dues', sub: 'Who owes the gym money, and for how long', icon: 'cash-outline', go: '/gym-dues', show: can('gym_desk', 'gym_members', 'reports') && hasFeature(business, 'gym_dues') }
     ] },
     { title: 'Shop and supplements', items: [
