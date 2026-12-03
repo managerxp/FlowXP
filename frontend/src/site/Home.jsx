@@ -364,7 +364,7 @@ const PhoneApp = () => (
 
 const TOOLS = [['gst-calculator', 'GST calculator', 'Add GST or take it out, with CGST and SGST.'], ['hsn-codes', 'HSN code guide', 'The usual heading for everyday shop items.'], ['gstin-checker', 'GSTIN checker', 'Catch a mistyped GST number.'], ['margin-calculator', 'Margin calculator', 'Profit on an item, or the price to charge.']];
 
-/* ── 10. Built so nothing gets lost ───────────────────────────────────── */
+/* ── 10. Built so nothing gets lost: shown beside the FAQ, the answers to the questions behind the questions ── */
 
 const TRUST = [
   ['Bills are never quietly deleted.', 'A cancelled bill or a return leaves a numbered credit note and a reason.'],
@@ -372,19 +372,6 @@ const TRUST = [
   ['Each branch sees its own data.', 'Staff see only what their role allows. Owners can turn on two-step login.'],
   ['Your data stays yours.', 'Kept separate from every other business, and still readable if you stop paying.']
 ];
-
-const Trust = () => (
-  <Section className="border-y border-line bg-surface"  title="Built so nothing gets lost.">
-    <div className="promises grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-      {TRUST.map(([title, body], i) => (
-        <Reveal key={title} index={i} className="promise border-t-2 border-ink-900 pt-5">
-          <h3 className="text-body font-semibold text-ink-900">{title}</h3>
-          <p className="mt-2 text-body text-ink-500">{body}</p>
-        </Reveal>
-      ))}
-    </div>
-  </Section>
-);
 
 /* ── Client reviews: written, photographed and published by the Super Admin (Client reviews) ───── */
 const initials = (name) => String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
@@ -424,6 +411,15 @@ const Faq = () => (
         <p className="mt-4 text-body text-ink-500">
           Something else? <Link to="/contact" className="font-medium text-brand-600 hover:text-brand-700">Talk to us</Link>.
         </p>
+        <h3 className="mt-10 text-title font-semibold text-ink-900">Built so nothing gets lost.</h3>
+        <ul className="mt-4 space-y-4">
+          {TRUST.map(([title, body]) => (
+            <li key={title} className="flex gap-3">
+              <Check />
+              <span><span className="block text-small font-semibold text-ink-900">{title}</span><span className="mt-0.5 block text-small text-ink-500">{body}</span></span>
+            </li>
+          ))}
+        </ul>
       </Reveal>
       <Reveal index={1} className="divide-y divide-line border-y border-line lg:col-span-8">
         {FAQ.map((item) => (
@@ -449,7 +445,6 @@ const Home = () => (
     <WhatsAppDemo />
     <Insights />
     <PhoneApp />
-    <Trust />
     <Reviews />
     <Faq />
     <FinalCta title="Make your first bill on FlowXP today." lead="Add your products, print a test bill and see your first report. Seven days free, no card, no sales call." />
