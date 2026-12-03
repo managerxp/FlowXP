@@ -55,15 +55,24 @@ const Visual = ({ shots }) => {
   const main = desk[i];
   return (
     <div className="rounded-(--radius-panel) bg-brand-50 p-3 sm:p-5">
-      <div className={`flex flex-col items-start gap-4 sm:flex-row ${phones.length ? 'sm:gap-5' : ''}`}>
+      <div className={main ? '' : 'flex items-start gap-4'}>
         {main && (
-          <div className="w-full min-w-0 flex-1">
+          <div className="w-full min-w-0">
             <div className="group relative">
               <PageShot src={main.src} alt={main.alt} />
               <button type="button" onClick={() => setZoom(main)} aria-label="Enlarge this screenshot" className="absolute inset-0 cursor-zoom-in rounded-(--radius-card) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500" />
+              {phones.length > 0 && (
+                <div className="absolute -bottom-3 right-2 z-10 flex w-[26%] min-w-[5.5rem] max-w-[12rem] gap-2 sm:-bottom-5 sm:right-4">
+                  {phones.map((s) => (
+                    <button key={s.src} type="button" onClick={() => setZoom(s)} aria-label="Enlarge this phone screenshot" className="block min-w-0 flex-1 cursor-zoom-in drop-shadow-xl">
+                      <PhoneShot src={s.src} alt={s.alt} className="max-w-full" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             {desk.length > 1 && (
-              <ul className="mt-3 flex gap-2" aria-label="Other screens">
+              <ul className="mt-6 flex gap-2" aria-label="Other screens">
                 {desk.map((s, n) => (
                   <li key={s.src} className="w-16 sm:w-20">
                     <button type="button" onClick={() => setI(n)} aria-label={`Show screen ${n + 1} of ${desk.length}`} aria-current={n === i ? 'true' : undefined}
@@ -76,7 +85,7 @@ const Visual = ({ shots }) => {
             )}
           </div>
         )}
-        {phones.length > 0 && (
+        {!main && phones.length > 0 && (
           <div className={`flex gap-3 ${main ? 'w-full shrink-0 justify-center sm:w-36 sm:flex-col' : 'mx-auto min-w-0 justify-center'}`}>
             {phones.map((s) => (
               <button key={s.src} type="button" onClick={() => setZoom(s)} aria-label="Enlarge this phone screenshot" className={`block cursor-zoom-in ${main ? 'w-28 sm:w-full' : 'min-w-0 flex-1 max-w-[11rem]'}`}>
