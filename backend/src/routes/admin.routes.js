@@ -156,6 +156,8 @@ router.put('/settings/payment-gateway', settings.updatePaymentGateway);
 router.get('/settings/email', settings.getEmailSettings);
 router.put('/settings/email', settings.updateEmailSettings);
 router.get('/settings/messaging', settings.getMessagingSettings);
+router.get('/settings/phone-pricing', settings.getPhonePricing);
+router.put('/settings/phone-pricing', settings.updatePhonePricing);
 router.put('/settings/messaging', settings.updateMessagingSettings);
 
 export default router;

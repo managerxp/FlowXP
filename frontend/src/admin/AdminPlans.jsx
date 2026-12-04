@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import { adminApi } from '../lib/adminApi.js';
 import { PageHeader, Card, Field, Input, Button, Alert, Badge, useToast } from '../components/ui.jsx';
+import ChannelPrices, { channelBody, channelValues } from './ChannelPrices.jsx';
 
 /*
  * A price/feature change cuts a new plan version under the hood (see
@@ -62,18 +63,21 @@ const PlanCard = ({ plan, onSave }) => {
   const [outlets, setOutlets] = useState(lim.outlets ?? '');
   const [ai, setAi] = useState(lim.ai_queries ?? '');
   const [list, setList] = useState((plan.features || []).join('\n'));
+  const [channel, setChannel] = useState(channelValues(plan));
   const [saving, setSaving] = useState(false);
 
   const same = (a, b) => String(a ?? '') === String(b ?? '');
   const limitsChanged = !same(users, lim.users) || !same(outlets, lim.outlets) || !same(ai, lim.ai_queries);
   const listChanged = list.trim() !== (plan.features || []).join('\n');
-  const dirty = Number(monthly) !== plan.price_monthly || Number(yearly) !== plan.price_yearly || limitsChanged || listChanged;
+  const channelChanged = JSON.stringify(channel) !== JSON.stringify(channelValues(plan));
+  const dirty = Number(monthly) !== plan.price_monthly || Number(yearly) !== plan.price_yearly || limitsChanged || listChanged || channelChanged;
 
   const save = async () => {
     setSaving(true);
     try {
       await onSave(plan.plan_code, {
         price_monthly: Number(monthly), price_yearly: Number(yearly),
+        ...(channelChanged ? channelBody(channel) : {}),
         ...(limitsChanged ? { limits: { users, outlets, ai_queries: ai } } : {}),
         ...(listChanged ? { features: list.split('\n').map((l) => l.trim()).filter(Boolean) } : {})
       });
@@ -117,6 +121,8 @@ const PlanCard = ({ plan, onSave }) => {
         </Field>
       </div>
 
+      <ChannelPrices id={plan.plan_code} values={channel} web={yearly} onChange={setChannel} />
+
       <div className="mt-4 grid grid-cols-3 gap-3">
         <Field id={`${plan.plan_code}-u`} label="Users" hint="Blank = unlimited"><Input id={`${plan.plan_code}-u`} type="number" min="0" value={users} onChange={(e) => setUsers(e.target.value)} /></Field>
         <Field id={`${plan.plan_code}-o`} label="Outlets" hint="Blank = unlimited"><Input id={`${plan.plan_code}-o`} type="number" min="0" value={outlets} onChange={(e) => setOutlets(e.target.value)} /></Field>
@@ -136,6 +142,35 @@ const PlanCard = ({ plan, onSave }) => {
   );
 };
 
+/* What the phone app shows to buy. Off until the Google Play products exist: a price with a Buy button that does nothing is worse than none. */
+const PhonePricing = () => {
+  const toast = useToast();
+  const [setting, setSetting] = useState(null);
+  useEffect(() => { adminApi('/settings/phone-pricing').then(setSetting).catch(() => {}); }, []);
+  if (!setting) return null;
+  const save = async (patch) => {
+    try { setSetting(await adminApi('/settings/phone-pricing', { method: 'PUT', body: patch })); toast.success('Saved'); } catch (err) { toast.error(err.message); }
+  };
+  return (
+    <Card className="mb-6">
+      <h3 className="text-base font-bold text-ink-900">What the phone app shows</h3>
+      <p className="mt-1 text-sm text-ink-500">The plans and add-ons with a price and a Buy button, on the phone's Subscription screen. Prices are yearly, from the cards below.</p>
+      <label className="mt-3 flex items-center gap-2 text-sm text-ink-700">
+        <input type="checkbox" checked={setting.show_prices} onChange={(e) => save({ show_prices: e.target.checked })} />
+        Show prices in the phone app (leave off until the Google Play products are ready)
+      </label>
+      <fieldset className="mt-3 space-y-1.5" disabled={!setting.show_prices}>
+        <legend className="text-sm font-medium text-ink-700">Which price it shows</legend>
+        {[['MOBILE', 'Phone app only'], ['BUNDLE', 'Website plus phone app']].map(([value, label]) => (
+          <label key={value} className="flex items-center gap-2 text-sm text-ink-700">
+            <input type="radio" name="phone-price" checked={setting.show_as === value} onChange={() => save({ show_as: value })} />{label}
+          </label>
+        ))}
+      </fieldset>
+    </Card>
+  );
+};
+
 const AdminPlans = () => {
   const [plans, setPlans] = useState(null);
   const [error, setError] = useState('');
@@ -148,7 +183,7 @@ const AdminPlans = () => {
   const onSave = async (code, body) => {
     const updated = await adminApi(`/plans/${code}`, { method: 'PATCH', body });
     setPlans((rows) => rows.map((p) => (p.plan_code === code
-      ? { ...p, ...updated, price_monthly: body.price_monthly, price_yearly: body.price_yearly }
+      ? { ...p, ...updated, price_monthly: body.price_monthly, price_yearly: body.price_yearly, price_bundle_yearly: body.price_bundle_yearly ?? p.price_bundle_yearly, price_mobile_yearly: body.price_mobile_yearly ?? p.price_mobile_yearly }
       : p)));
   };
 
@@ -163,6 +198,7 @@ const AdminPlans = () => {
     <div>
       <PageHeader title="Plans" lead="Pricing that ships without a deploy — an UPDATE, not a code change." />
       {error && <Alert>{error}</Alert>}
+      <PhonePricing />
       {plans && hiddenCount > 0 && (
         <label className="mb-4 flex items-center gap-2 text-sm text-ink-700">
           <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />

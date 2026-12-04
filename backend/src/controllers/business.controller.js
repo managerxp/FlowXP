@@ -7,6 +7,7 @@
  * details on Thursday. Every field below is therefore optional at the schema
  * level — the wizard asks for them, it does not withhold the product.
  */
+import { phoneOffer } from '../modules/channelPrices.js';
 import { validLogoBits } from '../modules/escpos.js';
 import { logoBitsFrom } from '../modules/logoBits.js';
 import { GARAGE_KINDS } from '../modules/mechanic/types.js';
@@ -395,6 +396,17 @@ export const updateCurrent = async (req, res) => {
 /* ==========================================================================
    GET /api/businesses/current/subscription
    ========================================================================== */
+export const getPhonePrices = async (req, res) => {
+  try {
+    if (!hasPermission(req.tenant, 'settings')) return res.json({ success: true, data: { show: false } });   // what the business pays is for whoever runs it
+    const row = (await pool.query(`SELECT business_type, plan_code FROM businesses WHERE business_id = $1`, [req.tenant.businessId])).rows[0];
+    res.json({ success: true, data: await phoneOffer({ businessId: req.tenant.businessId, businessType: row.business_type, planCode: row.plan_code }) });
+  } catch (error) {
+    console.error('[business] phone prices failed:', error.message);
+    res.status(500).json({ success: false, message: 'Could not load the plans' });
+  }
+};
+
 export const getSubscription = async (req, res) => {
   try {
     const { rows } = await pool.query(

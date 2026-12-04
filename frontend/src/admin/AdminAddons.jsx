@@ -34,26 +34,29 @@ const BusinessTypePicker = ({ value, onChange }) => (
   </div>
 );
 
+import ChannelPrices, { channelBody, channelValues } from './ChannelPrices.jsx';
+
 const emptyDraft = { name: '', description: '', price_monthly: 0, price_yearly: 0, business_types: [] };
 
 const AddonCard = ({ addon, feature, onSave, onDelete }) => {
   const toast = useToast();
   const [form, setForm] = useState({
     name: addon.name, description: addon.description || '', price_monthly: addon.price_monthly, price_yearly: addon.price_yearly,
-    business_types: addon.business_types || []
+    business_types: addon.business_types || [], channel: channelValues(addon)
   });
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const dirty = JSON.stringify(form) !== JSON.stringify({
     name: addon.name, description: addon.description || '', price_monthly: addon.price_monthly, price_yearly: addon.price_yearly,
-    business_types: addon.business_types || []
+    business_types: addon.business_types || [], channel: channelValues(addon)
   });
 
   const save = async () => {
     setSaving(true);
     try {
-      await onSave(addon.addon_key, { ...form, price_monthly: Number(form.price_monthly), price_yearly: Number(form.price_yearly) });
+      const { channel, ...rest } = form;
+      await onSave(addon.addon_key, { ...rest, price_monthly: Number(form.price_monthly), price_yearly: Number(form.price_yearly), ...channelBody(channel) });
       toast.success(`${form.name} saved`);
     } finally {
       setSaving(false);
@@ -99,6 +102,7 @@ const AddonCard = ({ addon, feature, onSave, onDelete }) => {
           <Input id={`${addon.addon_key}-y`} type="number" min="0" step="1" value={form.price_yearly} onChange={(e) => setForm((f) => ({ ...f, price_yearly: e.target.value }))} />
         </Field>
       </div>
+      <ChannelPrices id={addon.addon_key} values={form.channel} web={form.price_yearly} onChange={(v) => setForm((f) => ({ ...f, channel: v }))} />
 
       <div className="mt-3">
         <p className="mb-1.5 text-sm font-medium text-ink-700">Business types (none picked = every type)</p>
@@ -211,7 +215,7 @@ const AdminAddons = () => {
 
   const onSave = async (key, body) => {
     const updated = await adminApi(`/addons/${key}`, { method: 'PATCH', body });
-    setAddons((rows) => rows.map((a) => (a.addon_key === key ? { ...a, ...updated, price_monthly: updated.price_monthly_paise / 100, price_yearly: updated.price_yearly_paise / 100 } : a)));
+    setAddons((rows) => rows.map((a) => (a.addon_key === key ? { ...a, ...updated, price_monthly: updated.price_monthly_paise / 100, price_yearly: updated.price_yearly_paise / 100, price_bundle_yearly: updated.price_bundle_yearly_paise / 100, price_mobile_yearly: updated.price_mobile_yearly_paise / 100 } : a)));
   };
   const onCreate = async (body) => { await adminApi('/addons', { method: 'POST', body }); await load(); };
   const onDelete = async (key) => { await adminApi(`/addons/${key}`, { method: 'DELETE' }); await load(); };

@@ -10,8 +10,9 @@ import { useEffect, useState } from 'react';
 import { api, formatMoney } from '../lib/api.js';
 import { Button, Card } from '../components/ui.jsx';
 
-const Price = ({ plan, cycle }) => {
-  const paise = cycle === 'YEARLY' ? plan.price_yearly_paise : plan.price_monthly_paise;
+const Price = ({ plan, cycle, bundle }) => {
+  // the website-plus-phone price exists for the yearly plan only; a plan with none set falls back to the website price
+  const paise = cycle === 'YEARLY' ? (bundle && Number(plan.price_bundle_yearly_paise)) || plan.price_yearly_paise : plan.price_monthly_paise;
 
   if (!Number(paise)) {
     return <p className="text-lg font-semibold text-ink-700">Pricing on request</p>;
@@ -30,6 +31,7 @@ const Price = ({ plan, cycle }) => {
 const PricingTable = () => {
   const [plans, setPlans] = useState([]);
   const [cycle, setCycle] = useState('YEARLY');
+  const [withPhone, setWithPhone] = useState(false);   // the website alone, or the website plus the phone app (dearer)
   const [state, setState] = useState('loading');
 
   useEffect(() => {
@@ -57,10 +59,13 @@ const PricingTable = () => {
   const priced = plans.find((p) => Number(p.price_monthly_paise) && Number(p.price_yearly_paise));
   const saved = priced ? Math.round(12 - Number(priced.price_yearly_paise) / Number(priced.price_monthly_paise)) : 0;
 
+  const hasBundle = plans.some((p) => Number(p.price_bundle_yearly_paise) > Number(p.price_yearly_paise));
+  const bundle = withPhone && hasBundle && cycle === 'YEARLY';
+
   return (
     <>
       {priced && (
-        <div className="mb-10 flex justify-center">
+        <div className="mb-10 flex flex-wrap items-center justify-center gap-3">
           <div role="radiogroup" aria-label="Billing period" className="inline-flex rounded-full border border-line bg-surface p-1">
             {[['MONTHLY', 'Monthly'], ['YEARLY', saved > 0 ? `Yearly, ${saved} month${saved > 1 ? 's' : ''} free` : 'Yearly']].map(([value, label]) => (
               <button key={value} type="button" role="radio" aria-checked={cycle === value} onClick={() => setCycle(value)}
@@ -69,6 +74,16 @@ const PricingTable = () => {
               </button>
             ))}
           </div>
+          {hasBundle && cycle === 'YEARLY' && (
+            <div role="radiogroup" aria-label="What is included" className="inline-flex rounded-full border border-line bg-surface p-1">
+              {[[false, 'Website'], [true, 'Website and phone app']].map(([value, label]) => (
+                <button key={label} type="button" role="radio" aria-checked={withPhone === value} onClick={() => setWithPhone(value)}
+                        className={`min-h-10 rounded-full px-4 text-small font-medium transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${withPhone === value ? 'bg-ink-900 text-white' : 'text-ink-700 hover:text-ink-900'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -94,7 +109,7 @@ const PricingTable = () => {
               </h3>
               <p className="mt-2 min-h-10 text-sm text-ink-500">{plan.description}</p>
 
-              <div className="mt-5"><Price plan={plan} cycle={cycle} /></div>
+              <div className="mt-5"><Price plan={plan} cycle={cycle} bundle={bundle} /></div>
 
               <ul className="mt-6 space-y-2.5">
                 {(plan.features || []).map((feature) => (

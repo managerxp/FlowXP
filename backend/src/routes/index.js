@@ -160,7 +160,7 @@ router.get('/plans', async (_req, res) => {
   try {
     const { rows } = await pool.query(
       `SELECT plan_code, name, description, price_monthly_paise, price_yearly_paise,
-              limits, features
+              price_bundle_yearly_paise, price_mobile_yearly_paise, limits, features
        FROM plans WHERE is_active AND is_public ORDER BY sort_order`
     );
     res.json({ success: true, data: rows });
@@ -247,6 +247,7 @@ router.post('/businesses/current/restore', requireAuth, withBusiness({ requireAc
 router.post('/businesses/current/logo', requireAuth, withBusiness({ requireActive: true }), requireOwner, uploadLogo, business.uploadLogo);
 router.delete('/businesses/current/logo', requireAuth, withBusiness({ requireActive: true }), requireOwner, business.removeLogo);
 router.get('/businesses/current/subscription', requireAuth, withBusiness(), business.getSubscription);
+router.get('/businesses/current/phone-prices', requireAuth, withBusiness(), business.getPhonePrices);   // the plans and add-ons with the price Super Admin chose to show in the phone app (off until Google Play is ready)
 router.post('/businesses/current/subscription/checkout', requireAuth, withBusiness(), business.checkout);
 
 /* Readable after the trial ends, on purpose — see withBusiness(). */

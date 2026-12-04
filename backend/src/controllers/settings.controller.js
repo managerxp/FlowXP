@@ -13,6 +13,7 @@
 import { getPlatformSettingMasked, setPlatformSetting } from '../modules/platformSettings.js';
 import { recordAudit } from '../modules/events.js';
 import config from '../config/env.js';
+import { phonePricing } from '../modules/channelPrices.js';
 
 // Selectable today; a provider not in this list has no adapter yet; picking it would
 // silently do nothing, so it's refused rather than pretended to work.
@@ -110,4 +111,23 @@ export const updateMessagingSettings = async (req, res) => {
   const updated = await setPlatformSetting('messaging', patch, req.auth.userId);
   auditSettingsChange(req, 'messaging', patch, ['whatsappToken', 'twilioToken', 'whatsappAppSecret', 'whatsappVerifyToken']);
   res.json({ success: true, data: updated.value });
+};
+
+
+/* What the phone app shows to buy (modules/channelPrices.js): off until Google Play is ready, and which price it shows. */
+export const getPhonePricing = async (_req, res) => {
+  res.json({ success: true, data: await phonePricing() });
+};
+
+export const updatePhonePricing = async (req, res) => {
+  const { show_prices: show, show_as: showAs } = req.body || {};
+  if (show !== undefined && typeof show !== 'boolean') return bad(res, 'Show prices is on or off');
+  if (showAs !== undefined && !['MOBILE', 'BUNDLE'].includes(showAs)) return bad(res, 'Show the phone-only price or the website-plus-phone price');
+  const patch = {};
+  if (show !== undefined) patch.show_prices = show;
+  if (showAs !== undefined) patch.show_as = showAs;
+  if (!Object.keys(patch).length) return bad(res, 'Nothing to update');
+  await setPlatformSetting('phone_pricing', patch, req.auth.userId);
+  recordAudit(req, { action: 'admin.phone_pricing_updated', resource_type: 'setting', resource_id: 'phone_pricing', metadata: patch });
+  res.json({ success: true, data: await phonePricing() });
 };

@@ -851,6 +851,26 @@ export const removeBusinessOverride = async (req, res) => {
    PLANS — pricing as data, editable from here (see plans seed in database.js:
    every price starts at 0 until set)
    ========================================================================== */
+/* The two channel prices (rupees in, paise stored) and the Google Play product ids a plan or add-on is sold under. Not versioned:
+   a Play subscription keeps the price it was bought at, and the website price keeps its own version history. */
+const PLAY_ID = /^[a-z][a-z0-9_.]{2,99}$/;
+const channelPriceFields = (body = {}) => {
+  const fields = [];
+  for (const [key, column] of [['price_bundle_yearly', 'price_bundle_yearly_paise'], ['price_mobile_yearly', 'price_mobile_yearly_paise']]) {
+    if (body[key] == null) continue;
+    const rupees = Number(body[key]);
+    if (!Number.isFinite(rupees) || rupees < 0 || rupees > 10000000) return { error: 'A price is rupees, 0 or more (0 means "on request")' };
+    fields.push([column, Math.round(rupees * 100)]);
+  }
+  for (const [key, column] of [['play_product_bundle', 'play_product_bundle'], ['play_product_mobile', 'play_product_mobile']]) {
+    if (body[key] === undefined) continue;
+    const id = String(body[key] ?? '').trim();
+    if (id && !PLAY_ID.test(id)) return { error: 'A Google Play product id is lowercase letters, numbers, dots and underscores, starting with a letter' };
+    fields.push([column, id || null]);
+  }
+  return { fields };
+};
+
 export const listPlans = async (_req, res) => {
   try {
     const { rows } = await pool.query(`SELECT * FROM plans ORDER BY sort_order`);
@@ -859,7 +879,9 @@ export const listPlans = async (_req, res) => {
       data: rows.map((p) => ({
         ...p,
         price_monthly: toRupees(p.price_monthly_paise),
-        price_yearly: toRupees(p.price_yearly_paise)
+        price_yearly: toRupees(p.price_yearly_paise),
+        price_bundle_yearly: toRupees(p.price_bundle_yearly_paise),
+        price_mobile_yearly: toRupees(p.price_mobile_yearly_paise)
       }))
     });
   } catch (error) {
@@ -891,6 +913,9 @@ export const updatePlan = async (req, res) => {
   if (price_yearly != null) set('price_yearly_paise', Math.round(Number(price_yearly) * 100));
   if (is_public != null) set('is_public', Boolean(is_public));
   if (is_active != null) set('is_active', Boolean(is_active));
+  const channel = channelPriceFields(req.body);
+  if (channel.error) return res.status(400).json({ success: false, message: channel.error });
+  for (const [column, value] of channel.fields) set(column, value);
 
   // limits: users, outlets, AI questions a month; null or blank means unlimited
   if (limits != null) {
@@ -1198,7 +1223,7 @@ export const createPaymentLink = async (req, res) => {
 export const listAddons = async (_req, res) => {
   try {
     const { rows } = await pool.query(`SELECT * FROM addons ORDER BY sort_order`);
-    res.json({ success: true, data: rows.map((a) => ({ ...a, price_monthly: toRupees(a.price_monthly_paise), price_yearly: toRupees(a.price_yearly_paise) })) });
+    res.json({ success: true, data: rows.map((a) => ({ ...a, price_monthly: toRupees(a.price_monthly_paise), price_yearly: toRupees(a.price_yearly_paise), price_bundle_yearly: toRupees(a.price_bundle_yearly_paise), price_mobile_yearly: toRupees(a.price_mobile_yearly_paise) })) });
   } catch (error) {
     console.error('[admin] list addons failed:', error.message);
     res.status(500).json({ success: false, message: 'Could not load add-ons' });
@@ -1254,6 +1279,9 @@ export const updateAddon = async (req, res) => {
   if (price_monthly != null) set('price_monthly_paise', toPaise(price_monthly));
   if (price_yearly != null) set('price_yearly_paise', toPaise(price_yearly));
   if (is_active != null) set('is_active', Boolean(is_active));
+  const channel = channelPriceFields(req.body);
+  if (channel.error) return res.status(400).json({ success: false, message: channel.error });
+  for (const [column, value] of channel.fields) set(column, value);
   if (businessTypes !== undefined) {
     const { businessTypes: types, error: typesError } = validBusinessTypes(businessTypes);
     if (typesError) return res.status(400).json({ success: false, message: typesError });
