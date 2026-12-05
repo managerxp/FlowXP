@@ -3,7 +3,7 @@
 export const BUSINESS_TYPE_LABEL = {
   RESTAURANT: 'Restaurant', CAFE: 'Café', CLOUD_KITCHEN: 'Cloud kitchen', RETAIL: 'Retail', SUPERMARKET: 'Supermarket',
   PHARMACY: 'Pharmacy', SALON: 'Salon', GYM: 'Gym', SERVICES: 'Services', ELECTRONICS: 'Electronics',
-  CLOTHING: 'Clothing', GAMING_CAFE: 'Gaming café', AUTO_PARTS: 'Automobile / Hardware', MECHANIC: 'Mechanic garage', RACING: 'Racing', WHOLESALE: 'Wholesale and distribution',
+  CLOTHING: 'Clothing and footwear', GAMING_CAFE: 'Gaming café', AUTO_PARTS: 'Automobile / Hardware', MECHANIC: 'Mechanic garage', RACING: 'Racing', WHOLESALE: 'Wholesale and distribution',
   DISTRIBUTOR: 'Distributor (older type)', OTHER: 'Other'
 };
 

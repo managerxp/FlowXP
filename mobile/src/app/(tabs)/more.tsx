@@ -112,7 +112,7 @@ export default function More() {
       { left: 'Salon reports', sub: 'Today at a glance, and every report', icon: 'stats-chart-outline', go: '/salon-reports', show: salon },
       { left: 'Salon settings', sub: 'Hours, booking, tax, loyalty, reminders and campaigns', icon: 'options-outline', go: '/salon-settings', show: salon && canSalonSetup(business?.role) }
     ] },
-    { title: 'Clothing', icon: 'shirt-outline', items: [
+    { title: 'Clothing and footwear', icon: 'shirt-outline', items: [
       { left: 'Styles and sizes', sub: 'Each product with every size and colour, and what is left', icon: 'shirt-outline', go: '/clothing', show: clothing && can('billing', 'inventory', 'products') },
       { left: 'Clothing insights', sub: 'What sells, what earns and what sits', icon: 'stats-chart-outline', go: '/clothing-insights', show: clothing && can('reports', 'inventory', 'products') }
     ] },
@@ -225,7 +225,7 @@ export default function More() {
   const top = shown0.flatMap((g) => g.items.filter((i) => i.main)).filter((i, n, all) => all.findIndex((o) => o.go === i.go) === n);
   const onTop = new Set(top.map((i) => i.go));
   const shown = shown0.map((g) => ({ ...g, items: g.items.filter((i) => !onTop.has(i.go)) })).filter((g) => g.items.length);
-  const TRADE = ['Restaurant', 'Salon', 'Clothing', 'Gym', 'Gaming', 'Spare parts', 'Pharmacy', 'Wholesale', 'Distributor'];
+  const TRADE = ['Restaurant', 'Salon', 'Clothing and footwear', 'Gym', 'Gaming', 'Spare parts', 'Pharmacy', 'Wholesale', 'Distributor'];
   shown.sort((a, b) => Number(TRADE.includes(b.title)) - Number(TRADE.includes(a.title)));   // stable: the owner's own trade first, the rest keep the laptop sidebar order
   const [find, setFind] = useState('');
   const words = find.trim().toLowerCase();

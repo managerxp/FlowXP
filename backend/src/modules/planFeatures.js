@@ -120,7 +120,7 @@ export const PLAN_FEATURE_KEYS = PLAN_FEATURES.map(([key]) => key);
 /* Which kind of business a feature belongs to, so the Super Admin can show a restaurant its restaurant tools and a salon its salon tools. */
 export const FEATURE_GROUPS = [
   ['common', 'Every business'], ['food', 'Restaurants and cafés'], ['salon', 'Salon'], ['gym', 'Gym'], ['gaming', 'Gaming lounge'],
-  ['parts', 'Auto parts and garage'], ['clothing', 'Clothing'], ['wholesale', 'Wholesale and distribution'], ['flowbook', 'FlowBook']
+  ['parts', 'Auto parts and garage'], ['clothing', 'Clothing and footwear'], ['wholesale', 'Wholesale and distribution'], ['flowbook', 'FlowBook']
 ];
 const FOOD_TOOLS = ['reservations', 'integrations', 'qr_ordering', 'multi_brand', 'delivery_fleet', 'tables', 'kitchen', 'counter_token'];
 export const featureGroup = (key) => {

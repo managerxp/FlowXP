@@ -3639,6 +3639,7 @@ export const HI: Record<string, string> = {
   'Restaurant': 'रेस्तरां',
   'Salon': 'सैलून',
   'Clothing': 'कपड़े',
+  'Clothing and footwear': 'कपड़े और जूते',
   'Gym': 'जिम',
   'Gaming': 'गेमिंग',
   'Spare parts': 'स्पेयर पार्ट्स',

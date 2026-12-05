@@ -19,7 +19,7 @@ const LINK_STATUS_TONE = { PENDING: 'neutral', PAID: 'success', EXPIRED: 'danger
 const BUSINESS_TYPES = [
   ['RESTAURANT', 'Restaurant'], ['CAFE', 'Café'], ['CLOUD_KITCHEN', 'Cloud kitchen'], ['RETAIL', 'Retail'],
   ['SUPERMARKET', 'Supermarket'], ['PHARMACY', 'Pharmacy'], ['SALON', 'Salon'], ['GYM', 'Gym'],
-  ['SERVICES', 'Services'], ['ELECTRONICS', 'Electronics'], ['CLOTHING', 'Clothing'],
+  ['SERVICES', 'Services'], ['ELECTRONICS', 'Electronics'], ['CLOTHING', 'Clothing and footwear'],
   ['GAMING_CAFE', 'Gaming café'], ['AUTO_PARTS', 'Automobile / Hardware'], ['MECHANIC', 'Mechanic garage'], ['RACING', 'Racing'], ['WHOLESALE', 'Wholesale and distribution'],
   ['DISTRIBUTOR', 'Distributor (older type, same as wholesale and distribution)'], ['OTHER', 'Other']
 ];

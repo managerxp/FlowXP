@@ -210,7 +210,7 @@ const BUSINESSES = [
     src: '/product/mechanic-jobcard.webp', alt: 'FlowXP job card with the status steps, estimate approved, labour lines and the estimate total.'
   },
   {
-    key: 'clothing', label: 'Clothing / Fashion', to: '/industries/clothing',
+    key: 'clothing', label: 'Clothing and footwear', to: '/industries/clothing',
     title: 'For garment shops, boutiques and footwear stores',
     body: 'Add a style once, pick its colours and sizes, and every combination gets its own SKU, barcode and stock.',
     points: ['Colours and sizes picked from a list, not typed', 'A stock grid for each style: low in amber, sold out in red', 'Scan the tag and exactly that size and colour is billed', 'Import your catalogue, one row per size and colour, checked before it is saved', 'GST at each style’s rate, returns back to the same size'],

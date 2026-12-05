@@ -3,8 +3,8 @@ const p = (name) => `/product/${name}.webp`;
 
 export default {
   slug: 'clothing',
-  label: 'Clothing / Fashion',
-  short: 'Clothing',
+  label: 'Clothing and footwear',
+  short: 'Clothing & footwear',
   blurb: 'One shirt, five sizes, four colours: twenty things to count. FlowXP counts each one, and bills it by scan.',
   title: 'Every size and every colour, counted.',
   lead: 'For garment shops, boutiques, showrooms and footwear stores. Add a style once, pick its colours and sizes, and every combination gets its own SKU, its own barcode and its own stock. Scan the tag at the till and exactly that size and colour is billed, with the right GST, and leaves the shelf in the books.',
