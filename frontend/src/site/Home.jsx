@@ -354,7 +354,7 @@ const PhoneApp = () => (
           <InstallButton label="Install on this computer" variant={ANDROID_APP_URL ? 'secondary' : 'primary'} />
           {!ANDROID_APP_URL && <TextLink to="/contact">Ask to join the Android test</TextLink>}
         </div>
-        {ANDROID_APP_URL && !ANDROID_IS_PLAY && <p className="mt-3 max-w-prose text-caption text-ink-500">This is the test build. Open the downloaded file and allow installs from your browser when Android asks. Updates come as a new download.</p>}
+        {ANDROID_APP_URL && !ANDROID_IS_PLAY && <p className="mt-3 max-w-prose text-caption text-ink-500">Not on the Play Store yet. Open the downloaded file and allow installs from your browser when Android asks. <TextLink to="/install-android">See the install steps</TextLink>.</p>}
       </Reveal>
       <ul className="grid gap-6 sm:grid-cols-2 lg:col-span-7 lg:pt-2">
         {APP_POINTS.map(([title, body], i) => (

@@ -37,6 +37,7 @@ const PAGES = {
   '/industries': ['Billing software for your kind of business', 'FlowXP for restaurants, cafés, cloud kitchens, supermarkets and shops, wholesalers and distributors, salons, gyms, gaming lounges, auto spare parts shops and pharmacies, each with the tools that trade needs.'],
   '/ai': ['Flow AI, the AI manager in your billing software', 'Ask your business a question in plain words. Flow AI answers from your own sales, stock and payments, and says when a figure is an estimate.'],
   '/guide': ['Setup guide and import from Tally, Vyapar, Busy', 'First-day setup in nine steps, and how to bring your items and stock into FlowXP from Tally, Vyapar, Busy, Marg, Zoho or a spreadsheet.'],
+  '/install-android': ['Install the FlowXP app on Android', 'Download the FlowXP Android app from this page and install it in a minute: what to tap, what Android may ask, and how updates work until the app is in the Play Store.'],
   '/tools': ['Free GST calculator, HSN codes and shop tools', 'Free tools for shops: GST calculator with CGST, SGST and IGST, HSN code guide, GSTIN checker and margin calculator. No sign-up.'],
   '/tools/gst-calculator': ['GST calculator: add or remove GST', 'Add GST to a price or take it out of one, with the CGST, SGST or IGST split. Free, no sign-up.'],
   '/tools/hsn-codes': ['HSN codes for common shop items', 'The 4-digit HSN heading for everyday grocery, medical, electronics, hardware, clothing and vehicle items, with SAC codes for services.'],

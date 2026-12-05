@@ -17,6 +17,7 @@ const IndustriesPage = lazy(() => import('./site/IndustriesPage.jsx'));
 const IndustryDetail = lazy(() => import('./site/industries/IndustryDetail.jsx'));
 const GuidePage = lazy(() => import('./site/GuidePage.jsx'));
 const AboutPage = lazy(() => import('./site/AboutPage.jsx'));
+const InstallAndroid = lazy(() => import('./site/InstallAndroid.jsx'));
 const ContactPage = lazy(() => import('./site/ContactPage.jsx'));
 const AIPage = lazy(() => import('./site/AIPage.jsx'));
 const Pricing = lazy(() => import('./site/Pricing.jsx'));
@@ -292,6 +293,7 @@ const App = () => (
       <Route path="flowbook" element={<Navigate to="/" replace />} />
       <Route path="guide" element={<GuidePage />} />
       <Route path="tools/:tool?" element={<Suspense fallback={<PageLoader />}><ToolsPage /></Suspense>} />
+      <Route path="install-android" element={<Suspense fallback={<PageLoader />}><InstallAndroid /></Suspense>} />
       <Route path="about" element={<AboutPage />} />
       <Route path="contact" element={<ContactPage />} />
       <Route path="delete-account" element={<Suspense fallback={<PageLoader />}><DeleteAccountPage /></Suspense>} />
