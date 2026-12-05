@@ -94,14 +94,14 @@ const tighten = (source: string, out: string): string => {
   extra = Math.min(extra, gap[0].length - 1);
   return out.slice(0, gap.index) + out.slice(gap.index! + extra);
 };
-export type EscposOptions = { cut?: boolean; drawer?: boolean; qr?: string; /** bold words centred above the code */ qrTitle?: string; /** lines printed under the code */ below?: string; extraLines?: number; copies?: number; logo?: LogoBits | null; /** double-size text, for a token slip */ big?: boolean; /** write ₹ as "Rs." for a printer that cannot print the sign's picture */ rs?: boolean };
-export const escposBytes = (text: string, paper: Paper, { cut = true, drawer = false, qr, qrTitle, below, extraLines = 3, copies = 1, logo, big = false, rs = false }: EscposOptions = {}): Uint8Array => {
+export type EscposOptions = { cut?: boolean; drawer?: boolean; qr?: string; /** bold words centred above the code */ qrTitle?: string; /** lines printed under the code */ below?: string; extraLines?: number; /** blank lines before the receipt, on top of the small fixed gap */ topLines?: number; copies?: number; logo?: LogoBits | null; /** double-size text, for a token slip */ big?: boolean; /** write ₹ as "Rs." for a printer that cannot print the sign's picture */ rs?: boolean };
+export const escposBytes = (text: string, paper: Paper, { cut = true, drawer = false, qr, qrTitle, below, extraLines = 3, topLines = 0, copies = 1, logo, big = false, rs = false }: EscposOptions = {}): Uint8Array => {
   const rupee = (v: string) => (rs ? v.replace(/₹/g, 'Rs.') : v);
   const feed = Math.max(0, Math.min(10, Math.round(extraLines)));
   const one = (withDrawer: boolean): number[] => {
     const bytes: number[] = [ESC, 0x40];                 // initialise
     if (withDrawer) bytes.push(...DRAWER_PULSE);
-    for (let i = 0; i < TOP_LINES; i++) bytes.push(LF);
+    for (let i = 0; i < TOP_LINES + Math.max(0, Math.min(10, Math.round(topLines))); i++) bytes.push(LF);
     if (validLogo(logo)) { const wb = logo.w / 8; bytes.push(ESC, 0x61, 0x01, GS, 0x76, 0x30, 0x00, wb & 255, wb >> 8, logo.h & 255, logo.h >> 8, ...fromBase64(logo.data), LF, ESC, 0x61, 0x00); }   // the logo, centred, first
     if (big) bytes.push(GS, 0x21, 0x11);                 // double width and height: a line then holds half the columns
     for (const source of text.split('\n')) {

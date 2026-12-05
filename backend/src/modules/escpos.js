@@ -149,6 +149,7 @@ const oneReceipt = ({ business, settings = {}, invoice }, { cols = 48, drawer = 
   const address = [outlet?.address || business.address, outlet?.city || business.city].filter(Boolean).join(', ');
 
   j.leadIn();
+  if (Number(settings.top_lines) > 0) j.feed(Math.min(10, Number(settings.top_lines)));   // the owner's blank space before the receipt
   if (settings.show_logo !== false && validLogoBits(settings.logo_bits)) j.align('center').raster(settings.logo_bits).line();
   j.align('center').bold(true).wrap(business.name).bold(false);
   if (outlet?.name) j.bold(true).line(outlet.name).bold(false);

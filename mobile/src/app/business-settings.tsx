@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '../lib/icons.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '../lib/api.ts';
@@ -17,10 +17,7 @@ import {
 import type { GstOptions } from '../lib/gst.ts';
 import type { PrintSettings } from '../lib/taxInvoice.ts';
 import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, Soft, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
-import LogoSetting from '../lib/LogoSetting.tsx';
-import { logoUrlOf } from '../lib/logo.ts';
 import { sampleReceipt } from '../lib/receiptPreview.ts';
-import { printReceipt } from '../lib/print.ts';
 import { readPrinters } from '../lib/printerLink.ts';
 import { printerFor } from '../lib/printerSetup.ts';
 import { kvGet } from '../lib/local.ts';
@@ -91,30 +88,21 @@ const RECEIPT_SECTIONS: [string, string[]][] = [
   ['Items and totals', ['show_total_qty', 'show_tax_lines', 'show_amount_words']],
   ['Payment and customer', ['show_upi_qr', 'show_loyalty']],
   ['Bottom of the bill', ['show_terms', 'show_powered_by']],
-  ['Printer', ['auto_cut', 'print_token', 'kitchen_screen']]
+  ['Kitchen', ['print_token', 'kitchen_screen']]
 ];
 /** What the receipt will look like with the switches as they are now (not yet saved), and a button to print that same page on the phone's receipt printer. The paper width is the printer's, set on the Printers page. */
 const ReceiptPreview = ({ rec, r, food }: { rec: BusinessRecord; r: Receipt; food: boolean }) => {
   const [paper, setPaper] = useState<'58' | '80'>('58');
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState('');
-  const [problem, setProblem] = useState('');
   useEffect(() => { void Promise.all([readPrinters().catch(() => []), kvGet('paper').catch(() => null)]).then(([list, saved]) => setPaper(printerFor(list, 'receipt')?.paper ?? (saved === '80' ? '80' : '58'))); }, []);
   const text = sampleReceipt(rec, r, paper === '80' ? 48 : 32, food);
-  const test = async () => {
-    setBusy(true); setNote(''); setProblem('');
-    try { await printReceipt(text, paper); setNote(t('Test sent. If nothing printed, check the printer is on, in range, and has paper.')); }
-    catch (e) { setProblem(t(e instanceof Error ? e.message : 'Could not print.')); } finally { setBusy(false); }
-  };
   return (
     <View style={{ gap: 8 }}>
       <Text style={{ color: color.soft, fontSize: 12, fontWeight: '600', textTransform: 'uppercase' }}>{t('Preview')} · {paper} mm</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ borderWidth: 1, borderColor: color.line, borderRadius: 8, backgroundColor: '#ffffff' }} contentContainerStyle={{ padding: 12 }}>
         <Text selectable style={{ color: '#111111', fontFamily: 'monospace', fontSize: 11, lineHeight: 15 }}>{text}</Text>
       </ScrollView>
-      <Button title="Test print" onPress={() => { void test(); }} busy={busy} />
-      {note ? <Soft>{note}</Soft> : null}
-      <ErrorText>{problem}</ErrorText>
+      <Soft>{t('The logo, copies, blank space before and after, cutting and the test print are under Printers.')}</Soft>
+      <Button title="Open Printers" kind="quiet" onPress={() => router.push('/printers')} />
     </View>
   );
 };
@@ -126,7 +114,6 @@ const ReceiptCard = ({ rec, reload, food, tokenOk }: { rec: BusinessRecord; relo
   const text = (k: keyof Receipt, label: string, extra: { big?: boolean; max?: number; caps?: boolean; keyboard?: 'email-address' } = {}) => <TextField key={k} label={label} value={String(r[k] ?? '')} onChange={(v) => set(k, v as never)} {...extra} />;
   return (
     <Card title={gstOn ? 'Receipt and tax invoice details' : 'Receipt details'} hint={gstOn ? 'What prints on receipts, and the PAN, bank details and terms a tax invoice carries.' : 'What prints on receipts, and your bank details and terms.'} save={async () => { const d = receiptPatch(before, r); if (!d) return t('Nothing changed.'); await patch(d); await reload(); return null; }}>
-      <LogoSetting url={logoUrlOf(rec.receipt_settings)} onChange={() => { void reload(); }} />
       <ReceiptPreview rec={rec} r={r} food={food} />
       {text('footer', 'Footer message', { max: 200, big: true })}
       {text('header_text', 'Line under the business name', { max: 80 })}
@@ -134,10 +121,6 @@ const ReceiptCard = ({ rec, reload, food, tokenOk }: { rec: BusinessRecord; relo
         const rows = [...TOGGLES, ...(food ? [KITCHEN_TOGGLE, ...(tokenOk ? [TOKEN_TOGGLE] : [])] : [TERMS_TOGGLE])].filter(([k]) => keys.includes(k) && (gstOn || (k !== 'show_gstin' && k !== 'show_tax_lines')));
         return rows.length ? <View key={title} style={{ gap: 6 }}><Text style={{ color: color.soft, fontSize: 12, fontWeight: '600', textTransform: 'uppercase' }}>{t(title)}</Text>{rows.map(([k, label]) => <Toggle key={k} label={label} value={Boolean(r[k])} onChange={(v) => set(k, v as never)} />)}</View> : null;
       })}
-      <Text style={{ color: color.soft, fontSize: 13 }}>{t('Copies of each receipt')}</Text>
-      <Chips items={['1', '2', '3', '4', '5'].map((n) => ({ id: n, label: n }))} value={String(r.copies)} onChange={(v) => set('copies', Number(v))} />
-      <Text style={{ color: color.soft, fontSize: 13 }}>{t('Blank lines after the receipt')}</Text>
-      <Chips items={['0', '1', '2', '3', '5', '8'].map((n) => ({ id: n, label: n }))} value={String(r.extra_lines)} onChange={(v) => set('extra_lines', Number(v))} />
       {food ? null : <>
         {gstOn ? text('pan', 'PAN', { max: 10, caps: true }) : null}
         {text('bank_name', 'Bank name', { max: 80 })}

@@ -35,7 +35,7 @@ export type Printed = 'printer' | 'screen' | 'fallback';
 export const printReceipt = async (text: string, paper: Paper, options: EscposOptions & { noDialog?: boolean } = {}): Promise<Printed> => {
   const thermal = await import('./thermal.ts');
   const prefs = await thermal.readPrefs();
-  const withPrefs: EscposOptions = { cut: prefs.cut, copies: prefs.copies, extraLines: prefs.extraLines, rs: prefs.rs, ...options, drawer: options.drawer ?? prefs.drawer };
+  const withPrefs: EscposOptions = { cut: prefs.cut, copies: prefs.copies, extraLines: prefs.extraLines, topLines: prefs.topLines, rs: prefs.rs, ...options, drawer: options.drawer ?? prefs.drawer };
   let tried = false;
   const mode = await thermal.readMode();
   if (mode === 'direct') {

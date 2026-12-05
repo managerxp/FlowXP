@@ -272,7 +272,7 @@ const ReceiptSettings = ({ initial, biz }) => {
   const [error, setError] = useState('');
 
   const save = async (e) => {
-    e.preventDefault();
+    e?.preventDefault();
     setBusy(true); setError('');
     try { await api('/businesses/current', { method: 'PATCH', body: { receipt_settings: s } }); toast.success(tr('Receipt settings saved')); }
     catch (caught) { setError(caught.message); }
@@ -286,31 +286,42 @@ const ReceiptSettings = ({ initial, biz }) => {
   );
 
   return (
+    <>
+    <Card className="mt-6">
+      <h2 className="text-base font-bold text-ink-900">{tr('Printer: paper, logo and spacing')}</h2>
+      <p className="mt-1 text-sm text-ink-500">{tr('Everything about how a receipt comes out of the printer is here: the paper, the logo, copies, blank space before and after, cutting and the test page.')}</p>
+      <SilentPrinting />
+      <div className="mt-6 space-y-4 border-t border-line pt-4">
+        <Alert>{error}</Alert>
+        <Field id="paper" label={tr('Paper width')}><Select id="paper" value={s.paper_width} onChange={(e) => setS((x) => ({ ...x, paper_width: Number(e.target.value) }))}><option value={80}>{tr('80 mm (standard)')}</option><option value={58}>{tr('58 mm (narrow)')}</option></Select></Field>
+        <LogoSetting logoUrl={s.logo_url} onChange={(url) => setS((x) => ({ ...x, logo_url: url }))} />
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field id="copies" label={tr('Copies of each receipt')}><Select id="copies" value={s.copies ?? 1} onChange={(e) => setS((x) => ({ ...x, copies: Number(e.target.value) }))}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</Select></Field>
+          <Field id="top_lines" label={tr('Blank lines before the receipt')}><Select id="top_lines" value={s.top_lines ?? 0} onChange={(e) => setS((x) => ({ ...x, top_lines: Number(e.target.value) }))}>{[0, 1, 2, 3, 4, 5, 6, 8, 10].map((n) => <option key={n} value={n}>{n}</option>)}</Select></Field>
+          <Field id="extra_lines" label={tr('Blank lines after the receipt')}><Select id="extra_lines" value={s.extra_lines ?? 3} onChange={(e) => setS((x) => ({ ...x, extra_lines: Number(e.target.value) }))}>{[0, 1, 2, 3, 4, 5, 6, 8, 10].map((n) => <option key={n} value={n}>{n}</option>)}</Select></Field>
+        </div>
+        {flag('auto_cut', T('Cut the paper after each receipt'))}
+        <Button type="button" disabled={busy} onClick={save}>{busy ? tr('Saving…') : tr('Save printer settings')}</Button>
+      </div>
+    </Card>
     <Card className="mt-6">
       <h2 className="text-base font-bold text-ink-900">{kitchen ? tr('Receipts and kitchen slips') : tr('Receipts')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('Prints from the browser to any printer, including 58 mm and 80 mm receipt printers. Pick the printer in the print dialog.')}</p>
-      <SilentPrinting />
       <p className="mt-6 text-sm font-semibold text-ink-900">{tr('What prints on the bill')}</p>
       <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <form onSubmit={save} className="space-y-4">
         <Alert>{error}</Alert>
-        <Field id="paper" label={tr('Paper width')}><Select id="paper" value={s.paper_width} onChange={(e) => setS((x) => ({ ...x, paper_width: Number(e.target.value) }))}><option value={80}>{tr('80 mm (standard)')}</option><option value={58}>{tr('58 mm (narrow)')}</option></Select></Field>
         <Field id="footer" label={tr('Footer message')} hint={tr('Printed at the bottom of every receipt.')}><Textarea id="footer" rows={3} value={s.footer} onChange={(e) => setS((x) => ({ ...x, footer: e.target.value }))} maxLength={200} /></Field>
         <Field id="header_text" label={tr('Line under the business name')} hint={tr('For example "Pure Veg" or a slogan. Leave empty for none.')}><Input id="header_text" value={s.header_text ?? ''} onChange={(e) => setS((x) => ({ ...x, header_text: e.target.value }))} maxLength={80} /></Field>
-        <LogoSetting logoUrl={s.logo_url} onChange={(url) => setS((x) => ({ ...x, logo_url: url }))} />
         {[
           [tr('Top of the bill'), [flag('show_logo', 'Print the logo at the top of receipts'), flag('show_phone', T('Show the phone number on receipts')), gstOn && flag('show_gstin', 'Show the GSTIN on receipts')]],
           [tr('Items and totals'), [flag('show_total_qty', T('Show the total quantity on receipts')), gstOn && flag('show_tax_lines', T('Show the tax lines (CGST and SGST, UTGST or IGST) on receipts')), flag('show_amount_words', T('Print the amount in words under the total'))]],
           [tr('Payment and customer'), [flag('show_upi_qr', 'Show a UPI QR for any unpaid balance'), flag('show_loyalty', T('Print loyalty on receipts (stamp QR and card line)'))]],
           [tr('Bottom of the bill'), [!kitchen && flag('show_terms', T('Print the terms and conditions at the bottom')), flag('show_powered_by', 'Print “Powered by FlowXP” at the bottom')]],
-          [tr('Printer'), [flag('auto_cut', T('Cut the paper after each receipt')), kitchen && hasFeature('counter_token') && flag('print_token', 'Print a daily token slip after the bill for orders without a table'), kitchen && flag('kitchen_screen', T('The kitchen uses the kitchen screen (switch off if it only uses printed tickets)'))]]
+          [tr('Kitchen'), [kitchen && hasFeature('counter_token') && flag('print_token', 'Print a daily token slip after the bill for orders without a table'), kitchen && flag('kitchen_screen', T('The kitchen uses the kitchen screen (switch off if it only uses printed tickets)'))]]
         ].map(([title, items]) => { const shown = items.filter(Boolean); return shown.length ? (
           <div key={title} className="space-y-2 rounded-lg border border-line p-3"><p className="text-xs font-bold uppercase tracking-wide text-ink-400">{title}</p>{shown.map((el, i) => <div key={i}>{el}</div>)}</div>
         ) : null; })}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="copies" label={tr('Copies of each receipt')}><Select id="copies" value={s.copies ?? 1} onChange={(e) => setS((x) => ({ ...x, copies: Number(e.target.value) }))}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</Select></Field>
-          <Field id="extra_lines" label={tr('Blank lines after the receipt')}><Select id="extra_lines" value={s.extra_lines ?? 3} onChange={(e) => setS((x) => ({ ...x, extra_lines: Number(e.target.value) }))}>{[0, 1, 2, 3, 4, 5, 6, 8, 10].map((n) => <option key={n} value={n}>{n}</option>)}</Select></Field>
-        </div>
         {!kitchen && <details className="border-t border-line pt-4">
           <summary className="cursor-pointer text-sm font-semibold text-ink-900">{gstOn ? tr('Printed on tax invoices') : tr('Bank details and terms')}</summary>
           <div className="mt-4 space-y-4">
@@ -334,6 +345,7 @@ const ReceiptSettings = ({ initial, biz }) => {
         <div className="space-y-2">{deviceFlag('autoPrintReceipt', 'Print the receipt automatically after billing')}{kitchen && deviceFlag('autoPrintKot', 'Print the KOT automatically when an order is sent to the kitchen')}{kitchen && deviceFlag('kitchenSound', 'Play a sound for new and late kitchen tickets')}</div>
       </div>
     </Card>
+    </>
   );
 };
 

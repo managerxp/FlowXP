@@ -1,5 +1,6 @@
 import { kvGet, kvSet } from './local.ts';
 import { validLogo, type LogoBits } from './escpos.ts';
+import { layoutOf, saveLayout } from './printLayout.ts';
 
 /* The logo at the top of a thermal receipt. The website turns the uploaded logo into black and white dots and keeps them in the receipt settings; the phone keeps a copy so
    printing works with no internet and never waits for the network. Nothing here can stop a receipt: any trouble means the receipt prints without the logo. */
@@ -21,6 +22,7 @@ export const forgetLogo = (): Promise<void> => kvSet(KEY, '').catch(() => {});
 const refresh = async (api: { get: <T>(path: string) => Promise<T> }): Promise<LogoBits | null> => {
   const rec = await api.get<{ receipt_settings?: Record<string, unknown> }>('/businesses/current');
   const logo = logoFrom(rec.receipt_settings);
+  await saveLayout(layoutOf(rec.receipt_settings));   // the shared print choices ride along, so a change made elsewhere reaches this phone
   await kvSet(KEY, JSON.stringify(logo)).catch(() => {});
   await kvSet(STAMP, String(Date.now())).catch(() => {});
   return logo;

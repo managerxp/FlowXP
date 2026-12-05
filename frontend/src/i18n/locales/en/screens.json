@@ -3522,7 +3522,6 @@
   "Printed on the Tally-style invoice. Blank buyer fields use the customer's record; a blank consignee means the same as the buyer.": "Printed on the Tally-style invoice. Blank buyer fields use the customer's record; a blank consignee means the same as the buyer.",
   "Printed on this tax invoice only. Leave the consignee blank when it is the same as the buyer.": "Printed on this tax invoice only. Leave the consignee blank when it is the same as the buyer.",
   "Printed price, optional": "Printed price, optional",
-  "Printer": "Printer",
   "Printer address": "Printer address",
   "Printer name": "Printer name",
   "Printer routing saved": "Printer routing saved",
@@ -5599,5 +5598,10 @@
   "Join to get names other shops use for a new barcode": "Join to get names other shops use for a new barcode",
   "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.",
   "What we send": "What we send",
-  "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.": "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details."
+  "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.": "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.",
+  "Printer: paper, logo and spacing": "Printer: paper, logo and spacing",
+  "Everything about how a receipt comes out of the printer is here: the paper, the logo, copies, blank space before and after, cutting and the test page.": "Everything about how a receipt comes out of the printer is here: the paper, the logo, copies, blank space before and after, cutting and the test page.",
+  "Blank lines before the receipt": "Blank lines before the receipt",
+  "Save printer settings": "Save printer settings",
+  "Kitchen": "Kitchen"
 }

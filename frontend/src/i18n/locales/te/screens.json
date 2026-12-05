@@ -4886,7 +4886,6 @@
   "Items and totals": "వస్తువులు మరియు మొత్తం",
   "Payment and customer": "చెల్లింపు మరియు కస్టమర్",
   "Bottom of the bill": "బిల్లు కింది భాగం",
-  "Printer": "ప్రింటర్",
   "The product": "ఉత్పత్తి",
   "More details (brand, season, fabric, fit, pattern)": "మరిన్ని వివరాలు (బ్రాండ్, సీజన్, బట్ట, ఫిట్, ప్యాటర్న్)",
   "Chosen by you.": "మీరు ఎంచుకున్నది.",
@@ -5599,5 +5598,10 @@
   "Join to get names other shops use for a new barcode": "కొత్త బార్‌కోడ్‌కు ఇతర షాపులు వాడే పేర్లు పొందడానికి చేరండి",
   "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "ఫోన్‌లో కొత్త బార్‌కోడ్ స్కాన్ చేసినప్పుడు, ఇతర షాపులు వాడే పేరును FlowXP నింపగలదు. మీ పేర్లు కూడా వారికి సహాయపడతాయి. బార్‌కోడ్, ఉత్పత్తి పేరు, వర్గం, యూనిట్ మాత్రమే షేర్ అవుతాయి; ధరలు, స్టాక్ లేదా మీ షాపు పేరు ఎప్పటికీ కావు. మీరు బయటకు వస్తే మీ పేర్లు వాడటం ఆగిపోతుంది.",
   "What we send": "మేము పంపేవి",
-  "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.": "మీ తరఫున FlowXP మీ కస్టమర్లకు పంపే సందేశాలు ఇవి. పదాలను FlowXP నిర్ణయించింది, WhatsApp ఆమోదించింది, కాబట్టి మార్చలేరు. పేర్లు, మొత్తాలు, తేదీలు ప్రతి కస్టమర్‌కు నింపబడతాయి; ఈ నమూనాలు కల్పిత వివరాలతో ఉన్నాయి."
+  "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.": "మీ తరఫున FlowXP మీ కస్టమర్లకు పంపే సందేశాలు ఇవి. పదాలను FlowXP నిర్ణయించింది, WhatsApp ఆమోదించింది, కాబట్టి మార్చలేరు. పేర్లు, మొత్తాలు, తేదీలు ప్రతి కస్టమర్‌కు నింపబడతాయి; ఈ నమూనాలు కల్పిత వివరాలతో ఉన్నాయి.",
+  "Printer: paper, logo and spacing": "ప్రింటర్: కాగితం, లోగో, ఖాళీ స్థలం",
+  "Everything about how a receipt comes out of the printer is here: the paper, the logo, copies, blank space before and after, cutting and the test page.": "రసీదు ప్రింటర్ నుండి ఎలా వస్తుందో అన్నీ ఇక్కడే: కాగితం, లోగో, కాపీలు, రసీదుకు ముందు మరియు తర్వాత ఖాళీ స్థలం, కటింగ్, టెస్ట్ పేజీ.",
+  "Blank lines before the receipt": "రసీదుకు ముందు ఖాళీ లైన్లు",
+  "Save printer settings": "ప్రింటర్ సెట్టింగ్‌లను సేవ్ చేయండి",
+  "Kitchen": "వంటగది"
 }

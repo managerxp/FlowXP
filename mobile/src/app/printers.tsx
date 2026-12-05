@@ -9,7 +9,9 @@ import { t } from '../lib/i18n.ts';
 import { kvGet, kvSet } from '../lib/local.ts';
 import { Page } from '../lib/responsive.tsx';
 import { COLUMNS, escposBytes } from '../lib/escpos.ts';
-import { DEFAULT_PREFS, getRawBT, printViaRawBT, readMode, readPrefs, savePrefs, setMode, type PrinterMode, type PrinterPrefs } from '../lib/thermal.ts';
+import { DEFAULT_PREFS, getRawBT, loadLayout, printViaRawBT, readMode, readPrefs, saveLayout, savePrefs, setMode, type PrinterMode, type PrinterPrefs } from '../lib/thermal.ts';
+import LogoSetting from '../lib/LogoSetting.tsx';
+import { logoUrlOf } from '../lib/logo.ts';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
 import { allowed, hasFeature } from '../lib/access.ts';
 import { KIND_LABEL, type FailedJob } from '../lib/printQueue.ts';
@@ -48,6 +50,8 @@ export default function Printers() {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState('');
   const [failed, setFailed] = useState<FailedJob[]>([]);
+  const [shared, setShared] = useState<Record<string, unknown> | null>(null);   // the business's receipt settings: the logo, and the cut, copies and blank lines every printer follows
+  const owner = business?.role === 'OWNER';
 
   const check = useCallback(async (p: SavedPrinter): Promise<string> => {
     setHealth((h) => ({ ...h, [p.id]: 'checking' }));
@@ -56,7 +60,7 @@ export default function Printers() {
   }, []);
 
   useEffect(() => {
-    void readFailed().then(setFailed); void readMode().then(setModeState); void readPrefs().then(setPrefs); void kvGet('paper').then((v) => { if (v === '80') setPaperChoice('80'); });
+    void readFailed().then(setFailed); void readMode().then(setModeState); void loadLayout(api).then((rs) => { setShared(rs); void readPrefs().then(setPrefs); }); void readPrefs().then(setPrefs); void kvGet('paper').then((v) => { if (v === '80') setPaperChoice('80'); });
     void Promise.all([readPrinters(), printingAvailable()]).then(([saved, has]) => {
       const a = has && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;   // Expo Go carries the library's script but not its native half
       setList(saved); setAvailable(a);
@@ -72,7 +76,15 @@ export default function Printers() {
     if (receipt) { setPaperChoice(receipt.paper); void kvSet('paper', receipt.paper).catch(() => {}); }   // the bill is laid out for the paper of the printer that prints it
   }, []);
   const say = (message: string, problem = '') => { setNote(message); setError(problem); };
-  const change = (patch: Partial<PrinterPrefs>) => { const next = { ...prefs, ...patch }; setPrefs(next); void savePrefs(next); };
+  /* Cut, copies and blank lines are the business's: saved once on the server and kept here, so every till and phone prints the same. The rest stay on this phone. */
+  const change = (patch: Partial<PrinterPrefs>) => {
+    const next = { ...prefs, ...patch }; setPrefs(next); void savePrefs(next);
+    const body: Record<string, number | boolean> = {};
+    if ('cut' in patch) body.auto_cut = next.cut; if ('copies' in patch) body.copies = next.copies; if ('extraLines' in patch) body.extra_lines = next.extraLines; if ('topLines' in patch) body.top_lines = next.topLines;
+    if (!Object.keys(body).length) return;
+    void saveLayout({ cut: next.cut, copies: next.copies, extraLines: next.extraLines, topLines: next.topLines });
+    api.call('/businesses/current', { method: 'PATCH', body: { receipt_settings: body } }).catch(() => say('', t('Could not save. Check the connection and try again.')));
+  };
   const chooseMode = async (m: PrinterMode) => { await setMode(m); setModeState(m); setError(''); };
   const choosePaper = (p: Paper) => { setPaperChoice(p); void kvSet('paper', p).catch(() => {}); };
 
@@ -82,13 +94,13 @@ export default function Printers() {
     catch (e) { setError(t(e instanceof Error ? e.message : 'Could not print.')); } finally { setBusy(''); }
   };
   const sent = () => t('Test sent. If nothing printed, check the printer is on, in range, and has paper.');
-  const testPrinter = (p: SavedPrinter) => run(p.id, () => sendToPrinter(p, escposBytes(testText(p.name, p.paper), p.paper, { cut: prefs.cut, extraLines: prefs.extraLines, rs: prefs.rs })), sent());
+  const testPrinter = (p: SavedPrinter) => run(p.id, () => sendToPrinter(p, escposBytes(testText(p.name, p.paper), p.paper, { cut: prefs.cut, extraLines: prefs.extraLines, topLines: prefs.topLines, rs: prefs.rs })), sent());
   /** The troubleshooting tests go wherever receipts go: through RawBT, or to the receipt printer saved here. */
   const testReceipt = (key: string, plain: boolean) => run(key, async () => {
     const target = printerFor(list ?? [], 'receipt');
     const size = target && mode !== 'rawbt' ? target.paper : paper;
     const text = plain ? 'FlowXP\nPlain text test\n1234567890\nABCDEFGHIJ' : testText('FlowXP', size);
-    const options = plain ? { cut: false, extraLines: 3, rs: true } : { cut: prefs.cut, extraLines: prefs.extraLines, rs: prefs.rs };
+    const options = plain ? { cut: false, extraLines: 3, rs: true } : { cut: prefs.cut, extraLines: prefs.extraLines, topLines: prefs.topLines, rs: prefs.rs };
     if (mode === 'rawbt') await printViaRawBT(text, size, options);
     else if (target) await sendToPrinter(target, escposBytes(text, size, options));
     else throw new Error('Add a printer first.');
@@ -111,13 +123,13 @@ export default function Printers() {
     setHost(''); setLabel('');
   };
   const again = (j: FailedJob) => run(j.id, async () => {
-    if (j.kind === 'receipt') await printReceiptDirect(j.text ?? '', { cut: prefs.cut, copies: prefs.copies, extraLines: prefs.extraLines, rs: prefs.rs, drawer: false, ...(j.qr ? { qr: j.qr, qrTitle: j.qrTitle, below: j.below } : {}) });
+    if (j.kind === 'receipt') await printReceiptDirect(j.text ?? '', { cut: prefs.cut, copies: prefs.copies, extraLines: prefs.extraLines, topLines: prefs.topLines, rs: prefs.rs, drawer: false, ...(j.qr ? { qr: j.qr, qrTitle: j.qrTitle, below: j.below } : {}) });
     else if (j.kind === 'kot') await printKitchenDirect(api, j.ref ?? 0, false);
     else await printBillDirect(api, j.ref ?? 0, false);
     setFailed(await dropFailed(j.id));
   }, t('Printed.'));
   const forget = (p: SavedPrinter) => Alert.alert(t('Remove “{name}”?', { name: p.name }), '', [{ text: t('Cancel'), style: 'cancel' }, { text: t('Remove'), style: 'destructive', onPress: () => commit(removePrinter(list ?? [], p.id)) }]);
-  const reset = () => Alert.alert(t('Reset printer settings?'), t('Copies, paper feed, cutting and the other printing choices go back to how they started. Your printers stay.'), [{ text: t('Cancel'), style: 'cancel' }, { text: t('Reset'), style: 'destructive', onPress: () => { setPrefs(DEFAULT_PREFS); void savePrefs(DEFAULT_PREFS); say(t('Saved')); } }]);
+  const reset = () => Alert.alert(t('Reset printer settings?'), t('Copies, paper feed, cutting and the other printing choices go back to how they started. Your printers stay.'), [{ text: t('Cancel'), style: 'cancel' }, { text: t('Reset'), style: 'destructive', onPress: () => { setPrefs(DEFAULT_PREFS); void savePrefs(DEFAULT_PREFS); if (owner) change({ cut: DEFAULT_PREFS.cut, copies: DEFAULT_PREFS.copies, extraLines: DEFAULT_PREFS.extraLines, topLines: DEFAULT_PREFS.topLines }); say(t('Saved')); } }]);
 
   const spinner = (key: string) => (busy === key ? <ActivityIndicator color={color.brand} /> : undefined);
   const rawbtInUse = mode === 'rawbt';
@@ -266,12 +278,17 @@ export default function Printers() {
             <Section title="Printing">
               {list.length ? null : <View style={{ padding: 14, gap: 10 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t('Paper width')}</Text><Segmented items={PAPERS} value={paper} onChange={choosePaper} /></View>}
               <SwitchRow icon="sparkles-outline" title="Print automatically" sub="Print the receipt as soon as a bill is paid" value={prefs.auto} onChange={(auto) => change({ auto })} />
-              <Row icon="copy-outline" title="Copies per receipt" sub="2 for a shop copy" right={<Stepper label="Copies per receipt" value={prefs.copies} min={1} max={5} onChange={(copies) => change({ copies })} />} />
-              <Row icon="document-text-outline" title="Paper feed" sub="Blank lines after the receipt" right={<Stepper label="Paper feed" value={prefs.extraLines} min={0} max={10} onChange={(extraLines) => change({ extraLines })} />} />
-              <SwitchRow icon="cut-outline" title="Auto cut" sub="Cut the paper after each receipt" value={prefs.cut} onChange={(cut) => change({ cut })} />
+              {owner ? <>
+                <Row icon="copy-outline" title="Copies per receipt" sub="2 for a shop copy" right={<Stepper label="Copies per receipt" value={prefs.copies} min={1} max={5} onChange={(copies) => change({ copies })} />} />
+                <Row icon="arrow-up-outline" title="Blank space before the receipt" sub="Blank lines above the logo" right={<Stepper label="Blank space before the receipt" value={prefs.topLines} min={0} max={10} onChange={(topLines) => change({ topLines })} />} />
+                <Row icon="document-text-outline" title="Paper feed" sub="Blank lines after the receipt" right={<Stepper label="Paper feed" value={prefs.extraLines} min={0} max={10} onChange={(extraLines) => change({ extraLines })} />} />
+                <SwitchRow icon="cut-outline" title="Auto cut" sub="Cut the paper after each receipt" value={prefs.cut} onChange={(cut) => change({ cut })} />
+              </> : null}
               <SwitchRow icon="file-tray-stacked-outline" title="Open the cash drawer with each receipt" sub="The drawer must be plugged into the printer" value={prefs.drawer} onChange={(drawer) => change({ drawer })} />
               <SwitchRow icon="text" title="Print ₹ as Rs." sub="Switch on if the ₹ sign prints as strange marks" value={prefs.rs} onChange={(rs) => change({ rs })} />
             </Section>
+
+            {owner ? <Section title="Logo"><View style={{ padding: 14 }}><LogoSetting url={logoUrlOf(shared ?? undefined)} onChange={() => { void loadLayout(api).then(setShared); }} /></View></Section> : null}
 
             {business?.role === 'OWNER' || allowed(business, 'products') ? (
               <Section title="Receipt content">

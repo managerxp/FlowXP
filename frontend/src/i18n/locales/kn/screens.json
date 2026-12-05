@@ -4886,7 +4886,6 @@
   "Items and totals": "ವಸ್ತುಗಳು ಮತ್ತು ಒಟ್ಟು",
   "Payment and customer": "ಪಾವತಿ ಮತ್ತು ಗ್ರಾಹಕ",
   "Bottom of the bill": "ಬಿಲ್ಲಿನ ಕೆಳಭಾಗ",
-  "Printer": "ಪ್ರಿಂಟರ್",
   "The product": "ಉತ್ಪನ್ನ",
   "More details (brand, season, fabric, fit, pattern)": "ಇನ್ನಷ್ಟು ವಿವರ (ಬ್ರ್ಯಾಂಡ್, ಸೀಸನ್, ಬಟ್ಟೆ, ಫಿಟ್, ಪ್ಯಾಟರ್ನ್)",
   "Chosen by you.": "ನೀವು ಆರಿಸಿದ್ದು.",
@@ -5599,5 +5598,10 @@
   "Join to get names other shops use for a new barcode": "ಹೊಸ ಬಾರ್‌ಕೋಡ್‌ಗೆ ಇತರ ಅಂಗಡಿಗಳು ಬಳಸುವ ಹೆಸರು ಪಡೆಯಲು ಸೇರಿ",
   "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "ಫೋನ್‌ನಲ್ಲಿ ಹೊಸ ಬಾರ್‌ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿದಾಗ, ಇತರ ಅಂಗಡಿಗಳು ಬಳಸುವ ಹೆಸರನ್ನು FlowXP ತುಂಬಬಲ್ಲದು. ನಿಮ್ಮ ಹೆಸರುಗಳು ಅವರಿಗೂ ನೆರವಾಗುತ್ತವೆ. ಬಾರ್‌ಕೋಡ್, ಉತ್ಪನ್ನದ ಹೆಸರು, ವರ್ಗ ಮತ್ತು ಘಟಕ ಮಾತ್ರ ಹಂಚಿಕೆಯಾಗುತ್ತವೆ; ಬೆಲೆ, ಸ್ಟಾಕ್ ಅಥವಾ ನಿಮ್ಮ ಅಂಗಡಿಯ ಹೆಸರು ಎಂದಿಗೂ ಇಲ್ಲ. ನೀವು ತೊರೆದರೆ ನಿಮ್ಮ ಹೆಸರುಗಳ ಬಳಕೆ ನಿಲ್ಲುತ್ತದೆ.",
   "What we send": "ನಾವು ಕಳುಹಿಸುವುದು",
-  "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.": "ನಿಮ್ಮ ಪರವಾಗಿ FlowXP ನಿಮ್ಮ ಗ್ರಾಹಕರಿಗೆ ಕಳುಹಿಸುವ ಸಂದೇಶಗಳು ಇವು. ಪದಗಳನ್ನು FlowXP ನಿರ್ಧರಿಸಿದೆ, WhatsApp ಅನುಮೋದಿಸಿದೆ, ಆದ್ದರಿಂದ ಬದಲಾಯಿಸಲಾಗದು. ಹೆಸರು, ಮೊತ್ತ, ದಿನಾಂಕಗಳನ್ನು ಪ್ರತಿ ಗ್ರಾಹಕರಿಗೂ ತುಂಬಲಾಗುತ್ತದೆ; ಈ ಮಾದರಿಗಳು ಕಾಲ್ಪನಿಕ ವಿವರಗಳಿಂದ ಮಾಡಲ್ಪಟ್ಟಿವೆ."
+  "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.": "ನಿಮ್ಮ ಪರವಾಗಿ FlowXP ನಿಮ್ಮ ಗ್ರಾಹಕರಿಗೆ ಕಳುಹಿಸುವ ಸಂದೇಶಗಳು ಇವು. ಪದಗಳನ್ನು FlowXP ನಿರ್ಧರಿಸಿದೆ, WhatsApp ಅನುಮೋದಿಸಿದೆ, ಆದ್ದರಿಂದ ಬದಲಾಯಿಸಲಾಗದು. ಹೆಸರು, ಮೊತ್ತ, ದಿನಾಂಕಗಳನ್ನು ಪ್ರತಿ ಗ್ರಾಹಕರಿಗೂ ತುಂಬಲಾಗುತ್ತದೆ; ಈ ಮಾದರಿಗಳು ಕಾಲ್ಪನಿಕ ವಿವರಗಳಿಂದ ಮಾಡಲ್ಪಟ್ಟಿವೆ.",
+  "Printer: paper, logo and spacing": "ಪ್ರಿಂಟರ್: ಕಾಗದ, ಲೋಗೋ, ಖಾಲಿ ಜಾಗ",
+  "Everything about how a receipt comes out of the printer is here: the paper, the logo, copies, blank space before and after, cutting and the test page.": "ರಸೀದಿ ಪ್ರಿಂಟರ್‌ನಿಂದ ಹೇಗೆ ಹೊರಬರುತ್ತದೆ ಎಂಬುದೆಲ್ಲ ಇಲ್ಲಿದೆ: ಕಾಗದ, ಲೋಗೋ, ಪ್ರತಿಗಳು, ರಸೀದಿಗೂ ಮೊದಲು ಮತ್ತು ನಂತರದ ಖಾಲಿ ಜಾಗ, ಕತ್ತರಿಸುವುದು, ಟೆಸ್ಟ್ ಪುಟ.",
+  "Blank lines before the receipt": "ರಸೀದಿಗೂ ಮೊದಲು ಖಾಲಿ ಸಾಲುಗಳು",
+  "Save printer settings": "ಪ್ರಿಂಟರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಿ",
+  "Kitchen": "ಅಡುಗೆಮನೆ"
 }

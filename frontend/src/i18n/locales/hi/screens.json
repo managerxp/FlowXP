@@ -4886,7 +4886,6 @@
   "Items and totals": "आइटम और कुल",
   "Payment and customer": "पेमेंट और ग्राहक",
   "Bottom of the bill": "बिल का निचला हिस्सा",
-  "Printer": "प्रिंटर",
   "The product": "प्रोडक्ट",
   "More details (brand, season, fabric, fit, pattern)": "और जानकारी (ब्रांड, सीज़न, कपड़ा, फ़िट, पैटर्न)",
   "Chosen by you.": "आपने चुना।",
@@ -5599,5 +5598,10 @@
   "Join to get names other shops use for a new barcode": "नए बारकोड के लिए दूसरी दुकानों के रखे नाम पाने के लिए जुड़ें",
   "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "जब आप फ़ोन पर नया बारकोड स्कैन करते हैं, FlowXP दूसरी दुकानों का रखा नाम भर सकता है। आपके नाम भी उनकी मदद करते हैं। सिर्फ़ बारकोड, उत्पाद का नाम, श्रेणी और इकाई साझा होते हैं, कीमत, स्टॉक या आपकी दुकान का नाम कभी नहीं। आप छोड़ दें तो आपके नाम इस्तेमाल होना बंद हो जाते हैं।",
   "What we send": "हम क्या भेजते हैं",
-  "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.": "ये वे संदेश हैं जो FlowXP आपकी ओर से आपके ग्राहकों को भेजता है। इनके शब्द FlowXP तय करता है और WhatsApp से मंज़ूर हैं, इसलिए इन्हें बदला नहीं जा सकता। नाम, रकम और तारीख़ें हर ग्राहक के लिए भर दी जाती हैं; ये नमूने काल्पनिक जानकारी से बने हैं।"
+  "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.": "ये वे संदेश हैं जो FlowXP आपकी ओर से आपके ग्राहकों को भेजता है। इनके शब्द FlowXP तय करता है और WhatsApp से मंज़ूर हैं, इसलिए इन्हें बदला नहीं जा सकता। नाम, रकम और तारीख़ें हर ग्राहक के लिए भर दी जाती हैं; ये नमूने काल्पनिक जानकारी से बने हैं।",
+  "Printer: paper, logo and spacing": "प्रिंटर: काग़ज़, लोगो और खाली जगह",
+  "Everything about how a receipt comes out of the printer is here: the paper, the logo, copies, blank space before and after, cutting and the test page.": "रसीद प्रिंटर से कैसे निकलती है, इसकी सारी बातें यहाँ हैं: काग़ज़, लोगो, कॉपी, रसीद से पहले और बाद की खाली जगह, कटिंग और टेस्ट पेज।",
+  "Blank lines before the receipt": "रसीद से पहले खाली पंक्तियाँ",
+  "Save printer settings": "प्रिंटर सेटिंग सहेजें",
+  "Kitchen": "रसोई"
 }

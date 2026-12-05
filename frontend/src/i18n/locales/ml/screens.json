@@ -4886,7 +4886,6 @@
   "Items and totals": "ഇനങ്ങളും ആകെ തുകയും",
   "Payment and customer": "പേയ്‌മെന്റും ഉപഭോക്താവും",
   "Bottom of the bill": "ബില്ലിന്റെ താഴെഭാഗം",
-  "Printer": "പ്രിന്റർ",
   "The product": "ഉൽപ്പന്നം",
   "More details (brand, season, fabric, fit, pattern)": "കൂടുതൽ വിവരങ്ങൾ (ബ്രാൻഡ്, സീസൺ, തുണി, ഫിറ്റ്, പാറ്റേൺ)",
   "Chosen by you.": "നിങ്ങൾ തിരഞ്ഞെടുത്തത്.",
@@ -5599,5 +5598,10 @@
   "Join to get names other shops use for a new barcode": "പുതിയ ബാർകോഡിന് മറ്റ് കടകൾ ഉപയോഗിക്കുന്ന പേര് ലഭിക്കാൻ ചേരുക",
   "When you scan a new barcode on the phone, FlowXP can fill the name other shops use. Your names help them too. Only the barcode, product name, category and unit are shared, never prices, stock or your shop’s name. If you leave, your names stop being used.": "ഫോണിൽ പുതിയ ബാർകോഡ് സ്കാൻ ചെയ്യുമ്പോൾ മറ്റ് കടകൾ ഉപയോഗിക്കുന്ന പേര് FlowXP-ന് ചേർക്കാനാകും. നിങ്ങളുടെ പേരുകൾ അവരെയും സഹായിക്കും. ബാർകോഡ്, ഉൽപ്പന്നത്തിന്റെ പേര്, വിഭാഗം, യൂണിറ്റ് എന്നിവ മാത്രമേ പങ്കിടൂ; വിലയോ സ്റ്റോക്കോ കടയുടെ പേരോ ഒരിക്കലുമില്ല. നിങ്ങൾ വിട്ടാൽ നിങ്ങളുടെ പേരുകൾ ഉപയോഗിക്കുന്നത് നിൽക്കും.",
   "What we send": "ഞങ്ങൾ അയയ്ക്കുന്നത്",
-  "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.": "നിങ്ങൾക്കുവേണ്ടി FlowXP നിങ്ങളുടെ ഉപഭോക്താക്കൾക്ക് അയയ്ക്കുന്ന സന്ദേശങ്ങളാണിവ. വാക്കുകൾ FlowXP നിശ്ചയിച്ചതും WhatsApp അംഗീകരിച്ചതുമാണ്, അതിനാൽ മാറ്റാൻ കഴിയില്ല. പേര്, തുക, തീയതി എന്നിവ ഓരോ ഉപഭോക്താവിനും നിറയ്ക്കും; ഈ മാതൃകകളിൽ സാങ്കൽപ്പിക വിവരങ്ങളാണ്."
+  "These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.": "നിങ്ങൾക്കുവേണ്ടി FlowXP നിങ്ങളുടെ ഉപഭോക്താക്കൾക്ക് അയയ്ക്കുന്ന സന്ദേശങ്ങളാണിവ. വാക്കുകൾ FlowXP നിശ്ചയിച്ചതും WhatsApp അംഗീകരിച്ചതുമാണ്, അതിനാൽ മാറ്റാൻ കഴിയില്ല. പേര്, തുക, തീയതി എന്നിവ ഓരോ ഉപഭോക്താവിനും നിറയ്ക്കും; ഈ മാതൃകകളിൽ സാങ്കൽപ്പിക വിവരങ്ങളാണ്.",
+  "Printer: paper, logo and spacing": "പ്രിന്റർ: പേപ്പർ, ലോഗോ, ഒഴിഞ്ഞ സ്ഥലം",
+  "Everything about how a receipt comes out of the printer is here: the paper, the logo, copies, blank space before and after, cutting and the test page.": "രസീത് പ്രിന്ററിൽ നിന്ന് എങ്ങനെ വരുന്നു എന്നതെല്ലാം ഇവിടെയാണ്: പേപ്പർ, ലോഗോ, കോപ്പികൾ, രസീതിന് മുമ്പും ശേഷവുമുള്ള ഒഴിഞ്ഞ സ്ഥലം, കട്ടിംഗ്, ടെസ്റ്റ് പേജ്.",
+  "Blank lines before the receipt": "രസീതിന് മുമ്പുള്ള ഒഴിഞ്ഞ വരികൾ",
+  "Save printer settings": "പ്രിന്റർ ക്രമീകരണം സേവ് ചെയ്യുക",
+  "Kitchen": "അടുക്കള"
 }
