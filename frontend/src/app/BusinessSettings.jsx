@@ -304,6 +304,7 @@ const ReceiptSettings = ({ initial, biz }) => {
         <Button type="button" disabled={busy} onClick={save}>{busy ? tr('Saving…') : tr('Save printer settings')}</Button>
       </div>
     </Card>
+    <InvoiceSettingsUnlessFood initial={initial} />
     <Card className="mt-6">
       <h2 className="text-base font-bold text-ink-900">{kitchen ? tr('Receipts and kitchen slips') : tr('Receipts')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('Prints from the browser to any printer, including 58 mm and 80 mm receipt printers. Pick the printer in the print dialog.')}</p>
@@ -544,7 +545,6 @@ const BusinessSettings = () => {
       <GstOptionsSettings />
       <TaxRatesSettings />
       <DocumentNumbersSettings />
-      <InvoiceSettingsUnlessFood initial={form.receipt_settings} />
       <DisplaySettings />
       <ScreenLockSettings />
       <BackupSettings />
