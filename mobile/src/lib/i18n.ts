@@ -3532,6 +3532,8 @@ export const HI: Record<string, string> = {
   'Not counted': 'गिनती नहीं हुई',
   'Reminder and day end': 'रिमाइंडर और दिन का अंत',
   'Remind to close the day': 'दिन बंद करने की याद दिलाएँ',
+  'Playful tone': 'मज़ेदार अंदाज़',
+  'Friendlier reminder lines, and a cheer for a record day, days closed in a row, or a round number of bills.': 'दोस्ताना याद दिलाने वाली लाइनें, और रिकॉर्ड दिन, लगातार बंद किए दिनों या बिलों की गोल संख्या पर बधाई।',
   'Sends a notification to those who bill, if the day is still open at this time.': 'इस समय तक दिन खुला हो तो बिल बनाने वालों को सूचना भेजता है।',
   'A day ends at': 'दिन खत्म होने का समय',
   'Midnight': 'आधी रात',

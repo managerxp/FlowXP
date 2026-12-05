@@ -2,7 +2,7 @@
    Money in these answers is rupees. */
 
 export type DayClose = { close_id: number; closed_at: string; expected: number; counted: number; difference: number; net_sales: number; bills: number; closed_by: string | null };
-export type DayEndSettings = { reminder_on: boolean; reminder_time: string; day_ends_at: number };
+export type DayEndSettings = { reminder_on: boolean; reminder_time: string; day_ends_at: number; playful?: boolean };
 export type SavedDay = { date: string; bills: number; counted: boolean; net_sales: number; cash_sales: number; cash_other_in: number; cash_out: number; pay_later: number; methods: { method: string; bills: number; amount: number }[] };
 export type Day = {
   settings?: DayEndSettings; can_set?: boolean; overdue_since?: string | null; days?: SavedDay[];

@@ -11,8 +11,9 @@ import { loadAccounts } from './moneyAccounts.js';
 import { notify } from './notifications.js';
 import { effectiveFeatureFlags, hasPlanFeature } from './planFeatures.js';
 import { addDaysISO } from '../utils/dates.js';
+import { reminderLine } from './cheer.js';
 
-export const DEFAULTS = { reminder_on: false, reminder_time: '22:30', day_ends_at: 0 };
+export const DEFAULTS = { reminder_on: false, reminder_time: '22:30', day_ends_at: 0, playful: true };
 export const settingsOf = (stored) => ({ ...DEFAULTS, ...(stored || {}) });
 
 /** What the owner sent, checked. Returns { settings } or { problem }. */
@@ -21,9 +22,10 @@ export const cleanSettings = (body, old) => {
   if (body?.reminder_on !== undefined) s.reminder_on = body.reminder_on === true;
   if (body?.reminder_time !== undefined) s.reminder_time = String(body.reminder_time);
   if (body?.day_ends_at !== undefined) s.day_ends_at = Number(body.day_ends_at);
+  if (body?.playful !== undefined) s.playful = body.playful === true;
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(s.reminder_time)) return { problem: 'Choose the reminder time' };
   if (!Number.isInteger(s.day_ends_at) || s.day_ends_at < 0 || s.day_ends_at > 6) return { problem: 'A day can end between midnight and 6 am' };
-  return { settings: { reminder_on: s.reminder_on, reminder_time: s.reminder_time, day_ends_at: s.day_ends_at } };
+  return { settings: { reminder_on: s.reminder_on, reminder_time: s.reminder_time, day_ends_at: s.day_ends_at, playful: s.playful !== false } };
 };
 
 export const loadSettings = async (db, businessId) => settingsOf((await db.query(`SELECT day_end_settings FROM businesses WHERE business_id = $1`, [businessId])).rows[0]?.day_end_settings);
@@ -176,9 +178,10 @@ export const sendReminders = async (db, businessId, settings, now) => {
        ON CONFLICT (business_id, scan) DO UPDATE SET last_run_at = CURRENT_TIMESTAMP WHERE scan_state.last_run_at <= CURRENT_TIMESTAMP - interval '20 hours'
        RETURNING business_id`, [businessId, `dayrem:${outlet.branch_id}`])).rowCount > 0;
     if (!first) continue;
+    const line = reminderLine({ outlet: outlet.name, date: now.date, playful: settings.playful !== false });
     told += await notify(businessId, {
-      category: 'dayclose', type: 'day_not_closed', severity: 'warning', title: 'The day is not closed yet',
-      body: `${outlet.name}: count the cash and close the day.`, branchId: outlet.branch_id, route: '/day-close', dedupeKey: `dayclose:${outlet.branch_id}:${now.date}`
+      category: 'dayclose', type: 'day_not_closed', severity: 'warning', title: line.title,
+      body: line.body, branchId: outlet.branch_id, route: '/day-close', dedupeKey: `dayclose:${outlet.branch_id}:${now.date}`
     }, db);
   }
   return told;

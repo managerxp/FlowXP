@@ -110,7 +110,27 @@ test('day end: settings, the reminder time, saved daily reports, the warning and
   const owner = { businessId: shop, branchId: outlet, scopeBranchId: outlet, role: 'OWNER', permissions: {}, planFeatures: {} };
   assert.equal((await call(day.saveSettings, owner, { body: { reminder_on: true, reminder_time: '22:00', day_ends_at: 3 } })).code, 200);
   const seen = (await call(day.current, owner)).body.data;
-  assert.deepEqual(seen.settings, { reminder_on: true, reminder_time: '22:00', day_ends_at: 3 });
+  assert.deepEqual(seen.settings, { reminder_on: true, reminder_time: '22:00', day_ends_at: 3, playful: true });
   assert.equal(seen.days.length, 1);
   assert.equal((await call(day.overdue, owner)).code, 200);
+});
+
+test('closing a day with the best sales so far sends a cheer; with the tone switched off, nothing', { skip }, async () => {
+  await runMigrations(pool);
+  const owner = (await pool.query(`INSERT INTO users (name, email, password_hash) VALUES ('c','c@cheer.test','x') RETURNING user_id`)).rows[0].user_id;
+  const shop = (await pool.query(`INSERT INTO businesses (name, owner_user_id, business_type) VALUES ('Cheer Shop',$1,'RETAIL') RETURNING business_id`, [owner])).rows[0].business_id;
+  const outlet = (await pool.query(`INSERT INTO branches (business_id, name, is_primary) VALUES ($1,'Main',TRUE) RETURNING branch_id`, [shop])).rows[0].branch_id;
+  await pool.query(`INSERT INTO business_users (business_id, user_id, role, status) VALUES ($1,$2,'OWNER','ACTIVE')`, [shop, owner]);
+  const { celebrate } = await import('../src/modules/cheer.js');
+  const closing = async (days, paise, bills = 3) => (await pool.query(
+    `INSERT INTO day_closes (business_id, branch_id, closed_at, opening_paise, cash_in_paise, cash_out_paise, expected_paise, counted_paise, net_sales_paise, bills)
+     VALUES ($1,$2, now() - make_interval(days => $3::int), 0,0,0,0,0,$4,$5) RETURNING *`, [shop, outlet, days, paise, bills])).rows[0];
+  for (const d of [9, 8, 7, 6, 5]) await closing(d, 100000);
+  const record = await closing(0, 500000);
+  assert.ok(await celebrate(pool, shop, outlet, record) >= 1);
+  const row = (await pool.query(`SELECT title FROM notifications WHERE business_id = $1 AND category = 'cheer'`, [shop])).rows;
+  assert.equal(row.length, 1); assert.equal(row[0].title, 'A record day!');
+
+  await pool.query(`UPDATE businesses SET day_end_settings = '{"playful": false}' WHERE business_id = $1`, [shop]);
+  assert.equal(await celebrate(pool, shop, outlet, await closing(0, 900000)), 0, 'switched off: no cheer');
 });

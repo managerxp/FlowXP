@@ -23,6 +23,7 @@ export const CATEGORIES = {
   unusual:      { label: 'Unusual numbers',    permission: 'reports',   push: true,  description: 'A sudden drop or spike in sales, margin, discounts or expenses, or items sold below cost.' },
   integrations: { label: 'Integrations',       permission: 'settings',  push: true,  description: 'A delivery platform order that could not be received.' },
   credit:       { label: 'WhatsApp credit',    permission: 'settings',  push: true,  description: 'Your WhatsApp credit is running low or has run out.' },
+  cheer:        { label: 'Celebrations',       permission: 'reports',   push: true,  description: 'A good moment: a record day, days closed in a row, a round number of bills.' },
   dayclose:     { label: 'End of Day',         permission: 'billing',   push: true,  description: 'The day is not closed yet, at the time you pick under End of Day.' },
   account:      { label: 'Account',            permission: 'settings',  push: false, description: 'Your trial and subscription.' },
   // what happens on the floor, minute to minute: phone only, never kept in the inbox

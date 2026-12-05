@@ -77,6 +77,7 @@ export const DayEndSettingsCard = ({ day, onSaved }: { day: Day; onSaved: () => 
         <Text style={{ color: color.ink, fontWeight: '600' }}>{t('A day ends at')}</Text>
         <View style={{ marginHorizontal: -16 }}><Chips items={DAY_END_HOURS.map((h) => ({ id: String(h), label: h === 0 ? 'Midnight' : `${h} am` }))} value={String(set.day_ends_at)} onChange={(h) => save({ day_ends_at: Number(h) })} /></View>
         <Soft>Open past midnight? Pick a later hour, so late bills stay with the day they belong to.</Soft>
+        <Row label="Playful tone" hint="Friendlier reminder lines, and a cheer for a record day, days closed in a row, or a round number of bills." value={set.playful !== false} onChange={(playful) => save({ playful })} />
         <Msg a={a} />
       </Card>
     </>

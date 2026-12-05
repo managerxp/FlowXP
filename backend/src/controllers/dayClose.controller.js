@@ -11,6 +11,7 @@
  * The sums, the reminder and the saved daily reports are in modules/dayEnd.js.
  */
 import pool from '../config/database.js';
+import { celebrate } from '../modules/cheer.js';
 import { recordAudit } from '../modules/events.js';
 import { loadAccounts } from '../modules/moneyAccounts.js';
 import { toPaise, toRupees } from '../utils/money.js';
@@ -94,6 +95,7 @@ export const close = async (req, res) => {
       [businessId, branchId, period.upto, p.opening, p.cash_in, p.cash_out, p.expected, counted, p.net_sales, f.bills, String(req.body.note || '').trim().slice(0, 200) || null, req.auth.userId]);
     await client.query('COMMIT');
     recordAudit(req, { action: 'day.closed', resource_type: 'day_close', resource_id: rows[0].close_id, metadata: { expected: toRupees(p.expected), counted: toRupees(counted) } });
+    celebrate(pool, businessId, branchId, rows[0]);   // a cheer for a good moment; never waits, never fails the closing
     res.status(201).json({ success: true, data: asClose(rows[0]) });
   } catch (error) { await client.query('ROLLBACK').catch(() => {}); throw error; } finally { client.release(); }
 };
