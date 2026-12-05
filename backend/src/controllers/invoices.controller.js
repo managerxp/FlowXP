@@ -34,6 +34,7 @@ import { insertOrderItems, nextNumber, OrderItemsError, sendKotCore } from './or
 import { isParts } from '../modules/mechanic/types.js';
 import { hasPlanFeature } from '../modules/planFeatures.js';
 import { pushForCustomer } from '../modules/walletGoogle.js';
+import { firstSaleCheer } from '../modules/cheer.js';
 
 /* ==========================================================================
    POST /api/invoices
@@ -203,6 +204,7 @@ export const create = async (req, res) => {
     await client.query('COMMIT');
     pushForCustomer(Number(body.customer_id) || null);   // a saved Google Wallet card shows the new balance (nothing happens unless it is set up)
     recordInvoiceCreated(req, invoice);
+    firstSaleCheer(pool, req.tenant.businessId, req.tenant.branchId);   // the first bill of the day gets a friendly pop-up; never waits, never fails the bill
     if (counterOrder) recordAudit(req, { action: 'order.counter_sale', resource_type: 'order', resource_id: counterOrder.order_id, metadata: { invoice_id: invoice.invoice_id, kot_number: counterOrder.kot_number } });
     res.status(201).json({ success: true, data: counterOrder ? { ...invoice, order: counterOrder } : invoice });
   } catch (error) {

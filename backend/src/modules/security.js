@@ -8,6 +8,7 @@
  */
 import crypto from 'node:crypto';
 import { sendMail } from './mailer.js';
+import { pushToUsers } from './push.js';
 import { encrypt, decrypt } from './crypto.js';
 
 /* ── TOTP ───────────────────────────────────────────────────────────────── */
@@ -119,8 +120,9 @@ export const lockedMinutes = async (db, email, now = Date.now()) => {
   return Math.max(1, Math.ceil((until - now) / 60000));
 };
 
-/** Tell the person their account was just used from somewhere new (never blocks the sign-in). */
+/** Tell the person their account was just used from somewhere new (never blocks the sign-in). By email, and as a pop-up on their other phones (plain wording, it rings). */
 export const alertNewDevice = (user, req) => {
+  pushToUsers([user.user_id], { title: 'New sign-in to your account', body: 'Was this you? If not, change your password now.', urgent: true, data: { category: 'security' } }).catch(() => {});
   const ua = String(req?.headers?.['user-agent'] ?? 'an unknown device').slice(0, 120);
   sendMail({
     to: user.email,

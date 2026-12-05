@@ -4,7 +4,7 @@
  * Money, trial and payment messages are never touched: they stay plain.
  */
 import { notify } from './notifications.js';
-import { loadSettings } from './dayEnd.js';
+import { loadSettings, tradingNow, windowOf } from './dayEnd.js';
 
 export const STREAKS = [3, 7, 14, 30, 60, 100];
 export const BILL_MILESTONES = [100, 500, 1000, 5000, 10000];
@@ -79,5 +79,25 @@ export const celebrate = async (db, businessId, branchId, closing) => {
       told += await notify(businessId, { category: 'cheer', type: `cheer_${c.key.split(':')[0]}`, severity: 'positive', title: c.title, body: c.body, branchId, route: '/day-close', dedupeKey: `cheer:${branchId}:${c.key}:${date}` }, db);
     }
     return told;
+  } catch (e) { console.error('[cheer]', e.message); return 0; }
+};
+
+const OPENERS = [
+  'the day is open for business. Here is to a good one.',
+  'the first bill of the day is in. Off we go.',
+  'the till has rung. A good start.'
+];
+
+/** After a bill is saved: the first sale of a trading day gets one friendly pop-up. Never throws, never waits for the bill. Cheap: stops at the first no. */
+export const firstSaleCheer = async (db, businessId, branchId) => {
+  try {
+    const settings = await loadSettings(db, businessId);
+    if (!settings.playful) return 0;
+    const now = await tradingNow(db, businessId, settings.day_ends_at);
+    const w = await windowOf(db, businessId, now.date, settings.day_ends_at);
+    const n = (await db.query(`SELECT COUNT(*)::int AS n FROM invoices WHERE business_id = $1 AND branch_id = $2 AND status = 'ISSUED' AND created_at > $3::timestamptz`, [businessId, branchId, w.since])).rows[0].n;
+    if (n !== 1) return 0;   // only the very first one; the dedupe key below also stops a second try
+    const outlet = (await db.query(`SELECT name FROM branches WHERE branch_id = $1`, [branchId])).rows[0]?.name || 'Your shop';
+    return await notify(businessId, { category: 'cheer', type: 'cheer_first', severity: 'positive', title: 'First sale of the day!', body: `${outlet}: ${OPENERS[hashOf(`${outlet}|${now.date}`) % OPENERS.length]}`, branchId, dedupeKey: `cheer:${branchId}:first:${now.date}` }, db);
   } catch (e) { console.error('[cheer]', e.message); return 0; }
 };

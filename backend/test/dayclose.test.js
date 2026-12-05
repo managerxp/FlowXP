@@ -134,3 +134,27 @@ test('closing a day with the best sales so far sends a cheer; with the tone swit
   await pool.query(`UPDATE businesses SET day_end_settings = '{"playful": false}' WHERE business_id = $1`, [shop]);
   assert.equal(await celebrate(pool, shop, outlet, await closing(0, 900000)), 0, 'switched off: no cheer');
 });
+
+test('the first bill of the day gets a cheer, the second does not, and the tone switch turns it off', { skip }, async () => {
+  await runMigrations(pool);
+  const owner = (await pool.query(`INSERT INTO users (name, email, password_hash) VALUES ('f','f@first.test','x') RETURNING user_id`)).rows[0].user_id;
+  const shop = (await pool.query(`INSERT INTO businesses (name, owner_user_id, business_type) VALUES ('First Shop',$1,'RETAIL') RETURNING business_id`, [owner])).rows[0].business_id;
+  const outlet = (await pool.query(`INSERT INTO branches (business_id, name, is_primary) VALUES ($1,'Main',TRUE) RETURNING branch_id`, [shop])).rows[0].branch_id;
+  await pool.query(`INSERT INTO business_users (business_id, user_id, role, status) VALUES ($1,$2,'OWNER','ACTIVE')`, [shop, owner]);
+  const { firstSaleCheer } = await import('../src/modules/cheer.js');
+  const bill = (n) => pool.query(`INSERT INTO invoices (business_id, branch_id, invoice_number, total_paise, status) VALUES ($1,$2,$3,5000,'ISSUED')`, [shop, outlet, n]);
+  const cheers = async () => (await pool.query(`SELECT title FROM notifications WHERE business_id = $1 AND type = 'cheer_first'`, [shop])).rows;
+
+  assert.equal(await firstSaleCheer(pool, shop, outlet), 0, 'no bill yet: nothing to cheer');
+  await bill('F-1');
+  assert.ok(await firstSaleCheer(pool, shop, outlet) >= 1);
+  assert.equal((await cheers())[0].title, 'First sale of the day!');
+  await bill('F-2');
+  assert.equal(await firstSaleCheer(pool, shop, outlet), 0, 'the second bill is not the first');
+  assert.equal((await cheers()).length, 1);
+
+  await pool.query(`DELETE FROM notifications WHERE business_id = $1`, [shop]);
+  await pool.query(`UPDATE businesses SET day_end_settings = '{"playful": false}' WHERE business_id = $1`, [shop]);
+  await pool.query(`DELETE FROM invoices WHERE business_id = $1`, [shop]); await bill('F-3');
+  assert.equal(await firstSaleCheer(pool, shop, outlet), 0, 'switched off: no cheer');
+});
