@@ -8,7 +8,7 @@ import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
 import { Page } from '../lib/responsive.tsx';
 import {
-  CHANNELS, LAPSED_DAYS, MAX_OFFER, STATUS_FILTERS, TOGGLES, campaignBody, canMessaging, canRetry, canSend, messageSub, messageTitle, messagesPath, previewText, progressText, resendText, statusLabel,
+  CHANNELS, LAPSED_DAYS, MAX_OFFER, STATUS_FILTERS, TOGGLES, campaignBody, canMessaging, canRetry, canSend, markedParts, messageSub, messageTitle, messagesPath, previewText, progressText, resendText, statusLabel,
   type Channel, type Message, type MessagingSettings, type Preview, type Progress, type SettingsData, type Template
 } from '../lib/messaging.ts';
 import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, Soft, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
@@ -17,11 +17,37 @@ import { display } from '../lib/theme.ts';
 const why = (e: unknown) => (e instanceof Error ? e.message : t('Could not save. Check the connection and try again.'));
 const when = (iso: string) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
+/* ── what we send ────────────────────────────────────────────────────────── */
+/* The messages FlowXP already sends for this business, each as the customer sees it. Nothing to create or edit: the wording is set by FlowXP and approved by WhatsApp. */
+const Samples = () => {
+  const [rows, setRows] = useState<Template[] | null>(null);
+  useEffect(() => { api.get<Template[]>('/messaging/templates').then(setRows).catch(() => setRows([])); }, []);
+  if (!rows?.length) return null;
+  return (
+    <>
+      <Title>{t('What we send')}</Title>
+      <Soft>{t('These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.')}</Soft>
+      {rows.map((x) => (
+        <View key={x.kind} style={{ gap: 6 }}>
+          <Text style={{ color: color.ink, fontWeight: '600', fontSize: 16 }}>{x.title}</Text>
+          <Soft>{x.when}</Soft>
+          <View style={{ backgroundColor: color.card, borderColor: color.line, borderWidth: 1, borderRadius: 12, padding: 14, gap: 8 }}>
+            <Text style={{ color: color.ink, fontSize: 14, lineHeight: 21 }}>
+              {markedParts(x.body).map((p, i) => <Text key={i} style={{ fontWeight: p.bold ? '600' : '400', fontStyle: p.italic ? 'italic' : 'normal' }}>{p.text}</Text>)}
+            </Text>
+            <Text style={{ color: color.soft, fontSize: 12 }}>{x.footer}</Text>
+            {x.buttons.map((b) => <Text key={b} style={{ color: color.brand, fontWeight: '600', textAlign: 'center', paddingTop: 8, borderTopColor: color.line, borderTopWidth: 1 }}>{b}</Text>)}
+          </View>
+        </View>
+      ))}
+    </>
+  );
+};
+
 /* ── settings ────────────────────────────────────────────────────────────── */
 const Settings = () => {
   const me = currentBusiness(useSession());
   const [data, setData] = useState<SettingsData | null>(null);
-  const [templates, setTemplates] = useState<Template[] | null>(null);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [wallet, setWallet] = useState<{ required: boolean; balance_paise: number; prices_paise: { UTILITY: number; MARKETING: number } } | null>(null);
@@ -57,13 +83,7 @@ const Settings = () => {
       <ErrorText>{error}</ErrorText>
       {saved ? <Soft>{t('Saved')}</Soft> : null}
       <Soft>{t('Offers and reminders only go to customers who have not opted out. Bills and booking messages are service messages and are sent regardless.')}</Soft>
-      <Button title={templates ? 'Hide the WhatsApp templates' : 'Show the WhatsApp templates to create in Meta'} kind="quiet" onPress={() => { if (templates) setTemplates(null); else api.get<Template[]>('/messaging/templates').then(setTemplates).catch((e: Error) => setError(e.message)); }} />
-      {templates ? (
-        <>
-          <Soft>{t('WhatsApp only lets a business start a chat with pre-approved templates. Create each one once in Meta Business Manager (category: Utility for bills and bookings, Marketing for offers), using exactly this name and text.')}</Soft>
-          <Group flush>{templates.map((x) => <Line key={x.kind} left={x.name} right={x.promo ? t('Marketing') : ''} sub={x.body} />)}</Group>
-        </>
-      ) : null}
+      <Samples />
     </ScrollView>
   );
 };

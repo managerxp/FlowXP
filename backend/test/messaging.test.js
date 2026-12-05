@@ -279,8 +279,10 @@ test('the log is per business and can be filtered', { skip }, async () => {
   assert.ok(failed.every((m) => m.status === 'FAILED'));
   const templates = (await A.call(messaging.templates)).body.data;
   assert.ok(templates.length > 0 && templates.length < Object.keys(TEMPLATES).length, 'a business is shown its own industry, not every template');
-  assert.match(templates.find((t) => t.kind === 'BILL').body, /\{\{7\}\}/);
-  assert.doesNotMatch(templates.find((t) => t.kind === 'BILL').body, /\{\{8\}\}/, 'the link is the button now, not a variable');
+  const bill = templates.find((t) => t.kind === 'BILL');
+  assert.match(bill.body, /\*_a Kitchen_\*/, 'the sample carries the shop’s own name');
+  assert.doesNotMatch(bill.body, /\{\{/, 'a business sees a finished sample, never the {{1}} template text');
+  assert.equal(bill.name, undefined, 'the Meta template name is not shown to a business');
 });
 
 test('a customer statement as a message: opening balance, the latest movements, and what is owed', async () => {

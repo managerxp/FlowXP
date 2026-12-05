@@ -8,6 +8,7 @@ import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Alert, Badge, Button, Card, Field, ListState, PageHeader, Select, Table, Td, Textarea, Th, Thead, Tr, useToast, useDialog } from '../components/ui.jsx';
 import { useT, T } from '../i18n/useT.js';
+import MessageSamples from './MessageSamples.jsx';
 
 const TONE = { SENT: 'success', FAILED: 'danger', SKIPPED: 'warning', QUEUED: 'neutral' };
 const when = (iso) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -236,12 +237,12 @@ const MessagingPage = () => {
     <div>
       <PageHeader title={tr('Messaging')} lead={tr('Send bills, booking updates and offers to customers on WhatsApp or SMS.')} />
       <div className="mb-6 flex gap-2" role="tablist">
-        {[['settings', T('Settings')], ['offers', T('Send an offer')], ['log', T('Message log')]].map(([id, label]) => (
+        {[['settings', T('Settings')], ['offers', T('Send an offer')], ['samples', T('What we send')], ['log', T('Message log')]].map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
                   className={`rounded-lg px-3.5 py-1.5 text-sm font-medium ${tab === id ? 'bg-brand-50 text-brand-600' : 'text-ink-700 hover:bg-surface-2'}`}>{tr(label)}</button>
         ))}
       </div>
-      {tab === 'settings' ? <Settings /> : tab === 'offers' ? <Offers /> : <Log />}
+      {tab === 'settings' ? <Settings /> : tab === 'offers' ? <Offers /> : tab === 'samples' ? <MessageSamples /> : <Log />}
     </div>
   );
 };

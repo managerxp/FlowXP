@@ -22,7 +22,21 @@ export const TOGGLES: { key: ToggleKey; label: string; hint: string }[] = [
   { key: 'due_reminders', label: 'Remind customers who owe money', hint: 'Once a week, to customers whose bill has been unpaid for 7 days or more. Uses the Remind message.' },
   { key: 'job_updates', label: 'Workshop job card updates', hint: 'Vehicle received, vehicle ready, and a reminder three days before the next service (auto parts shops).' }
 ];
-export type Template = { kind: string; name: string; body: string; promo?: boolean };
+/* A message FlowXP already sends for this business, with a sample of what the customer gets. Read only: a business cannot create or change these. */
+export type Template = { kind: string; title: string; when: string; body: string; footer: string; buttons: string[]; promo?: boolean };
+
+/* WhatsApp's own marks in a sample: *bold*, and *_bold italic_* for the shop's name. Splits the text into pieces the screen can draw. */
+export const markedParts = (text: string): { text: string; bold: boolean; italic: boolean }[] => {
+  const out: { text: string; bold: boolean; italic: boolean }[] = []; let last = 0;
+  for (const m of text.matchAll(/\*_(.+?)_\*|\*(.+?)\*/g)) {
+    const at = m.index ?? 0;
+    if (at > last) out.push({ text: text.slice(last, at), bold: false, italic: false });
+    out.push({ text: m[1] ?? m[2], bold: true, italic: m[1] != null });
+    last = at + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), bold: false, italic: false });
+  return out;
+};
 
 /* ── offers to customers ─────────────────────────────────────────────────── */
 export type Preview = { count: number; sample?: string[]; error?: string };
@@ -75,7 +89,7 @@ export const MESSAGING_TEXTS: string[] = [
   'Send messages by', 'Off: send nothing', 'WhatsApp', 'SMS', 'Connected: {name}', 'No messaging service is connected on the server yet, so messages are only recorded as skipped. Ask whoever runs the server to set it up.',
   'Send the bill to customers with a mobile number', 'After every sale to a customer, with a link to view the bill.', 'Booking confirmations and cancellations', 'When a reservation with a mobile number is made or cancelled.', 'Waitlist updates', 'When someone joins the waitlist and when their table is ready.',
   'Loyalty reminder', 'When a customer\'s next visit earns their free item (at most once a week).', 'Offers and reminders only go to customers who have not opted out. Bills and booking messages are service messages and are sent regardless.',
-  'Show the WhatsApp templates to create in Meta', 'Hide the WhatsApp templates', 'WhatsApp only lets a business start a chat with pre-approved templates. Create each one once in Meta Business Manager (category: Utility for bills and bookings, Marketing for offers), using exactly this name and text.', 'Marketing',
+  'What we send', 'These are the messages FlowXP sends to your customers for you. The wording is set by FlowXP and approved by WhatsApp, so it cannot be changed. Names, amounts and dates are filled in for each customer; these samples use made-up details.', 'Marketing',
   'Send to', 'Every customer with a mobile number', 'Customers who have not visited in a while', 'Customers one visit from a free reward', 'Not visited in the last (days)', 'Counting…', '1 customer will get it{names}.', '{n} customers will get it{names}.',
   'Your offer', '{n}/300. Sent as: "Hi <name>, <your business>: <your text> Reply STOP to opt out."', 'Flat 10% off on dinner this weekend. Show this message at the counter.', 'Sending…', 'Sent {n}', 'failed {n}', 'skipped {n}',
   'One offer per hour, so customers are not flooded. Customers who opted out are left out automatically.', 'Send offer', 'Send to {n} customer?', 'Send to {n} customers?', 'Messages go out straight away and cannot be recalled.', 'Cancel',

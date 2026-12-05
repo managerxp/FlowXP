@@ -28,6 +28,10 @@ export const setupTestDb = async () => {
 
   process.env.DATABASE_URL = url.toString();
   process.env.JWT_SECRET ||= 'test-secret-not-used-for-signing-anything-real';
+  // The developer's .env may hold live WhatsApp and mail settings. A test must never send a real message or email, so every test file runs on the
+  // quiet drivers: messages are only recorded (SKIPPED) and mail is only logged. A test that needs a "sent" message installs its own test double.
+  process.env.MESSAGING_PROVIDER = 'log';
+  for (const key of ['WHATSAPP_TOKEN', 'WHATSAPP_PHONE_ID', 'TWILIO_SID', 'TWILIO_TOKEN', 'TWILIO_FROM', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASS']) process.env[key] = '';
 
   const { default: pool } = await import('../../src/config/database.js');
   // a test file with a static import that reaches config/database.js opens the pool before this point, on the developer's own database

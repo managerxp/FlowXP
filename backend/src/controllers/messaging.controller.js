@@ -8,7 +8,7 @@ import pool from '../config/database.js';
 import { recordAudit } from '../modules/events.js';
 import { branchFilter } from '../utils/scope.js';
 import { channelsAvailable, isConnected, providerName } from '../modules/messaging/provider.js';
-import { kindIndustry, kindsForType, TEMPLATES, metaBody } from '../modules/messaging/templates.js';
+import { catalogueFor } from '../modules/messaging/catalogue.js';
 import * as ledgerReports from './ledgerReports.controller.js';
 import { addDaysISO, businessToday } from '../utils/dates.js';
 import { statementShare } from '../modules/messaging/index.js';
@@ -32,10 +32,10 @@ export const putSettings = async (req, res) => {
   res.json({ success: true, data: { settings, provider: await provider(), segments: await segmentsFor(pool, req.tenant.businessId), trial: await trialUsage(pool, req.tenant.businessId) } });
 };
 
-/* GET /api/messaging/templates — the WhatsApp templates to create once in Meta Business Manager */
-export const templates = (req, res) => {
-  // a restaurant is not shown the salon's templates: only the common ones and its own industry's
-  res.json({ success: true, data: kindsForType(req.tenant.businessType).map((kind) => ({ kind, name: TEMPLATES[kind].name, promo: TEMPLATES[kind].promo, industry: kindIndustry(kind), body: metaBody(kind) })) });
+/* GET /api/messaging/templates: the messages FlowXP sends for this business, with a sample of what the customer gets. Read only: a business cannot create or change them. */
+export const templates = async (req, res) => {
+  const b = (await pool.query(`SELECT name, business_type, receipt_settings->>'footer' AS shop_footer FROM businesses WHERE business_id = $1`, [req.tenant.businessId])).rows[0];
+  res.json({ success: true, data: catalogueFor({ businessType: b?.business_type ?? req.tenant.businessType, businessName: b?.name, shopFooter: b?.shop_footer }) });
 };
 
 /* GET /api/messaging/messages?status=&kind=&limit= */
