@@ -21,6 +21,8 @@ const GENDERS = [['MEN', T('Men')], ['WOMEN', T('Women')], ['BOYS', T('Boys')], 
 const GENDER_LABEL = Object.fromEntries(GENDERS);
 const rs = (paise) => formatCurrency((paise || 0) / 100);
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+/* Shoe sizes read 5, 5.5, 6: when every size is a number they are kept in numeric order; letter and other sets keep the order they were picked in. */
+const numeric = (list) => (list.length && list.every((z) => String(z).trim() !== '' && Number.isFinite(Number(z))) ? [...list].sort((a, b) => Number(a) - Number(b)) : list);
 
 const Swatch = ({ hex, name }) => <span title={name} aria-hidden="true" className="inline-block h-3.5 w-3.5 rounded-full border border-line-strong align-middle" style={{ background: hex || '#e5e7eb' }} />;
 
@@ -235,10 +237,10 @@ const NewStyle = ({ onClose, onSaved }) => {
   const categories = meta.data?.categories || [];
   const tops = categories.filter((c) => !c.parent_id);
 
-  const toggleSize = (s) => setSizes((x) => (x.some((y) => same(y, s)) ? x.filter((y) => !same(y, s)) : [...x, s]));
+  const toggleSize = (s) => setSizes((x) => numeric(x.some((y) => same(y, s)) ? x.filter((y) => !same(y, s)) : [...x, s]));
   const toggleColour = (c) => setColours((x) => (x.some((y) => same(y.name, c.name)) ? x.filter((y) => !same(y.name, c.name)) : [...x, c]));
-  const pickSet = (name) => { const found = sets.find((s) => s.name === name); setSetName(name); if (found) setSizes(found.sizes); };
-  const addSize = () => { const v = customSize.trim(); if (v && !sizes.some((y) => same(y, v))) setSizes((x) => [...x, v]); setCustomSize(''); };
+  const pickSet = (name) => { const found = sets.find((s) => s.name === name); setSetName(name); if (found) setSizes(numeric(found.sizes)); };
+  const addSize = () => { const v = customSize.trim(); if (v && !sizes.some((y) => same(y, v))) setSizes((x) => numeric([...x, v])); setCustomSize(''); };
   const addColour = () => { const v = customColour.trim(); if (v && !colours.some((y) => same(y.name, v))) setColours((x) => [...x, { name: v, hex: null }]); setCustomColour(''); };
   const cell = (c, s) => qty[`${c}|${s}`] ?? '';
   const setCell = (c, s, v) => setQty((x) => ({ ...x, [`${c}|${s}`]: v }));
@@ -306,7 +308,7 @@ const NewStyle = ({ onClose, onSaved }) => {
               <h3 id="ns-sizes" className="mb-2 text-small font-semibold text-ink-900">{tr('Sizes')}</h3>
               <div className="mb-3 flex flex-wrap gap-2">{sets.map((s) => <Button key={s.name} size="sm" variant={setName === s.name ? 'primary' : 'secondary'} onClick={() => pickSet(s.name)}>{s.name}</Button>)}</div>
               <div className="flex flex-wrap gap-2">
-                {[...new Set([...(sets.find((s) => s.name === setName)?.sizes || []), ...sizes])].map((s) => (
+                {numeric([...new Set([...(sets.find((s) => s.name === setName)?.sizes || []), ...sizes])]).map((s) => (
                   <button key={s} type="button" aria-pressed={sizes.some((y) => same(y, s))} onClick={() => toggleSize(s)}
                     className={`rounded-lg border px-3 py-1.5 text-small font-medium ${sizes.some((y) => same(y, s)) ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line-strong text-ink-500'}`}>{s}</button>
                 ))}

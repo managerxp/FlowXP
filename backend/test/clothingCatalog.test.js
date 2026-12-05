@@ -405,3 +405,13 @@ test('branch transfer grid: several sizes and colours move to another outlet in 
   const r = router.stack.find((l) => l.route?.path === '/styles/:id/transfer' && l.route.methods.post);
   assert.ok(r, 'route exists');
 });
+
+test('numeric sizes are ordered inside each colour (5.5 sits between 5 and 6); letter sizes keep their order', () => {
+  const v = (colour, size) => ({ colour, size });
+  const shoes = [v('Black', '5'), v('Black', '6'), v('Black', '5.5'), v('Brown', '5'), v('Brown', '6'), v('Brown', '5.5')];
+  assert.deepEqual(styles.inSizeOrder(shoes).map((x) => `${x.colour} ${x.size}`), ['Black 5', 'Black 5.5', 'Black 6', 'Brown 5', 'Brown 5.5', 'Brown 6']);
+  const letters = [v('Navy', 'S'), v('Navy', 'XL'), v('Navy', 'M')];
+  assert.deepEqual(styles.inSizeOrder(letters).map((x) => x.size), ['S', 'XL', 'M']);
+  const mixed = [v('Navy', '30'), v('Navy', 'Free')];
+  assert.deepEqual(styles.inSizeOrder(mixed).map((x) => x.size), ['30', 'Free']);
+});

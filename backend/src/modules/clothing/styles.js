@@ -280,11 +280,19 @@ export const getStyle = async (db, tenant, styleId) => {
     `SELECT v.product_id, v.colour, v.colour_hex, v.size, v.sort_order, p.sku, p.barcode, p.selling_price_paise, p.purchase_price_paise, p.mrp_paise, p.min_stock, p.status, ${stock} AS stock
        FROM clothing_variants v JOIN products p ON p.product_id = v.product_id WHERE v.business_id = $1 AND v.style_id = $2 ORDER BY v.sort_order`, params)).rows
     .map((v) => ({ ...v, stock: Number(v.stock), min_stock: Number(v.min_stock) }));
+  inSizeOrder(variants);
   const colours = [...new Map(variants.map((v) => [v.colour, { name: v.colour, hex: v.colour_hex }])).values()];
   const sizes = [...new Map(variants.map((v) => [v.size, v.sort_order])).keys()];
   const grid = {};
   for (const v of variants) (grid[v.colour] ??= {})[v.size] = { product_id: v.product_id, stock: v.stock, sku: v.sku, barcode: v.barcode, selling_price_paise: Number(v.selling_price_paise), low: v.stock <= v.min_stock };
   return withRupees({ ...style, variants, matrix: { colours, sizes, grid }, stock: variants.reduce((a, v) => a + v.stock, 0) });
+};
+
+/** Shoe sizes read 5, 5.5, 6: when every size of a style is a number, order the variants by size inside each colour (a size added later no longer lands at the end). Other size sets keep the order they were made in. */
+export const inSizeOrder = (variants) => {
+  if (!variants.length || !variants.every((v) => v.size !== '' && Number.isFinite(Number(v.size)))) return variants;
+  const rank = new Map(); for (const v of variants) if (!rank.has(v.colour)) rank.set(v.colour, rank.size);
+  return variants.sort((x, y) => rank.get(x.colour) - rank.get(y.colour) || Number(x.size) - Number(y.size));
 };
 
 /** Where a style's stock is: every active outlet with its piece count, and each size/colour with its count at each outlet. Feeds the transfer grid. */
