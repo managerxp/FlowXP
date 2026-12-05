@@ -59,7 +59,7 @@ export default function ReservationSettings() {
               <>
                 <View style={[s.card, { gap: 12 }]}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Text style={{ flex: 1, color: color.ink, fontWeight: '600' }}>{t('Let guests book online')}</Text><Switch value={on} onValueChange={setOn} accessibilityLabel={t('Let guests book online')} /></View>
-                  <Field label="Your reservation address" hint="Made from your name, change it if you like. It becomes part of the link."><TextInput style={s.input} value={f.slug} onChangeText={(v) => set('slug')(v.toLowerCase().replace(/[^a-z0-9-]/g, ''))} maxLength={40} autoCapitalize="none" /></Field>
+                  <Field label="Your reservation address" hint="Made from your name, change it if you like. It becomes part of the link."><TextInput accessibilityLabel={t('Your reservation address')} style={s.input} value={f.slug} onChangeText={(v) => set('slug')(v.toLowerCase().replace(/[^a-z0-9-]/g, ''))} maxLength={40} autoCapitalize="none" /></Field>
                   <View style={{ flexDirection: 'row', gap: 10 }}>
                     <View style={{ flex: 1 }}><Field label="First table"><TextInput style={s.input} value={f.open_time} onChangeText={set('open_time')} placeholder="12:00" maxLength={5} /></Field></View>
                     <View style={{ flex: 1 }}><Field label="Last table"><TextInput style={s.input} value={f.close_time} onChangeText={set('close_time')} placeholder="22:00" maxLength={5} /></Field></View>
@@ -67,12 +67,12 @@ export default function ReservationSettings() {
                   <Field label="A time every (minutes)"><Chips items={SLOTS.map((n) => ({ id: String(n), label: String(n) }))} value={f.slot_min} onChange={set('slot_min')} /></Field>
                   <Field label="Table held for (minutes)"><Chips items={STAYS.map((n) => ({ id: String(n), label: String(n) }))} value={f.stay_min} onChange={set('stay_min')} /></Field>
                   <View style={{ flexDirection: 'row', gap: 10 }}>
-                    <View style={{ flex: 1 }}><Field label="Largest group online"><TextInput style={s.input} value={f.max_party} onChangeText={(v) => set('max_party')(digits(v))} keyboardType="number-pad" maxLength={3} /></Field></View>
-                    <View style={{ flex: 1 }}><Field label="How many days ahead"><TextInput style={s.input} value={f.max_advance_days} onChangeText={(v) => set('max_advance_days')(digits(v))} keyboardType="number-pad" maxLength={3} /></Field></View>
+                    <View style={{ flex: 1 }}><Field label="Largest group online"><TextInput accessibilityLabel={t('Largest group online')} style={s.input} value={f.max_party} onChangeText={(v) => set('max_party')(digits(v))} keyboardType="number-pad" maxLength={3} /></Field></View>
+                    <View style={{ flex: 1 }}><Field label="How many days ahead"><TextInput accessibilityLabel={t('How many days ahead')} style={s.input} value={f.max_advance_days} onChangeText={(v) => set('max_advance_days')(digits(v))} keyboardType="number-pad" maxLength={3} /></Field></View>
                   </View>
-                  <Field label="Offer %" hint="Leave empty for no offer"><TextInput style={s.input} value={f.offer_pct} onChangeText={(v) => set('offer_pct')(v.replace(/[^\d.]/g, ''))} keyboardType="decimal-pad" maxLength={5} /></Field>
-                  <Field label="Offer wording" hint="Shown on the page, e.g. 10% off for online bookings"><TextInput style={s.input} value={f.offer_text} onChangeText={set('offer_text')} maxLength={120} /></Field>
-                  <Field label="Message at the top of the page" hint="Optional: dress code, parking, a festive notice."><TextInput style={s.input} value={f.notice} onChangeText={set('notice')} maxLength={300} /></Field>
+                  <Field label="Offer %" hint="Leave empty for no offer"><TextInput accessibilityLabel={t('Offer %')} style={s.input} value={f.offer_pct} onChangeText={(v) => set('offer_pct')(v.replace(/[^\d.]/g, ''))} keyboardType="decimal-pad" maxLength={5} /></Field>
+                  <Field label="Offer wording" hint="Shown on the page, e.g. 10% off for online bookings"><TextInput accessibilityLabel={t('Offer wording')} style={s.input} value={f.offer_text} onChangeText={set('offer_text')} maxLength={120} /></Field>
+                  <Field label="Message at the top of the page" hint="Optional: dress code, parking, a festive notice."><TextInput accessibilityLabel={t('Message at the top of the page')} style={s.input} value={f.notice} onChangeText={set('notice')} maxLength={300} /></Field>
                 </View>
                 <ErrorText>{problem}</ErrorText>
                 <Button title="Save" onPress={() => { void save(); }} busy={busy} />

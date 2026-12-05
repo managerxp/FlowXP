@@ -74,8 +74,8 @@ const Many = ({ existing, done }: { existing: string[]; done: () => void }) => {
     <View style={{ gap: 10 }}>
       <Soft>Quick set-up: make a row of numbered tables, then rename any of them.</Soft>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <View style={{ flex: 1 }}><Field label="Name starts with"><TextInput style={s.input} value={prefix} onChangeText={setPrefix} maxLength={20} /></Field></View>
-        <View style={{ flex: 1 }}><Field label="How many tables?"><TextInput style={s.input} value={count} onChangeText={(v) => setCount(v.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" /></Field></View>
+        <View style={{ flex: 1 }}><Field label="Name starts with"><TextInput accessibilityLabel={t('Name starts with')} style={s.input} value={prefix} onChangeText={setPrefix} maxLength={20} /></Field></View>
+        <View style={{ flex: 1 }}><Field label="How many tables?"><TextInput accessibilityLabel={t('How many tables?')} style={s.input} value={count} onChangeText={(v) => setCount(v.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" /></Field></View>
       </View>
       <ErrorText>{problem}</ErrorText>
       {note ? <Soft>{note}</Soft> : null}

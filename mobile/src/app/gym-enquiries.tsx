@@ -39,12 +39,12 @@ const AddForm = ({ done }: { done: () => void }) => {
   };
   return (
     <View style={[s.card, { gap: 10 }]}>
-      <Field label="Name"><TextInput style={s.input} value={name} onChangeText={setName} maxLength={160} /></Field>
-      <Field label="Phone"><TextInput style={s.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={20} /></Field>
+      <Field label="Name"><TextInput accessibilityLabel={t('Name')} style={s.input} value={name} onChangeText={setName} maxLength={160} /></Field>
+      <Field label="Phone"><TextInput accessibilityLabel={t('Phone')} style={s.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={20} /></Field>
       <Field label="How did they find you?"><Chips items={SOURCES.map(([id, label]) => ({ id, label }))} value={source} onChange={setSource} /></Field>
       <Field label="What are they looking for?"><Chips items={INTERESTS.map((x) => ({ id: x, label: x }))} value={interest} onChange={(v) => setInterest(v === interest ? '' : v)} /></Field>
       <Field label="Call them"><Chips items={DAYS.map(([label, n]) => ({ id: String(n), label }))} value={days} onChange={setDays} /></Field>
-      <Field label="Note (optional)"><TextInput style={s.input} value={note} onChangeText={setNote} maxLength={500} /></Field>
+      <Field label="Note (optional)"><TextInput accessibilityLabel={t('Note (optional)')} style={s.input} value={note} onChangeText={setNote} maxLength={500} /></Field>
       <ErrorText>{problem}</ErrorText>
       <Button title="Save enquiry" onPress={() => { void save(); }} busy={busy} />
     </View>
@@ -86,7 +86,7 @@ const Row = ({ e, reload }: { e: Enquiry; reload: () => void }) => {
       ) : null}
       {mode === 'call' ? (
         <View style={{ gap: 8 }}>
-          <Field label="What did they say?"><TextInput style={s.input} value={note} onChangeText={setNote} maxLength={500} /></Field>
+          <Field label="What did they say?"><TextInput accessibilityLabel={t('What did they say?')} style={s.input} value={note} onChangeText={setNote} maxLength={500} /></Field>
           <Field label="Call again"><Chips items={DAYS.map(([label, n]) => ({ id: String(n), label }))} value={days} onChange={setDays} /></Field>
           <Button title="Save and call later" busy={busy} disabled={!note.trim()} onPress={() => { void run(() => api.post(`/gym/enquiries/${e.enquiry_id}/notes`, { note: note.trim(), next_follow_up_on: on(Number(days)) })); }} />
           <Button title="Cancel" kind="quiet" onPress={() => setMode('')} />

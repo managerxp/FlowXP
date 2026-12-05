@@ -31,10 +31,10 @@ const Form = ({ start, done, cancel }: { start?: Trainer; done: () => void; canc
   };
   return (
     <View style={[s.card, { gap: 10 }]}>
-      <Field label="Name"><TextInput style={s.input} value={name} onChangeText={setName} maxLength={120} /></Field>
-      <Field label="Phone"><TextInput style={s.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={32} /></Field>
+      <Field label="Name"><TextInput accessibilityLabel={t('Name')} style={s.input} value={name} onChangeText={setName} maxLength={120} /></Field>
+      <Field label="Phone"><TextInput accessibilityLabel={t('Phone')} style={s.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={32} /></Field>
       <Field label="Specialities"><TextInput style={s.input} value={spec} onChangeText={setSpec} maxLength={200} placeholder={t('Strength, yoga, rehab')} /></Field>
-      <Field label="About"><TextInput style={s.input} value={bio} onChangeText={setBio} maxLength={500} /></Field>
+      <Field label="About"><TextInput accessibilityLabel={t('About')} style={s.input} value={bio} onChangeText={setBio} maxLength={500} /></Field>
       <ErrorText>{problem}</ErrorText>
       <Button title="Save" onPress={() => { void save(); }} busy={busy} />
       <Button title="Cancel" kind="quiet" onPress={cancel} />

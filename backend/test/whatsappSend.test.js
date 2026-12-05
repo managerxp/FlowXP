@@ -10,6 +10,9 @@ const { default: assert } = await import('node:assert/strict');
 const { setupTestDb } = await import('./helpers/db.js');
 
 const { skip, cleanup } = await setupTestDb();
+// setupTestDb silences messaging and the config is already read; this file stubs fetch itself, so it switches the driver back on.
+const { default: config } = await import('../src/config/env.js');
+Object.assign(config.messaging, { provider: 'whatsapp_cloud', whatsappToken: 'test-token', whatsappPhoneId: '555000111', whatsappLanguage: config.messaging.whatsappLanguage });
 const { deliver } = await import('../src/modules/messaging/provider.js');
 const { render } = await import('../src/modules/messaging/templates.js');
 

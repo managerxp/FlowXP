@@ -60,11 +60,11 @@ const NewReward = ({ start, done, cancel }: { start?: Reward; done: () => void; 
   };
   return (
     <View style={[s.card, { gap: 10 }]}>
-      <Field label="Name"><TextInput style={s.input} value={name} onChangeText={setName} maxLength={120} /></Field>
-      <Field label="Points it costs"><TextInput style={s.input} value={cost} onChangeText={(v) => setCost(v.replace(/\D/g, ''))} keyboardType="number-pad" /></Field>
+      <Field label="Name"><TextInput accessibilityLabel={t('Name')} style={s.input} value={name} onChangeText={setName} maxLength={120} /></Field>
+      <Field label="Points it costs"><TextInput accessibilityLabel={t('Points it costs')} style={s.input} value={cost} onChangeText={(v) => setCost(v.replace(/\D/g, ''))} keyboardType="number-pad" /></Field>
       <Field label="What members get"><Chips items={KINDS.map(([id, label]) => ({ id, label }))} value={kind} onChange={setKind} /></Field>
-      {kind !== 'ITEM' ? <Field label={kind === 'FREE_DAYS' ? 'How many free days' : 'Discount amount (₹)'}><TextInput style={s.input} value={value} onChangeText={(v) => setValue(v.replace(/\D/g, ''))} keyboardType="number-pad" /></Field> : null}
-      <Field label="How many are available (empty means no limit)"><TextInput style={s.input} value={stock} onChangeText={(v) => setStock(v.replace(/\D/g, ''))} keyboardType="number-pad" /></Field>
+      {kind !== 'ITEM' ? <Field label={kind === 'FREE_DAYS' ? 'How many free days' : 'Discount amount (₹)'}><TextInput accessibilityLabel={t(kind === 'FREE_DAYS' ? 'How many free days' : 'Discount amount (₹)')} style={s.input} value={value} onChangeText={(v) => setValue(v.replace(/\D/g, ''))} keyboardType="number-pad" /></Field> : null}
+      <Field label="How many are available (empty means no limit)"><TextInput accessibilityLabel={t('How many are available (empty means no limit)')} style={s.input} value={stock} onChangeText={(v) => setStock(v.replace(/\D/g, ''))} keyboardType="number-pad" /></Field>
       <ErrorText>{problem}</ErrorText>
       <Button title="Save" onPress={() => { void save(); }} busy={busy} />
       <Button title="Cancel" kind="quiet" onPress={cancel} />
@@ -125,7 +125,7 @@ const Check = ({ label, hint, value, onChange }: { label: string; hint?: string;
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t(label)}</Text>{hint ? <Soft>{t(hint)}</Soft> : null}</View><Switch value={value} onValueChange={onChange} accessibilityLabel={t(label)} /></View>
 );
 const Num = ({ label, value, onChange, hint, decimal }: { label: string; value: string; onChange: (v: string) => void; hint?: string; decimal?: boolean }) => (
-  <Field label={label}><TextInput style={s.input} value={value} onChangeText={(v) => onChange(decimal ? v.replace(/[^\d.]/g, '') : v.replace(/\D/g, ''))} keyboardType={decimal ? 'decimal-pad' : 'number-pad'} />{hint ? <Soft>{t(hint)}</Soft> : null}</Field>
+  <Field label={label}><TextInput accessibilityLabel={t(label)} style={s.input} value={value} onChangeText={(v) => onChange(decimal ? v.replace(/[^\d.]/g, '') : v.replace(/\D/g, ''))} keyboardType={decimal ? 'decimal-pad' : 'number-pad'} />{hint ? <Soft>{t(hint)}</Soft> : null}</Field>
 );
 
 type Rules = { is_enabled: boolean; visit_points: number; renewal_flat_points: number; renewal_points_per_100: number; referral_points: number; referee_points: number; birthday_points: number; milestones: { visits: number; points: number }[]; expiry_days: number | null; max_points_per_day: number | null; min_redeem_points: number; point_value: number };

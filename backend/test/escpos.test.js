@@ -278,7 +278,7 @@ test('a logo is stored, replaced and removed, and shows in the receipt settings'
   const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
   const up = await A.call(business.uploadLogo, { file: { buffer: png, mimetype: 'image/png' } });
   assert.equal(up.code, 200, JSON.stringify(up.body));
-  assert.match(up.body.data.logo_url, /logos\/\d+\/logo-\d+\.png$/);
+  assert.match(up.body.data.logo_url, /logos\/\d+\/logo-\d+(-[0-9a-f]+)?\.png$/);
   const stored = (await pool.query(`SELECT receipt_settings FROM businesses WHERE business_id = $1`, [A.biz])).rows[0].receipt_settings;
   assert.equal(stored.logo_url, up.body.data.logo_url);
   assert.equal(stored.paper_width, 58);                                     // other receipt settings survive
