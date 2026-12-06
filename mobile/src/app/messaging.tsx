@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { tick } from '../lib/haptic';
-import { Alert, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Image, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
@@ -32,6 +32,11 @@ const Samples = () => {
         <View key={x.kind} style={{ gap: 6 }}>
           <Text style={{ color: color.ink, fontWeight: '600', fontSize: 16 }}>{x.title}</Text>
           <Soft>{x.when}</Soft>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }} accessibilityLabel="Sent by FlowXP">
+            <Image source={require('../../assets/icon.png')} accessibilityIgnoresInvertColors style={{ width: 28, height: 28, borderRadius: 14 }} />
+            <Text style={{ color: color.ink, fontWeight: '600' }}>FlowXP</Text>
+            <Text style={{ color: color.soft, fontSize: 13 }}>Business account</Text>
+          </View>
           <View style={{ backgroundColor: color.card, borderColor: color.line, borderWidth: 1, borderRadius: 12, padding: 14, gap: 8 }}>
             <Text style={{ color: color.ink, fontSize: 14, lineHeight: 21 }}>
               {markedParts(x.body).map((p, i) => <Text key={i} style={{ fontWeight: p.bold ? '600' : '400', fontStyle: p.italic ? 'italic' : 'normal' }}>{p.text}</Text>)}

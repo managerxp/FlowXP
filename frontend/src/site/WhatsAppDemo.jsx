@@ -53,7 +53,7 @@ const Piece = ({ p }) => (Array.isArray(p) ? (p[0] === 'br' ? <br /> : <strong c
 const Chat = ({ m }) => (
   <div className="flex h-full flex-col bg-(--color-wa-wall) text-(color:--color-wa-ink)">
     <div className="flex items-center gap-2.5 bg-(--color-wa-bar) px-3.5 pb-2.5 pt-[12%] text-white">
-      <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[11px] font-semibold text-(color:--color-wa-bar)">FX</span>
+      <img src="/icon-192.png" alt="" aria-hidden="true" width="32" height="32" className="h-8 w-8 rounded-full bg-white object-cover" />
       <div className="min-w-0 leading-tight">
         <p className="flex items-center gap-1 text-[13px] font-semibold">FlowXP<BadgeCheck aria-hidden="true" className="h-3.5 w-3.5 fill-(--color-wa-green) text-(color:--color-wa-bar)" /></p>
         <p className="text-[10.5px] text-white/75">Business account</p>
