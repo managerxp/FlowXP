@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tick } from '../../lib/haptic';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { PLATFORMS_ON } from '../../lib/platforms.ts';
@@ -92,7 +93,7 @@ export default function Tables() {
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <Page max={1000}>
-        <ScrollView refreshControl={<RefreshControl refreshing={floor.busy} onRefresh={() => { void floor.refresh(); void open.refresh(); }} />} contentContainerStyle={{ paddingBottom: 24 }}>
+        <ScrollView refreshControl={<RefreshControl refreshing={floor.busy} onRefresh={() => { tick(); void floor.refresh(); void open.refresh(); }} />} contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <View style={{ flex: 1, minWidth: 120 }}><Title>{diningRoom ? 'Tables' : 'Orders'}</Title><Soft>Updates by itself</Soft></View>
             <Button title="Takeaway order" onPress={() => { void takeaway(); }} busy={busy === 'new'} />

@@ -1,4 +1,5 @@
 import { formatDate } from '../lib/display.ts';
+import { tick } from '../lib/haptic';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -75,7 +76,7 @@ export default function Expenses() {
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
         <ColumnList keyboardShouldPersistTaps="handled"
-          style={{ flex: 1 }} data={list.data ?? []} keyExtractor={(e) => String(e.expense_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }}
+          style={{ flex: 1 }} data={list.data ?? []} keyExtractor={(e) => String(e.expense_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }}
           ListEmptyComponent={list.data ? <Empty>No expenses in this time. Tap Add an expense when you pay for something.</Empty> : null}
           renderItem={({ item: e }) => <Line left={e.category} sub={`${formatDate(e.expense_date)} · ${e.payment_method.replace('_', ' ').toLowerCase()}${e.description ? ` · ${e.description}` : ''}`} right={rupees(toPaise(e.amount))} onPress={() => remove(e)} />}
         />

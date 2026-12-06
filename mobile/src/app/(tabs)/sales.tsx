@@ -1,4 +1,5 @@
 import { memo, useEffect, useState } from 'react';
+import { tick } from '../../lib/haptic';
 import { RefreshControl, Text, View } from 'react-native';
 import { SearchBox } from '../../lib/SearchBox.tsx';
 import { router } from 'expo-router';
@@ -73,7 +74,7 @@ export default function Sales() {
             {bills.error && !bills.data ? <Failed message={bills.error} onRetry={() => { void bills.refresh(); }} /> : null}
             <ColumnList
               style={{ flex: 1 }} data={bills.data ?? []} keyExtractor={(i) => String(i.invoice_id)}
-              refreshControl={<RefreshControl refreshing={bills.busy} onRefresh={() => { void bills.refresh(); void summary.refresh(); }} />}
+              refreshControl={<RefreshControl refreshing={bills.busy} onRefresh={() => { tick(); void bills.refresh(); void summary.refresh(); }} />}
               ListEmptyComponent={bills.busy ? <Loading what="Loading bills" /> : <Empty>{search ? 'No bill matches that. Check the spelling, or choose a longer period above.' : 'No bills in this period yet. Choose a longer period above, or make a bill on Sell.'}</Empty>}
               ListFooterComponent={bills.data && bills.data.length >= 200 ? <Empty>Showing the latest 200 bills. Search, or choose a shorter period, to find others.</Empty> : null}
               renderItem={renderBill}

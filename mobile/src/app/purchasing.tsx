@@ -1,4 +1,5 @@
 import { formatDate } from '../lib/display.ts';
+import { tick } from '../lib/haptic';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { SearchBox } from '../lib/SearchBox.tsx';
@@ -49,11 +50,11 @@ export default function Purchasing() {
         {(show === 'due' ? due : list).error && !(show === 'due' ? due : list).data ? <Failed message={(show === 'due' ? due : list).error} onRetry={() => { void (show === 'due' ? due : list).refresh(); }} /> : null}
         {(show === 'due' ? due : list).busy && !(show === 'due' ? due : list).data ? <Loading /> : null}
         {show === 'due' ? (
-          <ColumnList style={{ flex: 1, marginTop: 8 }} data={due.data ?? []} keyExtractor={(d) => String(d.po_id)} refreshing={due.busy} onRefresh={() => { void due.refresh(); }}
+          <ColumnList style={{ flex: 1, marginTop: 8 }} data={due.data ?? []} keyExtractor={(d) => String(d.po_id)} refreshing={due.busy} onRefresh={() => { tick(); void due.refresh(); }}
             ListEmptyComponent={due.data ? <Empty>Nothing is due to arrive. Orders that are approved and not yet delivered show here.</Empty> : null}
             renderItem={({ item: d }) => <Line left={`${d.po_number} · ${d.supplier}`} sub={`${d.units} units still due on ${d.lines} product${d.lines === 1 ? '' : 's'}${d.expected_date ? ` · expected ${formatDate(d.expected_date)}` : ''}`} right={d.status === 'PARTIAL' ? 'Part' : undefined} onPress={() => router.push({ pathname: '/purchase-order/[id]', params: { id: String(d.po_id) } })} />} />
         ) : (
-          <ColumnList style={{ flex: 1, marginTop: 8 }} data={list.data ?? []} keyExtractor={(p) => String(p.po_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }} keyboardShouldPersistTaps="handled"
+          <ColumnList style={{ flex: 1, marginTop: 8 }} data={list.data ?? []} keyExtractor={(p) => String(p.po_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }} keyboardShouldPersistTaps="handled"
             ListEmptyComponent={list.data ? <Empty>No orders here.</Empty> : null}
             renderItem={({ item: p }) => <Line left={`${p.po_number} · ${p.supplier}`} sub={`${formatDate(p.po_date)} · ${PO_LABEL[p.status]}${p.balance > 0 && ['PARTIAL', 'RECEIVED'].includes(p.status) ? ` · owe ${money(p.balance)}` : ''}`} right={money(p.total)} onPress={() => router.push({ pathname: '/purchase-order/[id]', params: { id: String(p.po_id) } })} />} />
         )}

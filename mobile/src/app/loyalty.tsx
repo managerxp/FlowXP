@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { router, useFocusEffect } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -28,7 +29,7 @@ const Coupons = () => {
   if (!rows) return <Loading />;
   const today = todayText();
   return (
-    <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+    <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
       <View style={{ padding: 16, gap: 8 }}><Button title="New coupon" onPress={() => router.push('/coupon-edit')} /><ErrorText>{problem}</ErrorText></View>
       {rows.length === 0 ? <Empty>No coupons yet. Create one and give the code to a customer; the cashier enters it at billing.</Empty> : null}
       {rows.map((c) => (

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -45,7 +46,7 @@ export default function GymPlanEdit() {
     </View>
   );
   const row = (label: string, value: boolean, on: (v: boolean) => void) => (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><Text style={{ color: color.ink, flex: 1 }}>{t(label)}</Text><Switch value={value} onValueChange={on} accessibilityLabel={t(label)} /></View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}><Text style={{ color: color.ink, flex: 1 }}>{t(label)}</Text><Switch value={value} onValueChange={(v) => { tick(); on(v); }} accessibilityLabel={t(label)} /></View>
   );
   const allIds = branches.map((b) => b.branch_id);
 

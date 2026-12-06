@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '../lib/api.ts';
@@ -161,7 +162,7 @@ export default function GstFiling() {
       <Page max={720}>
         <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Title>GST filing</Title><Button title="Back" kind="quiet" onPress={() => goBack()} /></View>
         {!may ? <Empty>Only owners and admins can prepare returns.</Empty> : (
-          <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={busy && !filings} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={busy && !filings} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
             <Soft style={{ paddingHorizontal: 16, paddingBottom: 8 }}>{t('Prepare your GSTR-1 file, the GSTR-3B figures and e-invoice files. You upload them on the GST portal.')}</Soft>
             <Text style={{ color: color.soft, fontSize: 13, paddingHorizontal: 16 }}>{t('Month')}</Text>
             <Chips items={months.map((m) => ({ id: m, label: monthLabel(m) }))} value={period} onChange={setPeriod} />

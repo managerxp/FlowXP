@@ -1,4 +1,5 @@
 import CategoryPick, { useCategory } from '../../lib/CategoryPick.tsx';
+import { tick } from '../../lib/haptic';
 import { useEffect, useState } from 'react';
 import { Alert, Image, ScrollView, Switch, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -106,7 +107,7 @@ export default function NewProduct() {
           {gst !== '0' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
               <Text style={{ color: color.ink, flex: 1 }}>{t('Price includes GST')}</Text>
-              <Switch value={inclusive} onValueChange={setInclusive} accessibilityLabel={t('Price includes GST')} />
+              <Switch value={inclusive} onValueChange={(v) => { tick(); setInclusive(v); }} accessibilityLabel={t('Price includes GST')} />
             </View>
           ) : null}
           </> : null}

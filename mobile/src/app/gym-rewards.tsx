@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Alert, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
@@ -122,7 +123,7 @@ const Owing = () => {
 };
 
 const Check = ({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) => (
-  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t(label)}</Text>{hint ? <Soft>{t(hint)}</Soft> : null}</View><Switch value={value} onValueChange={onChange} accessibilityLabel={t(label)} /></View>
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t(label)}</Text>{hint ? <Soft>{t(hint)}</Soft> : null}</View><Switch value={value} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={t(label)} /></View>
 );
 const Num = ({ label, value, onChange, hint, decimal }: { label: string; value: string; onChange: (v: string) => void; hint?: string; decimal?: boolean }) => (
   <Field label={label}><TextInput accessibilityLabel={t(label)} style={s.input} value={value} onChangeText={(v) => onChange(decimal ? v.replace(/[^\d.]/g, '') : v.replace(/\D/g, ''))} keyboardType={decimal ? 'decimal-pad' : 'number-pad'} />{hint ? <Soft>{t(hint)}</Soft> : null}</Field>

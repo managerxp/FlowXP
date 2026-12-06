@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { tick } from '../../lib/haptic';
 import { ActivityIndicator, Alert, FlatList, Image, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -341,7 +342,7 @@ export default function Sell() {
       {kitchenShop ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
           <Text style={{ color: color.ink }}>{t('Send to the kitchen / barista')}</Text>
-          <Switch value={kitchen} onValueChange={setKitchen} accessibilityLabel="Send to the kitchen" />
+          <Switch value={kitchen} onValueChange={(v) => { tick(); setKitchen(v); }} accessibilityLabel="Send to the kitchen" />
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>

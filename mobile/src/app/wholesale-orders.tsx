@@ -1,4 +1,5 @@
 import { formatDate } from '../lib/display.ts';
+import { tick } from '../lib/haptic';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { SearchBox } from '../lib/SearchBox.tsx';
@@ -42,7 +43,7 @@ export default function WholesaleOrders() {
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
         <ColumnList
-          style={{ flex: 1, marginTop: 8 }} data={list.data ?? []} keyExtractor={(o) => String(o.order_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }} keyboardShouldPersistTaps="handled"
+          style={{ flex: 1, marginTop: 8 }} data={list.data ?? []} keyExtractor={(o) => String(o.order_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }} keyboardShouldPersistTaps="handled"
           ListEmptyComponent={list.data ? <Empty>No orders here. Tap New to take one.</Empty> : null}
           renderItem={({ item: o }) => (
             <Line left={`${o.order_number} · ${o.customer}`} sub={`${formatDate(o.order_date)} · ${STATUS_LABEL[o.status]}${o.lines ? ` · ${o.lines} products` : ''}`} right={rupees(toPaise(o.total))}

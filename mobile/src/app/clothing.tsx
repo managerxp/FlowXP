@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Modal, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { goBack } from '../lib/nav.ts';
@@ -29,7 +30,7 @@ export default function Clothing() {
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
         <ColumnList keyboardShouldPersistTaps="handled"
-          style={{ flex: 1 }} data={list.data ?? []} keyExtractor={(x) => String(x.style_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }}
+          style={{ flex: 1 }} data={list.data ?? []} keyExtractor={(x) => String(x.style_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }}
           ListEmptyComponent={list.data ? <Empty>No styles yet. Add your first style on the website.</Empty> : null}
           renderItem={({ item: x }) => (
             <Line

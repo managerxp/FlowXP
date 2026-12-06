@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tick } from '../../lib/haptic';
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -47,7 +48,7 @@ export default function Members() {
           <SearchBox value={text} onChange={setText} placeholder="Name, phone or member number" label="Find a member" />
         </View>
         <Chips items={FILTERS} value={state} onChange={setState} />
-        <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 120 }} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={list.busy && !!list.data} onRefresh={() => { void list.refresh(); }} />}>
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 120 }} keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={list.busy && !!list.data} onRefresh={() => { tick(); void list.refresh(); }} />}>
           {list.busy && !list.data ? <Loading /> : null}
           {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
           {list.data && list.data.length === 0 ? <Empty>{q || state ? t('No member matches that.') : t('No members yet. Add the first one above.')}</Empty> : null}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Alert, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -71,7 +72,7 @@ export default function Held() {
         <View style={{ paddingHorizontal: 16 }}><ErrorText>{problem}</ErrorText></View>
         {server.busy && !server.data && !local.length ? <Loading what="Loading held bills" /> : null}
         <ColumnList
-          style={{ flex: 1 }} data={rows} keyExtractor={(r) => String(r.hold_id)} refreshing={server.busy} onRefresh={() => { void server.refresh(); loadLocal(); }}
+          style={{ flex: 1 }} data={rows} keyExtractor={(r) => String(r.hold_id)} refreshing={server.busy} onRefresh={() => { tick(); void server.refresh(); loadLocal(); }}
           ListEmptyComponent={server.data || local.length === 0 ? <Empty>No bills on hold. Hold one from the till when a customer steps away.</Empty> : null}
           renderItem={({ item: r }) => (
             <View style={{ padding: 16, borderTopWidth: 1, borderColor: color.line, backgroundColor: color.card, gap: 6 }}>

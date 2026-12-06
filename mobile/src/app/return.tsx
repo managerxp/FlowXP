@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tick } from '../lib/haptic';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -87,7 +88,7 @@ export default function Return() {
                 {lines.some((l) => l.tracks_stock) ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, paddingHorizontal: 16 }}>
                     <Text style={{ color: color.ink, flex: 1 }}>Put the items back in stock</Text>
-                    <Switch value={restock} onValueChange={setRestock} accessibilityLabel="Put the items back in stock" />
+                    <Switch value={restock} onValueChange={(v) => { tick(); setRestock(v); }} accessibilityLabel="Put the items back in stock" />
                   </View>
                 ) : null}
                 <View style={{ padding: 16, gap: 8 }}>

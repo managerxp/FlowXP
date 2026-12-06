@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '../lib/icons.tsx';
@@ -34,7 +35,7 @@ const TextField = ({ label, value, onChange, big = false, max, keyboard, caps }:
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 }}>
     <Text style={{ flex: 1, color: color.ink }}>{t(label)}</Text>
-    <Switch value={value} onValueChange={onChange} accessibilityLabel={t(label)} />
+    <Switch value={value} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={t(label)} />
   </View>
 );
 

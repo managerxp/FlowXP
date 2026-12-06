@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -117,11 +118,11 @@ export default function GoodsReceived() {
                   <>
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
                       <Text style={{ color: color.ink, flex: 1 }}>Accept more than was ordered</Text>
-                      <Switch value={extra} onValueChange={setExtra} accessibilityLabel="Accept more than was ordered" />
+                      <Switch value={extra} onValueChange={(v) => { tick(); setExtra(v); }} accessibilityLabel="Accept more than was ordered" />
                     </View>
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
                       <Text style={{ color: color.ink, flex: 1 }}>Close the order: no more is coming</Text>
-                      <Switch value={closePO} onValueChange={setClosePO} accessibilityLabel="Close the order" />
+                      <Switch value={closePO} onValueChange={(v) => { tick(); setClosePO(v); }} accessibilityLabel="Close the order" />
                     </View>
                   </>
                 ) : null}

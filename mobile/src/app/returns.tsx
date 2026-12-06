@@ -1,4 +1,5 @@
 import { formatDate } from '../lib/display.ts';
+import { tick } from '../lib/haptic';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
@@ -37,7 +38,7 @@ export default function Returns() {
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
         <ColumnList
-          style={{ flex: 1, marginTop: 8 }} data={list.data ?? []} keyExtractor={(r) => String(r.return_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }}
+          style={{ flex: 1, marginTop: 8 }} data={list.data ?? []} keyExtractor={(r) => String(r.return_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }}
           ListEmptyComponent={list.data ? <Empty>No returns here yet.</Empty> : null}
           renderItem={({ item: r }) => (
             <Line left={`${r.return_number} · ${r.customer ?? r.supplier ?? ''}`} sub={`${formatDate(r.created_at)} · ${REASON_LABEL[r.reason]} · ${r.invoice_number ?? r.po_number ?? ''}${r.cn_number ? ` · ${r.cn_number}` : r.dn_number ? ` · ${r.dn_number}` : ''}`}

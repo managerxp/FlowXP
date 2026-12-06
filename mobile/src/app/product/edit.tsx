@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../../lib/haptic';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -103,7 +104,7 @@ export default function EditProduct() {
                 : <Chips items={GST.map((g) => ({ id: g, label: `${g}%` }))} value={f.tax_rate} onChange={set('tax_rate')} />}
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
                 <Text style={{ color: color.ink, flex: 1 }}>Price includes GST</Text>
-                <Switch value={inclusive} onValueChange={setInclusive} accessibilityLabel="Price includes GST" />
+                <Switch value={inclusive} onValueChange={(v) => { tick(); setInclusive(v); }} accessibilityLabel="Price includes GST" />
               </View>
               </> : null}
               {cessOn ? field('cess_rate', 'Cess % (optional)', { keyboard: 'decimal-pad' }) : null}
@@ -117,7 +118,7 @@ export default function EditProduct() {
               {field('description', 'Description (optional)', { multiline: true })}
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
                 <Text style={{ color: color.ink, flex: 1 }}>Count the stock of this product</Text>
-                <Switch value={track} onValueChange={setTrack} accessibilityLabel="Count the stock" />
+                <Switch value={track} onValueChange={(v) => { tick(); setTrack(v); }} accessibilityLabel="Count the stock" />
               </View>
               {track ? field('min_stock', 'Tell me when stock falls to', { keyboard: 'decimal-pad' }) : null}
               {field('barcode', p.barcode ? `Add another barcode (now ${p.barcode})` : 'Add a barcode', { keyboard: 'number-pad' })}

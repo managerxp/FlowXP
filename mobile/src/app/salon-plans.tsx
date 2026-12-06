@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tick } from '../lib/haptic';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -32,7 +33,7 @@ export default function SalonPlans() {
         <SavedNote at={cur.savedAt} />
         {cur.error && !cur.data ? <Failed message={cur.error} onRetry={() => { void cur.refresh(); }} /> : null}
         {cur.busy && !cur.data ? <Loading /> : null}
-        <ScrollView refreshControl={<RefreshControl refreshing={cur.busy} onRefresh={() => { void cur.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32, paddingTop: 8 }}>
+        <ScrollView refreshControl={<RefreshControl refreshing={cur.busy} onRefresh={() => { tick(); void cur.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32, paddingTop: 8 }}>
           {kind === 'membership' ? (
             <>
               {plans.data && plans.data.length === 0 ? <Empty>No membership yet. A membership gives regular clients a discount or free services for a fee.</Empty> : null}

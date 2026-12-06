@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { View } from 'react-native';
 import { SearchBox } from '../lib/SearchBox.tsx';
 import { router } from 'expo-router';
@@ -41,7 +42,7 @@ export default function WholesaleCustomers() {
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
         <ColumnList
-          style={{ flex: 1, marginTop: 8 }} data={list.data ?? []} keyExtractor={(c) => String(c.customer_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }} keyboardShouldPersistTaps="handled"
+          style={{ flex: 1, marginTop: 8 }} data={list.data ?? []} keyExtractor={(c) => String(c.customer_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }} keyboardShouldPersistTaps="handled"
           ListEmptyComponent={list.data ? <Empty>{show === 'all' ? 'No customer matches.' : 'Nobody here.'}</Empty> : null}
           renderItem={({ item: c }) => (
             <Line left={c.name} sub={[c.city, c.phone, c.credit_limit > 0 ? `limit ${money(c.credit_limit)}` : null, (c.overdue ?? 0) > 0 ? `${money(c.overdue ?? 0)} overdue` : null].filter(Boolean).join(' · ')}

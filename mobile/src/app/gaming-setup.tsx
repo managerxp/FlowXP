@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, currentBusiness, useSession, useGstOn } from '../lib/session.ts';
@@ -25,7 +26,7 @@ const Input = ({ label, value, onChange, hint, numeric, max, placeholder }: { la
   </Field>
 );
 const Row = ({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) => (
-  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t(label)}</Text>{hint ? <Soft>{t(hint)}</Soft> : null}</View><Switch value={value} onValueChange={onChange} accessibilityLabel={t(label)} /></View>
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t(label)}</Text>{hint ? <Soft>{t(hint)}</Soft> : null}</View><Switch value={value} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={t(label)} /></View>
 );
 const Multi = ({ items, values, onToggle }: { items: { id: string; label: string }[]; values: string[]; onToggle: (id: string) => void }) => (
   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

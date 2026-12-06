@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tick } from '../lib/haptic';
 import { display } from '../lib/theme.ts';
 import { router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
@@ -46,7 +47,7 @@ export default function Reports() {
         {error && !r ? <Failed message={error} onRetry={() => { void refresh(); }} /> : null}
         {busy && !r ? <Loading /> : null}
         {r ? (
-          <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+          <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
             <AskReports />
             <View style={{ margin: 16, padding: 20, gap: 16, borderRadius: 24, borderCurve: 'continuous', backgroundColor: color.navy }}>
               <Text style={{ color: color.onNavySoft, fontSize: 14, fontWeight: '500' }}>{t(rangeId === 'today' ? "Today's sales" : 'Sales')}</Text>

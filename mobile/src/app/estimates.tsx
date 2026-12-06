@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Alert, Share, View } from 'react-native';
 import { useScope } from '../lib/local.ts';
 import { pname, type Product } from '../lib/catalog.ts';
@@ -114,7 +115,7 @@ export default function Estimates() {
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
         <ColumnList keyboardShouldPersistTaps="handled"
-          style={{ flex: 1 }} data={list.data ?? []} keyExtractor={(e) => String(e.estimate_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }}
+          style={{ flex: 1 }} data={list.data ?? []} keyExtractor={(e) => String(e.estimate_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }}
           ListEmptyComponent={list.data ? <Empty>No estimates yet. Tap New estimate to quote a price.</Empty> : null}
           renderItem={({ item: e }) => (
             <View style={{ gap: 6 }}>

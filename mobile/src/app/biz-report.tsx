@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tick } from '../lib/haptic';
 import { router, useLocalSearchParams } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -44,7 +45,7 @@ export default function BizReport() {
         {load.error && !view ? <Failed message={load.error} onRetry={() => { void load.refresh(); }} /> : null}
         {load.busy && !view ? <Loading /> : null}
         {view ? (
-          <ScrollView refreshControl={<RefreshControl refreshing={load.busy} onRefresh={() => { void load.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+          <ScrollView refreshControl={<RefreshControl refreshing={load.busy} onRefresh={() => { tick(); void load.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
             {!statement ? <AskReports suggested={dated ? aboutReport(t('Explain my {report} report from {from} to {to}.'), t(title), range.from, range.to) : aboutReport(t('Explain my {report} report.'), t(title))} /> : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 }}>
               {view.stats.map((x) => <Stat key={x.label} label={x.label} value={x.value} note={x.note} tone={x.bad ? color.danger : undefined} />)}

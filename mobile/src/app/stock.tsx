@@ -1,4 +1,5 @@
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '../lib/icons.tsx';
@@ -144,7 +145,7 @@ export default function Stock() {
         {error && !data ? <Failed message={error} onRetry={() => { void refresh(); }} /> : null}
         {busy && !data ? <Loading /> : null}
         <ColumnList keyboardShouldPersistTaps="handled"
-          style={{ flex: 1, marginTop: 8 }} data={shown} keyExtractor={(r) => String(r.product_id)} refreshing={busy} onRefresh={() => { void refresh(); }}
+          style={{ flex: 1, marginTop: 8 }} data={shown} keyExtractor={(r) => String(r.product_id)} refreshing={busy} onRefresh={() => { tick(); void refresh(); }}
           ListEmptyComponent={data ? <Empty>{filter === 'all' && !text ? 'No stock is being counted yet. Turn on "Count the stock" for an item to see it here.' : 'Nothing here.'}</Empty> : null}
           renderItem={renderRow}
         />

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { router, useFocusEffect } from 'expo-router';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -43,7 +44,7 @@ export default function StockCounts() {
       <Page max={640}>
         <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Title>Stock counts</Title><Button title="Back" kind="quiet" onPress={() => goBack()} /></View>
         {!ok ? <Empty>You do not have access to stock counts.</Empty> : error && !rows ? <Failed message={error} onRetry={() => { void load(); }} /> : !rows ? <Loading /> : (
-          <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+          <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
             <View style={{ padding: 16, gap: 10 }}>
               <Soft>{t('Walk the shelf, scan each product once per unit, and see what differs from the system before anything changes.')}</Soft>
               <Text style={{ color: color.soft, fontSize: 13 }}>{t('Name')}</Text>

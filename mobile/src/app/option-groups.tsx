@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { router, useFocusEffect } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,7 +31,7 @@ export default function OptionGroups() {
       <Page max={640}>
         <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Title>Options & add-ons</Title><Button title="Back" kind="quiet" onPress={() => goBack()} /></View>
         {!ok ? <Empty>You do not have access to options.</Empty> : error && !groups ? <Failed message={error} onRetry={() => { void load(); }} /> : !groups ? <Loading /> : (
-          <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+          <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
             <View style={{ padding: 16, gap: 8 }}>
               <Soft>{[t('Sizes, levels and add-ons customers choose on a dish'), t('{n} in use', { n: active.length }), unused ? t('{n} not on any dish', { n: unused }) : ''].filter(Boolean).join(' · ')}</Soft>
               <Button title="New group" onPress={() => router.push('/option-group-edit')} />

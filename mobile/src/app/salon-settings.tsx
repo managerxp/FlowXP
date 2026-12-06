@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Alert, Pressable, ScrollView, Share, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,7 +25,7 @@ const Input = ({ label, value, onChange, hint, numeric, max, placeholder, multil
   </Field>
 );
 const Row = ({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) => (
-  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t(label)}</Text>{hint ? <Soft>{t(hint)}</Soft> : null}</View><Switch value={value} onValueChange={onChange} accessibilityLabel={t(label)} /></View>
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t(label)}</Text>{hint ? <Soft>{t(hint)}</Soft> : null}</View><Switch value={value} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={t(label)} /></View>
 );
 const Days = ({ label, value, onChange }: { label: string; value: number[]; onChange: (v: number[]) => void }) => (
   <Field label={label}>

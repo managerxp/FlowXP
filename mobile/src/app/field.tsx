@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '../lib/icons.tsx';
 import { router } from 'expo-router';
@@ -75,7 +76,7 @@ export default function Field() {
         <Chips items={days.map((d) => ({ id: d.id, label: d.label }))} value={date} onChange={(d) => { setDate(d); setPlanning(false); }} />
         {sync.changesPending > 0 ? <Text accessibilityLiveRegion="polite" style={{ color: color.warn, fontWeight: '600', paddingHorizontal: 16, paddingTop: 8 }}>{`${sync.changesPending} thing${sync.changesPending === 1 ? '' : 's'} done on this phone will be sent when you are online.`}</Text> : null}
         <SavedNote at={route.savedAt} />
-        <ScrollView refreshControl={<RefreshControl refreshing={route.busy} onRefresh={() => { void route.refresh(); void visits.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+        <ScrollView refreshControl={<RefreshControl refreshing={route.busy} onRefresh={() => { tick(); void route.refresh(); void visits.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
           {route.error && !route.data ? <Failed message={date === today ? route.error : 'No internet, and this day has not been saved on this phone yet. Open it once with the internet on.'} onRetry={() => { void route.refresh(); }} /> : null}
           {route.busy && !route.data ? <Loading what="Loading your route" /> : null}
           {sm ? (

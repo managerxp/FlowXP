@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { router, useFocusEffect } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -37,7 +38,7 @@ export default function Notes() {
           <>
             <Chips items={[{ id: 'credit', label: 'Credit notes' }, { id: 'debit', label: 'Debit notes' }]} value={tab} onChange={setTab} />
             {error && !rows ? <Failed message={error} onRetry={() => { void load(); }} /> : !rows ? <Loading /> : (
-              <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+              <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
                 <Soft style={{ padding: 16 }}>{t('Credit notes are for goods customers brought back. Debit notes are for goods sent back to a supplier, or a price correction.')}</Soft>
                 {rows.length === 0 ? <Empty>{tab === 'credit' ? 'No credit notes yet.' : 'No debit notes yet.'}</Empty> : null}
                 {tab === 'credit' ? credit?.map((c) => <Line key={c.cn_id} left={c.cn_number} right={money(c.total)} sub={creditLine(c)} onPress={() => router.push({ pathname: '/note', params: { type: 'credit', id: String(c.cn_id) } })} />)

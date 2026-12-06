@@ -13,7 +13,7 @@ export type Palette = {
 };
 
 export const LIGHT: Palette = {
-  brand: '#0054fa', ink: '#0f2557', soft: '#6b7385', line: '#e6e9ee', lineStrong: '#cdd3dc', bg: '#f8f9f7', card: '#ffffff', danger: '#b4443c', ok: '#2f7d5b', warn: '#9a5b13',
+  brand: '#0054fa', ink: '#0f2557', soft: '#5f677a', line: '#e6e9ee', lineStrong: '#cdd3dc', bg: '#f8f9f7', card: '#ffffff', danger: '#b4443c', ok: '#2f7d5b', warn: '#9a5b13',
   tint: '#eef3fe', tintLine: '#c9d8fa', press: '#e8eefc', wash: '#f2f4f6', dangerBg: '#fbf0ef', warnBg: '#fdf5e7', okBg: '#ebf5ef', dangerLine: '#f0cdca', warnLine: '#f2ddb0',
   action: '#0054fa', onAction: '#ffffff', navy: '#00369f', onNavy: '#ffffff', onNavySoft: '#b4c9fe'
 };

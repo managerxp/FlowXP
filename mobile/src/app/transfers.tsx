@@ -1,4 +1,5 @@
 import { formatDate } from '../lib/display.ts';
+import { tick } from '../lib/haptic';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
@@ -31,7 +32,7 @@ export default function Transfers() {
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
         <ColumnList
-          style={{ flex: 1, marginTop: 8 }} data={list.data ?? []} keyExtractor={(t) => String(t.transfer_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }}
+          style={{ flex: 1, marginTop: 8 }} data={list.data ?? []} keyExtractor={(t) => String(t.transfer_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }}
           ListEmptyComponent={list.data ? <Empty>{show === 'open' ? 'Nothing is being moved right now.' : 'Nothing here.'}</Empty> : null}
           renderItem={({ item: t }) => <Line left={`${t.transfer_number} · ${STATUS_LABEL[t.status]}`} sub={`${transferText(t)} · ${formatDate(t.created_at)}`} onPress={() => router.push({ pathname: '/transfer/[id]', params: { id: String(t.transfer_id) } })} />}
         />

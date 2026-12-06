@@ -20,7 +20,7 @@ const Price = ({ plan, cycle, bundle }) => {
 
   return (
     <p className="flex items-baseline gap-1.5">
-      <span className="text-3xl font-semibold tracking-tight text-ink-900">
+      <span className="text-4xl font-semibold tracking-tight text-ink-900">
         {formatMoney(paise)}
       </span>
       <span className="text-sm text-ink-400">/{cycle === 'YEARLY' ? 'year' : 'month'}</span>
@@ -99,7 +99,7 @@ const PricingTable = () => {
               className={`lift relative ${featured ? 'plan-featured border-brand-500 ring-1 ring-brand-500' : ''}`}
             >
               {featured && (
-                <span className="absolute -top-2.5 left-6 rounded-full bg-brand-500 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                <span className="absolute -top-2.5 left-6 rounded-full bg-brand-500 px-2.5 py-0.5 text-caption font-semibold text-white">
                   Most popular
                 </span>
               )}
@@ -125,7 +125,7 @@ const PricingTable = () => {
                 variant={featured ? 'primary' : 'secondary'}
                 className="mt-7 w-full"
               >
-                Start free trial
+                Start the 7-day trial
               </Button>
             </Card>
           );

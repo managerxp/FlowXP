@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../../lib/haptic';
 import { View } from 'react-native';
 import { SearchBox } from '../../lib/SearchBox.tsx';
 import { router } from 'expo-router';
@@ -36,7 +37,7 @@ export default function SalonClients() {
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
         <ColumnList
-          style={{ flex: 1, marginTop: 8 }} data={rows} keyExtractor={(c) => String(c.customer_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }} keyboardShouldPersistTaps="handled"
+          style={{ flex: 1, marginTop: 8 }} data={rows} keyExtractor={(c) => String(c.customer_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }} keyboardShouldPersistTaps="handled"
           ListEmptyComponent={list.data ? <Empty>No client matches.</Empty> : null}
           renderItem={({ item: c }) => (
             <Line left={c.name} sub={`${clientLine(c)}${c.membership ? ` · ${c.membership}` : ''}`} right={c.outstanding && c.outstanding > 0 ? `Owes ${rupees(toPaise(c.outstanding))}` : c.total_spent != null ? rupees(toPaise(c.total_spent)) : undefined}

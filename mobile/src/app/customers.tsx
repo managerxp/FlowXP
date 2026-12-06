@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SearchBox } from '../lib/SearchBox.tsx';
 import { Ionicons } from '../lib/icons.tsx';
@@ -90,7 +91,7 @@ export default function Customers() {
         {offline && local.length > 0 ? <Text style={{ color: color.warn, paddingHorizontal: 16, paddingBottom: 6 }}>No internet. Showing the customers saved on this phone.</Text> : null}
         <View style={{ paddingHorizontal: 16 }}><ErrorText>{pickError}</ErrorText></View>
         <ColumnList
-          style={{ flex: 1 }} data={shown} keyExtractor={(c) => String(c.customer_id)} keyboardShouldPersistTaps="handled" refreshing={busy} onRefresh={() => { void refresh(); }}
+          style={{ flex: 1 }} data={shown} keyExtractor={(c) => String(c.customer_id)} keyboardShouldPersistTaps="handled" refreshing={busy} onRefresh={() => { tick(); void refresh(); }}
           ListEmptyComponent={busy ? <Loading what="Loading customers" /> : <Empty>{search ? 'No customer matches.' : show === 'owing' ? 'Nobody owes you anything.' : show === 'best' ? 'No purchases yet.' : 'No customers yet. Add a customer to keep their bills and what they owe.'}</Empty>}
           renderItem={renderRow}
         />

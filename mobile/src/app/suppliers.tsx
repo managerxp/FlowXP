@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tick } from '../lib/haptic';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -61,7 +62,7 @@ export default function Suppliers() {
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
         <ColumnList keyboardShouldPersistTaps="handled"
-          style={{ flex: 1 }} data={list.data ?? []} keyExtractor={(x) => String(x.supplier_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }}
+          style={{ flex: 1 }} data={list.data ?? []} keyExtractor={(x) => String(x.supplier_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }}
           ListEmptyComponent={list.data ? <Empty>No suppliers yet. Add one, or receive stock without naming a supplier.</Empty> : null}
           renderItem={({ item: x }) => <Line left={x.name} sub={`${x.phone ?? 'No phone'}${x.open_orders ? ` · ${x.open_orders} orders on the way` : ''}${x.last_po_date ? ` · last ${x.last_po_date.slice(0, 10)}` : ''}`} right={x.payable_balance > 0 ? `Owe ${rupees(toPaise(x.payable_balance))}` : undefined} />}
         />

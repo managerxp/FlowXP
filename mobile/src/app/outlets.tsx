@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { router, useFocusEffect } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -36,7 +37,7 @@ const OutletList = () => {
       {error && !outlets ? <Failed message={error} onRetry={() => { void load(); }} /> : null}
       {busy && !outlets ? <Loading /> : null}
       {outlets ? (
-        <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+        <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
           <View style={{ padding: 16, gap: 8 }}>
             <Button title="Add outlet" onPress={() => router.push('/outlet-edit')} />
             {outlets.some((o) => o.status !== 'ACTIVE') ? <Button title={showClosed ? t('Hide closed outlets') : t('Show closed outlets')} kind="quiet" onPress={() => setShowClosed((v) => !v)} /> : null}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Alert, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../lib/api.ts';
@@ -44,7 +45,7 @@ export default function Expiry() {
         {list.error && !list.data ? <Failed message={list.error} onRetry={() => { void list.refresh(); }} /> : null}
         {list.busy && !list.data ? <Loading /> : null}
         <ColumnList
-          style={{ flex: 1 }} data={list.data?.rows ?? []} keyExtractor={(r) => String(r.batch_id)} refreshing={list.busy} onRefresh={() => { void list.refresh(); }}
+          style={{ flex: 1 }} data={list.data?.rows ?? []} keyExtractor={(r) => String(r.batch_id)} refreshing={list.busy} onRefresh={() => { tick(); void list.refresh(); }}
           ListEmptyComponent={list.data ? <Empty>Nothing here. Items with a use-by date appear when stock is received with one.</Empty> : null}
           renderItem={({ item: r }) => <Line left={r.name} sub={`${daysText(r.days_left)} · batch ${r.batch_no} · ${r.expiry_date}`} right={`${qty(r.qty_on_hand)} ${r.unit ?? ''}`} onPress={r.days_left < 0 ? () => writeOff(r) : undefined} />}
         />

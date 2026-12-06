@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { router, useFocusEffect } from 'expo-router';
 import { Alert, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -39,7 +40,7 @@ export default function Offers() {
             {error && !rows ? <Failed message={error} onRetry={() => { void load(); }} /> : null}
             {busy && !rows ? <Loading /> : null}
             {rows ? (
-              <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+              <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
                 <View style={{ padding: 16, gap: 8 }}>
                   <Soft>{t('Offers the till applies by itself: percentage off, buy some get some free, or a bundle price.')}</Soft>
                   <Button title="New offer" onPress={() => router.push('/offer-edit')} />

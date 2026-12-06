@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -49,7 +50,7 @@ export default function Van() {
         {sync.changesPending > 0 ? <Text accessibilityLiveRegion="polite" style={{ color: color.warn, fontWeight: '600', paddingHorizontal: 16, paddingBottom: 8 }}>{`${sync.changesPending} thing${sync.changesPending === 1 ? '' : 's'} saved on this phone, waiting to send.`}</Text> : null}
         {(vans.data?.length ?? 0) > 1 ? <Chips items={(vans.data ?? []).map((v) => ({ id: String(v.vehicle_id), label: v.vehicle_no }))} value={String(vehicleId)} onChange={(v) => setChosen(Number(v))} /> : null}
         <SavedNote at={van.savedAt} />
-        <ScrollView refreshControl={<RefreshControl refreshing={van.busy} onRefresh={() => { void vans.refresh(); void van.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+        <ScrollView refreshControl={<RefreshControl refreshing={van.busy} onRefresh={() => { tick(); void vans.refresh(); void van.refresh(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
           {vans.error && !vans.data ? <Failed message={vans.error} onRetry={() => { void vans.refresh(); }} /> : null}
           {vans.data && vans.data.length === 0 ? <Empty>No van is assigned to you. Vans are set up on the FlowXP website.</Empty> : null}
           {van.busy && !d && vehicleId != null ? <Loading /> : null}

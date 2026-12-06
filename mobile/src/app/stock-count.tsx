@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Alert, ScrollView, Switch, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCameraPermissions } from 'expo-camera';
@@ -158,7 +159,7 @@ export default function StockCount() {
             <ErrorText>{error}</ErrorText>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 }}>
-              <Switch value={onlyDiff} onValueChange={setOnlyDiff} accessibilityLabel={t('Only products with a difference')} /><Text style={{ color: color.ink, flex: 1 }}>{t('Only products with a difference')}</Text>
+              <Switch value={onlyDiff} onValueChange={(v) => { tick(); setOnlyDiff(v); }} accessibilityLabel={t('Only products with a difference')} /><Text style={{ color: color.ink, flex: 1 }}>{t('Only products with a difference')}</Text>
             </View>
             {count.items.length === 0 ? <Empty>{onlyDiff ? 'No differences so far.' : 'Nothing counted yet.'}</Empty> : null}
             {count.items.length === 0 && open && !onlyDiff ? <Soft style={{ paddingHorizontal: 16 }}>{t('Press Scan items and scan each product on the shelf, once per unit. Or search above.')}</Soft> : null}
@@ -184,7 +185,7 @@ export default function StockCount() {
                     <Soft>{applyText(count)}</Soft>
                     {count.uncounted > 0 ? (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                        <Switch value={zero} onValueChange={setZero} accessibilityLabel={t('Set the {n} products I did not count to zero.', { n: count.uncounted })} />
+                        <Switch value={zero} onValueChange={(v) => { tick(); setZero(v); }} accessibilityLabel={t('Set the {n} products I did not count to zero.', { n: count.uncounted })} />
                         <View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t('Set the {n} products I did not count to zero.', { n: count.uncounted })}</Text><Soft>{t('Only tick this if the whole store or category was counted and anything not scanned is truly gone.')}</Soft></View>
                       </View>
                     ) : null}

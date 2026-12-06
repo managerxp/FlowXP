@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { Alert, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -162,7 +163,7 @@ const Log = () => {
       {error && !rows ? <Failed message={error} onRetry={() => { void load(); }} /> : null}
       {!rows && !error ? <Loading /> : null}
       {rows ? (
-        <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
           {note ? <Soft style={{ padding: 16 }}>{note}</Soft> : null}
           {rows.length === 0 ? <Empty>No messages yet.</Empty> : null}
           {rows.map((m) => (

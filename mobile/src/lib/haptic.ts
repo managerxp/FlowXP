@@ -7,3 +7,5 @@ const quiet = (job: Promise<void>) => { job.catch(() => {}); };
 export const light = () => quiet(Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
 /** Money received, a bill made. */
 export const success = () => quiet(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
+/** A switch flipped, or a pull to refresh: a real moment, felt once. */
+export const tick = () => quiet(Haptics.selectionAsync());

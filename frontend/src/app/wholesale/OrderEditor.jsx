@@ -244,7 +244,7 @@ const OrderEditor = () => {
                 <ul className="mt-1 space-y-0.5">{preview.schemes.map((a) => <li key={a.scheme_id}>• {a.scheme}{a.free_base ? ` — ${qty(a.free_base)} free` : ''}{a.discount ? ` — ${money(a.discount)} off` : ''}</li>)}</ul>
               </div>
             )}
-            {preview?.scheme_hints?.length > 0 && <ul className="mt-3 space-y-1 rounded-lg bg-surface-2 px-3 py-2 text-caption text-ink-700">{preview.scheme_hints.map((h, i) => <li key={i}>💡 {h.message || h}</li>)}</ul>}
+            {preview?.scheme_hints?.length > 0 && <ul className="mt-3 space-y-1 rounded-lg bg-surface-2 px-3 py-2 text-caption text-ink-700">{preview.scheme_hints.map((h, i) => <li key={i}>{h.message || h}</li>)}</ul>}
             {preview?.lines.some((l) => l.short > 0) && <p className="mt-3 rounded-lg bg-warning/10 px-3 py-2 text-caption text-warning">{tr('Some lines are short of stock. They will be back-ordered and filled when goods arrive.')}</p>}
             {preview?.approval_needed && <p className="mt-3 rounded-lg bg-warning/10 px-3 py-2 text-caption text-warning">{tr('This order is over the approval limit. A sales manager has to confirm it.')}</p>}
           </Panel>

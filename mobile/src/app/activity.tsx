@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '../lib/api.ts';
@@ -54,7 +55,7 @@ export default function Activity() {
       <Page max={720}>
         <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Title>Activity log</Title><Button title="Back" kind="quiet" onPress={() => goBack()} /></View>
         {!allowed ? <Empty>{t('The activity log is for owners and admins.')}</Empty> : (
-          <ScrollView refreshControl={<RefreshControl refreshing={busy && !data} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+          <ScrollView refreshControl={<RefreshControl refreshing={busy && !data} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
             <Soft style={{ paddingHorizontal: 16, paddingBottom: 8 }}>{t('Who did what, and when. Everything that changes money, stock, the menu or the team is recorded here.')}</Soft>
             <Chips items={RANGES.map((r) => ({ id: r.id, label: t(r.label) }))} value={days} onChange={(d) => { setDays(d); set(lastDays(Number(d))); }} />
             <View style={{ paddingHorizontal: 16, gap: 6, paddingTop: 8 }}>

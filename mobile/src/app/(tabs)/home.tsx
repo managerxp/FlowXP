@@ -1,4 +1,5 @@
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { tick } from '../../lib/haptic';
 import { Ionicons } from '../../lib/icons.tsx';
 import { Redirect, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -181,7 +182,7 @@ function ShopHome() {
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <Page max={900}>
-        <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void refresh(); }} />} contentContainerStyle={{ paddingBottom: 32, gap: 4 }}>
+        <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void refresh(); }} />} contentContainerStyle={{ paddingBottom: 32, gap: 4 }}>
           <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Avatar text={initials(business?.name)} dark />
             <View style={{ flex: 1, gap: 1 }}>

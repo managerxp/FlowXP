@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { router, useFocusEffect } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -44,7 +45,7 @@ export default function Staff() {
         {allowed && error && !people ? <Failed message={error} onRetry={() => { void load(); }} /> : null}
         {allowed && busy && !people ? <Loading /> : null}
         {allowed && people ? (
-          <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
+          <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 32 }}>
             {people.length === 0 ? <Empty>No one yet.</Empty> : null}
             {people.map((p) => {
               const editable = canEditPerson({ role: me?.role }, p);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -85,7 +86,7 @@ export default function SalonPlan() {
   );
   const toggle = (label: string, value: boolean, on: (v: boolean) => void) => (
     <View style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-      <Text style={{ flex: 1, color: color.ink, fontSize: 16 }}>{label}</Text><Switch value={value} onValueChange={on} accessibilityLabel={label} />
+      <Text style={{ flex: 1, color: color.ink, fontSize: 16 }}>{label}</Text><Switch value={value} onValueChange={(v) => { tick(); on(v); }} accessibilityLabel={label} />
     </View>
   );
 

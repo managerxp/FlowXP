@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tick } from '../../lib/haptic';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, useSession } from '../../lib/session.ts';
@@ -45,7 +46,7 @@ export default function GymReports() {
         <View style={{ padding: 16 }}><Title>Reports</Title><Soft>How the gym is growing</Soft></View>
         <Chips items={SPANS} value={span} onChange={setSpan} />
         <Chips items={VIEWS} value={view} onChange={setView} />
-        <ScrollView contentContainerStyle={{ paddingBottom: 60, gap: 12 }} refreshControl={<RefreshControl refreshing={tr.busy && !!tr.data} onRefresh={() => { void tr.refresh(); }} />}>
+        <ScrollView contentContainerStyle={{ paddingBottom: 60, gap: 12 }} refreshControl={<RefreshControl refreshing={tr.busy && !!tr.data} onRefresh={() => { tick(); void tr.refresh(); }} />}>
           {tr.busy && !tr.data ? <Loading /> : null}
           {tr.error && !tr.data ? <Failed message={tr.error} onRetry={() => { void tr.refresh(); }} /> : null}
           {tr.data && rows.length === 0 ? <Empty>Nothing to show yet.</Empty> : null}

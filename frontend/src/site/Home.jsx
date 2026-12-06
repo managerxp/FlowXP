@@ -471,10 +471,10 @@ const useScrollMotion = () => {
       const root = document.querySelector('.site-root');
       root?.classList.add('gsap-on');
       const hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
-      gsap.to('.hero-copy', { y: -70, opacity: 0.15, ease: 'none', scrollTrigger: hero });
-      gsap.to('.hero-float', { y: -90, scale: 0.94, ease: 'none', scrollTrigger: hero });
+      gsap.to('.hero-copy', { y: -40, opacity: 0.4, ease: 'none', scrollTrigger: hero });
+      gsap.to('.hero-float', { y: -60, scale: 0.97, ease: 'none', scrollTrigger: hero });
       gsap.utils.toArray('.site-root .reveal').forEach((el) => {
-        gsap.fromTo(el, { y: 64, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 72%', scrub: 0.5 } });
+        gsap.fromTo(el, { y: 24, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 94%', end: 'top 78%', scrub: 0.3 } });
       });
       return () => root?.classList.remove('gsap-on');
     });

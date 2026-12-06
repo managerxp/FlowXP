@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -53,7 +54,7 @@ export default function PriceLists() {
         {lists.error && !lists.data ? <Failed message={lists.error} onRetry={() => { void lists.refresh(); }} /> : null}
         {lists.busy && !lists.data ? <Loading /> : null}
         <ColumnList keyboardShouldPersistTaps="handled"
-          style={{ flex: 1 }} data={lists.data ?? []} keyExtractor={(l) => String(l.list_id)} refreshing={lists.busy} onRefresh={() => { void lists.refresh(); }}
+          style={{ flex: 1 }} data={lists.data ?? []} keyExtractor={(l) => String(l.list_id)} refreshing={lists.busy} onRefresh={() => { tick(); void lists.refresh(); }}
           ListEmptyComponent={lists.data ? <Empty>No price list yet. Everyone pays the shelf wholesale price.</Empty> : null}
           renderItem={({ item: l }) => <Line left={l.name} sub={listSummary(l)} onPress={() => router.push({ pathname: '/price-list/[id]', params: { id: String(l.list_id) } })} />}
         />

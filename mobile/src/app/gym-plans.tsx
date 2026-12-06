@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { tick } from '../lib/haptic';
 import { router, useFocusEffect } from 'expo-router';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -36,7 +37,7 @@ export default function GymPlans() {
       <Page max={640}>
         <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Title>Gym plans</Title><Button title="Back" kind="quiet" onPress={() => goBack()} /></View>
         {!ok ? <Empty>You do not have access to gym set-up.</Empty> : error && !plans ? <Failed message={error} onRetry={() => { void load(); }} /> : !plans ? <Loading /> : (
-          <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { void load(); }} />} contentContainerStyle={{ paddingBottom: 40 }}>
+          <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void load(); }} />} contentContainerStyle={{ paddingBottom: 40 }}>
             <View style={{ padding: 16, gap: 8 }}>
               <Soft>{t('What you sell. Each membership keeps the rules it was sold with, so changing a plan only affects the next sale.')}</Soft>
               <Button title="New plan" onPress={() => router.push('/gym-plan-edit')} />
