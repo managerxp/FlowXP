@@ -210,7 +210,7 @@ export const Field = ({ id, label, hint, error, className = "", children }) => (
  * is what the input's w-full then fills.
  */
 const CONTROL =
-  'w-full rounded-(--radius-control) border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-ink-900 ' +
+  'w-full rounded-(--radius-control) border border-line-strong bg-surface px-3.5 py-2.5 text-base text-ink-900 ' +
   'transition-[border-color,box-shadow] duration-(--duration-fast) placeholder:text-ink-400 ' +
   'hover:border-ink-400 focus:border-brand-500 focus:outline-none focus:ring-3 focus:ring-brand-500/15 ' +
   'disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-500 ' +
