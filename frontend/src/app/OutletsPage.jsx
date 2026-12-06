@@ -195,7 +195,7 @@ const OutletsPage = () => {
       <div className="mb-6 flex gap-2" role="tablist">
         {[['outlets', T('Outlets')], ['compare', T('Compare')]].map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-                  className={`rounded-lg px-3.5 py-1.5 text-sm font-medium ${tab === id ? 'bg-brand-50 text-brand-600' : 'text-ink-700 hover:bg-surface-2'}`}>{tr(label)}</button>
+                  className={`rounded-lg px-3.5 py-1.5 pointer-coarse:min-h-11 text-sm font-medium ${tab === id ? 'bg-brand-50 text-brand-600' : 'text-ink-700 hover:bg-surface-2'}`}>{tr(label)}</button>
         ))}
       </div>
       {tab === 'outlets' ? <OutletList /> : <Compare />}

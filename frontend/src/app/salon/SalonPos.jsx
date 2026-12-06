@@ -112,7 +112,7 @@ const Catalogue = ({ catalog, tab, setTab, add, search, setSearch, searchRef, fe
       <div role="tablist" aria-label={tr('What to sell')} className="mb-3 flex gap-1 overflow-x-auto">
         {TABS.filter((t) => (t.value !== 'PACKAGE' || features.packages) && (t.value !== 'MEMBERSHIP' || features.memberships) && (t.value !== 'GIFT_CARD' || features.giftCards)).map((t) => (
           <button key={t.value} type="button" role="tab" aria-selected={tab === t.value} onClick={() => setTab(t.value)}
-                  className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-small font-medium transition-colors duration-(--duration-fast) ${tab === t.value ? 'bg-brand-500 text-white' : 'bg-surface text-ink-700 ring-1 ring-line hover:ring-line-strong'}`}>
+                  className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 pointer-coarse:min-h-11 text-small font-medium transition-colors duration-(--duration-fast) ${tab === t.value ? 'bg-brand-500 text-white' : 'bg-surface text-ink-700 ring-1 ring-line hover:ring-line-strong'}`}>
             <t.icon aria-hidden="true" className="h-4 w-4" />{tr(t.label)}
           </button>
         ))}

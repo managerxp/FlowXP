@@ -112,7 +112,7 @@ const InvoicesPage = () => {
         <div role="group" aria-label={tr('Period')} className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-line bg-surface-2 p-1">
           {PERIODS.map(([k, label]) => (
             <button key={k} type="button" aria-pressed={periodKey === k} onClick={() => setPeriodKey(k)}
-                    className={`shrink-0 rounded-md px-3 py-1.5 text-small font-medium ${periodKey === k ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'}`}>{tr(label)}</button>
+                    className={`shrink-0 rounded-md px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${periodKey === k ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'}`}>{tr(label)}</button>
           ))}
         </div>
         {periodKey === 'custom' && (
@@ -137,7 +137,7 @@ const InvoicesPage = () => {
         <div role="tablist" aria-label={tr('Show')} className="flex gap-1 border-b border-line">
           {TABS.filter(([k]) => k !== 'check' || summary?.offline > 0 || tab === 'check').map(([k, label]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-                    className={`-mb-px border-b-2 px-3 py-2 text-small font-medium ${tab === k ? 'border-brand-500 text-ink-900' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>{tr(label)}{k === 'check' && summary?.to_check > 0 ? ` (${summary.to_check})` : ''}</button>
+                    className={`-mb-px border-b-2 px-3 py-2 pointer-coarse:min-h-11 text-small font-medium ${tab === k ? 'border-brand-500 text-ink-900' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>{tr(label)}{k === 'check' && summary?.to_check > 0 ? ` (${summary.to_check})` : ''}</button>
           ))}
         </div>
         <label className="relative min-w-[14rem] flex-1">

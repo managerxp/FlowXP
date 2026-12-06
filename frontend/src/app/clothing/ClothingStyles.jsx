@@ -310,7 +310,7 @@ const NewStyle = ({ onClose, onSaved }) => {
               <div className="flex flex-wrap gap-2">
                 {numeric([...new Set([...(sets.find((s) => s.name === setName)?.sizes || []), ...sizes])]).map((s) => (
                   <button key={s} type="button" aria-pressed={sizes.some((y) => same(y, s))} onClick={() => toggleSize(s)}
-                    className={`rounded-lg border px-3 py-1.5 text-small font-medium ${sizes.some((y) => same(y, s)) ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line-strong text-ink-500'}`}>{s}</button>
+                    className={`rounded-lg border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${sizes.some((y) => same(y, s)) ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line-strong text-ink-500'}`}>{s}</button>
                 ))}
                 <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); addSize(); }}><Input aria-label={tr('Another size')} className="w-28" placeholder={tr('Another size')} value={customSize} onChange={(e) => setCustomSize(e.target.value)} /><Button type="submit" size="sm" variant="secondary">{tr('Add')}</Button></form>
               </div>
@@ -320,7 +320,7 @@ const NewStyle = ({ onClose, onSaved }) => {
               <div className="flex flex-wrap gap-2">
                 {colourOptions.map((c) => (
                   <button key={c.name} type="button" aria-pressed={colours.some((y) => same(y.name, c.name))} onClick={() => toggleColour(c)}
-                    className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-small font-medium ${colours.some((y) => same(y.name, c.name)) ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line-strong text-ink-500'}`}><Swatch hex={c.hex} name={c.name} />{c.name}</button>
+                    className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${colours.some((y) => same(y.name, c.name)) ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line-strong text-ink-500'}`}><Swatch hex={c.hex} name={c.name} />{c.name}</button>
                 ))}
                 <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); addColour(); }}><Input aria-label={tr('Another colour')} className="w-32" placeholder={tr('Another colour')} value={customColour} onChange={(e) => setCustomColour(e.target.value)} /><Button type="submit" size="sm" variant="secondary">{tr('Add')}</Button></form>
               </div>

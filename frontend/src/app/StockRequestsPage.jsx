@@ -124,7 +124,7 @@ const StockRequestsPage = () => {
       {viewingAll && <p className="mb-4 text-sm text-ink-500">Pick one outlet at the top to ask for stock. Showing every request below.</p>}
       <div className="mb-5 flex gap-2" role="tablist">
         {[['incoming', 'Asked of this outlet'], ['outgoing', 'Asked by this outlet']].map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={box === id} onClick={() => setBox(id)} className={`rounded-lg px-3.5 py-1.5 text-sm font-medium ${box === id ? 'bg-brand-50 text-brand-600' : 'text-ink-700 hover:bg-surface-2'}`}>{label}</button>
+          <button key={id} role="tab" aria-selected={box === id} onClick={() => setBox(id)} className={`rounded-lg px-3.5 py-1.5 pointer-coarse:min-h-11 text-sm font-medium ${box === id ? 'bg-brand-50 text-brand-600' : 'text-ink-700 hover:bg-surface-2'}`}>{label}</button>
         ))}
       </div>
       <ListState loading={!rows && !error} error={error} empty={rows?.length === 0} emptyLabel={box === 'incoming' ? 'No other outlet is asking you for stock.' : 'You have not asked any outlet for stock.'} />

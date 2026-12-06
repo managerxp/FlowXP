@@ -16,7 +16,7 @@ export default function ChoiceList({ id, label, hint, value, suggestions, max, o
         {all.map((name) => {
           const on = value.includes(name);
           return <button key={name} type="button" aria-pressed={on} disabled={!on && full} onClick={() => toggle(name)}
-                         className={`rounded-full border px-3 py-1.5 text-small font-medium disabled:opacity-50 ${on ? 'border-brand-500 bg-brand-500 text-white' : 'border-line-strong bg-surface text-ink-900'}`}>{name}</button>;
+                         className={`rounded-full border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium disabled:opacity-50 ${on ? 'border-brand-500 bg-brand-500 text-white' : 'border-line-strong bg-surface text-ink-900'}`}>{name}</button>;
         })}
       </div>
       <div className="flex gap-2">

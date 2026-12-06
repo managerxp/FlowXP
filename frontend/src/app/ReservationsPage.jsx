@@ -470,7 +470,7 @@ const ReservationsPage = () => {
       <div role="tablist" aria-label="Show" className="mb-4 grid grid-cols-2 gap-1 rounded-lg border border-line bg-surface-2 p-1 xl:hidden">
         {[['bookings', 'Bookings', booked.length + seated.length], ['waitlist', 'Waitlist', queue?.length || 0]].map(([id, label, n]) => (
           <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)}
-                  className={`rounded-md py-2 text-small font-medium ${view === id ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-500'}`}>
+                  className={`rounded-md py-2 pointer-coarse:min-h-11 text-small font-medium ${view === id ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-500'}`}>
             {label} <span className="tabular text-ink-400">{n}</span>
           </button>
         ))}

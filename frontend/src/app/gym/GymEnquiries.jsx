@@ -17,7 +17,7 @@ const DAYS = [['Tomorrow', 1], ['In 3 days', 3], ['Next week', 7], ['In a month'
 const Chips = ({ items, value, onChange }) => (
   <div className="flex flex-wrap gap-1.5">{items.map(([k, label]) => (
     <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(value === k ? '' : k)}
-            className={`rounded-full border px-3 py-1.5 text-small ${value === k ? 'border-brand-500 bg-brand-50 font-semibold text-brand-700' : 'border-line bg-surface text-ink-700'}`}>{label}</button>
+            className={`rounded-full border px-3 py-1.5 pointer-coarse:min-h-11 text-small ${value === k ? 'border-brand-500 bg-brand-50 font-semibold text-brand-700' : 'border-line bg-surface text-ink-700'}`}>{label}</button>
   ))}</div>
 );
 

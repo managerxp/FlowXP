@@ -167,7 +167,7 @@ const SplitModal = ({ order, onDone, onClose }) => {
         <div role="radiogroup" className="inline-flex rounded-lg border border-line p-1">
           {[['bill', T('Bill separately')], ...(isDineIn ? [['move', T('Move to another table')]] : [])].map(([key, label]) => (
             <button key={key} type="button" role="radio" aria-checked={mode === key} onClick={() => setMode(key)}
-                    className={`rounded-md px-3 py-1.5 text-small font-medium ${mode === key ? 'bg-brand-500 text-white' : 'text-ink-700 hover:bg-surface-2'}`}>{tr(label)}</button>
+                    className={`rounded-md px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${mode === key ? 'bg-brand-500 text-white' : 'text-ink-700 hover:bg-surface-2'}`}>{tr(label)}</button>
           ))}
         </div>
         <p className="text-small text-ink-500">
@@ -340,7 +340,7 @@ const MenuPicker = ({ products, counts, onAdd, onClose, title }) => {
         <div role="group" aria-label={tr('Category')} className="flex gap-1.5 overflow-x-auto pb-1">
           {[['all', 'All', available.length], ...categories.map(([k, n]) => [k, k, n])].map(([k, label, n]) => (
             <button key={k} type="button" onClick={() => setCategory(k)} aria-pressed={category === k}
-                    className={`shrink-0 rounded-lg border px-3 py-1.5 text-small font-medium ${category === k ? 'border-brand-500 bg-brand-500 text-white' : 'border-line-strong bg-surface text-ink-700 hover:border-ink-400'}`}>
+                    className={`shrink-0 rounded-lg border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${category === k ? 'border-brand-500 bg-brand-500 text-white' : 'border-line-strong bg-surface text-ink-700 hover:border-ink-400'}`}>
               {tr(label)} <span className={`tabular ml-0.5 ${category === k ? 'text-white/70' : 'text-ink-400'}`}>{n}</span>
             </button>
           ))}
@@ -930,7 +930,7 @@ const OrdersPage = () => {
           <div role="group" aria-label={tr('Order type')} className="flex gap-1.5 overflow-x-auto">
             {FILTERS.map(([key, label]) => (
               <button key={key} type="button" onClick={() => setFilter(key)} aria-pressed={filter === key}
-                      className={`shrink-0 rounded-lg border px-3 py-1.5 text-small font-medium ${filter === key ? 'border-brand-500 bg-brand-500 text-white' : 'border-line-strong bg-surface text-ink-700 hover:border-ink-400'}`}>
+                      className={`shrink-0 rounded-lg border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${filter === key ? 'border-brand-500 bg-brand-500 text-white' : 'border-line-strong bg-surface text-ink-700 hover:border-ink-400'}`}>
                 {tr(label)} <span className={`tabular ml-1 ${filter === key ? 'text-white/70' : 'text-ink-400'}`}>{counts[key] || 0}</span>
               </button>
             ))}

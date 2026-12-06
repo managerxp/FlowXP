@@ -20,7 +20,7 @@ const JumpBar = () => (
   <nav aria-label="On this page" className="sticky top-16 z-40 border-b border-line bg-page/95 backdrop-blur-sm">
     <div className="mx-auto flex w-full max-w-6xl gap-1 overflow-x-auto px-5 py-2 sm:px-8">
       {AREAS.map(([id, label]) => (
-        <a key={id} href={`#${id}`} className="shrink-0 rounded-md px-3 py-1.5 text-small font-medium text-ink-500 transition-colors duration-(--duration-normal) hover:bg-surface-2 hover:text-ink-900">
+        <a key={id} href={`#${id}`} className="shrink-0 rounded-md px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium text-ink-500 transition-colors duration-(--duration-normal) hover:bg-surface-2 hover:text-ink-900">
           {label}
         </a>
       ))}

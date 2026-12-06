@@ -519,7 +519,7 @@ const PartyStatementReport = ({ period }) => {
       <div className="flex flex-wrap items-center gap-2">
         {[['customer', tr('Customer')], ['supplier', tr('Supplier')]].map(([k, label]) => (
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setId(''); }}
-                  className={`rounded-md border px-3 py-1.5 text-small font-medium ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
+                  className={`rounded-md border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
         ))}
         <select aria-label={tr('Choose a party')} value={id} onChange={(e) => setId(e.target.value)} className="h-10 min-w-56 rounded-lg border border-line bg-surface px-2 text-small">
           <option value="">{tr('Choose a party')}</option>
@@ -775,7 +775,7 @@ const GstSummaryReport = ({ period, by }) => {
       <div className="flex gap-2">
         {[['sales', tr('Sales')], ['purchases', tr('Purchases')]].map(([k, label]) => (
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
-                  className={`rounded-md border px-3 py-1.5 text-small font-medium ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
+                  className={`rounded-md border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
         ))}
       </div>
       <Alert>{error}</Alert>
@@ -1071,7 +1071,7 @@ const CategorySalesReport = ({ period }) => {
       <div className="flex gap-2">
         {[['sales', tr('Sales')], ['purchases', tr('Purchases')]].map(([k, label]) => (
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
-                  className={`rounded-md border px-3 py-1.5 text-small font-medium ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
+                  className={`rounded-md border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
         ))}
       </div>
       <Alert>{error}</Alert>
@@ -1293,7 +1293,7 @@ const KindToggle = ({ kind, onChange }) => {
     <div className="flex gap-2">
       {[['customers', tr('Customers')], ['suppliers', tr('Suppliers')]].map(([k, label]) => (
         <button key={k} type="button" aria-pressed={kind === k} onClick={() => onChange(k)}
-                className={`rounded-md border px-3 py-1.5 text-small font-medium ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
+                className={`rounded-md border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
       ))}
     </div>
   );
@@ -1362,7 +1362,7 @@ const PartyItemsReport = ({ period }) => {
         <KindToggle kind={kind} onChange={(k) => { setKind(k); setId(''); }} />
         {[['party', tr('By party')], ['item', tr('By item')]].map(([k, label]) => (
           <button key={k} type="button" aria-pressed={by === k} onClick={() => { setBy(k); setId(''); }}
-                  className={`rounded-md border px-3 py-1.5 text-small font-medium ${by === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
+                  className={`rounded-md border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${by === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
         ))}
         <select aria-label={by === 'party' ? tr('Choose a party') : tr('Choose an item')} value={id} onChange={(e) => setId(e.target.value)} className="h-10 min-w-56 rounded-lg border border-line bg-surface px-2 text-small">
           <option value="">{by === 'party' ? tr('Choose a party') : tr('Choose an item')}</option>
@@ -1592,7 +1592,7 @@ const ReportsPage = () => {
               <div role="group" aria-label={tr('Period')} className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-line bg-surface-2 p-1">
                 {PERIODS.map(([k, label]) => (
                   <button key={k} type="button" aria-pressed={periodKey === k} onClick={() => setPeriodKey(k)}
-                          className={`shrink-0 rounded-md px-3 py-1.5 text-small font-medium ${periodKey === k ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'}`}>{tr(label)}</button>
+                          className={`shrink-0 rounded-md px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${periodKey === k ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'}`}>{tr(label)}</button>
                 ))}
               </div>
               {periodKey === 'custom' && (

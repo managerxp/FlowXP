@@ -184,7 +184,7 @@ const CookNow = ({ rows, focusKey, onFocus, compact }) => {
       <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1 xl:hidden" aria-label="Cook now">
         {rows.map((r) => (
           <button key={r.key} type="button" aria-pressed={focusKey === r.key} onClick={() => onFocus(focusKey === r.key ? null : r.key)}
-                  className={`flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-small ${focusKey === r.key ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-ink-700'}`}>
+                  className={`flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 pointer-coarse:min-h-11 text-small ${focusKey === r.key ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-ink-700'}`}>
             <span className="tabular font-bold text-ink-900">{r.qty}</span>{r.name}{r.extra && <span className="text-ink-400">{r.extra}</span>}
           </button>
         ))}

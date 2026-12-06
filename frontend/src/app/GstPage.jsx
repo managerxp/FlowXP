@@ -255,7 +255,7 @@ const GstPage = () => {
         <>
           <div className="mb-5 flex gap-2" role="tablist">
             {[['gstr1', T('GSTR-1')], ['gstr3b', T('GSTR-3B')], ['gstr9', T('GSTR-9')], ['einvoice', T('E-invoice')], ...(business?.gst_options?.tcs ? [['tcs', T('TCS (27EQ)')]] : [])].map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-lg px-3.5 py-1.5 text-sm font-medium ${tab === id ? 'bg-brand-50 text-brand-600' : 'text-ink-700 hover:bg-surface-2'}`}>{tr(label)}</button>
+              <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`rounded-lg px-3.5 py-1.5 pointer-coarse:min-h-11 text-sm font-medium ${tab === id ? 'bg-brand-50 text-brand-600' : 'text-ink-700 hover:bg-surface-2'}`}>{tr(label)}</button>
             ))}
           </div>
           {tab === 'gstr1' && <Gstr1 period={period} gstin={gstin} />}

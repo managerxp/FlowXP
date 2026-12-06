@@ -258,3 +258,5 @@
 .fb .fb-bar-line i { position: absolute; inset: 0 auto 0 0; background: var(--brand-500); } .fb .fb-bar-line i.warn { background: var(--warning); } .fb .fb-bar-line i.bad { background: var(--danger); }
 .fb .fb-split { margin-bottom: .875rem; } .fb .fb-split > div:first-child { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .25rem; }
 .fb .fb-track { height: .5rem; border-radius: 99px; background: var(--surface-3); overflow: hidden; } .fb .fb-track i { display: block; height: 100%; background: var(--brand-500); border-radius: 99px; }
+
+@media (pointer: coarse) { .fb .tabs button { min-height: 2.75rem; } }
