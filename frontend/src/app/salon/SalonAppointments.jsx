@@ -141,7 +141,7 @@ const BookingModal = ({ tz, outlet, initial, onClose, onSaved }) => {
             </div>
             {picked.length > 0 && slots && (slots.length
               ? <div><p className="mb-1.5 text-caption text-ink-500">{tr('Free times that day')}</p>
-                <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">{slots.map((s) => <button key={s.time} type="button" aria-pressed={time === s.time} title={s.staff.map((x) => x.name).join(', ')} onClick={() => setTime(s.time)} className={`rounded-full border px-3 py-1 text-caption font-medium ${time === s.time ? 'border-brand-500 bg-brand-500 text-white' : 'border-line hover:border-brand-500'}`}>{clockText(s.time)}</button>)}</div></div>
+                <div className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">{slots.map((s) => <button key={s.time} type="button" aria-pressed={time === s.time} title={s.staff.map((x) => x.name).join(', ')} onClick={() => setTime(s.time)} className={`rounded-full border px-3 py-1 pointer-coarse:min-h-11 pointer-coarse:text-small text-caption font-medium ${time === s.time ? 'border-brand-500 bg-brand-500 text-white' : 'border-line hover:border-brand-500'}`}>{clockText(s.time)}</button>)}</div></div>
               : <p className="text-caption text-warning">Nobody is free for {duration} minutes that day. Try another day{sameStaff ? tr('or another team member') : ''}.</p>)}
           </fieldset>
         )}

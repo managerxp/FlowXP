@@ -82,7 +82,7 @@ const PlanForm = ({ plan, branches, onClose, onSaved }) => {
         <Toggle id="p-timed" checked={f.timed} onChange={set('timed')} label={tr('Only at certain times (an off-peak plan)')} />
         {f.timed && (
           <div className="grid gap-3 sm:grid-cols-[1fr_8rem_8rem]">
-            <div role="group" aria-label={tr('Days')} className="flex flex-wrap gap-1.5">{DAYS.map(([d, n]) => <button key={d} type="button" aria-pressed={f.days.includes(d)} onClick={() => toggleDay(d)} className={`rounded-full border px-3 py-1 text-caption font-medium ${f.days.includes(d) ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-700'}`}>{n}</button>)}</div>
+            <div role="group" aria-label={tr('Days')} className="flex flex-wrap gap-1.5">{DAYS.map(([d, n]) => <button key={d} type="button" aria-pressed={f.days.includes(d)} onClick={() => toggleDay(d)} className={`rounded-full border px-3 py-1 pointer-coarse:min-h-11 pointer-coarse:text-small text-caption font-medium ${f.days.includes(d) ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-700'}`}>{n}</button>)}</div>
             <Field id="p-from" label={tr('From')}><Input id="p-from" type="time" value={f.from} onChange={evt('from')} /></Field>
             <Field id="p-to" label={tr('To')}><Input id="p-to" type="time" value={f.to} onChange={evt('to')} /></Field>
           </div>

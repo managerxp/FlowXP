@@ -191,7 +191,7 @@ const StyleDetail = ({ id, onClose, onChanged }) => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-small text-ink-700">{tr('{{n}} in stock across {{v}} sizes and colours', { n: s.stock, v: s.variants.length })} · {rs(s.selling_price_paise)}{s.mrp_paise ? ` (MRP ${rs(s.mrp_paise)})` : ''}</p>
             <div className="flex flex-wrap gap-2">
-              <Link to={`/app/clothing/labels?styles=${s.style_id}`} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-small font-semibold text-ink-700 hover:bg-surface-2"><Printer aria-hidden="true" className="h-4 w-4" /> {tr('Print tags')}</Link>
+              <Link to={`/app/clothing/labels?styles=${s.style_id}`} className="inline-flex h-8 pointer-coarse:h-11 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-small font-semibold text-ink-700 hover:bg-surface-2"><Printer aria-hidden="true" className="h-4 w-4" /> {tr('Print tags')}</Link>
               {canMove && s.status === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => setMoving(true)}><ArrowRightLeft aria-hidden="true" className="h-4 w-4" /> {tr('Move stock')}</Button>}
               {canEdit && <>
               {s.status === 'ACTIVE' && <Button size="sm" variant="secondary" onClick={() => setAdding(true)}><Plus aria-hidden="true" className="h-4 w-4" /> {tr('Add colours or sizes')}</Button>}

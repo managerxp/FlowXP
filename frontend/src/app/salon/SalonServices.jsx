@@ -122,7 +122,7 @@ const ServiceForm = ({ id, categories, onSaved, onClose }) => {
           <legend className="mb-2 text-small font-semibold text-ink-900">{tr('Who can do it')}</legend>
           <p className="mb-2 text-caption text-ink-500">{tr('Leave empty and anyone bookable can. Pick people to limit it to them.')}</p>
           <div className="flex flex-wrap gap-1.5">
-            {(team.data || []).map((s) => { const on = form.staff_ids.includes(s.staff_id); return <button key={s.staff_id} type="button" aria-pressed={on} onClick={() => set('staff_ids')(on ? form.staff_ids.filter((x) => x !== s.staff_id) : [...form.staff_ids, s.staff_id])} className={`rounded-full border px-3 py-1 text-caption font-medium ${on ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-700 hover:border-line-strong'}`}>{s.name}</button>; })}
+            {(team.data || []).map((s) => { const on = form.staff_ids.includes(s.staff_id); return <button key={s.staff_id} type="button" aria-pressed={on} onClick={() => set('staff_ids')(on ? form.staff_ids.filter((x) => x !== s.staff_id) : [...form.staff_ids, s.staff_id])} className={`rounded-full border px-3 py-1 pointer-coarse:min-h-11 pointer-coarse:text-small text-caption font-medium ${on ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-700 hover:border-line-strong'}`}>{s.name}</button>; })}
             {team.data?.length === 0 && <span className="text-caption text-ink-500">{tr('No team members yet.')}</span>}
           </div>
         </fieldset>

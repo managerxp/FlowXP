@@ -571,7 +571,7 @@ const OrderPanel = ({ orderId, onChanged, onBack }) => {
     return (
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-3 border-b border-line px-5 py-3">
-          <button type="button" onClick={onBack} aria-label={tr('Back to orders')} className="-ml-1 rounded-lg p-1 text-ink-500 hover:bg-surface-2 lg:hidden"><ArrowLeft className="h-5 w-5" /></button>
+          <button type="button" onClick={onBack} aria-label={tr('Back to orders')} className="-ml-1 rounded-lg p-1 pointer-coarse:p-3 text-ink-500 hover:bg-surface-2 lg:hidden"><ArrowLeft className="h-5 w-5" /></button>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-danger/10 text-danger"><Bike aria-hidden="true" className="h-5 w-5" /></span>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-title font-semibold text-ink-900">{tr('New {{platformName}} order', { platformName: platformName(order.platform) })}</h2>
@@ -614,7 +614,7 @@ const OrderPanel = ({ orderId, onChanged, onBack }) => {
       {/* header */}
       <div className="border-b border-line px-5 py-3">
         <div className="flex items-start gap-3">
-          <button type="button" onClick={onBack} aria-label={tr('Back to orders')} className="-ml-1 mt-0.5 rounded-lg p-1 text-ink-500 hover:bg-surface-2 lg:hidden"><ArrowLeft className="h-5 w-5" /></button>
+          <button type="button" onClick={onBack} aria-label={tr('Back to orders')} className="-ml-1 mt-0.5 rounded-lg p-1 pointer-coarse:p-3 text-ink-500 hover:bg-surface-2 lg:hidden"><ArrowLeft className="h-5 w-5" /></button>
           <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${isDineIn ? 'bg-brand-50 text-brand-600' : 'bg-brand-500 text-white'}`}><Icon aria-hidden="true" className="h-5 w-5" /></span>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-[20px] font-bold leading-tight text-ink-900">{titleOf(order)}</h2>

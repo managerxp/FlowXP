@@ -102,7 +102,7 @@ const ResultCard = ({ result, onConfirm, onDismiss, busy }) => {
           {info.next && <p className="mt-1 text-small opacity-90">{info.next}</p>}
           {result.in_grace && <p className="mt-1 text-small font-medium">{tr('The membership has run out but is inside its grace days.')}</p>}
         </div>
-        <button type="button" onClick={onDismiss} aria-label={tr('Clear this result')} className="rounded-md p-1 opacity-70 hover:opacity-100"><X aria-hidden="true" className="h-5 w-5" /></button>
+        <button type="button" onClick={onDismiss} aria-label={tr('Clear this result')} className="rounded-md p-1 pointer-coarse:p-3 opacity-70 hover:opacity-100"><X aria-hidden="true" className="h-5 w-5" /></button>
       </div>
       {m && (
         <div className="mt-4 flex items-center gap-3 rounded-(--radius-card) bg-surface p-3 text-ink-900">

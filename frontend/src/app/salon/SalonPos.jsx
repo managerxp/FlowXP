@@ -202,7 +202,7 @@ const CartLine = ({ line, quoted, staff, ent, catalogService, update, remove }) 
           </div>
         )}
         <span className="tabular w-20 shrink-0 text-right text-small font-semibold text-ink-900">{total != null ? money(total) : money(line.use ? 0 : line.price * line.quantity)}</span>
-        <button type="button" onClick={remove} aria-label={tr('Remove {{line_name}}', { line_name: line.name })} className="rounded-lg p-1.5 text-ink-400 hover:bg-surface-2 hover:text-danger"><Trash2 className="h-4 w-4" /></button>
+        <button type="button" onClick={remove} aria-label={tr('Remove {{line_name}}', { line_name: line.name })} className="rounded-lg p-1.5 pointer-coarse:p-3 text-ink-400 hover:bg-surface-2 hover:text-danger"><Trash2 className="h-4 w-4" /></button>
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2">

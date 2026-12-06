@@ -273,7 +273,7 @@ const BundleForm = ({ bundle, kind = 'SESSION', onClose, onSaved }) => {
         </div>
         <Field id="bf-kinds" label={tr('For which stations')} hint={tr('None ticked: any')}>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr('Station kinds')}>
-            {KINDS.map(([k]) => <button key={k} type="button" aria-pressed={f.kinds.includes(k)} onClick={() => toggle(k)} className={`rounded-full border px-3 py-1 text-caption font-medium ${f.kinds.includes(k) ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-ink-700'}`}>{KIND_LABEL[k]}</button>)}
+            {KINDS.map(([k]) => <button key={k} type="button" aria-pressed={f.kinds.includes(k)} onClick={() => toggle(k)} className={`rounded-full border px-3 py-1 pointer-coarse:min-h-11 pointer-coarse:text-small text-caption font-medium ${f.kinds.includes(k) ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-ink-700'}`}>{KIND_LABEL[k]}</button>)}
           </div>
         </Field>
         <p className="text-caption text-ink-500">{pack ? tr('A pack is prepaid hours the player spends over several visits. Minutes beyond what is left are charged at the rate of the station.') : 'An offer is time sold as a block at one price. Stopping early refunds nothing; time over is charged at the rate of the station.'}</p>

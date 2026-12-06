@@ -29,7 +29,7 @@ const CartLine = ({ l, onChange, onRemove }) => {
         <p className="truncate font-medium text-ink-900">{l.name}</p>
         <p className="text-caption text-ink-500">{money(l.selling_price)} / {l.unit}</p>
       </div>
-      <button type="button" aria-label={tr('Remove {{l_name}}', { l_name: l.name })} onClick={onRemove} className="shrink-0 rounded-lg p-1.5 text-ink-400 hover:bg-surface-2 hover:text-danger"><X className="h-4 w-4" /></button>
+      <button type="button" aria-label={tr('Remove {{l_name}}', { l_name: l.name })} onClick={onRemove} className="shrink-0 rounded-lg p-1.5 pointer-coarse:p-3 text-ink-400 hover:bg-surface-2 hover:text-danger"><X className="h-4 w-4" /></button>
     </div>
     <div className="mt-2 flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-1">

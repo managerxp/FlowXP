@@ -89,7 +89,7 @@ const Chosen = ({ title, sub, onClear }) => {
   <div className="flex items-center gap-3 rounded-(--radius-control) border border-line bg-surface-2 px-3 py-2">
     <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-caption font-semibold text-brand-700">{String(title).slice(0, 1).toUpperCase()}</span>
     <span className="min-w-0 flex-1"><span className="block truncate text-small font-semibold text-ink-900">{tr(title)}</span>{sub && <span className="block truncate text-caption text-ink-500">{tr(sub)}</span>}</span>
-    {onClear && <button type="button" onClick={onClear} aria-label={tr('Change')} className="rounded-lg p-1.5 text-ink-400 hover:bg-surface hover:text-ink-900"><X className="h-4 w-4" /></button>}
+    {onClear && <button type="button" onClick={onClear} aria-label={tr('Change')} className="rounded-lg p-1.5 pointer-coarse:p-3 text-ink-400 hover:bg-surface hover:text-ink-900"><X className="h-4 w-4" /></button>}
   </div>
 );
 };

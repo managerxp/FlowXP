@@ -52,7 +52,7 @@ export const Chips = ({ options, value, onChange, label }) => {
   <div role="group" aria-label={tr(label)} className="flex flex-wrap gap-1.5">
     {options.map((o) => (
       <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-              className={`rounded-full border px-3 py-1 text-caption font-medium transition-colors duration-(--duration-fast) ${
+              className={`rounded-full border px-3 py-1 pointer-coarse:min-h-11 pointer-coarse:text-small text-caption font-medium transition-colors duration-(--duration-fast) ${
                 value === o.value ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-surface text-ink-700 hover:border-line-strong'}`}>
         {tr(o.label)}{o.count != null && <span className="ml-1.5 text-ink-400">{o.count}</span>}
       </button>
