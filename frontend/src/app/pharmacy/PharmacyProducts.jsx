@@ -3,12 +3,12 @@
  * tracking, prescription requirement, warranty, schedule) and stock rules. One `products` row plus one
  * `pharmacy_item_details` row — see backend/src/controllers/pharmacyCatalog.controller.js.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pill as PillIcon, Plus } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
 import { PRODUCT_TYPES, money, qs, qty, useDebounced, useLoad } from '../../lib/pharmacy.js';
-import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Table, Td, Textarea, Th, Thead, Tr, useDialog, useToast } from '../../components/ui.jsx';
+import { Alert, Badge, Button, Field, Input, ListState, Modal, Skeleton, PageHeader, Select, Table, Td, Textarea, Th, Thead, Tr, useDialog, useToast } from '../../components/ui.jsx';
 import { Chips, NumberField, Pager, Segmented, Toggle, Toolbar } from './parts.jsx';
 import { T, useT } from '../../i18n/useT.js';
 
@@ -22,6 +22,42 @@ const blank = {
 
 const fromProduct = (p) => ({ ...blank, ...Object.fromEntries(Object.keys(blank).map((k) => [k, p[k] ?? blank[k]])),
   tax_rate: String(p.tax_rate ?? ''), category_id: p.category_id ?? '', warranty_months: p.warranty_months ?? '' });
+
+/* Suggests generic name, strength and form from RxNorm (a US list: Indian brands are mostly not in it). A pick only fills the fields; every one stays editable. */
+const RxLookup = ({ onPick }) => {
+  const tr = useT();
+  const [text, setText] = useState('');
+  const term = useDebounced(text.trim(), 400);
+  const [rows, setRows] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (term.length < 3) { setRows(null); setBusy(false); return undefined; }
+    let live = true; setBusy(true);
+    api(`/pharmacy/rxnorm/suggest?q=${encodeURIComponent(term)}`).then((r) => { if (live) setRows(r); }).catch(() => { if (live) setRows([]); }).finally(() => { if (live) setBusy(false); });
+    return () => { live = false; };
+  }, [term]);
+  return (
+    <div className="sm:col-span-2 space-y-2">
+      <Field id="pf-rx-lookup" label={tr('Look up generic details')} hint={tr('Type a generic name, like paracetamol 500. Suggestions come from RxNorm, a US list: check them before you save.')}>
+        <Input id="pf-rx-lookup" value={text} onChange={(e) => setText(e.target.value)} maxLength={60} autoComplete="off" />
+      </Field>
+      {busy && <div className="space-y-2" aria-hidden="true"><Skeleton className="h-11 w-full" /><Skeleton className="h-11 w-full" /></div>}
+      {!busy && rows?.length > 0 && (
+        <ul className="divide-y divide-line rounded-lg border border-line">
+          {rows.map((r) => (
+            <li key={r.rxcui}>
+              <button type="button" onClick={() => { onPick(r); setText(''); setRows(null); }} className="flex min-h-11 w-full flex-col items-start justify-center px-3 py-2 text-left text-base hover:bg-ink-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">
+                <span className="font-medium text-ink-900">{r.generic}</span>
+                {(r.strength || r.form) && <span className="text-caption text-ink-500">{[r.strength, r.form].filter(Boolean).join(', ')}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!busy && rows && rows.length === 0 && <p className="text-caption text-ink-500">{tr('No match. Indian brand names are usually not in this list, so fill the fields below yourself.')}</p>}
+    </div>
+  );
+};
 
 const ProductForm = ({ product, onClose, onSaved }) => {
   const gstOn = useGstOn();
@@ -81,6 +117,7 @@ const ProductForm = ({ product, onClose, onSaved }) => {
         )}
         {tab === 'pharmacy' && (
           <div className="grid gap-4 sm:grid-cols-2">
+            <RxLookup onPick={(r) => setF((x) => ({ ...x, salt_composition: r.generic || x.salt_composition, strength: r.strength || x.strength, dosage_form: r.form || x.dosage_form }))} />
             <Field id="pf-type" label={tr('Product type')}><Select id="pf-type" value={f.product_type} onChange={set('product_type')}>{Object.entries(PRODUCT_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
             <Field id="pf-mfr" label={tr('Manufacturer')}><Input id="pf-mfr" value={f.manufacturer} onChange={set('manufacturer')} maxLength={120} /></Field>
             <Field id="pf-strength" label={tr('Strength')} hint={tr('500mg, 10ml...')}><Input id="pf-strength" value={f.strength} onChange={set('strength')} maxLength={40} /></Field>

@@ -5645,5 +5645,8 @@
   "Any card machine works: Paytm, Pine Labs, a bank machine or any other. Swipe on the machine, then record the payment here.": "Any card machine works: Paytm, Pine Labs, a bank machine or any other. Swipe on the machine, then record the payment here.",
   "Which machine is at this counter": "Which machine is at this counter",
   "Ask for the approval code on every card payment": "Ask for the approval code on every card payment",
-  "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.": "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement."
+  "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.": "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.",
+  "Look up generic details": "Look up generic details",
+  "Type a generic name, like paracetamol 500. Suggestions come from RxNorm, a US list: check them before you save.": "Type a generic name, like paracetamol 500. Suggestions come from RxNorm, a US list: check them before you save.",
+  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "No match. Indian brand names are usually not in this list, so fill the fields below yourself."
 }

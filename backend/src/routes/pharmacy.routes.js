@@ -28,6 +28,7 @@ const once = idempotent();
 /* ── products & categories ────────────────────────────────────────────────── */
 router.get('/products', ...read, any('billing', 'products', 'inventory'), catalog.list);
 router.get('/products/lookup', ...read, any('billing', 'products', 'inventory', 'purchases'), catalog.lookup);
+router.get('/rxnorm/suggest', ...read, any('products', 'inventory'), catalog.rxnorm);
 router.get('/products/:id', ...read, any('billing', 'products', 'inventory'), catalog.get);
 router.post('/products', ...write, can('products'), once, catalog.create);
 router.put('/products/:id', ...write, can('products'), catalog.update);

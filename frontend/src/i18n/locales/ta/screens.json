@@ -5645,5 +5645,8 @@
   "Any card machine works: Paytm, Pine Labs, a bank machine or any other. Swipe on the machine, then record the payment here.": "எந்தக் கார்டு இயந்திரமும் வேலை செய்யும்: Paytm, Pine Labs, வங்கி இயந்திரம் அல்லது வேறு எதுவும். இயந்திரத்தில் ஸ்வைப் செய்து, இங்கே கட்டணத்தைப் பதிவு செய்யுங்கள்.",
   "Which machine is at this counter": "இந்தக் கவுன்டரில் எந்த இயந்திரம் உள்ளது",
   "Ask for the approval code on every card payment": "ஒவ்வொரு கார்டு கட்டணத்துக்கும் ஒப்புதல் குறியீடு கேளுங்கள்",
-  "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.": "குறியீடு இயந்திர சீட்டில் அச்சிடப்பட்டிருக்கும். செட்டில்மென்டுடன் ஒப்பிட இது பில்லில் சேமிக்கப்படும்."
+  "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.": "குறியீடு இயந்திர சீட்டில் அச்சிடப்பட்டிருக்கும். செட்டில்மென்டுடன் ஒப்பிட இது பில்லில் சேமிக்கப்படும்.",
+  "Look up generic details": "ஜெனரிக் விவரங்களைத் தேடுங்கள்",
+  "Type a generic name, like paracetamol 500. Suggestions come from RxNorm, a US list: check them before you save.": "ஜெனரிக் பெயரை உள்ளிடுங்கள், எ.கா. paracetamol 500. பரிந்துரைகள் RxNorm இலிருந்து வருகின்றன, இது அமெரிக்கப் பட்டியல்: சேமிக்கும் முன் சரிபார்க்கவும்.",
+  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "பொருத்தம் இல்லை. இந்திய பிராண்ட் பெயர்கள் பொதுவாக இந்தப் பட்டியலில் இருக்காது, எனவே கீழுள்ள புலங்களை நீங்களே நிரப்புங்கள்."
 }

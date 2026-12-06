@@ -8,6 +8,7 @@
 import pool from '../config/database.js';
 import { toRupees } from '../utils/money.js';
 import { branchFilter } from '../utils/scope.js';
+import { suggest as rxnormSuggest } from '../modules/pharmacy/rxnorm.js';
 import { PharmacyError, audit, bool, diff, int, like, money, num, ok, oneOf, page, paging, text, wrapAll } from '../modules/pharmacy/common.js';
 
 const PRODUCT_TYPES = ['MEDICINE', 'DEVICE', 'CONSUMABLE', 'SURGICAL', 'WELLNESS', 'PERSONAL_CARE', 'BABY_CARE', 'ORTHOPEDIC', 'DIAGNOSTIC', 'OTHER'];
@@ -207,4 +208,7 @@ const createCategory = async (req, res) => {
   ok(res, row, 201);
 };
 
-export default wrapAll({ list, get, create, update, lookup, categories, createCategory });
+/** GET /pharmacy/rxnorm/suggest?q= — generic name, strength and form suggestions from RxNorm. No match is an empty list, never an error. */
+const rxnorm = async (req, res) => ok(res, await rxnormSuggest(req.query?.q));
+
+export default wrapAll({ list, get, create, update, lookup, categories, createCategory, rxnorm });
