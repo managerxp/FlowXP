@@ -105,7 +105,7 @@ const Demand = () => {
               return (
                 <button key={d.date} type="button" onClick={() => { setFocus(d.date); load(d.date); }} aria-pressed={on}
                         className={`rounded-(--radius-card) border p-3 text-left transition-colors ${on ? 'border-brand-500 bg-brand-50' : 'border-line bg-surface hover:bg-surface-2'}`}>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-400">{d.weekday.slice(0, 3)} {shortDate(d.date)}</p>
+                  <p className="text-xs font-semibold r text-ink-400">{d.weekday.slice(0, 3)} {shortDate(d.date)}</p>
                   {d.orders ? (
                     <>
                       <p className="mt-1 text-xl font-bold text-ink-900">{Math.round(d.orders.predicted)}<span className="ml-1 text-xs font-medium text-ink-400">orders</span></p>
@@ -214,7 +214,7 @@ const Stock = () => {
         {[['Order now', s.order_now, 'will run short before a delivery can arrive'], ['Order soon', s.order_soon, 'within the next couple of days'],
           ['Suggested purchases', formatCurrency(s.estimated_cost), 'at your latest prices'], ['Missed by a fixed minimum', s.flagged_only_by_prediction, 'items a simple low-stock alert would not have flagged']].map(([label, value, sub]) => (
           <div key={label} className="border border-line bg-surface rounded-(--radius-card) p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-ink-400">{label}</p>
+            <p className="text-xs font-semibold r text-ink-400">{label}</p>
             <p className="mt-1 text-xl font-bold text-ink-900">{value}</p>
             <p className="text-xs text-ink-400">{sub}</p>
           </div>

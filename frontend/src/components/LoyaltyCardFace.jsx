@@ -29,7 +29,7 @@ const LoyaltyCardFace = ({ card = DEFAULT_CARD, business, name, kind, balance = 
     <div className="relative overflow-hidden rounded-2xl p-5 shadow-md" style={{ background: `linear-gradient(135deg, ${c.bg}, ${c.bg}dd)`, color: c.fg }}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xs font-semibold uppercase tracking-[0.14em] opacity-80">{business || tr('Your business')}</p>
+          <p className="truncate text-sm font-semibold opacity-80">{business || tr('Your business')}</p>
           <p className="mt-1 text-xl font-semibold leading-snug">{c.title || name || tr('Loyalty card')}</p>
         </div>
         <Icon aria-hidden="true" className="h-8 w-8 shrink-0" style={{ color: c.accent }} />

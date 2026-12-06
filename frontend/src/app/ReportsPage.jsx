@@ -399,7 +399,7 @@ const TXN = {
   EXPENSE: [T('Expense'), 'text-warning'], OTHER_INCOME: [T('Other income'), 'text-success'], SALE_RETURN: [T('Sale return'), 'text-danger'], PURCHASE_RETURN: [T('Purchase return'), 'text-danger']
 };
 const fmtDay = (iso) => formatDate(String(iso).slice(0, 10));
-const TH = 'px-2 py-2 text-left text-caption font-semibold uppercase tracking-[0.08em] text-ink-500';
+const TH = 'px-2 py-2 text-left text-caption font-semibold text-ink-500';
 
 /* what a ledger report fetches: re-run whenever the path (or the outlet) changes */
 const useLedger = (path) => {
@@ -1573,7 +1573,7 @@ const ReportsPage = () => {
             if (!items.length) return null;
             return (
               <div key={title} className="contents lg:mb-3 lg:flex lg:flex-col lg:gap-0.5 lg:border-t-2 lg:border-line lg:pt-3 lg:first:border-t-0 lg:first:pt-0">
-                <p className="mb-1 hidden rounded-md border-l-4 border-brand-500 bg-surface-2 px-3 py-1.5 text-small font-bold uppercase tracking-[0.08em] text-ink-900 lg:block">{tr(title)}</p>
+                <p className="mb-1 hidden rounded-md border-l-4 border-brand-500 bg-surface-2 px-3 py-1.5 text-small font-bold text-ink-900 lg:block">{tr(title)}</p>
                 {items.map((r) => (
                   <button key={r.key} type="button" onClick={() => setTab(r.key)} aria-current={r.key === report.key ? 'page' : undefined}
                           className={`shrink-0 rounded-lg px-3 py-1.5 text-left transition-colors duration-(--duration-fast) lg:ml-3 ${r.key === report.key ? 'bg-brand-50 text-brand-700' : 'text-ink-700 hover:bg-surface-2'} max-lg:border max-lg:border-line`}>
@@ -1589,7 +1589,7 @@ const ReportsPage = () => {
         <div className="min-w-0">
           <div className="mb-5 flex flex-wrap items-center gap-2">
             {report.dated ? <>
-              <div role="group" aria-label={tr('Period')} className="flex gap-1 overflow-x-auto rounded-lg border border-line bg-surface-2 p-1">
+              <div role="group" aria-label={tr('Period')} className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-line bg-surface-2 p-1">
                 {PERIODS.map(([k, label]) => (
                   <button key={k} type="button" aria-pressed={periodKey === k} onClick={() => setPeriodKey(k)}
                           className={`shrink-0 rounded-md px-3 py-1.5 text-small font-medium ${periodKey === k ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'}`}>{tr(label)}</button>

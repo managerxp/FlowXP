@@ -210,7 +210,7 @@ const MovementsTab = () => {
     <div>
       <Toolbar>
         <div className="w-44"><Select aria-label={tr('Movement type')} value={q.type} onChange={(e) => { setQ({ ...q, type: e.target.value }); setOffset(0); }}><option value="">{tr('All movements')}</option>{['SALE', 'PURCHASE', 'ADJUSTMENT', 'RETURN', 'OPENING', 'WASTAGE', 'TRANSFER', 'PURCHASE_RETURN'].map((t) => <option key={t} value={t}>{t.replace(/_/g, ' ').toLowerCase()}</option>)}</Select></div>
-        <Input type="date" aria-label={tr('From')} value={q.from} onChange={(e) => { setQ({ ...q, from: e.target.value }); setOffset(0); }} className="w-auto" /><Input type="date" aria-label={tr('To')} value={q.to} onChange={(e) => { setQ({ ...q, to: e.target.value }); setOffset(0); }} className="w-auto" />
+        <Input type="date" aria-label={tr('From')} value={q.from} onChange={(e) => { setQ({ ...q, from: e.target.value }); setOffset(0); }} className="!w-auto" /><Input type="date" aria-label={tr('To')} value={q.to} onChange={(e) => { setQ({ ...q, to: e.target.value }); setOffset(0); }} className="!w-auto" />
         <WarehouseSelect allowAll value={q.warehouse} onChange={(v) => { setQ({ ...q, warehouse: v }); setOffset(0); }} label="" id="mv-wh" />
       </Toolbar>
       <ListState loading={loading && !data} error={error} empty={data?.length === 0} emptyLabel={tr('No movements')} />

@@ -20,7 +20,7 @@ export default function DisplaySettings() {
     if ('date' in patch || 'decimals' in patch) window.location.reload();
   };
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{tr('Display')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('How this device shows the app. It is kept in this browser only and changes nothing on your bills or reports.')}</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">

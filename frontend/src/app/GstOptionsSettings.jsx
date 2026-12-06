@@ -7,7 +7,8 @@ import { useState } from 'react';
 import { useDirty, useUnsavedWarning } from '../lib/unsaved.js';
 import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Alert, Button, Card, Field, Input, Select, useToast } from '../components/ui.jsx';
+import { Alert, Button, Card, Field, Input, useToast } from '../components/ui.jsx';
+import { Toggle } from './salon/parts.jsx';
 import { useT, T } from '../i18n/useT.js';
 
 const OPTIONS = [
@@ -39,40 +40,36 @@ export default function GstOptionsSettings() {
     finally { setBusy(false); }
   };
   return (
-    <Card className="mt-6">
-      <h2 className="text-base font-bold text-ink-900">{tr('GST options')}</h2>
-      <p className="mt-1 text-sm text-ink-500">{gst ? tr('Enable only what applies to your business. Everything is disabled until you switch it on, and your bills stay as they are until then.') : tr('Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.')}</p>
-      <form onSubmit={save} className="mt-4 space-y-4">
+    <Card>
+      <h2 className="text-base font-semibold text-ink-900">{tr('GST on your bills')}</h2>
+      <p className="mt-1 text-small text-ink-500">{gst ? tr('Enable only what applies to your business. Everything is disabled until you switch it on, and your bills stay as they are until then.') : tr('Leave this off if you are not registered for GST. Nothing about GST is shown while it is off.')}</p>
+      <form onSubmit={save} className="mt-4">
         <Alert>{error}</Alert>
-        <div className="rounded-md border border-line p-3">
-          <div className="grid items-end gap-3 sm:grid-cols-[1fr_9rem]">
-            <div><p className="text-small font-medium text-ink-900">{tr('Charge GST')}</p><p className="text-caption text-ink-500">{business?.gst_enabled ? tr('Switch on only if you are registered. Your GSTIN is set above.') : tr('Switch on only if you are registered. After saving, add your GSTIN above.')}</p></div>
-            <Field id="gst_charge" label={tr('Status')}>
-              <Select id="gst_charge" value={gst ? 'on' : 'off'} onChange={(e) => setGst(e.target.value === 'on')}>
-                <option value="off">{tr('Disabled')}</option><option value="on">{tr('Enabled')}</option>
-              </Select>
-            </Field>
-          </div>
+        <div className="rounded-lg border border-line bg-surface-2 p-4">
+          <Toggle id="gst_charge" checked={gst} onChange={setGst} label={T('Charge GST on my bills')}
+                  hint={business?.gst_enabled ? T('Switch on only if you are registered. Your GSTIN is set above.') : T('Switch on only if you are registered. After saving, add your GSTIN above.')} />
         </div>
-        {gst && OPTIONS.map((o) => (
-          <div key={o.key} className="rounded-md border border-line p-3">
-            <div className="grid items-end gap-3 sm:grid-cols-[1fr_9rem_12rem]">
-              <div><p className="text-small font-medium text-ink-900">{tr(o.label)}</p><p className="text-caption text-ink-500">{tr(o.text)}</p></div>
-              <Field id={`gst_${o.key}`} label={tr('Status')}>
-                <Select id={`gst_${o.key}`} value={s[o.key] ? 'on' : 'off'} onChange={(e) => set({ [o.key]: e.target.value === 'on' })}>
-                  <option value="off">{tr('Disabled')}</option><option value="on">{tr('Enabled')}</option>
-                </Select>
-              </Field>
-              {o.rate && s[o.key] ? (
-                <Field id={`gst_${o.rate}`} label={tr(o.rateLabel)}>
-                  <Input id={`gst_${o.rate}`} type="number" min="0" max="30" step="0.01" value={s[o.rate] ?? ''} onChange={(e) => set({ [o.rate]: e.target.value })} />
-                </Field>
-              ) : <span />}
-            </div>
-            {o.key === 'composite' && s.composite && <p className="mt-2 text-caption text-warning">{tr('Only choose this if you are registered under the composite scheme. While it is enabled no GST is charged on any bill.')}</p>}
-          </div>
-        ))}
-        <Button type="submit" disabled={busy}>{busy ? tr('Saving…') : tr('Save GST options')}</Button>
+        {gst && (
+          <>
+            <p className="mb-1 mt-5 text-small font-medium text-ink-900">{tr('Extras, only if they apply to you')}</p>
+            <ul className="divide-y divide-line rounded-lg border border-line">
+              {OPTIONS.map((o) => (
+                <li key={o.key} className="p-4">
+                  <Toggle id={`gst_${o.key}`} checked={Boolean(s[o.key])} onChange={(on) => set({ [o.key]: on })} label={o.label} hint={o.text} />
+                  {o.rate && s[o.key] && (
+                    <div className="mt-3 max-w-xs pl-7">
+                      <Field id={`gst_${o.rate}`} label={tr(o.rateLabel)}>
+                        <Input id={`gst_${o.rate}`} type="number" min="0" max="30" step="0.01" value={s[o.rate] ?? ''} onChange={(e) => set({ [o.rate]: e.target.value })} />
+                      </Field>
+                    </div>
+                  )}
+                  {o.key === 'composite' && s.composite && <p className="mt-3 pl-7 text-caption text-warning">{tr('Only choose this if you are registered under the composite scheme. While it is enabled no GST is charged on any bill.')}</p>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <div className="mt-5"><Button type="submit" disabled={busy}>{busy ? tr('Saving…') : tr('Save GST options')}</Button></div>
       </form>
     </Card>
   );

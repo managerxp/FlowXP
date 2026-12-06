@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import { KeyRound } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { formatDate } from '../lib/display.js';
 import { Alert, Button, Card, Field, Input, Modal, useToast } from '../components/ui.jsx';
@@ -49,11 +50,12 @@ export function PinOffer() {
   const toast = useToast();
   const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
+  const onTill = useLocation().pathname === '/app/billing';   // the till is full height, so the offer would sit under its bill panel
   useEffect(() => {
     let skipped = false; try { skipped = localStorage.getItem(SKIP) === 'no'; } catch { /* asked again next time */ }
     if (!skipped && window.matchMedia?.('(pointer: fine)').matches) api('/auth/pin').then((d) => setShow(!d?.has_pin)).catch(() => {});
   }, []);
-  if (!show) return null;
+  if (!show || onTill) return null;
   const later = () => { try { localStorage.setItem(SKIP, 'no'); } catch { /* fine */ } setShow(false); };
   return (
     <>
@@ -108,7 +110,7 @@ export function PinLoginCard() {
         <Button size="sm" onClick={() => setOpen(true)}>{here ? tr('Change PIN on this computer') : tr('Set a PIN on this computer')}</Button>
         {here && <Button size="sm" variant="secondary" onClick={async () => { await api('/auth/pin', { method: 'DELETE' }).catch(() => {}); load(); }}>{tr('Remove PIN from this computer')}</Button>}
       </div>
-      {devices.length > 0 && <div className="mt-4"><h3 className="mb-1 text-caption font-semibold uppercase tracking-wide text-ink-500">{tr('Computers with your PIN')}</h3><DeviceList rows={devices} onRemove={remove} /></div>}
+      {devices.length > 0 && <div className="mt-4"><h3 className="mb-1 text-caption font-semibold text-ink-500">{tr('Computers with your PIN')}</h3><DeviceList rows={devices} onRemove={remove} /></div>}
       {open && <SetPin onClose={() => setOpen(false)} onSaved={() => { setOpen(false); toast.success(tr('PIN saved for this computer')); load(); }} />}
     </Card>
   );

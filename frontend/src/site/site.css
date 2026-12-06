@@ -232,3 +232,6 @@ details[open] { border-color: var(--color-brand-200); }
 .mac-scoop { position: absolute; left: 50%; top: 0; width: 13%; height: 42%; transform: translateX(-50%); border-radius: 0 0 1rem 1rem / 0 0 100% 100%; background: linear-gradient(180deg, var(--color-alu-notch), var(--color-alu-2)); }
 
 .hero-pop { box-shadow: var(--shadow-hero-shot), 0 0 0 1px var(--color-line); }
+
+/* GSAP drives the home page's scroll reveals, so the CSS entrance steps aside while it runs. */
+.site-root.gsap-on .reveal { transition: none; transform: none; opacity: 1; }

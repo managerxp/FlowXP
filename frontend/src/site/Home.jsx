@@ -13,7 +13,9 @@
  * they scroll into view, cards lift slightly on hover. Nothing loops.
  */
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Link } from 'react-router-dom';
 import { Button, Container, Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
@@ -31,7 +33,7 @@ import { ANDROID_APP_URL, ANDROID_IS_PLAY } from '../lib/appLinks.js';
 
 /* Split hero: the words on the left, the real dashboard in a laptop on the right. Around the laptop, one pop-up at a time
    shows a feature at work (what FlowXP does for the shop the moment it happens), each in its own spot, every few seconds.
-   With reduced motion the first one stays put. The laptop drifts up a little as the page scrolls (motion's useScroll). */
+   With reduced motion the first one stays put. The laptop and words drift as the page scrolls, and every section rises in with the scroll (GSAP ScrollTrigger, see useScrollMotion). */
 const FACTS = ['Seven days free', 'No card needed', 'Works offline'];
 /* The laptop changes trade every two pop-ups, so a visitor sees their own kind of shop, not only a restaurant. */
 const SLIDES = [
@@ -73,8 +75,6 @@ const HeroPops = ({ i }) => {
 const Hero = () => {
   const ref = useRef(null);
   const still = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], [0, still ? 0 : -50]);
   const [i, setI] = useState(0);
   useEffect(() => {
     if (still) return undefined;
@@ -86,7 +86,7 @@ const Hero = () => {
     <section ref={ref} className="hero relative flex items-center overflow-hidden lg:min-h-[calc(100svh-8.5rem)]">
       <div aria-hidden="true" className="hero-rules" />
       <Container className="relative grid w-full items-center gap-14 pb-16 pt-12 sm:pt-16 lg:grid-cols-12 lg:gap-10 lg:pb-20 lg:pt-20">
-        <div className="lg:col-span-5">
+        <div className="hero-copy lg:col-span-5">
           <BlurText as="h1" text="Billing software that tells you what to do next."
                     className="flex max-w-xl flex-wrap text-display font-semibold text-ink-900" />
           <p className="rise mt-5 max-w-md text-lead text-ink-500" style={{ '--d': '450ms' }}>
@@ -102,7 +102,7 @@ const Hero = () => {
         </div>
 
         <div className="px-2 sm:px-6 lg:col-span-7 lg:px-0">
-          <motion.div style={{ y }} className="hero-tilt relative">
+          <div className="hero-float"><div className="hero-tilt relative">
             <Laptop>
               {SLIDES.map((s, n) => (
                 <img key={s.src} src={s.src} alt={n === slide ? s.alt : ''} aria-hidden={n !== slide} width="1800" height="1125"
@@ -111,7 +111,7 @@ const Hero = () => {
               ))}
             </Laptop>
             <HeroPops i={i} />
-          </motion.div>
+          </div></div>
           <div className="mt-8 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Show FlowXP for">
             {SLIDES.map((s, n) => (
               <button key={s.trade} type="button" aria-pressed={n === slide} onClick={() => setI(n * 2)}
@@ -460,7 +460,31 @@ const Faq = () => (
   </Section>
 );
 
-const Home = () => (
+gsap.registerPlugin(ScrollTrigger);
+
+/* Scroll-linked motion for the home page. The hero words ease up and fade while the laptop drifts and shrinks a little; every
+   .reveal block below rises and fades in as it crosses the screen, tied to the scrollbar. Skipped with reduced motion. */
+const useScrollMotion = () => {
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const root = document.querySelector('.site-root');
+      root?.classList.add('gsap-on');
+      const hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
+      gsap.to('.hero-copy', { y: -70, opacity: 0.15, ease: 'none', scrollTrigger: hero });
+      gsap.to('.hero-float', { y: -90, scale: 0.94, ease: 'none', scrollTrigger: hero });
+      gsap.utils.toArray('.site-root .reveal').forEach((el) => {
+        gsap.fromTo(el, { y: 64, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 72%', scrub: 0.5 } });
+      });
+      return () => root?.classList.remove('gsap-on');
+    });
+    return () => mm.revert();
+  }, []);
+};
+
+const Home = () => {
+  useScrollMotion();
+  return (
   <>
     <Hero />
     <IndustryRibbon />
@@ -473,6 +497,7 @@ const Home = () => (
     <Faq />
     <FinalCta title="Make your first bill on FlowXP today." lead="Add your products, print a test bill and see your first report. Seven days free, no card, no sales call." />
   </>
-);
+  );
+};
 
 export default Home;

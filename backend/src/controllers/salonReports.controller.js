@@ -108,7 +108,7 @@ const dashboard = async (req, res) => {
     revenue: {
       daily: money(s.today), weekly: money(s.week), monthly: money(s.month),
       month_by_type: { services: money(typeNet.SERVICE || 0), products: money(typeNet.PRODUCT || 0), packages: money(typeNet.PACKAGE || 0), memberships: money(typeNet.MEMBERSHIP || 0) },
-      chart: daily.rows.map((r) => ({ day: r.day, services: money(r.services), products: money(r.products), plans: money(r.plans) }))
+      chart: Array.from({ length: 14 }, (_, i) => { const day = addDays(chartFrom, i); const r = daily.rows.find((x) => String(x.day).slice(0, 10) === day); return { day, services: money(r?.services || 0), products: money(r?.products || 0), plans: money(r?.plans || 0) }; })   // every one of the 14 days, so a quiet week is not drawn as two fat bars
     },
     customers: { new_today: Number(nr.new_customers), returning_today: Number(nr.returning_customers), vip: Number(vipCount.rows[0].n), points_issued_30d: loyalty.rows[0].issued, points_redeemed_30d: loyalty.rows[0].redeemed },
     staff: staffMonth.rows.map((r) => ({

@@ -134,8 +134,8 @@ export default function GymReports() {
       <PageHeader title={tr('Reports')} lead={tr('Money, renewals and wallets for any dates. Downloads open in Excel.')}
         action={<Button variant="secondary" onClick={download}><Download aria-hidden="true" className="h-4 w-4" />{tr('Download for Excel')}</Button>} />
       <div className="mb-5 flex flex-wrap items-center gap-3 text-small">
-        <label className="flex items-center gap-2">{tr('From')}<Input type="date" value={from} max={to} onChange={(e) => e.target.value && setRange([e.target.value, to])} className="w-auto" /></label>
-        <label className="flex items-center gap-2">{tr('To')}<Input type="date" value={to} min={from} onChange={(e) => e.target.value && setRange([from, e.target.value])} className="w-auto" /></label>
+        <label className="flex items-center gap-2">{tr('From')}<Input type="date" value={from} max={to} onChange={(e) => e.target.value && setRange([e.target.value, to])} className="!w-auto" /></label>
+        <label className="flex items-center gap-2">{tr('To')}<Input type="date" value={to} min={from} onChange={(e) => e.target.value && setRange([from, e.target.value])} className="!w-auto" /></label>
       </div>
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
       {tab === 'revenue' && <Revenue q={q} />}

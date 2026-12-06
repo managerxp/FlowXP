@@ -21,7 +21,7 @@ const Report = ({ report }) => {
         : <p className="rounded-lg bg-brand-50 px-3 py-2 text-small font-medium text-brand-700">{report.applied ? tr('{{n}} records were added.', { n: report.totals.added }) : tr('{{n}} records would be added.', { n: report.totals.added })}</p>}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[420px] text-small">
-          <thead className="text-left text-caption font-semibold uppercase tracking-wide text-ink-500"><tr><th className="pb-2 pr-3">{tr('Records')}</th><th className="pb-2 pr-3 text-right">{report.applied ? tr('Added') : tr('Would be added')}</th><th className="pb-2 pr-3 text-right">{tr('Already here')}</th><th className="pb-2 text-right">{tr('Skipped')}</th></tr></thead>
+          <thead className="text-left text-caption font-semibold text-ink-500"><tr><th className="pb-2 pr-3">{tr('Records')}</th><th className="pb-2 pr-3 text-right">{report.applied ? tr('Added') : tr('Would be added')}</th><th className="pb-2 pr-3 text-right">{tr('Already here')}</th><th className="pb-2 text-right">{tr('Skipped')}</th></tr></thead>
           <tbody className="divide-y divide-line">
             {rows.map((t) => (
               <tr key={t.file}>
@@ -85,7 +85,7 @@ export default function BackupSettings() {
     finally { setBusy(false); }
   };
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{tr('Backup')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('Download a copy of all your records (customers, products, bills, payments, expenses and stock) as a ZIP of CSV files. Keep it somewhere safe.')}</p>
       <div className="mt-4 space-y-3">

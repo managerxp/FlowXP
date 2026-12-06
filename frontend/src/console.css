@@ -46,3 +46,6 @@
 /* Sign-in fields: their edge holds 3:1 against the white form (WCAG 1.4.11), so the box reads before it is focused. */
 :root:not([data-theme='dark']) .auth-page { --color-field-edge: #7d8aa0; }
 :root:not([data-theme='dark']) .auth-page :is(input:not([type='checkbox'], [type='radio']), select, textarea) { border-color: var(--color-field-edge); }
+
+/* A tab strip scrolls sideways only: overflow-x:auto alone also makes it scroll up and down, which shows a stray scrollbar with arrows on Windows. */
+[role="tablist"] { overflow-y: hidden; }

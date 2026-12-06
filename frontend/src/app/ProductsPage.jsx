@@ -190,7 +190,7 @@ const ProductForm = ({ initial, categories, groups, brands, isRestaurant, retail
     finally { setBusy(false); }
   };
 
-  const legend = 'text-caption font-semibold uppercase tracking-[0.12em] text-ink-500';
+  const legend = 'text-caption font-semibold text-ink-500';
   const inclusive = form.price_includes_tax === true;
   const withGst = Number(form.selling_price || 0) * (1 + Number(form.tax_rate || 0) / 100);
   const gstInside = Number(form.selling_price || 0) - Number(form.selling_price || 0) / (1 + Number(form.tax_rate || 0) / 100);
@@ -802,7 +802,7 @@ const ProductPanel = ({ product: p, refreshKey, groups, isRestaurant, retail, ca
 
         {recipe?.ingredients.length > 0 && (
           <section aria-label={tr('Recipe')}>
-            <div className="mb-2 flex items-baseline justify-between"><h3 className="text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('One portion uses')}</h3><button type="button" onClick={() => onAction('recipe')} className="text-caption font-medium text-brand-700">{tr('Edit')}</button></div>
+            <div className="mb-2 flex items-baseline justify-between"><h3 className="text-caption font-semibold text-ink-500">{tr('One portion uses')}</h3><button type="button" onClick={() => onAction('recipe')} className="text-caption font-medium text-brand-700">{tr('Edit')}</button></div>
             <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface text-small">
               {recipe.ingredients.map((i) => (
                 <li key={i.ingredient_id} className="flex justify-between gap-3 px-4 py-2.5">
@@ -822,7 +822,7 @@ const ProductPanel = ({ product: p, refreshKey, groups, isRestaurant, retail, ca
 
         {combo?.components.length > 0 && (
           <section aria-label={tr('Combo parts')}>
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('In this combo')}</h3>
+            <h3 className="mb-2 text-caption font-semibold text-ink-500">{tr('In this combo')}</h3>
             <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface text-small">
               {combo.components.map((c) => <li key={c.product_id} className="flex justify-between px-4 py-2.5"><span className="text-ink-900">{qty(c.quantity)} × {c.name}</span><span className="tabular text-ink-500">{formatCurrency(c.price * c.quantity)}</span></li>)}
             </ul>
@@ -872,7 +872,7 @@ const ProductPanel = ({ product: p, refreshKey, groups, isRestaurant, retail, ca
 
         {retail && <ProductIdentifiers product={p} canEdit={canEdit && !archived} canMove={canMove} onChanged={onChanged} />}
 
-        {p.description && <section aria-label={tr('Description')}><h3 className="mb-1 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('On the QR menu')}</h3><p className="text-small text-ink-700">{tr(p.description)}</p></section>}
+        {p.description && <section aria-label={tr('Description')}><h3 className="mb-1 text-caption font-semibold text-ink-500">{tr('On the QR menu')}</h3><p className="text-small text-ink-700">{tr(p.description)}</p></section>}
 
         {!archived && <button type="button" onClick={onArchive} className="text-small font-medium text-ink-500 hover:text-danger">{tr('Archive {{p_name}}', { p_name: p.name })}</button>}
       </div>

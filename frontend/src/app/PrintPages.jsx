@@ -238,7 +238,7 @@ export const KotPage = () => {
             <p className="text-xl font-extrabold leading-tight">{where}</p>
             <p className="text-[11px]">{kot.order_number}{kot.platform_order_number ? ` · ${kot.platform} ${kot.platform_order_number}` : ''}{kot.outlet ? ` · ${kot.outlet}` : ''}</p>
             {kot.customer && <p className="text-[11px]">{kot.customer}</p>}
-            <p className="mt-1 border-y border-black py-0.5 text-center text-sm font-bold uppercase tracking-wide">{slip.name}</p>
+            <p className="mt-1 border-y border-black py-0.5 text-center text-sm font-bold">{slip.name}</p>
             <ul className="mt-2 space-y-2">
               {slip.items.map((i, n) => (
                 <li key={n}>

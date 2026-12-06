@@ -36,7 +36,7 @@ export default function DocumentNumbersSettings() {
   };
 
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{tr('Document numbers')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('The letters before each number. Changing one keeps the numbering going; documents already made keep their number.')}</p>
       <Alert>{error}</Alert>

@@ -193,7 +193,7 @@ const OrderEditor = () => {
             {lines.length === 0 ? <p className="py-8 text-center text-small text-ink-400">{tr('No products yet.')}</p> : (
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[720px] text-small">
-                  <thead className="text-left text-caption font-semibold uppercase tracking-wide text-ink-500"><tr><th className="pb-2 pr-3">{tr('Product')}</th><th className="pb-2 pr-3">{tr('Unit')}</th><th className="pb-2 pr-3 text-right">{tr('Qty')}</th><th className="pb-2 pr-3 text-right">{tr('Price')}</th>{privileged && <th className="pb-2 pr-3 text-right">{tr('Disc %')}</th>}<th className="pb-2 pr-3 text-right">{tr('Amount')}</th><th className="pb-2"><span className="sr-only">{tr('Remove')}</span></th></tr></thead>
+                  <thead className="text-left text-caption font-semibold text-ink-500"><tr><th className="pb-2 pr-3">{tr('Product')}</th><th className="pb-2 pr-3">{tr('Unit')}</th><th className="pb-2 pr-3 text-right">{tr('Qty')}</th><th className="pb-2 pr-3 text-right">{tr('Price')}</th>{privileged && <th className="pb-2 pr-3 text-right">{tr('Disc %')}</th>}<th className="pb-2 pr-3 text-right">{tr('Amount')}</th><th className="pb-2"><span className="sr-only">{tr('Remove')}</span></th></tr></thead>
                   <tbody className="divide-y divide-line">
                     {lines.map((l, i) => {
                       const p = priced(i);

@@ -36,7 +36,7 @@ export default function TaxRatesSettings() {
   };
 
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{tr('GST rates')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('The rates your products pick from. Nil rated, exempt and non-GST sales are reported apart in your GST returns. Changing a rate changes it on every product that uses it, not on bills already made.')}</p>
       <Alert>{error}</Alert>

@@ -28,7 +28,7 @@ const StartFreshSettings = () => {
   };
 
   return (
-    <Card className="mt-6">
+    <Card>
       <h3 className="text-base font-bold text-ink-900">{tr('Start fresh')}</h3>
       <p className="mt-1 text-sm text-ink-500">{tr('Done trying FlowXP? Clear the practice bills and stock history and begin real work from bill number 1. Only possible during the free trial.')}</p>
       <Alert>{error}</Alert>

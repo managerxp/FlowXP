@@ -410,7 +410,7 @@ const TablesPage = () => {
         {zones.map(([name, list]) => (
           <section key={name} aria-label={name}>
             {(zoneNames.length > 1 || zones.length > 1) && (
-              <h2 className="mb-3 flex items-baseline gap-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">
+              <h2 className="mb-3 flex items-baseline gap-2 text-caption font-semibold text-ink-500">
                 {name} <span className="tabular font-normal normal-case tracking-normal">{list.filter((t) => stateOf(t) === 'free').length} of {list.length} free</span>
               </h2>
             )}

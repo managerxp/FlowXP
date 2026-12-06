@@ -44,7 +44,7 @@ const CustomerSizes = ({ customerId }) => {
   );
   return (
     <section aria-label={tr('Sizes and colours')}>
-      <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('Sizes and colours')}</h3>
+      <h3 className="mb-2 text-caption font-semibold text-ink-500">{tr('Sizes and colours')}</h3>
       {!p.pieces ? <p className="rounded-(--radius-card) border border-dashed border-line-strong p-5 text-center text-small text-ink-500">{tr('No clothing bought yet.')}</p> : (
         <div className="space-y-3 rounded-lg border border-line bg-surface-2 p-3.5">
           {chips(p.sizes, tr('Sizes'))}

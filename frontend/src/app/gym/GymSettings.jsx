@@ -84,7 +84,7 @@ const Poster = ({ branch, gymName }) => {
   useEffect(() => { QRCode.toDataURL(branch.checkin_url, { width: 640, margin: 1, errorCorrectionLevel: 'M' }).then(setSrc); }, [branch.checkin_url]);
   return (
     <div className="light-sheet mx-auto w-full max-w-sm rounded-(--radius-panel) border border-line bg-white p-6 text-center text-ink-900 print:max-w-none print:border-0">
-      <p className="text-small font-semibold uppercase tracking-wider text-ink-500">{gymName}</p>
+      <p className="text-small font-semibold r text-ink-500">{gymName}</p>
       <h3 className="mt-1 text-h3 font-bold">{tr('Check in here')}</h3>
       {src && <img src={src} alt={tr('Entrance QR code for {{branch_name}}', { branch_name: branch.name })} className="mx-auto my-4 h-64 w-64" />}
       <p className="text-small text-ink-700">{tr('Scan with your phone\'s camera. Sign in with the code we send you, then tap Check in.')}</p>

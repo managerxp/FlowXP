@@ -380,7 +380,7 @@ const Onboarding = () => {
             />
           ))}
         </div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">
+        <p className="text-small font-medium text-brand-600">
           Step {index + 1} of {STEPS.length}
         </p>
         <h1 className="mt-2 text-h3 font-semibold text-ink-900">{current.title}</h1>

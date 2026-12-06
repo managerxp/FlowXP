@@ -69,7 +69,7 @@ const PackStep = ({ pick, onChanged }) => {
       <p className="text-small text-ink-500">Put the picked goods into packages. One package with everything is fine; add more to split a big order across cartons or pallets.</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-max text-small">
-          <thead className="text-left text-caption font-semibold uppercase tracking-wide text-ink-500"><tr><th className="pb-2 pr-3">{tr('Item')}</th>{pkgs.map((_, k) => <th key={k} className="pb-2 pr-3 text-right">{tr('Package {{v}}', { v: k + 1 })}</th>)}<th className="pb-2 text-right">{tr('Left')}</th></tr></thead>
+          <thead className="text-left text-caption font-semibold text-ink-500"><tr><th className="pb-2 pr-3">{tr('Item')}</th>{pkgs.map((_, k) => <th key={k} className="pb-2 pr-3 text-right">{tr('Package {{v}}', { v: k + 1 })}</th>)}<th className="pb-2 text-right">{tr('Left')}</th></tr></thead>
           <tbody className="divide-y divide-line">
             {picked.map((i) => (
               <tr key={i.pick_item_id}>

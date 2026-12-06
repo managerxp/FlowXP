@@ -31,7 +31,7 @@ export default function GamingDashboard() {
           <div className="grid gap-5 lg:grid-cols-3">
             <Panel title={tr('Last 7 days')} lead={tr('{{rs}} · {{sessions}} sessions · {{hours_played}} hours', { rs: rs(data.week.total), sessions: data.week.sessions, hours_played: data.week.hours_played })} className="lg:col-span-2">
               <div className="flex h-40 items-end gap-2" role="img" aria-label={tr('Takings per day: {{v}}', { v: data.last_7_days.map((x) => rs(x.gaming + x.fnb)).join(', ') })}>
-                {data.last_7_days.length === 0 && <p className="text-small text-ink-500">{tr('Nothing billed yet this week.')}</p>}
+                {data.last_7_days.length === 0 && <p className="m-auto text-small text-ink-500">{tr('Nothing billed yet this week.')}</p>}
                 {data.last_7_days.map((x) => (
                   <div key={x.date} className="flex flex-1 flex-col items-center gap-1">
                     <span className="tabular text-caption text-ink-500">{Math.round((x.gaming + x.fnb) / 100) / 10}k</span>

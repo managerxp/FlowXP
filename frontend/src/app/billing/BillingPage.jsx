@@ -210,7 +210,7 @@ const Done = ({ confirmation, change, printed, onNew, onView }) => {
         {offline
           ? <CloudOff aria-hidden="true" className="mx-auto h-10 w-10 text-warning" />
           : <CheckCircle2 aria-hidden="true" className="mx-auto h-10 w-10 text-success" />}
-        <p className={`mt-3 text-caption font-semibold uppercase tracking-[0.12em] ${offline ? 'text-warning' : 'text-success'}`}>
+        <p className={`mt-3 text-caption font-semibold ${offline ? 'text-warning' : 'text-success'}`}>
           {offline ? tr('Saved on this device') : tr('Bill saved')}
         </p>
         <h1 className="mt-1 text-h3 font-semibold text-ink-900">{offline ? tr('You\'re offline') : confirmation.invoice_number}</h1>
@@ -983,7 +983,7 @@ const BillingPage = () => {
 
         {retail && !query && !orderMode && quick.length > 0 && (
           <div className="mt-3" role="group" aria-label={tr('Quick products')}>
-            <p className="mb-1.5 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('Quick')}</p>
+            <p className="mb-1.5 text-caption font-semibold text-ink-500">{tr('Quick')}</p>
             <div className="flex gap-1.5 overflow-x-auto pb-1">
               {quick.map((p) => (
                 <button key={p.product_id} type="button" onClick={() => choose(p)} disabled={p.is_available === false}
@@ -1013,13 +1013,13 @@ const BillingPage = () => {
 
         <div className="mt-4 min-h-0 flex-1 lg:overflow-y-auto lg:pr-1">
           {clothing && styles !== null && styles.length > 0 ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-2">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-2">
               {styles.map((st) => <StyleTile key={st.style_id} style={st} inCart={(st.product_ids || []).reduce((n, id) => n + (inCart.get(id) || 0), 0)} onOpen={() => setPickStyle(st.style_id)} />)}
             </div>
           ) : clothing && styles !== null ? (
             <p className="py-10 text-center text-small text-ink-500">{query ? <>Nothing matches “{query}”.{!orderMode && <> <button type="button" onClick={addCustomLine} className="font-medium text-brand-600">{tr('Add it as a custom item')}</button></>}</> : tr('No styles yet.')}</p>
           ) : products === null || (clothing && styles === null) ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-2">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="h-[88px] animate-pulse rounded-(--radius-card) bg-surface-3" />)}</div>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-2">{Array.from({ length: 12 }).map((_, i) => <div key={i} className="h-[88px] animate-pulse rounded-(--radius-card) bg-surface-3" />)}</div>
           ) : products.length === 0 && !query ? (
             <div className="rounded-(--radius-card) border border-dashed border-line-strong p-10 text-center">
               <p className="text-body font-medium text-ink-900">{tr('No items to sell yet')}</p>
@@ -1030,7 +1030,7 @@ const BillingPage = () => {
             <p className="py-10 text-center text-small text-ink-500">Nothing matches “{query}”.{!orderMode && <> <button type="button" onClick={addCustomLine} className="font-medium text-brand-600">{tr('Add it as a custom item')}</button></>}</p>
           ) : (
             <>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(8.25rem,1fr))] gap-2">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] gap-2">
                 {shown.slice(0, retail ? shown.length : limitN).map((p, i) => <ProductTile key={p.product_id} product={p} inCart={inCart.get(p.product_id) || 0} onAdd={choose} shop={SHOP_TYPES.includes(business?.business_type)} highlight={retail && Boolean(query) && i === hi} />)}
               </div>
               {(retail ? shown.length >= limitN && limitN < 500 : shown.length > limitN) && <div className="mt-3 text-center"><button type="button" onClick={() => setLimitN((n) => n + TILE_LIMIT)} className="rounded-lg border border-line px-4 py-2 text-small font-medium text-brand-600 hover:bg-surface-2 pointer-coarse:min-h-11">{tr('Show more')}</button></div>}

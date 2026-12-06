@@ -190,8 +190,8 @@ export const StatCard = ({
    The label is always rendered and always tied to the input by id. Placeholder
    text is not a label: it disappears the moment someone types, and screen
    readers do not reliably announce it. */
-export const Field = ({ id, label, hint, error, children }) => (
-  <div className="space-y-1.5">
+export const Field = ({ id, label, hint, error, className = "", children }) => (
+  <div className={`space-y-1.5 ${className}`}>
     <label htmlFor={id} className="block text-sm font-medium text-ink-700">{label}</label>
     {children}
     {hint && !error && <p className="text-xs text-ink-500">{hint}</p>}

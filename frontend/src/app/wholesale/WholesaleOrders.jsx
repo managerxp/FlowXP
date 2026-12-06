@@ -88,9 +88,9 @@ const WholesaleOrders = () => {
         <>
           <Toolbar>
             <div className="w-full sm:w-64"><Input type="search" placeholder={tr('Order, customer or PO number')} aria-label={tr('Search orders')} value={q} onChange={(e) => { setQ(e.target.value); setOffset(0); }} /></div>
-            <Input type="date" aria-label={tr('From date')} value={from} onChange={(e) => { setFrom(e.target.value); setOffset(0); }} className="w-auto" />
-            <Input type="date" aria-label={tr('To date')} value={to} onChange={(e) => { setTo(e.target.value); setOffset(0); }} className="w-auto" />
-            <WarehouseSelect allowAll value={warehouse} onChange={(v) => { setWarehouse(v); setOffset(0); }} label="" id="order-warehouse" />
+            <Input type="date" aria-label={tr('From date')} value={from} onChange={(e) => { setFrom(e.target.value); setOffset(0); }} className="!w-auto" />
+            <Input type="date" aria-label={tr('To date')} value={to} onChange={(e) => { setTo(e.target.value); setOffset(0); }} className="!w-auto" />
+            <WarehouseSelect allowAll value={warehouse} onChange={(v) => { setWarehouse(v); setOffset(0); }} label="" id="order-warehouse" className="!w-auto" />
           </Toolbar>
           <div className="mb-4"><Chips label={tr('Stage')} value={status} onChange={(v) => set({ status: v })} options={STAGES.map(([value, label]) => ({ value, label }))} /></div>
           <ListState loading={loading && !data} error={error} empty={data?.length === 0} emptyIcon={ClipboardList} emptyLabel={tr('No orders here')} emptyBody={status || term ? 'Nothing matches those filters.' : 'Take your first order to get started.'}

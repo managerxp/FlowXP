@@ -143,7 +143,7 @@ const LeakagePage = () => {
           <Card>
             <div className="grid gap-6 lg:grid-cols-[auto_1fr] lg:items-center">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-ink-400">Potential leakage detected</p>
+                <p className="text-xs font-semibold r text-ink-400">Potential leakage detected</p>
                 <p className="mt-1 text-3xl font-bold text-ink-900">{formatCurrency(data.summary.potential)}</p>
                 <p className="mt-1 text-xs text-ink-500">{data.summary.open} open finding{data.summary.open === 1 ? '' : 's'}{data.summary.critical > 0 && `, ${data.summary.critical} needing attention`}</p>
               </div>

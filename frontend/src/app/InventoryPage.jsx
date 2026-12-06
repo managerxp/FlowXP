@@ -43,7 +43,7 @@ const Meter = ({ item }) => {
   const pct = Math.max(0, Math.min(100, (item.current_stock / (item.min_stock * 2)) * 100));
   return (
     <span aria-hidden="true" className="mt-1.5 block h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
-      <span className={`block h-full rounded-full transition-[width,background-color] duration-(--duration-moderate) ${s === 'out' ? 'bg-danger' : s === 'low' ? 'bg-warning' : 'bg-brand-500'}`} style={{ width: `${Math.max(pct, s === 'out' ? 0 : 4)}%` }} />
+      <span className={`block h-full rounded-full duration-(--duration-moderate) ${s === 'out' ? 'bg-danger' : s === 'low' ? 'bg-warning' : 'bg-brand-500'}`} style={{ width: `${Math.max(pct, s === 'out' ? 0 : 4)}%` }} />
     </span>
   );
 };
@@ -314,7 +314,7 @@ const WastageReport = ({ data, onClose }) => {
       {data.lines.length === 0 ? <p className="mt-4 rounded-lg border border-dashed border-line-strong p-6 text-center text-small text-ink-500">{tr('Nothing logged in the last 30 days.')}</p> : (
         <div className="mt-5 grid gap-6 sm:grid-cols-2">
           <section aria-label={tr('By reason')}>
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('By reason')}</h3>
+            <h3 className="mb-2 text-caption font-semibold text-ink-500">{tr('By reason')}</h3>
             <ul className="space-y-2.5">
               {reasons.map(([r, cost]) => (
                 <li key={r} className="text-small">
@@ -325,7 +325,7 @@ const WastageReport = ({ data, onClose }) => {
             </ul>
           </section>
           <section aria-label={tr('Items')}>
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('Items')}</h3>
+            <h3 className="mb-2 text-caption font-semibold text-ink-500">{tr('Items')}</h3>
             <ul className="divide-y divide-line text-small">
               {data.lines.slice(0, 10).map((l) => (
                 <li key={`${l.reason_code}-${l.product_id}`} className="flex justify-between gap-3 py-2">
@@ -451,7 +451,7 @@ const ItemPanel = ({ item, refreshKey, canWrite, multiOutlet, allView, onAction,
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-        <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">History {rows && <span className="tabular font-normal">· {rows.length === 200 ? tr('last 200') : rows.length}</span>}</h3>
+        <h3 className="mb-2 text-caption font-semibold text-ink-500">History {rows && <span className="tabular font-normal">· {rows.length === 200 ? tr('last 200') : rows.length}</span>}</h3>
         <Alert>{error}</Alert>
         {!rows && !error && <div className="h-40 animate-pulse rounded-(--radius-card) bg-surface-3" />}
         {rows?.length === 0 && <p className="rounded-(--radius-card) border border-dashed border-line-strong p-6 text-center text-small text-ink-500">{tr('Nothing has moved yet. Sales, purchases, counts and wastage will show here.')}</p>}

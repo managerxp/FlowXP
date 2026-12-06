@@ -157,24 +157,24 @@ const ClientModal = ({ id, stylists, canEdit, onClose, onChanged }) => {
       {tab === 'overview' && (
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div><p className="mb-1 text-caption font-semibold uppercase tracking-wide text-ink-500">{tr('Preferences')}</p><p className="text-small text-ink-700">{c.preferences || 'None noted'}{c.favorite_staff_name && <span className="block text-ink-500">{tr('Favourite stylist: {{favorite_staff_name}}', { favorite_staff_name: c.favorite_staff_name })}</span>}</p></div>
+            <div><p className="mb-1 text-caption font-semibold text-ink-500">{tr('Preferences')}</p><p className="text-small text-ink-700">{c.preferences || 'None noted'}{c.favorite_staff_name && <span className="block text-ink-500">{tr('Favourite stylist: {{favorite_staff_name}}', { favorite_staff_name: c.favorite_staff_name })}</span>}</p></div>
             {c.loyalty && (
               <div>
-                <p className="mb-1 text-caption font-semibold uppercase tracking-wide text-ink-500">Loyalty</p>
+                <p className="mb-1 text-caption font-semibold text-ink-500">Loyalty</p>
                 <p className="text-small text-ink-700">{c.loyalty.available} points available{c.loyalty.tier && ` · ${c.loyalty.tier}`}. {c.loyalty.redeemed} used, {c.loyalty.expired} expired.{c.loyalty.expiring_soon > 0 && <span className="block font-medium text-warning">{tr('{{expiring_soon}} points expire within 30 days', { expiring_soon: c.loyalty.expiring_soon })}</span>}</p>
               </div>
             )}
           </div>
           {hasFeature('salon_memberships') && c.memberships.length > 0 && (
-            <div><p className="mb-1.5 text-caption font-semibold uppercase tracking-wide text-ink-500">{tr('Memberships')}</p>
+            <div><p className="mb-1.5 text-caption font-semibold text-ink-500">{tr('Memberships')}</p>
               <ul className="space-y-1.5">{c.memberships.map((m) => <li key={m.membership_id} className="flex items-center justify-between rounded-(--radius-control) border border-line px-3 py-2 text-small"><span className="font-medium text-ink-900">{m.plan_name}</span><span className="text-ink-500">{m.active ? <Badge tone="success">{tr('Active')}</Badge> : <Badge>{m.status === 'ACTIVE' ? tr('Expired') : m.status.toLowerCase()}</Badge>} until {longDate(String(m.expiry_date).slice(0, 10))}</span></li>)}</ul></div>
           )}
           {hasFeature('salon_packages') && c.packages.length > 0 && (
-            <div><p className="mb-1.5 text-caption font-semibold uppercase tracking-wide text-ink-500">{tr('Packages')}</p>
+            <div><p className="mb-1.5 text-caption font-semibold text-ink-500">{tr('Packages')}</p>
               <ul className="space-y-1.5">{c.packages.map((p) => <li key={p.cp_id} className="rounded-(--radius-control) border border-line px-3 py-2 text-small"><span className="flex items-center justify-between"><span className="font-medium text-ink-900">{p.name}</span><span className="text-ink-500">{p.active ? 'until' : 'ended'} {longDate(String(p.expiry_date).slice(0, 10))}</span></span><span className="text-caption text-ink-500">{(p.items || []).map((i) => `${i.remaining} of ${i.total} ${i.name}`).join(' · ')}</span></li>)}</ul></div>
           )}
           {hasFeature('salon_gift_cards') && c.gift_cards.length > 0 && (
-            <div><p className="mb-1.5 text-caption font-semibold uppercase tracking-wide text-ink-500">{tr('Gift cards')}</p>
+            <div><p className="mb-1.5 text-caption font-semibold text-ink-500">{tr('Gift cards')}</p>
               <ul className="space-y-1.5">{c.gift_cards.map((g) => <li key={g.card_id} className="flex items-center justify-between rounded-(--radius-control) border border-line px-3 py-2 text-small"><span className="flex items-center gap-2 font-mono text-ink-900"><Gift aria-hidden="true" className="h-4 w-4 text-ink-400" />{g.code}</span><span className="tabular">{tr('{{money}} of {{money2}}', { money: money(g.balance), money2: money(g.initial) })}</span></li>)}</ul></div>
           )}
         </div>

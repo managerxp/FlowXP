@@ -69,7 +69,7 @@ const SupplierForm = ({ initial, onSaved, onClose }) => {
     finally { setBusy(false); }
   };
 
-  const legend = 'text-caption font-semibold uppercase tracking-[0.12em] text-ink-500';
+  const legend = 'text-caption font-semibold text-ink-500';
   return (
     <Modal title={isEdit ? `Edit ${initial.name}` : 'Add a supplier'} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-6">
@@ -134,7 +134,7 @@ const PriceList = ({ supplier }) => {
   return (
     <section aria-label="Price list">
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h3 className="text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">Price list {rows && <span className="tabular font-normal">· {rows.length}</span>}</h3>
+        <h3 className="text-caption font-semibold text-ink-500">Price list {rows && <span className="tabular font-normal">· {rows.length}</span>}</h3>
         {!adding && <button type="button" onClick={() => { setLocked(false); setAdding(true); }} className="text-small font-medium text-brand-700 hover:underline">Add a price</button>}
       </div>
       <Alert>{error}</Alert>
@@ -274,7 +274,7 @@ const SupplierPanel = ({ supplier: s, onEdit, onBack }) => {
         {CLOTHING_TYPES.includes(business?.business_type) && <SupplierStyles supplierId={s.supplier_id} />}
 
         <section aria-label="Orders">
-          <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">Orders {orders && <span className="tabular font-normal">· {orders.length}{orders.length === 100 ? '+' : ''}</span>}</h3>
+          <h3 className="mb-2 text-caption font-semibold text-ink-500">Orders {orders && <span className="tabular font-normal">· {orders.length}{orders.length === 100 ? '+' : ''}</span>}</h3>
           {!orders && !error && <div className="h-32 animate-pulse rounded-(--radius-card) bg-surface-3" />}
           {orders?.length === 0 && <p className="rounded-(--radius-card) border border-dashed border-line-strong p-5 text-center text-small text-ink-500">No orders with {s.name} yet.</p>}
           {orders?.length > 0 && (
@@ -287,7 +287,7 @@ const SupplierPanel = ({ supplier: s, onEdit, onBack }) => {
 
         {(s.gstin || s.address) && (
           <section aria-label="Address">
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{business?.gst_enabled ? 'For GST' : 'Address'}</h3>
+            <h3 className="mb-2 text-caption font-semibold text-ink-500">{business?.gst_enabled ? 'For GST' : 'Address'}</h3>
             <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1.5 text-small">
               {business?.gst_enabled && s.gstin && <><dt className="text-ink-500">GSTIN</dt><dd className="font-medium text-ink-900">{s.gstin}</dd></>}
               {s.address && <><dt className="text-ink-500">Address</dt><dd className="text-ink-900">{s.address}</dd></>}

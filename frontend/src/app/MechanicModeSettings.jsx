@@ -27,7 +27,7 @@ const MechanicModeSettings = () => {
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="flex items-center gap-2 text-base font-bold text-ink-900"><Wrench aria-hidden="true" className="h-4 w-4" /> {tr('Mechanic mode')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('Turn this on if you also service bikes or cars. Turn it off if you only sell parts. You can change it any time, and nothing is deleted.')}</p>
       <div className="mt-4 space-y-3">

@@ -79,7 +79,7 @@ export default function ScreenLockSettings() {
     await setLockPin(pin, minutes); setSettings(lockSettings()); setOpen(false); setPin(''); setError('');
   };
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{tr('Screen lock')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('Cover the app with a 4-digit PIN when this computer is left alone for a while. The PIN is kept in this browser only.')}</p>
       <div className="mt-4 flex flex-wrap items-end gap-3">

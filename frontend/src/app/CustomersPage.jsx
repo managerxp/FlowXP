@@ -88,7 +88,7 @@ const CustomerForm = ({ initial, onSaved, onClose }) => {
     finally { setBusy(false); }
   };
 
-  const legend = 'text-caption font-semibold uppercase tracking-[0.12em] text-ink-500';
+  const legend = 'text-caption font-semibold text-ink-500';
   return (
     <Modal title={isEdit ? `Edit ${initial.name}` : tr('Add a customer')} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-6">
@@ -234,7 +234,7 @@ const CustomerPanel = ({ customer: c, onEdit, onBack }) => {
 
         {(loyalty?.loyalty || pts) && (
           <section aria-label={tr('Loyalty')}>
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('Loyalty')}</h3>
+            <h3 className="mb-2 text-caption font-semibold text-ink-500">{tr('Loyalty')}</h3>
             <div className="space-y-2">
               {loyalty.loyalty && <LoyaltyCard card={loyalty.loyalty} />}
               {pts && (
@@ -250,7 +250,7 @@ const CustomerPanel = ({ customer: c, onEdit, onBack }) => {
         {CLOTHING_TYPES.includes(business?.business_type) && <CustomerSizes customerId={c.customer_id} />}
 
         <section aria-label={tr('Bills')}>
-          <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">Bills {bills && <span className="tabular font-normal">· {bills.length}{bills.length === 100 ? '+' : ''}</span>}</h3>
+          <h3 className="mb-2 text-caption font-semibold text-ink-500">Bills {bills && <span className="tabular font-normal">· {bills.length}{bills.length === 100 ? '+' : ''}</span>}</h3>
           {!bills && !error && <div className="h-40 animate-pulse rounded-(--radius-card) bg-surface-3" />}
           {bills?.length === 0 && <p className="rounded-(--radius-card) border border-dashed border-line-strong p-6 text-center text-small text-ink-500">{tr('No bills yet. Pick them on a bill and it shows here.')}</p>}
           {bills?.length > 0 && (
@@ -263,7 +263,7 @@ const CustomerPanel = ({ customer: c, onEdit, onBack }) => {
 
         {(c.gstin || c.address || c.state || c.pincode) && (
           <section aria-label={tr('Address')}>
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{business?.gst_enabled ? tr('For GST bills') : tr('Address')}</h3>
+            <h3 className="mb-2 text-caption font-semibold text-ink-500">{business?.gst_enabled ? tr('For GST bills') : tr('Address')}</h3>
             <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-1.5 text-small">
               {business?.gst_enabled && c.gstin && <><dt className="text-ink-500">{tr('GSTIN')}</dt><dd className="font-medium text-ink-900">{c.gstin}</dd></>}
               {c.address && <><dt className="text-ink-500">{tr('Address')}</dt><dd className="text-ink-900">{c.address}</dd></>}

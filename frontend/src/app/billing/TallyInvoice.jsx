@@ -129,7 +129,7 @@ export default function TallyInvoice({ invoice, business, outlet, seller, onSave
         {copies.map((label, ci) => (
         <article key={label || 'single'} style={{ '--z': zoom, '--acc': cfg.accent, width: pageW, fontSize: TEXT_PX[cfg.text_size] || 12 }}
                  className={`light-sheet mx-auto bg-white p-4 leading-snug text-ink-900 [zoom:var(--z)] print:!w-full print:p-0 print:[zoom:1] ${ci < copies.length - 1 ? 'mb-6 print:mb-0 print:break-after-page' : ''} ${ci > 0 ? 'hidden print:block' : ''}`}>
-          {label && <p className="text-right text-[10px] font-semibold uppercase tracking-wide">{label}</p>}
+          {label && <p className="text-right text-[10px] font-semibold">{label}</p>}
           <p className="mb-1 text-center text-[1.25em] font-bold text-(--acc)">{cfg.doc_title || (invoice.tax > 0 && !invoice.bill_of_supply ? 'Tax Invoice' : 'Bill of Supply')}</p>
           {invoice.reverse_charge && <p className="mb-1 text-center text-[0.85em] font-semibold">Tax is payable on reverse charge</p>}
           <div className="grid grid-cols-2 border border-b-0 border-r-0 border-(color:--acc)">

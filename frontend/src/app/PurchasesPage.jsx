@@ -302,7 +302,7 @@ const OrderPanel = ({ poId, refreshKey, onAction, onChanged, onBack }) => {
         )}
 
         <section aria-label={tr('Items')}>
-          <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('Items')}</h3>
+          <h3 className="mb-2 text-caption font-semibold text-ink-500">{tr('Items')}</h3>
           <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">
             {po.items.map((i) => {
               const got = i.received_quantity;
@@ -335,7 +335,7 @@ const OrderPanel = ({ poId, refreshKey, onAction, onChanged, onBack }) => {
 
         {po.payments.length > 0 && (
           <section aria-label={tr('Payments')}>
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('Payments')}</h3>
+            <h3 className="mb-2 text-caption font-semibold text-ink-500">{tr('Payments')}</h3>
             <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface text-small">
               {po.payments.map((p) => (
                 <li key={p.payment_id} className="flex justify-between gap-3 px-4 py-2.5">
@@ -347,7 +347,7 @@ const OrderPanel = ({ poId, refreshKey, onAction, onChanged, onBack }) => {
           </section>
         )}
 
-        {po.notes && <section aria-label={tr('Note')}><h3 className="mb-1 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('Note')}</h3><p className="text-small text-ink-700">{po.notes}</p></section>}
+        {po.notes && <section aria-label={tr('Note')}><h3 className="mb-1 text-caption font-semibold text-ink-500">{tr('Note')}</h3><p className="text-small text-ink-700">{po.notes}</p></section>}
       </div>
     </div>
   );

@@ -306,7 +306,7 @@ const Bookings = ({ date, rows, error, onChanged, editing, setEditing }) => {
       <div className="space-y-6">
         {byHour.map(([hour, list]) => (
           <section key={hour} aria-label={hour}>
-            <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{hour} <span className="tabular font-normal">· {list.reduce((n, r) => n + r.party_size, 0)} guests</span></h3>
+            <h3 className="mb-2 text-caption font-semibold text-ink-500">{hour} <span className="tabular font-normal">· {list.reduce((n, r) => n + r.party_size, 0)} guests</span></h3>
             <ul className="@container space-y-2">
               {list.map((r) => <BookingCard key={r.reservation_id} r={r} onSeat={() => setSeating(r)} onEdit={() => setEditing(r)} onStatus={(s) => setStatus(r, s)} onTakeOrder={() => takeOrder(r)} />)}
             </ul>

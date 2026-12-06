@@ -82,7 +82,7 @@ const MenuAvailability = () => {
       <div className="space-y-5">
         {groups.map(([name, list]) => (
           <section key={name} aria-label={name}>
-            <h2 className="mb-1.5 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{name}</h2>
+            <h2 className="mb-1.5 text-caption font-semibold text-ink-500">{name}</h2>
             <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">
               {list.map((i) => (
                 <li key={i.product_id}>

@@ -14,19 +14,21 @@ import { converseOnboarding } from '../modules/ai/onboarding.js';
 import { toolsFor } from '../modules/ai/tools.js';
 import config from '../config/env.js';
 import { businessToday } from '../utils/dates.js';
+import { FOOD_TYPES } from '../modules/defaultOptions.js';
 
 const MAX_QUESTION = 1000;
 const HISTORY_TURNS = 8;
 const bad = (res, message, status = 400, code) => res.status(status).json({ success: false, message, ...(code && { code }) });
 
-const BRIEFING = 'Give me my briefing. Compare yesterday with the same weekday last week, then tell me what needs my attention today: stock to order, anything running slow in the kitchen, anything unusual worth a look, and what to expect over the next few days. Keep it short.';
+const briefingText = (type) => `Give me my briefing. Compare yesterday with the same weekday last week, then tell me what needs my attention today: stock to order, ${FOOD_TYPES.includes(type) ? 'anything running slow in the kitchen, ' : ''}anything unusual worth a look, and what to expect over the next few days. Keep it short.`;
 
 const SUGGESTIONS = [
   ['How did we do last week compared with the week before?', 'reports'],
-  ['Which dishes make us the most money, and which the least?', 'reports'],
+  ['Which dishes make us the most money, and which the least?', 'reports', 'food'],
+  ['Which items make us the most money, and which the least?', 'reports', 'other'],
   ['What should I order tomorrow?', 'inventory'],
   ['What do you expect this weekend?', 'reports'],
-  ['Is anything running slow in the kitchen?', 'reports'],
+  ['Is anything running slow in the kitchen?', 'reports', 'food'],
   ['Is there anything unusual I should look at?', 'settings']
 ];
 
@@ -62,7 +64,8 @@ export const status = async (req, res) => {
     data: {
       configured: isConfigured(), enabled: on, provider: config.ai.provider, model: isConfigured() ? config.ai.model : null, ...allow,
       can_ask: isConfigured() && on && (allow.remaining == null || allow.remaining > 0),
-      suggestions: SUGGESTIONS.filter(([, permission]) => (permission === 'settings' ? available.has('leakage_findings') : true)).map(([q]) => q),
+      // dishes and the kitchen are for food businesses only; every other trade gets the plain wording
+      suggestions: SUGGESTIONS.filter(([, permission, kind]) => (permission === 'settings' ? available.has('leakage_findings') : true) && (kind === 'food' ? FOOD_TYPES.includes(req.tenant.businessType) : kind === 'other' ? !FOOD_TYPES.includes(req.tenant.businessType) : true)).map(([q]) => q),
       tools: [...available]
     }
   });
@@ -126,7 +129,7 @@ export const chat = async (req, res) => {
 /* POST /api/ai/briefing */
 export const briefing = async (req, res) => {
   const today = await businessToday(req.tenant.businessId);
-  return converse(req, res, { question: BRIEFING, title: `Briefing ${today}` });
+  return converse(req, res, { question: briefingText(req.tenant.businessType), title: `Briefing ${today}` });
 };
 
 /* GET /api/ai/conversations — the caller's own, newest first */

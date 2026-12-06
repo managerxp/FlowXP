@@ -107,7 +107,7 @@ const PurchaseEditor = () => {
             {lines.length === 0 ? <p className="py-8 text-center text-small text-ink-400">{tr('No products yet.')}</p> : (
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[680px] text-small">
-                  <thead className="text-left text-caption font-semibold uppercase tracking-wide text-ink-500"><tr><th className="pb-2 pr-3">{tr('Product')}</th><th className="pb-2 pr-3">{tr('Unit')}</th><th className="pb-2 pr-3 text-right">{tr('Qty')}</th><th className="pb-2 pr-3 text-right">{tr('Cost / unit')}</th>{gstOn && <th className="pb-2 pr-3 text-right">{tr('GST %')}</th>}<th className="pb-2 pr-3 text-right">{tr('Amount')}</th><th className="pb-2"><span className="sr-only">{tr('Remove')}</span></th></tr></thead>
+                  <thead className="text-left text-caption font-semibold text-ink-500"><tr><th className="pb-2 pr-3">{tr('Product')}</th><th className="pb-2 pr-3">{tr('Unit')}</th><th className="pb-2 pr-3 text-right">{tr('Qty')}</th><th className="pb-2 pr-3 text-right">{tr('Cost / unit')}</th>{gstOn && <th className="pb-2 pr-3 text-right">{tr('GST %')}</th>}<th className="pb-2 pr-3 text-right">{tr('Amount')}</th><th className="pb-2"><span className="sr-only">{tr('Remove')}</span></th></tr></thead>
                   <tbody className="divide-y divide-line">
                     {lines.map((l) => {
                       const f1 = l.units.find((u) => u.unit_name === l.unit_name)?.factor || 1;

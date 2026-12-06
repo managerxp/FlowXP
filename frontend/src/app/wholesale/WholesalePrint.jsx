@@ -46,7 +46,7 @@ const Party = ({ title, lines }) => {
   const tr = useT();
   return (
   <div className="min-w-0">
-    <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-500">{tr(title)}</p>
+    <p className="text-[11px] font-semibold text-ink-500">{tr(title)}</p>
     {lines.filter(Boolean).map((l, i) => <p key={i} className={`text-sm ${i === 0 ? 'font-semibold text-ink-900' : 'text-ink-700'}`}>{l}</p>)}
   </div>
 );
@@ -78,7 +78,7 @@ export const OrderPrint = () => {
           <Party title={tr('Ship to')} lines={[o.shipping_address || o.customer]} />
         </div>
         <table className="w-full text-sm">
-          <thead><tr className="border-y border-line text-left text-[11px] uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">#</th><th className="py-2 pr-2">{tr('Item')}</th><th className="py-2 pr-2 text-right">{tr('Qty')}</th><th className="py-2 pr-2 text-right">{tr('Rate')}</th>{(gstOn || o.tax > 0) && <th className="py-2 pr-2 text-right">{tr('GST')}</th>}<th className="py-2 text-right">{tr('Amount')}</th></tr></thead>
+          <thead><tr className="border-y border-line text-left text-[11px] text-ink-500"><th className="py-2 pr-2">#</th><th className="py-2 pr-2">{tr('Item')}</th><th className="py-2 pr-2 text-right">{tr('Qty')}</th><th className="py-2 pr-2 text-right">{tr('Rate')}</th>{(gstOn || o.tax > 0) && <th className="py-2 pr-2 text-right">{tr('GST')}</th>}<th className="py-2 text-right">{tr('Amount')}</th></tr></thead>
           <tbody>
             {o.items.map((i) => {
               const gross = i.quantity * i.price; const disc = gross * (i.discount_pct / 100);
@@ -126,7 +126,7 @@ export const ChallanPrint = () => {
           <Party title={tr('Reference')} lines={[`Order ${c.order_number}`, c.invoice_number && `Invoice ${c.invoice_number}`, c.vehicle_no && `Vehicle ${c.vehicle_no}`, c.driver_name && `Driver ${c.driver_name}${c.driver_phone ? ` (${c.driver_phone})` : ''}`]} />
         </div>
         <table className="w-full text-sm">
-          <thead><tr className="border-y border-line text-left text-[11px] uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">#</th><th className="py-2 pr-2">{tr('Item')}</th>{gstOn && <th className="py-2 pr-2">{tr('HSN')}</th>}<th className="py-2 pr-2">{tr('Batch / expiry')}</th><th className="py-2 text-right">{tr('Quantity')}</th></tr></thead>
+          <thead><tr className="border-y border-line text-left text-[11px] text-ink-500"><th className="py-2 pr-2">#</th><th className="py-2 pr-2">{tr('Item')}</th>{gstOn && <th className="py-2 pr-2">{tr('HSN')}</th>}<th className="py-2 pr-2">{tr('Batch / expiry')}</th><th className="py-2 text-right">{tr('Quantity')}</th></tr></thead>
           <tbody>{c.lines.map((l, i) => <tr key={i} className="border-b border-line align-top"><td className="py-2 pr-2">{i + 1}</td><td className="py-2 pr-2 font-medium">{tr(l.description)}</td>{gstOn && <td className="py-2 pr-2">{l.hsn_sac || ''}</td>}<td className="py-2 pr-2 text-xs">{l.batches || ''}</td><td className="py-2 text-right tabular">{qty(l.quantity)} {l.unit || ''}</td></tr>)}</tbody>
         </table>
         <p className="mt-4 text-sm text-ink-700">{c.packages.length ? `${c.packages.length} package${c.packages.length === 1 ? '' : 's'}${c.total_weight_kg ? ` · ${c.total_weight_kg} kg` : ''}: ${c.packages.map((p) => p.package_no).join(', ')}` : ''}</p>
@@ -157,7 +157,7 @@ export const PickPrint = () => {
           <div className="text-right text-sm"><p>{tr('Order {{order_number}}', { order_number: p.order_number })}</p><p className="text-ink-700">{p.customer}</p>{p.picker_name && <p className="text-ink-700">{tr('Picker: {{picker_name}}', { picker_name: p.picker_name })}</p>}</div>
         </header>
         <table className="mt-4 w-full text-sm">
-          <thead><tr className="border-y border-line text-left text-[11px] uppercase tracking-wide text-ink-500"><th className="py-2 pr-2">{tr('Bin')}</th><th className="py-2 pr-2">{tr('Item')}</th><th className="py-2 pr-2">{tr('Batches (soonest expiry first)')}</th><th className="py-2 pr-2 text-right">{tr('Pick')}</th><th className="py-2 text-right">{tr('Picked')}</th></tr></thead>
+          <thead><tr className="border-y border-line text-left text-[11px] text-ink-500"><th className="py-2 pr-2">{tr('Bin')}</th><th className="py-2 pr-2">{tr('Item')}</th><th className="py-2 pr-2">{tr('Batches (soonest expiry first)')}</th><th className="py-2 pr-2 text-right">{tr('Pick')}</th><th className="py-2 text-right">{tr('Picked')}</th></tr></thead>
           <tbody>
             {p.items.map((i) => (
               <tr key={i.pick_item_id} className="border-b border-line align-top">

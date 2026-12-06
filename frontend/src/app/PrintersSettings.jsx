@@ -152,7 +152,7 @@ export default function PrintersSettings() {
   };
 
   return (
-    <Card className="mt-6">
+    <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-ink-900">{tr('Printers')}</h2>

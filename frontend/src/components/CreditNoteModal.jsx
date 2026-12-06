@@ -61,7 +61,7 @@ const CreditNoteModal = ({ invoice, onClose, onIssued }) => {
                 <div key={i.item_id} className="grid grid-cols-[1fr_7rem] items-center gap-3 rounded-lg border border-line p-3">
                   <div>
                     <p className="text-sm font-medium text-ink-900">{i.description}</p>
-                    <p className="text-xs text-ink-500">Sold {i.quantity} · {formatCurrency(i.unit_total)} each{i.tax_rate ? ` (GST ${i.tax_rate}% included)` : ''} · {i.remaining} left to credit</p>
+                    <p className="text-xs text-ink-500">Sold {i.quantity} at {formatCurrency(i.unit_total)} each{i.tax_rate ? ` (GST ${i.tax_rate}% included)` : ''}, {i.remaining} left to credit</p>
                   </div>
                   <Input type="number" min="0" max={i.remaining} step="0.001" placeholder="0" disabled={i.remaining <= 0} value={qty[i.item_id] ?? ''} onChange={(e) => setQty((q) => ({ ...q, [i.item_id]: e.target.value }))} aria-label={`Quantity of ${i.description} to credit`} />
                 </div>

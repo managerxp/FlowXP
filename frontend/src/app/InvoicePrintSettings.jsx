@@ -55,7 +55,7 @@ export default function InvoicePrintSettings({ initial }) {
   const toggleCopy = (label) => set({ copies: s.copies.includes(label) ? s.copies.filter((c) => c !== label) : COPY_LABELS.filter((c) => c === label || s.copies.includes(c)) });
 
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{tr('Invoice print')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('Choose how your A4 and A5 invoices look. The preview below changes as you choose.')}</p>
       <form onSubmit={save} className="mt-4 space-y-4">

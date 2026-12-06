@@ -125,7 +125,7 @@ const AIManagerPage = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <aside className="order-2 lg:order-1">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-400">Earlier</p>
+          <p className="mb-2 text-xs font-semibold r text-ink-400">Earlier</p>
           {conversations.length === 0 ? <p className="text-sm text-ink-400">Nothing yet.</p> : (
             <ul className="space-y-1">
               {conversations.map((c) => (

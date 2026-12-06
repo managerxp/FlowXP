@@ -144,7 +144,7 @@ const MenuImportModal = ({ onClose, onDone }) => {
             <datalist id="menu-import-categories">{[...new Set([...meta.categories, ...rows.map((r) => r.category).filter(Boolean)])].map((c) => <option key={c} value={c} />)}</datalist>
             <div className="max-h-[50vh] overflow-y-auto rounded-lg border border-line">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-surface-2 text-left text-xs font-semibold uppercase tracking-wide text-ink-400">
+                <thead className="sticky top-0 bg-surface-2 text-left text-xs font-medium text-ink-500">
                   <tr><th className="w-8 px-2 py-2" /><th className="px-2 py-2">Item</th><th className="w-28 px-2 py-2">Price ₹</th><th className="w-40 px-2 py-2">Category</th><th className="w-8" /></tr>
                 </thead>
                 <tbody>

@@ -211,7 +211,7 @@ const ExpensesPage = () => {
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <div role="group" aria-label={tr('Period')} className="flex gap-1 overflow-x-auto rounded-lg border border-line bg-surface-2 p-1">
+        <div role="group" aria-label={tr('Period')} className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-line bg-surface-2 p-1">
           {PERIODS.map(([k, label]) => (
             <button key={k} type="button" aria-pressed={periodKey === k} onClick={() => { setPeriodKey(k); setCategory(null); }}
                     className={`shrink-0 rounded-md px-3 py-1.5 text-small font-medium ${periodKey === k ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'}`}>{tr(label)}</button>
@@ -275,7 +275,7 @@ const ExpensesPage = () => {
         </section>
 
         <section aria-label={tr('Expense list')}>
-          <h2 className="mb-3 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{category ? `${category}, ${period.label || range}` : tr('Every expense')}</h2>
+          <h2 className="mb-3 text-caption font-semibold text-ink-500">{category ? `${category}, ${period.label || range}` : tr('Every expense')}</h2>
           {!rows && !error && <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-14 animate-pulse rounded-lg bg-surface-3" />)}</div>}
           {rows?.length === 0 && (
             <div className="rounded-(--radius-card) border border-dashed border-line-strong p-10 text-center">

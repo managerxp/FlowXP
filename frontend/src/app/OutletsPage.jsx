@@ -152,9 +152,9 @@ const Compare = () => {
       {data && (
         <>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Card><p className="text-xs font-semibold uppercase tracking-wider text-ink-400">{tr('Net revenue')}</p><p className="mt-1 text-xl font-bold text-ink-900">{formatCurrency(data.totals.net_revenue)}</p></Card>
-            <Card><p className="text-xs font-semibold uppercase tracking-wider text-ink-400">{tr('Orders')}</p><p className="mt-1 text-xl font-bold text-ink-900">{data.totals.orders}</p></Card>
-            <Card><p className="text-xs font-semibold uppercase tracking-wider text-ink-400">{tr('Estimated net')}</p><p className="mt-1 text-xl font-bold text-ink-900">{formatCurrency(data.totals.estimated_net)}</p></Card>
+            <Card><p className="text-xs font-semibold r text-ink-400">{tr('Net revenue')}</p><p className="mt-1 text-xl font-bold text-ink-900">{formatCurrency(data.totals.net_revenue)}</p></Card>
+            <Card><p className="text-xs font-semibold r text-ink-400">{tr('Orders')}</p><p className="mt-1 text-xl font-bold text-ink-900">{data.totals.orders}</p></Card>
+            <Card><p className="text-xs font-semibold r text-ink-400">{tr('Estimated net')}</p><p className="mt-1 text-xl font-bold text-ink-900">{formatCurrency(data.totals.estimated_net)}</p></Card>
           </div>
           <div className="mt-6">
             <Table>

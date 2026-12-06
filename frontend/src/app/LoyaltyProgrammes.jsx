@@ -155,7 +155,7 @@ const Wizard = ({ programme, business, businessType, onClose, onSaved }) => {
     <Modal title={editing ? `Edit ${programme.name}` : tr('Make a card')} onClose={onClose} wide>
       <div className="grid gap-6 md:grid-cols-[1fr_20rem]">
         <div className="space-y-4">
-          {!editing && <p className="text-caption font-semibold uppercase tracking-wider text-ink-500">{tr('Step {{v}} of 3', { v: step + 1 })}</p>}
+          {!editing && <p className="text-caption font-semibold r text-ink-500">{tr('Step {{v}} of 3', { v: step + 1 })}</p>}
           {step === 0 && (<>
             <Field id="lp-name" label={tr('Name of the card')}><Input id="lp-name" autoFocus value={f.name} onChange={(e) => set('name', e.target.value)} placeholder={tr('Coffee card')} /></Field>
             <div className="space-y-2" role="radiogroup" aria-label={tr('Type of card')}>
@@ -211,7 +211,7 @@ const Wizard = ({ programme, business, businessType, onClose, onSaved }) => {
             {step < 2 ? <Button onClick={() => setStep(step + 1)} disabled={!nextOk}>{tr('Next')}</Button> : <Button onClick={save} loading={busy}>{editing ? tr('Save') : tr('Make the card')}</Button>}
           </div>
         </div>
-        <div className="md:sticky md:top-0 md:self-start"><p className="mb-2 text-caption font-semibold uppercase tracking-wider text-ink-500">{tr('What customers see')}</p>
+        <div className="md:sticky md:top-0 md:self-start"><p className="mb-2 text-caption font-semibold r text-ink-500">{tr('What customers see')}</p>
           <LoyaltyCardFace card={f.card} business={business} name={f.name} kind={f.kind} balance={perBill ? Math.min(2, Number(f.stamps) || 0) : 120} redeemAt={Number(f.stamps) || 5} /></div>
       </div>
     </Modal>

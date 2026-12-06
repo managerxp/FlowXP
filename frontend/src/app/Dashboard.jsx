@@ -60,15 +60,17 @@ export const TodayFigures = ({ m, trend }) => {
 
 /* ── Retail: the shelf, and what offers and returns did today ───────────────────────────────────────────── */
 
-const ShelfTile = ({ to, icon: Icon, label, value, note, tone = 'text-ink-900', bg = 'bg-surface-2 text-ink-500' }) => {
+/* One bordered panel of cells divided by hairlines (a stat row), not nine separate tiles: the shelf, then offers and returns, line up on one grid
+   and read as a single table of figures. A cell is a link; the icon is small and carries the state colour, with no tinted tile behind it. */
+const ShelfCell = ({ to, icon: Icon, label, value, note, tone = 'text-ink-900', iconTone = 'text-ink-500', className = '' }) => {
   const tr = useT();
   return (
-  <Link to={to} className="lift flex flex-col gap-1 rounded-(--radius-card) border border-line bg-surface p-4 hover:border-brand-500">
-    <span className="flex items-center gap-2 text-small text-ink-500"><span aria-hidden="true" className={`flex h-7 w-7 items-center justify-center rounded-lg ${bg}`}><Icon className="h-4 w-4" /></span>{tr(label)}</span>
-    <span className={`font-display tabular text-h3 font-semibold ${tone}`}>{value}</span>
-    <span className="text-caption text-ink-500">{note}</span>
-  </Link>
-);
+    <Link to={to} className={`flex min-w-0 flex-col gap-1 bg-surface p-4 transition-colors duration-(--duration-fast) hover:bg-surface-2 focus-visible:relative focus-visible:z-10 sm:p-5 ${className}`}>
+      <span className="flex items-center gap-2 text-caption font-medium text-ink-500"><Icon aria-hidden="true" className={`h-4 w-4 shrink-0 ${iconTone}`} />{tr(label)}</span>
+      <span className={`font-display tabular mt-1 text-h3 font-semibold leading-tight ${tone}`}>{value}</span>
+      {note && <span className="text-caption text-ink-500">{note}</span>}
+    </Link>
+  );
 };
 
 export const RetailPanel = () => {
@@ -79,26 +81,22 @@ export const RetailPanel = () => {
   const { data: stock } = useSwr('/retail/summary', scope);
   const { data: day } = useSwr('/retail/today', scope);
   if (!stock) return null;
+  const warn = (n) => (n ? 'text-warning' : 'text-success');
+  const bad = (n) => (n ? 'text-danger' : 'text-success');
 
   return (
-    <section aria-label={tr('Shelf and stock')} className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <ShelfTile to="/app/stock" icon={Boxes} label={tr('Stock at cost')} value={formatCurrency(stock.cost_value)} note={`${formatCurrency(stock.retail_value)} at shelf price`} bg="bg-brand-50 text-brand-600" />
-        <ShelfTile to="/app/stock?status=out" icon={PackageX} label={tr('Out of stock')} value={stock.out} note={stock.out ? 'Customers will ask for these' : 'Nothing missing'} tone={stock.out ? 'text-danger' : 'text-success'} bg={stock.out ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'} />
-        <ShelfTile to="/app/stock?status=low" icon={ClipboardList} label={tr('Running low')} value={stock.low} note={stock.low ? 'At or below the reorder level' : 'All above reorder level'} tone={stock.low ? 'text-warning' : 'text-success'} bg={stock.low ? 'bg-warning/10 text-warning' : 'bg-success/10 text-success'} />
-        <ShelfTile to="/app/stock?status=expiring" icon={CalendarClock} label={tr('Expiring in 30 days')} value={stock.expiring} note="Sell or mark down first" tone={stock.expiring ? 'text-warning' : 'text-ink-900'} bg="bg-warning/10 text-warning" />
-        <ShelfTile to="/app/stock?status=expired" icon={AlertTriangle} label={tr('Expired on the shelf')} value={stock.expired} note={stock.expired ? 'Write off and remove' : 'None'} tone={stock.expired ? 'text-danger' : 'text-success'} bg={stock.expired ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'} />
+    <section aria-label={tr('Shelf and stock')} className="overflow-hidden rounded-(--radius-card) border border-line bg-line">
+      <div className="grid grid-cols-2 gap-px lg:grid-cols-5">
+        <ShelfCell to="/app/stock" icon={Boxes} iconTone="text-brand-600" label="Stock at cost" value={formatCurrency(stock.cost_value)} note={`${formatCurrency(stock.retail_value)} at shelf price`} className="col-span-2 lg:col-span-1" />
+        <ShelfCell to="/app/stock?status=out" icon={PackageX} iconTone={bad(stock.out)} label="Out of stock" value={stock.out} tone={bad(stock.out)} note={stock.out ? 'Customers will ask for these' : 'Nothing missing'} />
+        <ShelfCell to="/app/stock?status=low" icon={ClipboardList} iconTone={warn(stock.low)} label="Running low" value={stock.low} tone={warn(stock.low)} note={stock.low ? 'At or below the reorder level' : 'All above reorder level'} />
+        <ShelfCell to="/app/stock?status=expiring" icon={CalendarClock} iconTone={warn(stock.expiring)} label="Expiring in 30 days" value={stock.expiring} tone={stock.expiring ? 'text-warning' : 'text-ink-900'} note="Sell or mark down first" />
+        <ShelfCell to="/app/stock?status=expired" icon={AlertTriangle} iconTone={bad(stock.expired)} label="Expired on the shelf" value={stock.expired} tone={bad(stock.expired)} note={stock.expired ? 'Write off and remove' : 'None'} />
       </div>
       {day && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Link to="/app/offers" className="lift flex items-center gap-3 rounded-(--radius-card) border border-line bg-surface p-4 hover:border-brand-500">
-            <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-success/10 text-success"><Tag className="h-5 w-5" /></span>
-            <span><span className="block text-small text-ink-500">{tr('Offers today')}</span><span className="tabular text-body font-semibold text-ink-900">{day.offers.saving > 0 ? `${formatCurrency(day.offers.saving)} off ${day.offers.lines} line${day.offers.lines === 1 ? '' : 's'}` : tr('None applied yet')}</span></span>
-          </Link>
-          <Link to="/app/returns" className="lift flex items-center gap-3 rounded-(--radius-card) border border-line bg-surface p-4 hover:border-brand-500">
-            <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-3 text-ink-700"><ArrowLeftRight className="h-5 w-5" /></span>
-            <span><span className="block text-small text-ink-500">{tr('Returns today')}</span><span className="tabular text-body font-semibold text-ink-900">{day.returns.count ? `${day.returns.count} for ${formatCurrency(day.returns.total)}` : tr('None')}</span></span>
-          </Link>
+        <div className="mt-px grid gap-px sm:grid-cols-2">
+          <ShelfCell to="/app/offers" icon={Tag} iconTone="text-success" label="Offers today" value={day.offers.saving > 0 ? `${formatCurrency(day.offers.saving)} off ${day.offers.lines} line${day.offers.lines === 1 ? '' : 's'}` : tr('None applied yet')} tone="text-ink-900" />
+          <ShelfCell to="/app/returns" icon={ArrowLeftRight} label="Returns today" value={day.returns.count ? `${day.returns.count} for ${formatCurrency(day.returns.total)}` : tr('None')} />
         </div>
       )}
     </section>
@@ -421,7 +419,7 @@ const Setup = ({ setup }) => {
       <span className="tabular text-small font-semibold text-ink-900">{Math.round((setup.done_count / setup.total_count) * 100)}%</span>
     </div>
     <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-surface-3">
-      <div className="h-full rounded-full bg-brand-500 transition-[width] duration-(--duration-slow)" style={{ width: `${(setup.done_count / setup.total_count) * 100}%` }} />
+      <div className="h-full rounded-full bg-brand-500 duration-(--duration-slow)" style={{ width: `${(setup.done_count / setup.total_count) * 100}%` }} />
     </div>
     <ul className="mt-3 divide-y divide-line">
       {items.map((item) => (

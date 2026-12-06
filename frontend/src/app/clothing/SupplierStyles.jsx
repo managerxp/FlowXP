@@ -19,7 +19,7 @@ const SupplierStyles = ({ supplierId }) => {
   const spent = (rows || []).reduce((t, r) => t + r.spent, 0);
   return (
     <section aria-label="Styles bought">
-      <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">Styles bought {rows && rows.length > 0 && <span className="tabular font-normal">· {rows.length} · {pieces} pieces · {formatCurrency(spent)}</span>}</h3>
+      <h3 className="mb-2 text-caption font-semibold text-ink-500">Styles bought {rows && rows.length > 0 && <span className="tabular font-normal">· {rows.length} · {pieces} pieces · {formatCurrency(spent)}</span>}</h3>
       {!rows && <div className="h-24 animate-pulse rounded-(--radius-card) bg-surface-3" />}
       {rows?.length === 0 && <p className="rounded-(--radius-card) border border-dashed border-line-strong p-5 text-center text-small text-ink-500">No clothing received from this supplier yet.</p>}
       {rows?.length > 0 && (

@@ -107,7 +107,7 @@ const Ticket = ({ ticket, tab, now, stationName, dimmed, focusKey, onAdvance, on
         </div>
         {making && due > 0 && live.length > 0 && (
           <div className="mt-1.5 h-0.5 overflow-hidden rounded-full bg-surface-3" role="presentation">
-            <div className={`h-full rounded-full ${tone.bar} transition-[width] duration-(--duration-slow)`} style={{ width: `${Math.min(100, Math.round((elapsed / due) * 100))}%` }} />
+            <div className={`h-full rounded-full ${tone.bar} duration-(--duration-slow)`} style={{ width: `${Math.min(100, Math.round((elapsed / due) * 100))}%` }} />
           </div>
         )}
       </header>

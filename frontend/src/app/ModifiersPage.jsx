@@ -69,7 +69,7 @@ const GroupForm = ({ initial, ingredients, onSaved, onClose }) => {
     finally { setBusy(false); }
   };
 
-  const legend = 'text-caption font-semibold uppercase tracking-[0.12em] text-ink-500';
+  const legend = 'text-caption font-semibold text-ink-500';
   return (
     <Modal title={isEdit ? `Edit ${initial.name}` : 'New option group'} onClose={onClose} wide>
       <form onSubmit={submit} className="space-y-6">
@@ -177,7 +177,7 @@ const DishPicker = ({ group, onSaved, onClose }) => {
             return (
               <section key={category} aria-label={category}>
                 <div className="mb-1.5 flex items-baseline justify-between">
-                  <h3 className="text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{category}</h3>
+                  <h3 className="text-caption font-semibold text-ink-500">{category}</h3>
                   <button type="button" onClick={() => toggle(ids, !all)} className="text-caption font-medium text-brand-700">{all ? 'None' : 'All'}</button>
                 </div>
                 <ul className="grid gap-1.5 sm:grid-cols-2">
@@ -253,7 +253,7 @@ const GroupPanel = ({ group: g, ingredients, onEdit, onPick, onToggle, onBack })
         {!g.is_active && <p className="rounded-lg bg-surface-2 px-3 py-2 text-small text-ink-700">Off: the till does not offer it and bills do not ask for it. Turn it on to offer it again on the same dishes.</p>}
 
         <section aria-label="Options">
-          <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">Options · {options.length}</h3>
+          <h3 className="mb-2 text-caption font-semibold text-ink-500">Options · {options.length}</h3>
           <ul className="divide-y divide-line overflow-hidden rounded-(--radius-card) border border-line bg-surface">
             {options.map((m) => {
               const ing = m.ingredient_product_id && nameOf(m.ingredient_product_id);
@@ -271,13 +271,13 @@ const GroupPanel = ({ group: g, ingredients, onEdit, onPick, onToggle, onBack })
         </section>
 
         <section aria-label="At the till">
-          <h3 className="mb-2 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">At the till</h3>
+          <h3 className="mb-2 text-caption font-semibold text-ink-500">At the till</h3>
           <TillPreview g={g} />
         </section>
 
         <section aria-label="Used on">
           <div className="mb-2 flex items-baseline justify-between">
-            <h3 className="text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">Offered on · {g.products.length}</h3>
+            <h3 className="text-caption font-semibold text-ink-500">Offered on · {g.products.length}</h3>
             <button type="button" onClick={onPick} className="text-caption font-medium text-brand-700">Change</button>
           </div>
           {g.products.length === 0 ? (

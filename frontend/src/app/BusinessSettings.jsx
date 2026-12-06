@@ -10,11 +10,11 @@
  * as a UPI QR sticker taped to the counter.
  */
 import { fileToBits } from '../lib/logoBits.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { PageHeader, Card, Field, Input, Select, Textarea, Button, Alert, useToast, PageLoader } from '../components/ui.jsx';
 import { agentPrinters, agentStatus, getDevicePrefs, pairAgent, RAWBT_STORE, setDevicePref, testPrint } from '../lib/printing.js';
 import { COUNTRIES, regionsFor, stateFromGstin, subdivisionLabel } from '../lib/states.js';
@@ -29,6 +29,7 @@ import ReceiptPreview from './ReceiptPreview.jsx';
 import BackupSettings from './BackupSettings.jsx';
 import ScreenLockSettings from './ScreenLock.jsx';
 import TaxRatesSettings from './TaxRatesSettings.jsx';
+import GstHow from './GstHow.jsx';
 import StartFreshSettings from './StartFreshSettings.jsx';
 import MechanicModeSettings from './MechanicModeSettings.jsx';
 import { useTranslation } from 'react-i18next';
@@ -287,7 +288,7 @@ const ReceiptSettings = ({ initial, biz }) => {
 
   return (
     <>
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{tr('Printer: paper, logo and spacing')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('Everything about how a receipt comes out of the printer is here: the paper, the logo, copies, blank space before and after, cutting and the test page.')}</p>
       <SilentPrinting />
@@ -305,7 +306,7 @@ const ReceiptSettings = ({ initial, biz }) => {
       </div>
     </Card>
     <InvoiceSettingsUnlessFood initial={initial} />
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{kitchen ? tr('Receipts and kitchen slips') : tr('Receipts')}</h2>
       <p className="mt-1 text-sm text-ink-500">{tr('Prints from the browser to any printer, including 58 mm and 80 mm receipt printers. Pick the printer in the print dialog.')}</p>
       <p className="mt-6 text-sm font-semibold text-ink-900">{tr('What prints on the bill')}</p>
@@ -321,7 +322,7 @@ const ReceiptSettings = ({ initial, biz }) => {
           [tr('Bottom of the bill'), [!kitchen && flag('show_terms', T('Print the terms and conditions at the bottom')), flag('show_powered_by', 'Print “Powered by FlowXP” at the bottom')]],
           [tr('Kitchen'), [kitchen && hasFeature('counter_token') && flag('print_token', 'Print a daily token slip after the bill for orders without a table'), kitchen && flag('kitchen_screen', T('The kitchen uses the kitchen screen (switch off if it only uses printed tickets)'))]]
         ].map(([title, items]) => { const shown = items.filter(Boolean); return shown.length ? (
-          <div key={title} className="space-y-2 rounded-lg border border-line p-3"><p className="text-xs font-bold uppercase tracking-wide text-ink-400">{title}</p>{shown.map((el, i) => <div key={i}>{el}</div>)}</div>
+          <div key={title} className="space-y-2 rounded-lg border border-line p-3"><p className="text-xs font-bold text-ink-400">{title}</p>{shown.map((el, i) => <div key={i}>{el}</div>)}</div>
         ) : null; })}
         {!kitchen && <details className="border-t border-line pt-4">
           <summary className="cursor-pointer text-sm font-semibold text-ink-900">{gstOn ? tr('Printed on tax invoices') : tr('Bank details and terms')}</summary>
@@ -361,7 +362,7 @@ const RoundOffSetting = ({ initial }) => {
     catch (caught) { setOn(!checked); toast.error?.(caught.message); }
   };
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{tr('Billing')}</h2>
       <label className="mt-3 flex items-start gap-2 text-sm text-ink-700">
         <input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-brand-500)]" />
@@ -388,7 +389,7 @@ const PackagingSetting = ({ initial, initialAuto }) => {
     if (await save({ packaging_charge: value }, value > 0 ? tr('Packaging charge saved') : tr('Packaging charge switched off'))) setAmount(value);
   };
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{tr('Packaging charge')}</h2>
       <p className="mt-1 text-xs text-ink-500">{business?.gst_enabled ? tr('Set it once. It is printed on the bill as “Packaging charge”, and its GST is the same as the biggest item on that bill.') : tr('Set it once. It is printed on the bill as “Packaging charge”.')}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={tr('Packaging charge')}>
@@ -421,7 +422,7 @@ const SharedBarcodeSetting = ({ initial }) => {
     catch (caught) { setOn(!next); toast.error?.(caught.message); }
   };
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{tr('Shared barcode list')}</h2>
       <label className="mt-3 flex items-start gap-2 text-sm text-ink-700">
         <input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--color-brand-500)]" />
@@ -456,7 +457,7 @@ const LanguageSetting = ({ businessDefault }) => {
   };
   const options = LANGUAGES.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.name}{l.code !== 'en' ? ` · ${l.english}` : ''}</option>);
   return (
-    <Card className="mt-6">
+    <Card>
       <h2 className="text-base font-bold text-ink-900">{t('language.title')}</h2>
       <div className="mt-3 space-y-4">
         <Field id="my-language" label={t('language.mine')} hint={t('language.mineHint')}>
@@ -477,6 +478,40 @@ const LanguageSetting = ({ businessDefault }) => {
   );
 };
 
+/* The settings are split into short pages, one subject each, picked from the list on the left (on a phone, the row of chips on top). The page
+   is remembered in the address (?page=gst), so a link or a refresh lands on the same one. */
+const GROUPS = [
+  { id: 'business', label: T('Your business'), hint: T('Name, address, GSTIN, UPI') },
+  { id: 'billing', label: T('Billing'), hint: T('Round off, packaging, bill numbers') },
+  { id: 'gst', label: T('GST'), hint: T('CGST, SGST, UTGST, IGST, rates') },
+  { id: 'printing', label: T('Printing'), hint: T('Printers, receipts, invoices') },
+  { id: 'look', label: T('Language and screen'), hint: T('Language, theme, display') },
+  { id: 'safety', label: T('Safety and data'), hint: T('Screen lock, backup, start fresh') }
+];
+
+const SettingsNav = ({ page, onPick }) => {
+  const tr = useT();
+  return (
+    <nav aria-label={tr('Settings')} className="lg:sticky lg:top-20 lg:self-start">
+      <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-2 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
+        {GROUPS.map((g) => (
+          <li key={g.id} className="shrink-0">
+            <button type="button" aria-current={page === g.id ? 'page' : undefined} onClick={() => onPick(g.id)}
+                    className={`w-full rounded-lg px-3 py-2 text-left transition-colors duration-(--duration-fast) focus-visible:outline-2 focus-visible:outline-offset-2 ${page === g.id ? 'bg-brand-50 text-brand-700' : 'text-ink-700 hover:bg-surface-2'}`}>
+              <span className="block text-small font-medium">{tr(g.label)}</span>
+              <span className="hidden text-caption text-ink-500 lg:block">{tr(g.hint)}</span>
+            </button>
+          </li>
+        ))}
+        <li className="hidden shrink-0 lg:mt-3 lg:block lg:border-t lg:border-line lg:pt-3">
+          <Link to="/app/security" className="block rounded-lg px-3 py-2 text-small font-medium text-ink-700 hover:bg-surface-2">{tr('Security')}</Link>
+          <Link to="/app/settings/subscription" className="block rounded-lg px-3 py-2 text-small font-medium text-ink-700 hover:bg-surface-2">{tr('Subscription')}</Link>
+        </li>
+      </ul>
+    </nav>
+  );
+};
+
 const BusinessSettings = () => {
   const tr = useT();
   const { business, refresh } = useAuth();
@@ -485,6 +520,9 @@ const BusinessSettings = () => {
   const [form, setForm] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const page = GROUPS.some((g) => g.id === params.get('page')) ? params.get('page') : 'business';
+  const pick = (id) => { setParams({ page: id }, { replace: true }); window.scrollTo({ top: 0 }); };
   const unsaved = useDirty(form, form !== null);
   useUnsavedWarning(unsaved.dirty);
 
@@ -509,46 +547,57 @@ const BusinessSettings = () => {
 
   if (!form) return <PageLoader compact />;
 
+  const title = tr(GROUPS.find((g) => g.id === page).label);
   return (
-    <div className="mx-auto max-w-2xl">
-      <PageHeader title={tr('Business details')} lead={tr('Your business\'s own identity, contact and payment info.')} />
-      <div className="mb-4 flex flex-wrap gap-2">
-        <Link to="/app/security" className="inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-sm font-semibold text-ink-900 hover:bg-surface-muted">{tr('Security')}</Link>
-        <Link to="/app/settings/subscription" className="inline-flex h-10 items-center rounded-lg border border-line-strong px-4 text-sm font-semibold text-ink-900 hover:bg-surface-muted">{tr('Subscription')}</Link>
-      </div>
+    <div>
+      <PageHeader title={tr('Settings')} lead={tr('Pick a subject. Each page has only what belongs to it.')} />
+      <div className="mt-6 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
+        <SettingsNav page={page} onPick={pick} />
+        <div className="min-w-0 max-w-4xl space-y-6" aria-label={title}>
+          {page === 'business' && (
+            <>
       <Card>
-        <form onSubmit={save} className="space-y-4">
-          <Alert>{error}</Alert>
-          {shownFields.filter((f) => FIELDS.indexOf(f) < 3).map(([key, label, hint]) => (
-            <Field key={key} id={key} label={tr(label)} hint={tr(hint)}>
-              <Input id={key} value={form[key] || ''} onChange={set(key)} />
-            </Field>
-          ))}
-          <AddressFields form={form} set={set} setForm={setForm} />
-          {shownFields.filter((f) => FIELDS.indexOf(f) >= 3).map(([key, label, hint]) => (
-            <Field key={key} id={key} label={tr(label)} hint={tr(hint)}>
-              <Input id={key} value={form[key] || ''} onChange={set(key)} />
-            </Field>
-          ))}
-          <div className="flex items-center gap-3 pt-2">
-            <Button type="submit" disabled={busy}>{busy ? tr('Saving…') : tr('Save changes')}</Button>
-          </div>
-        </form>
-      </Card>
-      <MechanicModeSettings />
-      <RoundOffSetting initial={form.round_off_enabled} />
-      <PackagingSetting initial={form.packaging_charge} initialAuto={form.packaging_auto} />
-      <SharedBarcodeSetting initial={form.share_barcode_names} />
-      <LanguageSetting businessDefault={form.default_language} />
-      <PrintersSettings />
-      <ReceiptSettings initial={form.receipt_settings} biz={form} />
-      <GstOptionsSettings />
-      <TaxRatesSettings />
-      <DocumentNumbersSettings />
-      <DisplaySettings />
-      <ScreenLockSettings />
-      <BackupSettings />
-      <StartFreshSettings />
+                <form onSubmit={save} className="space-y-8">
+                  <Alert>{error}</Alert>
+                  <fieldset>
+                    <legend className="mb-3 text-base font-semibold text-ink-900">{tr('Who you are')}</legend>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {shownFields.filter((f) => FIELDS.indexOf(f) < 3).map(([key, label, hint], i) => (
+                        <Field key={key} id={key} label={tr(label)} hint={tr(hint)} className={i === 0 ? 'sm:col-span-2' : ''}>
+                          <Input id={key} value={form[key] || ''} onChange={set(key)} />
+                        </Field>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <fieldset>
+                    <legend className="mb-3 text-base font-semibold text-ink-900">{tr('Where you are')}</legend>
+                    <div className="space-y-4"><AddressFields form={form} set={set} setForm={setForm} /></div>
+                  </fieldset>
+                  <fieldset>
+                    <legend className="mb-3 text-base font-semibold text-ink-900">{tr('GST, payments and reviews')}</legend>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {shownFields.filter((f) => FIELDS.indexOf(f) >= 3).map(([key, label, hint]) => (
+                        <Field key={key} id={key} label={tr(label)} hint={tr(hint)} className={key === 'google_review_link' ? 'sm:col-span-2' : ''}>
+                          <Input id={key} value={form[key] || ''} onChange={set(key)} />
+                        </Field>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <div className="flex items-center gap-3 border-t border-line pt-5">
+                    <Button type="submit" disabled={busy}>{busy ? tr('Saving…') : tr('Save changes')}</Button>
+                  </div>
+                </form>
+              </Card>
+              <MechanicModeSettings />
+            </>
+          )}
+          {page === 'billing' && (<><RoundOffSetting initial={form.round_off_enabled} /><PackagingSetting initial={form.packaging_charge} initialAuto={form.packaging_auto} /><SharedBarcodeSetting initial={form.share_barcode_names} /><DocumentNumbersSettings /></>)}
+          {page === 'gst' && (<><GstHow state={form.state || stateFromGstin(form.gstin) || ''} /><GstOptionsSettings /><TaxRatesSettings /></>)}
+          {page === 'printing' && (<><PrintersSettings /><ReceiptSettings initial={form.receipt_settings} biz={form} /></>)}
+          {page === 'look' && (<><LanguageSetting businessDefault={form.default_language} /><DisplaySettings /></>)}
+          {page === 'safety' && (<><ScreenLockSettings /><BackupSettings /><StartFreshSettings /></>)}
+        </div>
+      </div>
     </div>
   );
 };

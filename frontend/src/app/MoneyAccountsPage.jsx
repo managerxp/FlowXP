@@ -283,7 +283,7 @@ function BalanceSheet() {
   useEffect(() => { api('/reports/balance-sheet').then(setD).catch((e) => setError(e.message)); }, []);
   const Side = ({ title, rows, total }) => (
     <div>
-      <h3 className="mb-2 text-caption font-semibold uppercase tracking-wide text-ink-500">{title}</h3>
+      <h3 className="mb-2 text-caption font-semibold text-ink-500">{title}</h3>
       <ul className="divide-y divide-line">{rows.map((r) => <li key={r.name} className="flex justify-between gap-3 py-1.5 text-small"><span>{tr(r.name)}</span><span className="tabular">{formatCurrency(r.amount)}</span></li>)}</ul>
       {total != null && <p className="mt-2 flex justify-between border-t border-line-strong pt-2 text-small font-semibold"><span>{tr('Total')}</span><span className="tabular">{formatCurrency(total)}</span></p>}
     </div>

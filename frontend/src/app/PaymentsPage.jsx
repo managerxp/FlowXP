@@ -165,7 +165,7 @@ const PaymentsPage = () => {
       </div>
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        <div role="group" aria-label={tr('Period')} className="flex gap-1 overflow-x-auto rounded-lg border border-line bg-surface-2 p-1">
+        <div role="group" aria-label={tr('Period')} className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-line bg-surface-2 p-1">
           {PERIODS.map(([k, label]) => (
             <button key={k} type="button" aria-pressed={periodKey === k} onClick={() => setPeriodKey(k)}
                     className={`shrink-0 rounded-md px-3 py-1.5 text-small font-medium ${periodKey === k ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'}`}>{tr(label)}</button>

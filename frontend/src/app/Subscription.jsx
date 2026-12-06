@@ -136,7 +136,7 @@ const Subscription = () => {
             const current = data.status === 'ACTIVE' && plan.plan_code === data.plan_code;
             return (
               <Card key={plan.plan_code}>
-                <h3 className="text-sm font-bold uppercase tracking-wider text-brand-600">
+                <h3 className="text-sm font-bold text-brand-600">
                   {plan.name}{current && <span className="ml-2 rounded bg-brand-50 px-1.5 py-0.5 text-[10px] text-brand-600">Your plan</span>}
                 </h3>
                 <p className="mt-1.5 text-sm text-ink-500">{plan.description}</p>

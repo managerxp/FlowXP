@@ -213,7 +213,7 @@ const FieldSales = () => {
         {(!online || waiting.length > 0) && <Badge tone="warning"><CloudOff aria-hidden="true" className="mr-1 h-3 w-3" />{online ? `${waiting.length} to send` : tr('Offline')}</Badge>}
       </div>
       {!isRep && <SalespersonSelect id="fs-rep" label={tr('Salesperson')} value={repId} onChange={setRepId} emptyLabel={tr('Choose a salesperson')} />}
-      {!isRep && !repId && <Alert>{tr('Choose a salesperson to see their beat.')}</Alert>}
+      {!isRep && !repId && <EmptyState compact icon={MapPin} body={tr('Choose a salesperson to see their beat.')} />}
       <ListState loading={loading && !data} error={error} />
       {s && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

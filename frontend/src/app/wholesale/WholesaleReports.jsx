@@ -59,7 +59,7 @@ const WholesaleReports = () => {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
         <nav aria-label={tr('Reports')} className="no-print space-y-4 lg:sticky lg:top-4 lg:self-start">
           {Object.entries(groups).map(([name, items]) => (
-            <div key={name}><p className="mb-1 px-2 text-caption font-semibold uppercase tracking-wide text-ink-500">{name}</p>
+            <div key={name}><p className="mb-1 px-2 text-caption font-semibold text-ink-500">{name}</p>
               <ul>{items.map((r) => <li key={r.key}><button type="button" onClick={() => setParams({ r: r.key }, { replace: true })} className={`block w-full rounded-lg px-2.5 py-1.5 text-left text-small ${key === r.key ? 'bg-brand-50 font-semibold text-brand-700' : 'text-ink-700 hover:bg-surface-2'}`}>{tr(r.label)}</button></li>)}</ul></div>
           ))}
         </nav>

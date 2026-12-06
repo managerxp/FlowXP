@@ -43,7 +43,7 @@ const ImportBox = ({ platform, onImported }) => {
 
   return (
     <Card>
-      <h3 className="mb-1 text-sm font-bold uppercase tracking-wide text-ink-400">Import a statement</h3>
+      <h3 className="mb-1 text-sm font-bold text-ink-400">Import a statement</h3>
       <p className="mb-3 text-sm text-ink-500">
         One settled order per line, comma-separated, in this order: {COLUMNS.join(', ')}. Leave charges blank if
         {' '}{PLATFORM_LABEL[platform] || platform} doesn't break them out — e.g. <code className="rounded bg-surface-2 px-1">Z1234,2026-09-20,500,100,,,,,400</code>
@@ -62,7 +62,7 @@ const MissingCard = ({ platform, refreshKey }) => {
 
   return (
     <Card>
-      <h3 className="mb-1 text-sm font-bold uppercase tracking-wide text-ink-400">Never settled</h3>
+      <h3 className="mb-1 text-sm font-bold text-ink-400">Never settled</h3>
       <p className="mb-3 text-sm text-ink-500">Billed orders on {PLATFORM_LABEL[platform] || platform} with no matching statement line at all yet — money that should have been paid.</p>
       <ListState loading={!data && !error} error={error} empty={data?.orders.length === 0} emptyLabel="Nothing unpaid, as far as an imported statement can tell." />
       {data?.orders.length > 0 && (
@@ -113,7 +113,7 @@ const SettlementsPage = () => {
       </div>
 
       <div className="mt-6">
-        <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-400">Imported lines</h3>
+        <h3 className="mb-2 text-sm font-bold text-ink-400">Imported lines</h3>
         {error && <Alert>{error}</Alert>}
         <ListState loading={!data && !error} error={null} empty={data?.lines.length === 0} emptyLabel="Nothing imported for this platform yet." />
         {data?.lines.length > 0 && (

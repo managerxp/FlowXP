@@ -283,7 +283,7 @@ const InvoiceDetail = () => {
               {(business?.gst_enabled || invoice.tax > 0) && (outlet?.gstin || seller.gstin) && <p className="text-small text-ink-500">GSTIN {outlet?.gstin || seller.gstin}</p>}
             </div>
             <div className="text-right">
-              <p className="text-caption font-semibold uppercase tracking-[0.14em] text-ink-500">{invoice.bill_of_supply ? tr('Bill of supply') : invoice.tax > 0 ? tr('Tax invoice') : tr('Invoice')}</p>
+              <p className="text-caption font-semibold text-ink-500">{invoice.bill_of_supply ? tr('Bill of supply') : invoice.tax > 0 ? tr('Tax invoice') : tr('Invoice')}</p>
               <p className="mt-1 text-h3 font-semibold text-ink-900">{invoice.invoice_number}</p>
               <p className="text-small text-ink-500">{longDate(invoice.invoice_date)}{invoice.created_at && `, ${when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`}</p>
             </div>
@@ -291,7 +291,7 @@ const InvoiceDetail = () => {
 
           <div className="grid gap-4 border-b border-line py-5 text-small sm:grid-cols-2">
             <div>
-              <p className="text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('Billed to')}</p>
+              <p className="text-caption font-semibold text-ink-500">{tr('Billed to')}</p>
               {invoice.customer_name ? (
                 <div className="mt-1 text-ink-900">
                   {invoice.customer_id ? <Link to={`/app/customers?c=${invoice.customer_id}`} className="font-medium hover:text-brand-700 print:no-underline">{invoice.customer_name}</Link> : <p className="font-medium">{invoice.customer_name}</p>}
@@ -310,7 +310,7 @@ const InvoiceDetail = () => {
 
           <table className="mt-2 w-full text-small">
             <thead>
-              <tr className="border-b border-line text-left text-caption font-semibold uppercase tracking-[0.08em] text-ink-500">
+              <tr className="border-b border-line text-left text-caption font-semibold text-ink-500">
                 <th className="py-2.5 font-semibold">{tr('Item')}</th>
                 <th className="py-2.5 text-right font-semibold">{tr('Qty')}</th>
                 <th className="hidden py-2.5 text-right font-semibold sm:table-cell print:table-cell">{tr('Rate')}</th>
@@ -381,7 +381,7 @@ const InvoiceDetail = () => {
           </section>
 
           <section aria-label={tr('History')} className="rounded-(--radius-card) border border-line bg-surface p-5">
-            <h2 className="mb-3 text-caption font-semibold uppercase tracking-[0.12em] text-ink-500">{tr('History')}</h2>
+            <h2 className="mb-3 text-caption font-semibold text-ink-500">{tr('History')}</h2>
             <ol className="space-y-3 text-small">
               <li className="flex justify-between gap-3">
                 <span><span className="block font-medium text-ink-900">{tr('Bill raised')}</span><span className="block text-caption text-ink-500">{longDate(invoice.invoice_date)}{invoice.cashier && ` · ${invoice.cashier}`}</span></span>
