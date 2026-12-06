@@ -479,7 +479,11 @@ const useScrollMotion = () => {
       });
       return () => root?.classList.remove('gsap-on');
     });
-    return () => mm.revert();
+    /* Pictures and fonts change the page height after the triggers are measured; measure again once they have loaded so sections do not appear early or late. */
+    const remeasure = () => ScrollTrigger.refresh();
+    window.addEventListener('load', remeasure);
+    document.fonts?.ready.then(remeasure);
+    return () => { window.removeEventListener('load', remeasure); mm.revert(); };
   }, []);
 };
 
