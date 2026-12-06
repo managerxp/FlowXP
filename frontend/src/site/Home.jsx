@@ -20,7 +20,7 @@ import { Link } from 'react-router-dom';
 import { Button, Container, Section } from '../components/ui.jsx';
 import Reveal from '../components/Reveal.jsx';
 import { FAQ } from './content.js';
-import { Boxes, Car, ChevronDown, Dumbbell, FileCheck2, Gamepad2, MessageCircle, Monitor, Pill, ShoppingBasket, Scissors, Shirt, Smartphone, Sparkles, Store, Truck, UtensilsCrossed, Users, Wrench } from 'lucide-react';
+import { Boxes, Car, ChevronDown, Dumbbell, FileCheck2, Gamepad2, MessageCircle, Monitor, Pill, ShoppingBasket, Scissors, Shirt, Sparkles, Store, Truck, UtensilsCrossed, Users, Wrench } from 'lucide-react';
 import BlurText from '../components/reactbits/BlurText.jsx';
 import IndustryRibbon from './IndustryRibbon.jsx';
 import { Check, FinalCta, H2, KIND, Laptop, PageShot, TextLink } from './parts.jsx';
@@ -128,10 +128,9 @@ const Hero = () => {
 
 /* ── 3. The ecosystem ──────────────────────────────────────────────────── */
 
+/* What is left after the delete test: the phone app and the tables and kitchen have their own sections further down, so they are not repeated here. */
+const LEAD = [Monitor, 'Counter billing', 'GST bills in seconds on the shop computer, with any printer. Everything below moves with each bill.'];
 const PARTS = [
-  [Monitor, 'Counter billing', 'GST bills in seconds on the shop computer, with any printer.'],
-  [Smartphone, 'Phone app', 'Bill, scan and take payment on a phone, even with no signal.'],
-  [UtensilsCrossed, 'Tables and kitchen', 'Orders go from the table or a QR code to the kitchen screen.'],
   [Boxes, 'Stock and buying', 'Stock moves with every sale. Reorder in one tap.'],
   [FileCheck2, 'GST and reports', 'Returns ready for your accountant. Profit by day and by item.'],
   [Users, 'Customers and loyalty', 'Dues, history, points and offers for your regulars.'],
@@ -139,19 +138,26 @@ const PARTS = [
   [Sparkles, 'Flow AI', 'Ask in plain words. Get what to check and what to do next.']
 ];
 
+const Cell = ({ Icon, title, body, className = '', children }) => (
+  <SpotlightCard as="li" spotlightColor="color-mix(in srgb, var(--color-brand-500) 9%, transparent)" className={`bg-surface p-6 sm:p-8 ${className}`}>
+    <Icon aria-hidden="true" strokeWidth={1.75} className="h-5 w-5 text-brand-600" />
+    <h3 className="mt-5 text-body font-semibold text-ink-900">{title}</h3>
+    <p className="mt-1.5 text-small text-ink-500">{body}</p>
+    {children}
+  </SpotlightCard>
+);
+
 const Ecosystem = () => (
   <Section id="ecosystem" className="scroll-mt-16"
            title="Everything your business does, connected."
-           lead="Make the bill once. Stock, GST, your customer's account, the kitchen and WhatsApp all move with it, on every device, for every branch.">
+           lead="Make the bill once. Stock, GST, your customer's account and WhatsApp all move with it, on every device, for every branch.">
     <Reveal>
-      <ul className="grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-        {PARTS.map(([Icon, title, body]) => (
-          <SpotlightCard as="li" key={title} spotlightColor="color-mix(in srgb, var(--color-brand-500) 9%, transparent)" className="bg-surface p-6">
-            <Icon aria-hidden="true" strokeWidth={1.75} className="h-5 w-5 text-brand-600" />
-            <h3 className="mt-5 text-body font-semibold text-ink-900">{title}</h3>
-            <p className="mt-1.5 text-small text-ink-500">{body}</p>
-          </SpotlightCard>
-        ))}
+      <ul className="grid gap-px overflow-hidden rounded-(--radius-panel) border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <Cell Icon={LEAD[0]} title={LEAD[1]} body={LEAD[2]} className="sm:col-span-2 lg:row-span-2">
+          <img src="/product/retail-billing.webp" alt="FlowXP retail billing: products on the left, the bill with GST and the Charge button on the right." loading="lazy" decoding="async"
+               className="mt-6 w-full rounded-lg border border-line" />
+        </Cell>
+        {PARTS.map(([Icon, title, body]) => <Cell key={title} Icon={Icon} title={title} body={body} />)}
       </ul>
     </Reveal>
   </Section>

@@ -53,9 +53,9 @@ const Piece = ({ p }) => (Array.isArray(p) ? (p[0] === 'br' ? <br /> : <strong c
 const Chat = ({ m }) => (
   <div className="flex h-full flex-col bg-(--color-wa-wall) text-(color:--color-wa-ink)">
     <div className="flex items-center gap-2.5 bg-(--color-wa-bar) px-3.5 pb-2.5 pt-[12%] text-white">
-      <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[11px] font-semibold text-(color:--color-wa-bar)">TF</span>
+      <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[11px] font-semibold text-(color:--color-wa-bar)">FX</span>
       <div className="min-w-0 leading-tight">
-        <p className="flex items-center gap-1 text-[13px] font-semibold">{SHOP}<BadgeCheck aria-hidden="true" className="h-3.5 w-3.5 fill-(--color-wa-green) text-(color:--color-wa-bar)" /></p>
+        <p className="flex items-center gap-1 text-[13px] font-semibold">FlowXP<BadgeCheck aria-hidden="true" className="h-3.5 w-3.5 fill-(--color-wa-green) text-(color:--color-wa-bar)" /></p>
         <p className="text-[10.5px] text-white/75">Business account</p>
       </div>
     </div>
@@ -90,7 +90,7 @@ export default function WhatsAppDemo() {
       <div className="grid items-center gap-12 lg:grid-cols-12">
         <Reveal className="lg:col-span-6">
           <H2>The bill reaches your customer on WhatsApp.</H2>
-          <p className="mt-4 text-lead text-ink-500">FlowXP sends from your own business number, so customers see your shop's name, not a stranger's. These are the messages as they arrive.</p>
+          <p className="mt-4 text-lead text-ink-500">Messages come from FlowXP's own WhatsApp number and carry your shop's name, so customers know who billed them and your own number stays private. These are the messages as they arrive.</p>
           <ul className="mt-8 space-y-4">
             {POINTS.map((t) => (
               <li key={t} className="flex gap-3 text-body text-ink-700"><Check aria-hidden="true" strokeWidth={2.25} className="mt-1 h-4 w-4 shrink-0 text-brand-500" />{t}</li>
