@@ -100,7 +100,7 @@ const PricingTable = () => {
             >
               {featured && (
                 <span className="absolute -top-2.5 left-6 rounded-full bg-brand-500 px-2.5 py-0.5 text-caption font-semibold text-white">
-                  Most popular
+                  Recommended
                 </span>
               )}
 
