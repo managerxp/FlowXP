@@ -26,7 +26,7 @@ const CookieNotice = () => {
         </p>
       </div>
       <div className="mt-3 flex justify-end">
-        <button type="button" onClick={ok} className="h-9 rounded-(--radius-control) bg-ink-900 px-4 text-small font-semibold text-white transition-[background-color,transform] duration-(--duration-fast) hover:bg-ink-700 active:scale-[0.98]">OK</button>
+        <button type="button" onClick={ok} className="h-11 rounded-(--radius-control) border border-line-strong bg-surface px-5 text-small font-semibold text-ink-900 transition-[background-color,transform] duration-(--duration-fast) hover:bg-surface-2 active:scale-[0.98]">OK</button>
       </div>
     </section>
   );
