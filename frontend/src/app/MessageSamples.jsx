@@ -26,6 +26,7 @@ const Sample = ({ m }) => (
       <p className="text-body font-semibold text-ink-900">{m.title}</p>
       <p className="mt-0.5 text-small text-ink-500">{m.when}</p>
     </div>
+    <p className="flex items-center gap-2 text-small font-semibold text-ink-900"><img src="/icon-192.png" alt="" aria-hidden="true" width="28" height="28" className="h-7 w-7 rounded-full" />FlowXP</p>
     <div className="rounded-xl border border-success/25 bg-success/10 p-3.5">
       <p className="whitespace-pre-line text-small leading-relaxed text-ink-900">{marked(m.body)}</p>
       <p className="mt-2 text-caption text-ink-500">{m.footer}</p>
