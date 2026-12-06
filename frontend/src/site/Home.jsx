@@ -76,11 +76,32 @@ const Hero = () => {
   const ref = useRef(null);
   const still = useReducedMotion();
   const [i, setI] = useState(0);
+  const [byScroll, setByScroll] = useState(false);   // on a wide screen the hero stays in view and the scroll changes the trade; elsewhere a timer does
+  const trigger = useRef(null);
   useEffect(() => {
-    if (still) return undefined;
+    if (still || byScroll) return undefined;
     const t = setInterval(() => setI((n) => (n + 1) % (SLIDES.length * 2)), 2800);
     return () => clearInterval(t);
-  }, [still]);
+  }, [still, byScroll]);
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      const steps = SLIDES.length * 2;
+      trigger.current = ScrollTrigger.create({
+        trigger: ref.current, start: 'top 64px', end: () => `+=${SLIDES.length * 55}%`, pin: true, anticipatePin: 1, invalidateOnRefresh: true,
+        onUpdate: (st) => setI(Math.min(steps - 1, Math.floor(st.progress * steps)))
+      });
+      setByScroll(true);
+      return () => { trigger.current = null; setByScroll(false); };
+    });
+    return () => mm.revert();
+  }, []);
+  /* A trade button jumps to that trade's stretch of the scroll, or just switches it when the page is not scroll-driven. */
+  const pick = (n) => {
+    const st = trigger.current;
+    if (st) window.scrollTo({ top: st.start + (st.end - st.start) * ((n * 2 + 0.5) / (SLIDES.length * 2)), behavior: 'smooth' });
+    else setI(n * 2);
+  };
   const slide = Math.floor(i / 2) % SLIDES.length;
   return (
     <section ref={ref} className="hero relative flex items-center overflow-hidden lg:min-h-[calc(100svh-8.5rem)]">
@@ -114,7 +135,7 @@ const Hero = () => {
           </div></div>
           <div className="mt-8 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Show FlowXP for">
             {SLIDES.map((s, n) => (
-              <button key={s.trade} type="button" aria-pressed={n === slide} onClick={() => setI(n * 2)}
+              <button key={s.trade} type="button" aria-pressed={n === slide} onClick={() => pick(n)}
                       className={`min-h-11 rounded-full px-4 text-small font-medium transition-colors duration-(--duration-normal) active:scale-[0.97] motion-reduce:active:scale-100 ${n === slide ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-200' : 'text-ink-500 hover:bg-surface-2 hover:text-ink-900'}`}>
                 {s.trade}
               </button>
@@ -471,9 +492,6 @@ const useScrollMotion = () => {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const root = document.querySelector('.site-root');
       root?.classList.add('gsap-on');
-      const hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
-      gsap.to('.hero-copy', { y: -40, opacity: 0.4, ease: 'none', scrollTrigger: hero });
-      gsap.to('.hero-float', { y: -60, scale: 0.97, ease: 'none', scrollTrigger: hero });
       gsap.utils.toArray('.site-root .reveal').forEach((el) => {
         gsap.fromTo(el, { y: 24, opacity: 0 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 94%', end: 'top 78%', scrub: 0.3 } });
       });
