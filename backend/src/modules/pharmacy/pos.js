@@ -78,15 +78,26 @@ export const createPharmacySale = async (client, tenant, userId, input, { dryRun
   const lines = [];
   let typedDiscountPaise = 0; let typedGrossPaise = 0;
   for (const raw of items) {
-    const quantity = toQuantity(raw.quantity);
+    let quantity = toQuantity(raw.quantity);
     if (!(quantity > 0)) throw new PharmacyError(400, 'Each line needs a quantity above zero');
     const product = products.get(Number(raw.product_id));
     if (!product) throw new PharmacyError(400, `Product ${raw.product_id} not found`);
     if (product.status !== 'ACTIVE') throw new PharmacyError(400, `${product.name} is archived`);
     const tr = tracked.get(product.product_id) || {};
+    // Loose selling: stock is counted in the loose piece (a tablet). A line may be sold in packs (unit 'PACK': 2 strips = 2 x pack_size pieces) or in pieces, whole numbers only.
+    const pack = Number(tr.pack_size) || 1;
+    const byPack = raw.unit === 'PACK' && pack > 1;
+    if (byPack) quantity = toQuantity(quantity * pack);
+    if (pack > 1 && !Number.isInteger(quantity)) throw new PharmacyError(400, `${product.name} is sold in whole ${tr.loose_name || 'piece'}s`);
     // a prescription medicine is sold only after the prescription has been checked (the till says so in the request); this holds offline too
     if (!dryRun && tr.prescription_required && input.prescription_checked !== true) throw new PharmacyError(400, `${product.name} needs a prescription: check it before selling`, { code: 'PRESCRIPTION_NOT_CHECKED' });
-    const unitPricePaise = raw.unit_price != null ? toPaise(raw.unit_price) : Number(product.selling_price_paise);
+    let unitPricePaise = raw.unit_price != null ? (byPack ? Math.floor(toPaise(raw.unit_price) / pack) : toPaise(raw.unit_price)) : Number(product.selling_price_paise);
+    // whole packs bill the pack price to the paisa; the loose pieces after them bill the per-piece price (which is never above their share of the MRP)
+    let grossPaise = null;
+    if (pack > 1 && raw.unit_price == null && tr.pack_selling_paise != null && unitPricePaise === Number(product.selling_price_paise)) {
+      const packs = Math.floor(quantity / pack);
+      grossPaise = packs * Number(tr.pack_selling_paise) + (quantity - packs * pack) * unitPricePaise;
+    }
     const taxRate = Number(product.tax_rate);
     const discountPaise = raw.discount != null ? toPaise(raw.discount) : 0;
     if (unitPricePaise < 0) throw new PharmacyError(400, 'The price cannot be negative');
@@ -118,8 +129,8 @@ export const createPharmacySale = async (client, tenant, userId, input, { dryRun
     }
 
     // medicines are sold at the MRP on the strip: with "price includes GST" the tax is taken out of it, not added
-    const tax = computeLineTax({ quantity, unitPricePaise, discountPaise, taxRatePercent: business.gst_enabled ? taxRate : 0, gstEnabled: business.gst_enabled, interState, inclusive: product.price_includes_tax === true });
-    lines.push({ product, quantity, unitPricePaise, discountPaise, taxRate, tax, batches: pickedBatches });
+    const tax = computeLineTax({ quantity, unitPricePaise, grossPaise, discountPaise, taxRatePercent: business.gst_enabled ? taxRate : 0, gstEnabled: business.gst_enabled, interState, inclusive: product.price_includes_tax === true });
+    lines.push({ product, quantity, unitPricePaise: grossPaise != null ? Math.round(grossPaise / quantity) : unitPricePaise, discountPaise, taxRate, tax, batches: pickedBatches, pack: pack > 1 ? { pack_size: pack, pack_name: tr.pack_name || 'strip', loose_name: tr.loose_name || 'tablet', packs: Math.floor(quantity / pack), loose: quantity - Math.floor(quantity / pack) * pack } : null });
   }
 
   const invoiceDiscountPaise = input.discount != null ? toPaise(input.discount) : 0;
@@ -165,7 +176,7 @@ export const createPharmacySale = async (client, tenant, userId, input, { dryRun
       lines: lines.map((l) => ({
         product_id: l.product.product_id, name: l.product.name, quantity: l.quantity, unit_price: toRupees(l.unitPricePaise),
         discount: toRupees(l.discountPaise), tax: toRupees(l.tax.tax_paise), line_total: toRupees(l.tax.line_total_paise),
-        batches: l.batches.map((b) => ({ batch_id: b.batch_id, qty: b.qty }))
+        batches: l.batches.map((b) => ({ batch_id: b.batch_id, qty: b.qty })), ...(l.pack ? { pack: l.pack } : {})
       }))
     };
   }
@@ -207,7 +218,7 @@ export const createPharmacySale = async (client, tenant, userId, input, { dryRun
     lines: lines.map((l) => ({
       product_id: l.product.product_id, name: l.product.name, quantity: l.quantity, unit_price: toRupees(l.unitPricePaise),
       discount: toRupees(l.discountPaise), tax: toRupees(l.tax.tax_paise), line_total: toRupees(l.tax.line_total_paise),
-      batches: l.batches.map((b) => ({ batch_id: b.batch_id, qty: b.qty }))
+      batches: l.batches.map((b) => ({ batch_id: b.batch_id, qty: b.qty })), ...(l.pack ? { pack: l.pack } : {})
     }))
   };
 };

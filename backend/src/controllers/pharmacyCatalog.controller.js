@@ -19,7 +19,8 @@ const LIST_SELECT = `
          p.selling_price_paise, p.purchase_price_paise, p.tax_rate, p.hsn_sac, p.min_stock, p.status, p.description, p.track_inventory,
          d.product_type, d.manufacturer, d.mrp_paise, d.batch_tracking, d.expiry_tracking, d.serial_tracking,
          d.prescription_required, d.fefo_required, d.warranty_applicable, d.warranty_months, d.service_trackable,
-         d.schedule_class, d.salt_composition, d.strength, d.dosage_form`;
+         d.schedule_class, d.salt_composition, d.strength, d.dosage_form,
+         d.pack_size, d.pack_name, d.loose_name, d.pack_mrp_paise, d.pack_selling_paise, d.pack_cost_paise`;
 const LIST_FROM = `FROM products p LEFT JOIN categories c ON c.category_id = p.category_id LEFT JOIN pharmacy_item_details d ON d.product_id = p.product_id`;
 
 const shape = (r, stock) => ({
@@ -33,6 +34,8 @@ const shape = (r, stock) => ({
   warranty_applicable: Boolean(r.warranty_applicable), warranty_months: r.warranty_months == null ? null : Number(r.warranty_months),
   service_trackable: Boolean(r.service_trackable), schedule_class: r.schedule_class, salt_composition: r.salt_composition,
   strength: r.strength, dosage_form: r.dosage_form,
+  pack_size: Number(r.pack_size || 1), pack_name: r.pack_name || 'strip', loose_name: r.loose_name || 'tablet',
+  pack_mrp: paise(r.pack_mrp_paise), pack_selling_price: paise(r.pack_selling_paise), pack_purchase_price: paise(r.pack_cost_paise),
   ...(stock ? { on_hand: stock.quantity, reserved: stock.reserved, available: stock.available, low: r.track_inventory && Number(r.min_stock) > 0 && stock.available <= Number(r.min_stock) } : {})
 });
 
@@ -130,7 +133,29 @@ const fields = (body, { partial, existing = null }) => {
   if ('salt_composition' in body) d.salt_composition = text(body.salt_composition, 'Composition', { max: 300 });
   if ('strength' in body) d.strength = text(body.strength, 'Strength', { max: 40 });
   if ('dosage_form' in body) d.dosage_form = text(body.dosage_form, 'Dosage form', { max: 40 });
+  // Loose selling: pack_size > 1 makes the stock unit the loose piece (a tablet). Prices typed per pack are kept exactly, and the per-piece prices
+  // every report uses are worked out from them: what is charged for a piece never goes above its share of the pack's MRP, so it is rounded down.
+  if ('pack_size' in body) d.pack_size = int(body.pack_size, 'Pieces in a pack', { min: 1, max: 1000 }) ?? 1;
+  if ('pack_name' in body) d.pack_name = text(body.pack_name, 'Pack name', { max: 16 }) || 'strip';
+  if ('loose_name' in body) d.loose_name = text(body.loose_name, 'Piece name', { max: 16 }) || 'tablet';
+  const size = d.pack_size ?? existing?.pack_size ?? 1;
+  if (size > 1) {
+    if ('pack_mrp' in body) { d.pack_mrp_paise = body.pack_mrp === null || body.pack_mrp === '' ? null : money(body.pack_mrp, 'Pack MRP', { min: 0 }); if (d.pack_mrp_paise != null) d.mrp_paise = Math.floor(d.pack_mrp_paise / size); }
+    if ('pack_selling_price' in body) { d.pack_selling_paise = money(body.pack_selling_price, 'Pack selling price', { min: 0, required: true }); p.selling_price_paise = Math.floor(d.pack_selling_paise / size); }
+    if ('pack_purchase_price' in body) { d.pack_cost_paise = body.pack_purchase_price === null || body.pack_purchase_price === '' ? null : money(body.pack_purchase_price, 'Pack purchase price', { min: 0 }); if (d.pack_cost_paise != null) p.purchase_price_paise = Math.round(d.pack_cost_paise / size); }
+    if ('pack_size' in body || 'loose_name' in body || !partial) p.unit = d.loose_name ?? existing?.loose_name ?? 'tablet';
+  } else if ('pack_size' in body) {
+    d.pack_mrp_paise = null; d.pack_selling_paise = null; d.pack_cost_paise = null;
+  }
   return { p, d };
+};
+
+/** Loose selling changes what one unit of stock means, so it can only be switched while none is on the shelf. */
+const assertNoStock = async (productId, name) => {
+  const { rows } = await pool.query(
+    `SELECT COALESCE((SELECT SUM(quantity) FROM branch_stock WHERE product_id = $1), 0) AS shelf, COALESCE((SELECT SUM(qty_on_hand) FROM wholesale_batches WHERE product_id = $1), 0) AS batches`, [productId]);
+  const left = Math.max(Number(rows[0].shelf), Number(rows[0].batches));
+  if (left > 0) throw new PharmacyError(409, `${name} still has ${left} in stock. Change the pack size only when none is left: sell it down or write it off first.`);
 };
 
 const writeDetails = async (client, businessId, productId, d) => {
@@ -175,6 +200,7 @@ const update = async (req, res) => {
   const { p, d } = fields(body, { partial: true, existing: before });
   if (p.category_id != null && !(await pool.query(`SELECT 1 FROM categories WHERE category_id = $1 AND business_id = $2`, [p.category_id, req.tenant.businessId])).rowCount) throw new PharmacyError(400, 'Choose a category from your own list');
   if (!Object.keys(p).length && !Object.keys(d).length) throw new PharmacyError(400, 'Nothing to update');
+  if (d.pack_size !== undefined && d.pack_size !== before.pack_size) await assertNoStock(before.product_id, before.name);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');

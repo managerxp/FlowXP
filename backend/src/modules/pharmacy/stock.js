@@ -15,7 +15,7 @@ export { addToBatch, allocateBatches, consumeBatches, expiredQty, lockProducts, 
 export const batchTracked = async (db, businessId, productIds) => {
   if (!productIds.length) return new Map();
   const { rows } = await db.query(
-    `SELECT product_id, batch_tracking, expiry_tracking, serial_tracking, prescription_required, fefo_required
+    `SELECT product_id, batch_tracking, expiry_tracking, serial_tracking, prescription_required, fefo_required, pack_size, pack_name, loose_name, pack_selling_paise
      FROM pharmacy_item_details WHERE business_id = $1 AND product_id = ANY($2::int[])`, [businessId, productIds]);
   return new Map(rows.map((r) => [r.product_id, r]));
 };

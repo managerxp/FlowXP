@@ -5648,5 +5648,19 @@
   "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.": "कोड मशीन की पर्ची पर छपा होता है। यह बिल पर सेव होता है ताकि आप अपनी सेटलमेंट से मिला सकें।",
   "Look up generic details": "जेनेरिक विवरण खोजें",
   "Type a generic name, like paracetamol 500. Suggestions come from RxNorm, a US list: check them before you save.": "जेनेरिक नाम लिखें, जैसे paracetamol 500। सुझाव RxNorm से आते हैं, जो अमेरिकी सूची है: सेव करने से पहले जाँच लें।",
-  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "कोई मिलान नहीं। भारतीय ब्रांड नाम आमतौर पर इस सूची में नहीं होते, इसलिए नीचे के खाने खुद भरें।"
+  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "कोई मिलान नहीं। भारतीय ब्रांड नाम आमतौर पर इस सूची में नहीं होते, इसलिए नीचे के खाने खुद भरें।",
+  "Sell by": "इस तरह बेचें",
+  "Received in": "इसमें प्राप्त",
+  "Cost per {{unit}}": "प्रति {{unit}} लागत",
+  "Enter how many pieces are in one pack": "लिखें कि एक पैक में कितने पीस हैं",
+  "Sold loose, by the tablet": "खुला बिकता है, गोली के हिसाब से",
+  "Stock is on the shelf. Change this only when none is left.": "शेल्फ पर स्टॉक है। इसे तभी बदलें जब कुछ न बचा हो।",
+  "Stock is counted in single pieces. The bill can be a whole strip or a few tablets.": "स्टॉक अलग-अलग पीस में गिना जाता है। बिल पूरी स्ट्रिप का या कुछ गोलियों का हो सकता है।",
+  "Pieces in one pack": "एक पैक में पीस",
+  "Pack is called": "पैक का नाम",
+  "One piece is called": "एक पीस का नाम",
+  "MRP per pack": "प्रति पैक MRP",
+  "Selling price per pack": "प्रति पैक बिक्री मूल्य",
+  "Purchase price per pack": "प्रति पैक खरीद मूल्य",
+  "One {{piece}} sells at {{price}}. A whole {{pack}} bills {{pack_price}}.": "एक {{piece}} {{price}} में बिकता है। पूरा {{pack}} {{pack_price}} का बनता है।"
 }

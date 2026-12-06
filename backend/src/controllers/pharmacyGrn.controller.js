@@ -61,11 +61,19 @@ const createGRN = async (req, res) => {
     for (const [k, x] of list.entries()) {
       const p = products.get(ids[k]);
       if (!p) throw new PharmacyError(400, `Product ${ids[k]} was not found`);
-      const received = num(x.received, `${p.name} received`, { min: 0, max: 100000000, required: true });
-      const damaged = num(x.damaged ?? 0, `${p.name} damaged`, { min: 0, max: received });
+      // Loose selling: stock is counted in the loose piece (a tablet). A line may arrive in packs (unit 'PACK', cost per pack) or in pieces.
+      const trk = tracked.get(p.product_id) || {};
+      const pack = Number(trk.pack_size) || 1;
+      const byPack = x.unit === 'PACK' && pack > 1;
+      let received = num(x.received, `${p.name} received`, { min: 0, max: 100000000, required: true });
+      let damaged = num(x.damaged ?? 0, `${p.name} damaged`, { min: 0, max: received });
+      if (byPack) { received = q3(received * pack); damaged = q3(damaged * pack); }
+      if (pack > 1 && (!Number.isInteger(received) || !Number.isInteger(damaged))) throw new PharmacyError(400, `${p.name} comes in whole ${trk.loose_name || 'piece'}s`);
       const accepted = q3(received - damaged);
       if (received <= 0) continue;
-      const unitCost = money(x.unit_cost, `${p.name} cost`, { required: true });
+      const costTyped = money(x.unit_cost, `${p.name} cost`, { required: true });
+      const unitCost = byPack ? Math.round(costTyped / pack) : costTyped;
+      const lineGross = byPack ? Math.round((accepted * costTyped) / pack) : null;   // whole packs cost the invoice price to the paisa
       const taxRate = x.tax_rate != null && x.tax_rate !== '' ? num(x.tax_rate, 'GST rate', { min: 0, max: 100 }) : Number(p.tax_rate);
       const tr = tracked.get(p.product_id) || {};
       const batchNo = text(x.batch_no, 'Batch number', { max: 40 }); const expiry = isoDate(x.expiry_date, 'Expiry date'); const mfg = isoDate(x.mfg_date, 'Manufacturing date');
@@ -79,7 +87,7 @@ const createGRN = async (req, res) => {
         if (!Number.isInteger(accepted) || sn.length !== accepted) throw new PharmacyError(400, `${p.name}: enter ${accepted} serial number${accepted === 1 ? '' : 's'}`);
         serials = sn;
       }
-      lineRows.push({ x, p, received, damaged, accepted, unitCost, taxRate, batchNo, expiry, mfg, serials });
+      lineRows.push({ x, p, received, damaged, accepted, unitCost, lineGross, packCost: byPack ? costTyped : null, taxRate, batchNo, expiry, mfg, serials });
     }
     if (!lineRows.length || !lineRows.some((l) => l.accepted > 0 || l.damaged > 0)) throw new PharmacyError(400, 'Nothing was received');
 
@@ -91,7 +99,7 @@ const createGRN = async (req, res) => {
       [req.tenant.businessId, branchId, supplierId, await nextPoNumber(client, req.tenant.businessId), date, req.auth.userId])).rows[0];
 
     for (const l of [...lineRows].sort((a, c) => a.p.product_id - c.p.product_id)) {
-      const tax = computeLineTax({ quantity: l.accepted, unitPricePaise: l.unitCost, taxRatePercent: l.taxRate, gstEnabled: biz.gst_enabled, interState: isInterState(biz.state, supplier.state) });
+      const tax = computeLineTax({ quantity: l.accepted, unitPricePaise: l.unitCost, grossPaise: l.lineGross, taxRatePercent: l.taxRate, gstEnabled: biz.gst_enabled, interState: isInterState(biz.state, supplier.state) });
       costTotal += tax.line_total_paise;
       await client.query(
         `INSERT INTO purchase_order_items (po_id, product_id, description, quantity, unit_cost_paise, tax_rate, tax_amount_paise, line_total_paise, received_quantity)
@@ -105,6 +113,7 @@ const createGRN = async (req, res) => {
           catch (error) { if (error.code === '23505') throw new PharmacyError(409, `Serial ${sn} already exists`); throw error; }
         }
         await client.query(`UPDATE products SET purchase_price_paise = $2, updated_at = CURRENT_TIMESTAMP WHERE product_id = $1`, [l.p.product_id, l.unitCost]);
+        if (l.packCost != null) await client.query(`UPDATE pharmacy_item_details SET pack_cost_paise = $2, updated_at = CURRENT_TIMESTAMP WHERE product_id = $1`, [l.p.product_id, l.packCost]);
       }
       if (l.damaged > 0) await logDamaged(client, { businessId: req.tenant.businessId, branchId, productId: l.p.product_id, qty: l.damaged, source: 'GRN', refType: 'grn', refId: grn.grn_id, note: `Damaged on receipt ${grnNumber}`, userId: req.auth.userId });
       await client.query(

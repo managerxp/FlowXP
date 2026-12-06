@@ -5648,5 +5648,19 @@
   "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.": "குறியீடு இயந்திர சீட்டில் அச்சிடப்பட்டிருக்கும். செட்டில்மென்டுடன் ஒப்பிட இது பில்லில் சேமிக்கப்படும்.",
   "Look up generic details": "ஜெனரிக் விவரங்களைத் தேடுங்கள்",
   "Type a generic name, like paracetamol 500. Suggestions come from RxNorm, a US list: check them before you save.": "ஜெனரிக் பெயரை உள்ளிடுங்கள், எ.கா. paracetamol 500. பரிந்துரைகள் RxNorm இலிருந்து வருகின்றன, இது அமெரிக்கப் பட்டியல்: சேமிக்கும் முன் சரிபார்க்கவும்.",
-  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "பொருத்தம் இல்லை. இந்திய பிராண்ட் பெயர்கள் பொதுவாக இந்தப் பட்டியலில் இருக்காது, எனவே கீழுள்ள புலங்களை நீங்களே நிரப்புங்கள்."
+  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "பொருத்தம் இல்லை. இந்திய பிராண்ட் பெயர்கள் பொதுவாக இந்தப் பட்டியலில் இருக்காது, எனவே கீழுள்ள புலங்களை நீங்களே நிரப்புங்கள்.",
+  "Sell by": "இப்படி விற்கவும்",
+  "Received in": "பெறப்பட்ட முறை",
+  "Cost per {{unit}}": "ஒரு {{unit}} விலை",
+  "Enter how many pieces are in one pack": "ஒரு பேக்கில் எத்தனை துண்டுகள் என்பதை உள்ளிடுங்கள்",
+  "Sold loose, by the tablet": "பிரித்து விற்பனை, மாத்திரை கணக்கில்",
+  "Stock is on the shelf. Change this only when none is left.": "அலமாரியில் இருப்பு உள்ளது. எதுவும் இல்லாதபோது மட்டும் இதை மாற்றவும்.",
+  "Stock is counted in single pieces. The bill can be a whole strip or a few tablets.": "இருப்பு தனித்தனி துண்டுகளாக எண்ணப்படும். பில் முழு ஸ்ட்ரிப்பாகவோ சில மாத்திரைகளாகவோ இருக்கலாம்.",
+  "Pieces in one pack": "ஒரு பேக்கில் துண்டுகள்",
+  "Pack is called": "பேக்கின் பெயர்",
+  "One piece is called": "ஒரு துண்டின் பெயர்",
+  "MRP per pack": "ஒரு பேக்கிற்கு MRP",
+  "Selling price per pack": "ஒரு பேக்கிற்கு விற்பனை விலை",
+  "Purchase price per pack": "ஒரு பேக்கிற்கு கொள்முதல் விலை",
+  "One {{piece}} sells at {{price}}. A whole {{pack}} bills {{pack_price}}.": "ஒரு {{piece}} {{price}}க்கு விற்கப்படுகிறது. முழு {{pack}} பில் {{pack_price}}."
 }

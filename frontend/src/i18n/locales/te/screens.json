@@ -5648,5 +5648,19 @@
   "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.": "కోడ్ మెషిన్ స్లిప్‌పై ముద్రించి ఉంటుంది. సెటిల్‌మెంట్‌తో సరిపోల్చడానికి ఇది బిల్లులో సేవ్ అవుతుంది.",
   "Look up generic details": "జెనరిక్ వివరాలను వెతకండి",
   "Type a generic name, like paracetamol 500. Suggestions come from RxNorm, a US list: check them before you save.": "జెనరిక్ పేరు టైప్ చేయండి, ఉదా. paracetamol 500. సూచనలు RxNorm నుండి వస్తాయి, ఇది అమెరికా జాబితా: సేవ్ చేసే ముందు సరిచూడండి.",
-  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "సరిపోలిక లేదు. భారతీయ బ్రాండ్ పేర్లు సాధారణంగా ఈ జాబితాలో ఉండవు, కాబట్టి కింది ఖాళీలను మీరే నింపండి."
+  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "సరిపోలిక లేదు. భారతీయ బ్రాండ్ పేర్లు సాధారణంగా ఈ జాబితాలో ఉండవు, కాబట్టి కింది ఖాళీలను మీరే నింపండి.",
+  "Sell by": "ఇలా అమ్మండి",
+  "Received in": "ఇలా స్వీకరణ",
+  "Cost per {{unit}}": "ప్రతి {{unit}} ఖర్చు",
+  "Enter how many pieces are in one pack": "ఒక ప్యాక్‌లో ఎన్ని ముక్కలో నమోదు చేయండి",
+  "Sold loose, by the tablet": "వదులుగా అమ్మకం, టాబ్లెట్ లెక్కన",
+  "Stock is on the shelf. Change this only when none is left.": "షెల్ఫ్‌లో స్టాక్ ఉంది. ఏదీ లేనప్పుడు మాత్రమే దీన్ని మార్చండి.",
+  "Stock is counted in single pieces. The bill can be a whole strip or a few tablets.": "స్టాక్ ఒక్కో ముక్కగా లెక్కిస్తారు. బిల్లు పూర్తి స్ట్రిప్ లేదా కొన్ని టాబ్లెట్లు కావచ్చు.",
+  "Pieces in one pack": "ఒక ప్యాక్‌లో ముక్కలు",
+  "Pack is called": "ప్యాక్ పేరు",
+  "One piece is called": "ఒక ముక్క పేరు",
+  "MRP per pack": "ప్యాక్‌కు MRP",
+  "Selling price per pack": "ప్యాక్‌కు అమ్మకం ధర",
+  "Purchase price per pack": "ప్యాక్‌కు కొనుగోలు ధర",
+  "One {{piece}} sells at {{price}}. A whole {{pack}} bills {{pack_price}}.": "ఒక {{piece}} {{price}}కు అమ్ముడవుతుంది. పూర్తి {{pack}} బిల్లు {{pack_price}}."
 }

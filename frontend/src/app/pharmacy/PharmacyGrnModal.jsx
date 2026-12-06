@@ -30,11 +30,14 @@ const PharmacyGrnModal = ({ onClose, onDone }) => {
   const addProduct = (p) => {
     setLines((ls) => [...ls, {
       key: `l${++seq}`, product_id: p.product_id, name: p.name, unit: p.unit, received: '1', damaged: '',
-      unit_cost: String(p.purchase_price || 0), batch_no: '', mfg_date: '', expiry_date: '', serials: '',
+      // a medicine sold loose arrives in packs (strips) by default, at the pack's cost: pieces stay one tap away
+      pack_size: p.pack_size || 1, pack_name: p.pack_name || 'strip', piece_cost: p.purchase_price || 0, pack_cost: p.pack_purchase_price ?? Math.round((p.purchase_price || 0) * (p.pack_size || 1) * 100) / 100, mode: (p.pack_size || 1) > 1 ? 'PACK' : 'LOOSE',
+      unit_cost: String((p.pack_size || 1) > 1 ? (p.pack_purchase_price ?? Math.round((p.purchase_price || 0) * p.pack_size * 100) / 100) : (p.purchase_price || 0)), batch_no: '', mfg_date: '', expiry_date: '', serials: '',
       batch_tracking: p.batch_tracking, expiry_tracking: p.expiry_tracking, serial_tracking: p.serial_tracking
     }]);
   };
   const patch = (key, p) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...p } : l)));
+  const unitOf = (l) => (l.pack_size > 1 && l.mode === 'PACK' ? l.pack_name : l.unit);
   const accepted = (l) => Math.max(0, Math.round(((Number(l.received) || 0) - (Number(l.damaged) || 0)) * 1000) / 1000);
   const total = useMemo(() => lines.reduce((s, l) => s + accepted(l) * (Number(l.unit_cost) || 0), 0), [lines]);
 
@@ -46,7 +49,7 @@ const PharmacyGrnModal = ({ onClose, onDone }) => {
         grn_date: f.grn_date || undefined, supplier_invoice_no: f.supplier_invoice_no || undefined, supplier_invoice_date: f.supplier_invoice_date || undefined, notes: f.notes || undefined,
         ...(Number(f.pay) > 0 ? { payment: { amount: Number(f.pay), method: f.method, reference_number: f.reference || undefined } } : {}),
         items: lines.filter((l) => Number(l.received) > 0).map((l) => ({
-          product_id: l.product_id, received: Number(l.received), damaged: Number(l.damaged) || 0, unit_cost: l.unit_cost === '' ? undefined : Number(l.unit_cost),
+          product_id: l.product_id, received: Number(l.received), damaged: Number(l.damaged) || 0, ...(l.pack_size > 1 && l.mode === 'PACK' ? { unit: 'PACK' } : {}), unit_cost: l.unit_cost === '' ? undefined : Number(l.unit_cost),
           batch_no: l.batch_no || undefined, mfg_date: l.mfg_date || undefined, expiry_date: l.expiry_date || undefined,
           serials: l.serials ? l.serials.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean) : undefined
         }))
@@ -81,11 +84,18 @@ const PharmacyGrnModal = ({ onClose, onDone }) => {
                   <p className="font-medium text-ink-900">{l.name}</p>
                   <button type="button" aria-label={tr('Remove {{l_name}}', { l_name: l.name })} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} className="rounded-lg p-1.5 text-ink-400 hover:bg-surface-2 hover:text-danger"><X className="h-4 w-4" /></button>
                 </div>
+                {l.pack_size > 1 && (
+                  <div role="group" aria-label={tr('Received in')} className="mb-3 inline-flex rounded-lg border border-line p-0.5">
+                    {[['PACK', l.pack_name], ['LOOSE', l.unit]].map(([mode, label]) => (
+                      <button key={mode} type="button" aria-pressed={l.mode === mode} onClick={() => patch(l.key, { mode, unit_cost: String(mode === 'PACK' ? l.pack_cost : l.piece_cost) })} className={`min-h-9 pointer-coarse:min-h-11 rounded-md px-3 text-small font-medium capitalize ${l.mode === mode ? 'bg-brand-600 text-white' : 'text-ink-700 hover:bg-surface-2'}`}>{label}</button>
+                    ))}
+                  </div>
+                )}
                 <div className="grid gap-3 sm:grid-cols-4">
-                  <NumberField id={`r-${l.key}`} label={tr('Received')} suffix={l.unit} min={0} value={l.received} onChange={(v) => patch(l.key, { received: v })} />
-                  <NumberField id={`d-${l.key}`} label={tr('Damaged')} suffix={l.unit} min={0} value={l.damaged} onChange={(v) => patch(l.key, { damaged: v })} />
-                  <div className="self-end pb-2.5 text-small"><span className="text-caption text-ink-500">{tr('Accepted')}</span><br /><strong className="tabular">{qty(accepted(l))} {l.unit}</strong></div>
-                  <NumberField id={`c-${l.key}`} label={tr('Cost per unit')} prefix="₹" value={l.unit_cost} onChange={(v) => patch(l.key, { unit_cost: v })} />
+                  <NumberField id={`r-${l.key}`} label={tr('Received')} suffix={unitOf(l)} min={0} value={l.received} onChange={(v) => patch(l.key, { received: v })} />
+                  <NumberField id={`d-${l.key}`} label={tr('Damaged')} suffix={unitOf(l)} min={0} value={l.damaged} onChange={(v) => patch(l.key, { damaged: v })} />
+                  <div className="self-end pb-2.5 text-small"><span className="text-caption text-ink-500">{tr('Accepted')}</span><br /><strong className="tabular">{qty(accepted(l))} {unitOf(l)}</strong></div>
+                  <NumberField id={`c-${l.key}`} label={l.pack_size > 1 ? tr('Cost per {{unit}}', { unit: unitOf(l) }) : tr('Cost per unit')} prefix="₹" value={l.unit_cost} onChange={(v) => patch(l.key, { unit_cost: v })} />
                 </div>
                 {(l.batch_tracking || l.expiry_tracking) && (
                   <div className="mt-3 grid gap-3 sm:grid-cols-3">

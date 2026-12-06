@@ -17,11 +17,13 @@ const blank = {
   purchase_price: '', selling_price: '', reorder_level: '', status: 'ACTIVE', track_inventory: true,
   product_type: 'MEDICINE', manufacturer: '', mrp: '', batch_tracking: true, expiry_tracking: true, serial_tracking: false,
   prescription_required: false, fefo_required: true, warranty_applicable: false, warranty_months: '', service_trackable: false,
-  schedule_class: '', salt_composition: '', strength: '', dosage_form: ''
+  schedule_class: '', salt_composition: '', strength: '', dosage_form: '',
+  loose: false, pack_size: '', pack_name: 'strip', loose_name: 'tablet', pack_mrp: '', pack_selling_price: '', pack_purchase_price: ''
 };
 
 const fromProduct = (p) => ({ ...blank, ...Object.fromEntries(Object.keys(blank).map((k) => [k, p[k] ?? blank[k]])),
-  tax_rate: String(p.tax_rate ?? ''), category_id: p.category_id ?? '', warranty_months: p.warranty_months ?? '' });
+  tax_rate: String(p.tax_rate ?? ''), category_id: p.category_id ?? '', warranty_months: p.warranty_months ?? '',
+  loose: (p.pack_size || 1) > 1, pack_size: (p.pack_size || 1) > 1 ? String(p.pack_size) : '', pack_mrp: p.pack_mrp ?? '', pack_selling_price: p.pack_selling_price ?? '', pack_purchase_price: p.pack_purchase_price ?? '' });
 
 /* Suggests generic name, strength and form from RxNorm (a US list: Indian brands are mostly not in it). A pick only fills the fields; every one stays editable. */
 const RxLookup = ({ onPick }) => {
@@ -70,6 +72,7 @@ const ProductForm = ({ product, onClose, onSaved }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const cats = useLoad('/pharmacy/categories');
+  const shelfLocked = editing && Number(product.on_hand) > 0;   // the pack size can only change with no stock on the shelf
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e?.target ? e.target.value : e }));
 
   const addCategory = async () => {
@@ -92,6 +95,11 @@ const ProductForm = ({ product, onClose, onSaved }) => {
       warranty_months: f.warranty_applicable ? n(f.warranty_months) : null, service_trackable: f.service_trackable,
       schedule_class: f.schedule_class || null, salt_composition: f.salt_composition || null, strength: f.strength || null, dosage_form: f.dosage_form || null
     };
+    if (f.loose) {                                  // priced per pack: the per-piece prices are worked out by the server, never typed twice
+      if (!(Number(f.pack_size) >= 2)) { setError(tr('Enter how many pieces are in one pack')); setBusy(false); return; }
+      delete body.mrp; delete body.selling_price; delete body.purchase_price;
+      Object.assign(body, { pack_size: Number(f.pack_size), pack_name: f.pack_name || 'strip', loose_name: f.loose_name || 'tablet', pack_mrp: n(f.pack_mrp), pack_selling_price: n(f.pack_selling_price) ?? 0, pack_purchase_price: n(f.pack_purchase_price) });
+    } else if (editing && (product.pack_size || 1) > 1) body.pack_size = 1;
     try {
       const saved = await api(editing ? `/pharmacy/products/${product.product_id}` : '/pharmacy/products', { method: editing ? 'PUT' : 'POST', body });
       toast.success(editing ? tr('Product updated') : `${saved.name} added`); onSaved(saved);
@@ -138,9 +146,32 @@ const ProductForm = ({ product, onClose, onSaved }) => {
         )}
         {tab === 'stock' && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <NumberField id="pf-mrp" label={tr('MRP')} prefix="₹" value={f.mrp} onChange={set('mrp')} />
-            <NumberField id="pf-sell" label={tr('Selling price')} prefix="₹" required value={f.selling_price} onChange={set('selling_price')} />
-            <NumberField id="pf-cost" label={tr('Purchase price')} prefix="₹" value={f.purchase_price} onChange={set('purchase_price')} />
+            <div className="sm:col-span-2 space-y-3 border-b border-line pb-4">
+              <Toggle id="pf-loose" checked={f.loose} disabled={shelfLocked} onChange={(v) => setF((x) => ({ ...x, loose: v }))} label={tr('Sold loose, by the tablet')} hint={shelfLocked ? tr('Stock is on the shelf. Change this only when none is left.') : tr('Stock is counted in single pieces. The bill can be a whole strip or a few tablets.')} />
+              {f.loose && (
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <NumberField id="pf-packsize" label={tr('Pieces in one pack')} min={2} step={1} value={f.pack_size} onChange={set('pack_size')} />
+                  <Field id="pf-packname" label={tr('Pack is called')}><Input id="pf-packname" value={f.pack_name} onChange={set('pack_name')} maxLength={16} /></Field>
+                  <Field id="pf-loosename" label={tr('One piece is called')}><Input id="pf-loosename" value={f.loose_name} onChange={set('loose_name')} maxLength={16} /></Field>
+                </div>
+              )}
+            </div>
+            {f.loose ? (
+              <>
+                <NumberField id="pf-pmrp" label={tr('MRP per pack')} prefix="₹" value={f.pack_mrp} onChange={set('pack_mrp')} />
+                <NumberField id="pf-psell" label={tr('Selling price per pack')} prefix="₹" required value={f.pack_selling_price} onChange={set('pack_selling_price')} />
+                <NumberField id="pf-pcost" label={tr('Purchase price per pack')} prefix="₹" value={f.pack_purchase_price} onChange={set('pack_purchase_price')} />
+                {Number(f.pack_size) >= 2 && Number(f.pack_selling_price) > 0 && (
+                  <p className="sm:col-span-2 text-small text-ink-700">{tr('One {{piece}} sells at {{price}}. A whole {{pack}} bills {{pack_price}}.', { piece: f.loose_name || 'tablet', price: money(Math.floor((Number(f.pack_selling_price) * 100) / Number(f.pack_size)) / 100), pack: f.pack_name || 'strip', pack_price: money(Number(f.pack_selling_price)) })}</p>
+                )}
+              </>
+            ) : (
+              <>
+                <NumberField id="pf-mrp" label={tr('MRP')} prefix="₹" value={f.mrp} onChange={set('mrp')} />
+                <NumberField id="pf-sell" label={tr('Selling price')} prefix="₹" required value={f.selling_price} onChange={set('selling_price')} />
+                <NumberField id="pf-cost" label={tr('Purchase price')} prefix="₹" value={f.purchase_price} onChange={set('purchase_price')} />
+              </>
+            )}
             <NumberField id="pf-reorder" label={tr('Reorder level')} value={f.reorder_level} onChange={set('reorder_level')} />
             <Field id="pf-status" label={tr('Status')}><Select id="pf-status" value={f.status} onChange={set('status')}><option value="ACTIVE">{tr('Active')}</option><option value="ARCHIVED">{tr('Archived')}</option></Select></Field>
             <Toggle id="pf-track" checked={f.track_inventory} onChange={(v) => setF((x) => ({ ...x, track_inventory: v }))} label={tr('Track stock for this product')} />

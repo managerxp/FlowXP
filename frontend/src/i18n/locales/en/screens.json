@@ -5648,5 +5648,19 @@
   "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.": "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.",
   "Look up generic details": "Look up generic details",
   "Type a generic name, like paracetamol 500. Suggestions come from RxNorm, a US list: check them before you save.": "Type a generic name, like paracetamol 500. Suggestions come from RxNorm, a US list: check them before you save.",
-  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "No match. Indian brand names are usually not in this list, so fill the fields below yourself."
+  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "No match. Indian brand names are usually not in this list, so fill the fields below yourself.",
+  "Sell by": "Sell by",
+  "Received in": "Received in",
+  "Cost per {{unit}}": "Cost per {{unit}}",
+  "Enter how many pieces are in one pack": "Enter how many pieces are in one pack",
+  "Sold loose, by the tablet": "Sold loose, by the tablet",
+  "Stock is on the shelf. Change this only when none is left.": "Stock is on the shelf. Change this only when none is left.",
+  "Stock is counted in single pieces. The bill can be a whole strip or a few tablets.": "Stock is counted in single pieces. The bill can be a whole strip or a few tablets.",
+  "Pieces in one pack": "Pieces in one pack",
+  "Pack is called": "Pack is called",
+  "One piece is called": "One piece is called",
+  "MRP per pack": "MRP per pack",
+  "Selling price per pack": "Selling price per pack",
+  "Purchase price per pack": "Purchase price per pack",
+  "One {{piece}} sells at {{price}}. A whole {{pack}} bills {{pack_price}}.": "One {{piece}} sells at {{price}}. A whole {{pack}} bills {{pack_price}}."
 }

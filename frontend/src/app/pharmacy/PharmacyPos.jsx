@@ -20,6 +20,9 @@ import { PointsPanel } from '../../components/LoyaltyCard.jsx';
 let seq = 0;
 const num = (v) => (v === '' || v == null ? 0 : Number(v));
 
+/** What one pack (strip) costs the customer: the exact pack price when the medicine has one, else the per-piece price times the pieces in a pack. */
+const packPrice = (l) => (l.pack_selling_price != null ? Number(l.pack_selling_price) : Number(l.selling_price) * l.pack_size);
+
 const CartLine = ({ l, onChange, onRemove }) => {
   const tr = useT();
   return (
@@ -27,14 +30,21 @@ const CartLine = ({ l, onChange, onRemove }) => {
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0">
         <p className="truncate font-medium text-ink-900">{l.name}</p>
-        <p className="text-caption text-ink-500">{money(l.selling_price)} / {l.unit}</p>
+        <p className="text-caption text-ink-500">{l.pack_size > 1 && l.mode === 'PACK' ? `${money(packPrice(l))} / ${l.pack_name}` : `${money(l.selling_price)} / ${l.unit}`}</p>
       </div>
       <button type="button" aria-label={tr('Remove {{l_name}}', { l_name: l.name })} onClick={onRemove} className="shrink-0 rounded-lg p-1.5 pointer-coarse:p-3 text-ink-400 hover:bg-surface-2 hover:text-danger"><X className="h-4 w-4" /></button>
     </div>
+    {l.pack_size > 1 && (
+      <div role="group" aria-label={tr('Sell by')} className="mt-2 inline-flex rounded-lg border border-line p-0.5">
+        {[['PACK', l.pack_name], ['LOOSE', l.unit]].map(([mode, label]) => (
+          <button key={mode} type="button" aria-pressed={l.mode === mode} onClick={() => onChange({ mode })} className={`min-h-9 pointer-coarse:min-h-11 rounded-md px-3 text-small font-medium capitalize ${l.mode === mode ? 'bg-brand-600 text-white' : 'text-ink-700 hover:bg-surface-2'}`}>{label}</button>
+        ))}
+      </div>
+    )}
     <div className="mt-2 flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-1">
         <button type="button" aria-label={tr('Decrease quantity')} onClick={() => onChange({ quantity: String(Math.max(0, num(l.quantity) - 1)) })} className="flex h-7 w-7 items-center justify-center rounded-lg border border-line hover:bg-surface-2"><Minus className="h-3.5 w-3.5" /></button>
-        <input aria-label={tr('Quantity')} value={l.quantity} onChange={(e) => onChange({ quantity: e.target.value })} inputMode="decimal" className="h-7 w-14 rounded-lg border border-line text-center text-small tabular" />
+        <input aria-label={tr('Quantity')} value={l.quantity} onChange={(e) => onChange({ quantity: e.target.value })} inputMode={l.pack_size > 1 ? 'numeric' : 'decimal'} className="h-7 w-14 rounded-lg border border-line text-center text-small tabular" />
         <button type="button" aria-label={tr('Increase quantity')} onClick={() => onChange({ quantity: String(num(l.quantity) + 1) })} className="flex h-7 w-7 items-center justify-center rounded-lg border border-line hover:bg-surface-2"><Plus className="h-3.5 w-3.5" /></button>
       </div>
       <input aria-label={tr('Discount')} placeholder={tr('Discount ₹')} value={l.discount} onChange={(e) => onChange({ discount: e.target.value })} inputMode="decimal" className="h-7 w-24 rounded-lg border border-line px-2 text-small" />
@@ -70,7 +80,7 @@ const PharmacyPos = () => {
     setCart((c) => {
       const same = c.find((l) => l.product_id === p.product_id && !l.batch_tracking);
       if (same) return c.map((l) => (l === same ? { ...l, quantity: String(num(l.quantity) + 1) } : l));
-      return [...c, { key: `l${++seq}`, product_id: p.product_id, name: p.name, unit: p.unit, selling_price: p.selling_price, batch_tracking: p.batch_tracking || p.expiry_tracking, quantity: '1', discount: '', batch_id: null }];
+      return [...c, { key: `l${++seq}`, product_id: p.product_id, name: p.name, unit: p.unit, selling_price: p.selling_price, pack_size: p.pack_size || 1, pack_name: p.pack_name || 'strip', pack_selling_price: p.pack_selling_price, mode: (p.pack_size || 1) > 1 ? 'PACK' : 'LOOSE', batch_tracking: p.batch_tracking || p.expiry_tracking, quantity: '1', discount: '', batch_id: null }];
     });
   }, []);
   const update = (key, patch) => setCart((c) => c.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -78,7 +88,7 @@ const PharmacyPos = () => {
 
   const buildBody = useCallback(() => ({
     customerId: customer?.customer_id ?? undefined,
-    items: cart.filter((l) => num(l.quantity) > 0).map((l) => ({ product_id: l.product_id, quantity: num(l.quantity), batch_id: l.batch_id || undefined, discount: l.discount ? num(l.discount) : undefined })),
+    items: cart.filter((l) => num(l.quantity) > 0).map((l) => ({ product_id: l.product_id, quantity: num(l.quantity), ...(l.pack_size > 1 && l.mode === 'PACK' ? { unit: 'PACK' } : {}), batch_id: l.batch_id || undefined, discount: l.discount ? num(l.discount) : undefined })),
     discount: invDiscount ? num(invDiscount) : undefined,
     notes: notes.trim() || undefined,
     ...(Number(redeem) > 0 && pointsInfo?.membership_id ? { redeemPoints: Number(redeem), spendMembershipId: pointsInfo.membership_id } : {})
@@ -107,7 +117,7 @@ const PharmacyPos = () => {
   }, [debounced]);
 
   const fresh = quote && debounced === signature && !quoteError;
-  const total = quote?.invoice?.total ?? cart.reduce((s, l) => s + Math.max(0, num(l.selling_price) * num(l.quantity) - num(l.discount)), 0);
+  const total = quote?.invoice?.total ?? cart.reduce((s, l) => s + Math.max(0, (l.pack_size > 1 && l.mode === 'PACK' ? packPrice(l) : num(l.selling_price)) * num(l.quantity) - num(l.discount)), 0);
   const lineOf = (productId) => quote?.lines?.find((x) => x.product_id === productId);
 
   const reset = () => {

@@ -36,9 +36,10 @@ const roundPaise = (value) => Math.round(value);
 import { canonicalCode, stateCode } from './gst/states.js';
 
 export const computeLineTax = ({
-  quantity, unitPricePaise, discountPaise = 0, taxRatePercent = 0, gstEnabled, interState, inclusive = false
+  quantity, unitPricePaise, discountPaise = 0, taxRatePercent = 0, gstEnabled, interState, inclusive = false, grossPaise: fixedGrossPaise = null
 }) => {
-  const grossPaise = roundPaise(quantity * unitPricePaise);
+  // fixedGrossPaise: a line whose exact value is known (whole packs at the pack price) instead of quantity x a rounded unit price
+  const grossPaise = fixedGrossPaise != null ? fixedGrossPaise : roundPaise(quantity * unitPricePaise);
   const taxablePaise = Math.max(0, grossPaise - discountPaise);
 
   if (!gstEnabled || !taxRatePercent) {

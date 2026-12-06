@@ -5648,5 +5648,19 @@
   "The code is printed on the machine's slip. It is saved on the bill so you can match your settlement.": "കോഡ് മെഷീന്റെ സ്ലിപ്പിൽ അച്ചടിച്ചിരിക്കും. സെറ്റിൽമെന്റുമായി ഒത്തുനോക്കാൻ ഇത് ബില്ലിൽ സൂക്ഷിക്കുന്നു.",
   "Look up generic details": "ജനറിക് വിവരങ്ങൾ തിരയുക",
   "Type a generic name, like paracetamol 500. Suggestions come from RxNorm, a US list: check them before you save.": "ജനറിക് പേര് ടൈപ്പ് ചെയ്യുക, ഉദാ. paracetamol 500. നിർദ്ദേശങ്ങൾ RxNorm-ൽ നിന്നാണ്, ഇത് അമേരിക്കൻ പട്ടികയാണ്: സേവ് ചെയ്യുന്നതിന് മുമ്പ് പരിശോധിക്കുക.",
-  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "പൊരുത്തമില്ല. ഇന്ത്യൻ ബ്രാൻഡ് പേരുകൾ സാധാരണയായി ഈ പട്ടികയിൽ ഉണ്ടാകില്ല, അതിനാൽ താഴെയുള്ള കളങ്ങൾ നിങ്ങൾ തന്നെ പൂരിപ്പിക്കുക."
+  "No match. Indian brand names are usually not in this list, so fill the fields below yourself.": "പൊരുത്തമില്ല. ഇന്ത്യൻ ബ്രാൻഡ് പേരുകൾ സാധാരണയായി ഈ പട്ടികയിൽ ഉണ്ടാകില്ല, അതിനാൽ താഴെയുള്ള കളങ്ങൾ നിങ്ങൾ തന്നെ പൂരിപ്പിക്കുക.",
+  "Sell by": "ഇങ്ങനെ വിൽക്കുക",
+  "Received in": "ഇങ്ങനെ സ്വീകരിച്ചത്",
+  "Cost per {{unit}}": "ഒരു {{unit}} ചെലവ്",
+  "Enter how many pieces are in one pack": "ഒരു പായ്ക്കിൽ എത്ര എണ്ണം എന്ന് നൽകുക",
+  "Sold loose, by the tablet": "തുറന്ന് വിൽപ്പന, ഗുളിക കണക്കിൽ",
+  "Stock is on the shelf. Change this only when none is left.": "ഷെൽഫിൽ സ്റ്റോക്ക് ഉണ്ട്. ഒന്നും ബാക്കിയില്ലാത്തപ്പോൾ മാത്രം ഇത് മാറ്റുക.",
+  "Stock is counted in single pieces. The bill can be a whole strip or a few tablets.": "സ്റ്റോക്ക് ഓരോ എണ്ണമായി കണക്കാക്കുന്നു. ബിൽ മുഴുവൻ സ്ട്രിപ്പോ ചില ഗുളികകളോ ആകാം.",
+  "Pieces in one pack": "ഒരു പായ്ക്കിലെ എണ്ണം",
+  "Pack is called": "പായ്ക്കിന്റെ പേര്",
+  "One piece is called": "ഒരെണ്ണത്തിന്റെ പേര്",
+  "MRP per pack": "ഒരു പായ്ക്കിന് MRP",
+  "Selling price per pack": "ഒരു പായ്ക്കിന് വിൽപ്പന വില",
+  "Purchase price per pack": "ഒരു പായ്ക്കിന് വാങ്ങൽ വില",
+  "One {{piece}} sells at {{price}}. A whole {{pack}} bills {{pack_price}}.": "ഒരു {{piece}} {{price}}-ന് വിൽക്കുന്നു. മുഴുവൻ {{pack}} ബിൽ {{pack_price}}."
 }
