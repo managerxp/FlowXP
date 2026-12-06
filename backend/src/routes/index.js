@@ -141,6 +141,7 @@ router.post('/auth/login', loginLimiter, auth.login);
 router.post('/auth/login/2fa', loginLimiter, auth.loginTwoFactor);
 router.get('/auth/oauth/providers', oauth.providers);
 router.get('/auth/google/start', loginLimiter, oauth.googleStart);
+router.post('/auth/google/app', loginLimiter, oauth.googleApp);
 router.get('/auth/google/callback', loginLimiter, oauth.googleCallback);
 router.post('/auth/verify-email', loginLimiter, auth.verifyEmailOtp);
 router.post('/auth/resend-email-otp', resendLimiter, auth.resendEmailOtp);   // successes count here: each one sends an email (the per-person wait is in the controller)

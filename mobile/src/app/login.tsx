@@ -3,7 +3,10 @@ import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, V
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, NetworkError } from '../lib/api.ts';
-import { api, signedIn } from '../lib/session.ts';
+import * as WebBrowser from 'expo-web-browser';
+import * as Crypto from 'expo-crypto';
+import * as ExpoLinking from 'expo-linking';
+import { API_URL, api, signedIn } from '../lib/session.ts';
 import { kvGet, kvSet } from '../lib/local.ts';
 import { Button, ErrorText, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
 import { EmailCode } from '../lib/EmailCode.tsx';
@@ -18,6 +21,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
+  const [google, setGoogle] = useState(false);   // the Google button shows only when the server has it set up
   const [open, setOpen] = useState(false);   // the email form opens on a tap; it is already open for someone who signed in here before
   const [challenge, setChallenge] = useState<string | null>(null);
   const [mailChallenge, setMailChallenge] = useState<LoginReply | null>(null);   // an account whose email is not confirmed yet
@@ -26,10 +30,27 @@ export default function Login() {
   const [error, setError] = useState('');
   const passwordBox = useRef<TextInput>(null);
 
+  useEffect(() => { fetch(`${API_URL}/api/auth/oauth/providers`).then((r) => r.json()).then((j) => setGoogle(!!j?.data?.google)).catch(() => {}); }, []);
   useEffect(() => { void kvGet('last_email').then((v) => { if (v) { setEmail(v); setOpen(true); } }); }, []);
 
   const finish = async (reply: LoginReply) => {
-    if (reply.token) { void kvSet('last_email', email.trim()); await signedIn(reply.token); router.replace('/'); }
+    if (reply.token) { if (email.trim()) void kvSet('last_email', email.trim()); await signedIn(reply.token); router.replace('/'); }
+  };
+
+  const withGoogle = async () => {
+    setBusy(true); setError('');
+    try {
+      const nonce = Array.from(Crypto.getRandomBytes(24), (b) => b.toString(16).padStart(2, '0')).join('');
+      const res = await WebBrowser.openAuthSessionAsync(`${API_URL}/api/auth/google/start?app_nonce=${nonce}`, 'flowxp://oauth');
+      if (res.type !== 'success') return;
+      const q = ExpoLinking.parse(res.url).queryParams ?? {};
+      if (typeof q.second === 'string') { setChallenge(q.second); return; }
+      if (typeof q.code === 'string') { await finish(await api.post<LoginReply>('/auth/google/app', { code: q.code, nonce }, { signIn: true })); return; }
+      const why: Record<string, string> = { no_account: 'No FlowXP account uses that Google address. Start your free trial first.', cancelled: 'Google sign-in was cancelled.', verify_first: 'Confirm your email in FlowXP first, then use Google.', unavailable: 'Google sign-in is not available right now.' };
+      setError(why[String(q.error)] ?? 'Could not sign in with Google. Try again.');
+    } catch (e) {
+      setError(e instanceof NetworkError ? 'No internet. Check your connection and try again.' : e instanceof ApiError ? e.message : 'Could not sign in with Google. Try again.');
+    } finally { setBusy(false); }
   };
 
   const submit = async () => {
@@ -73,6 +94,7 @@ export default function Login() {
           {challenge || open
             ? <Button title={challenge ? 'Continue' : 'Sign in'} onPress={submit} busy={busy} disabled={challenge ? !code : !email.trim() || !password} />
             : <Button title="Continue with email" onPress={() => setOpen(true)} />}
+          {google && !challenge ? <Button title="Continue with Google" kind="quiet" onPress={withGoogle} busy={busy} /> : null}
           {challenge ? <Button title="Back" kind="quiet" onPress={() => { setChallenge(null); setCode(''); setError(''); }} /> : (
             <Pressable accessibilityRole="link" onPress={() => router.push('/forgot')} style={{ minHeight: 48, justifyContent: 'center', alignItems: 'center' }}>
               <Text style={{ color: color.brand, fontWeight: '600' }}>{t('Forgot your password?')}</Text>
