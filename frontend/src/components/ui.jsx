@@ -51,8 +51,8 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: 'h-8 px-3 text-sm pointer-coarse:h-11',
-  md: 'h-10 px-4 text-sm pointer-coarse:h-11',
+  sm: 'h-8 px-3 text-sm pointer-coarse:h-11 pointer-coarse:min-w-11',
+  md: 'h-10 px-4 text-sm pointer-coarse:h-11 pointer-coarse:min-w-11',
   lg: 'h-11 px-5 text-[15px]'
 };
 

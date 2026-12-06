@@ -452,7 +452,7 @@ const TransactionsReport = ({ period, day }) => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
         {day && <Input type="date" aria-label={tr('Day')} value={date} max={localISO()} onChange={(e) => e.target.value && setDate(e.target.value)} className="!w-auto" />}
-        <select aria-label={tr('Type')} value={type} onChange={(e) => setType(e.target.value)} className="h-10 rounded-lg border border-line bg-surface px-2 text-small">
+        <select aria-label={tr('Type')} value={type} onChange={(e) => setType(e.target.value)} className="h- pointer-coarse:h-11 rounded-lg border border-line bg-surface px-2 text-small pointer-coarse:text-base">
           <option value="">{tr('All types')}</option>
           {Object.entries(TXN).map(([k, [label]]) => <option key={k} value={k}>{tr(label)}</option>)}
         </select>
@@ -521,7 +521,7 @@ const PartyStatementReport = ({ period }) => {
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setId(''); }}
                   className={`rounded-md border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
         ))}
-        <select aria-label={tr('Choose a party')} value={id} onChange={(e) => setId(e.target.value)} className="h-10 min-w-56 rounded-lg border border-line bg-surface px-2 text-small">
+        <select aria-label={tr('Choose a party')} value={id} onChange={(e) => setId(e.target.value)} className="h- pointer-coarse:h-11 min-w-56 rounded-lg border border-line bg-surface px-2 text-small pointer-coarse:text-base">
           <option value="">{tr('Choose a party')}</option>
           {list.map((p) => <option key={p.party_id} value={p.party_id}>{p.name}</option>)}
         </select>
@@ -1025,7 +1025,7 @@ const StockLedgerReport = ({ period }) => {
   const d = id ? led.data : null;
   return (
     <div className="space-y-5">
-      <select aria-label={tr('Choose an item')} value={id} onChange={(e) => setId(e.target.value)} className="h-10 min-w-64 rounded-lg border border-line bg-surface px-2 text-small">
+      <select aria-label={tr('Choose an item')} value={id} onChange={(e) => setId(e.target.value)} className="h- pointer-coarse:h-11 min-w-64 rounded-lg border border-line bg-surface px-2 text-small pointer-coarse:text-base">
         <option value="">{tr('Choose an item')}</option>
         {(items.data?.rows || []).map((p) => <option key={p.product_id} value={p.product_id}>{p.name}</option>)}
       </select>
@@ -1206,7 +1206,7 @@ const ExpenseItemsReport = ({ period }) => {
   const { data: d, error } = useLedger(`/reports/expense/items?from=${period.from}&to=${period.to}${category ? `&category=${encodeURIComponent(category)}` : ''}`);
   return (
     <div className="space-y-5">
-      <select aria-label={tr('Category')} value={category} onChange={(e) => setCategory(e.target.value)} className="h-10 rounded-lg border border-line bg-surface px-2 text-small">
+      <select aria-label={tr('Category')} value={category} onChange={(e) => setCategory(e.target.value)} className="h- pointer-coarse:h-11 rounded-lg border border-line bg-surface px-2 text-small pointer-coarse:text-base">
         <option value="">{tr('All categories')}</option>
         {(cats.data?.rows || []).map((c) => <option key={c.category} value={c.category}>{c.category}</option>)}
       </select>
@@ -1249,7 +1249,7 @@ const ExpenseListReport = ({ period }) => {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
-        <select aria-label={tr('Category')} value={category} onChange={(e) => setCategory(e.target.value)} className="h-10 rounded-lg border border-line bg-surface px-2 text-small">
+        <select aria-label={tr('Category')} value={category} onChange={(e) => setCategory(e.target.value)} className="h- pointer-coarse:h-11 rounded-lg border border-line bg-surface px-2 text-small pointer-coarse:text-base">
           <option value="">{tr('All categories')}</option>
           {(cats.data?.rows || []).map((c) => <option key={c.category} value={c.category}>{c.category}</option>)}
         </select>
@@ -1364,7 +1364,7 @@ const PartyItemsReport = ({ period }) => {
           <button key={k} type="button" aria-pressed={by === k} onClick={() => { setBy(k); setId(''); }}
                   className={`rounded-md border px-3 py-1.5 pointer-coarse:min-h-11 text-small font-medium ${by === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line text-ink-500 hover:text-ink-900'}`}>{label}</button>
         ))}
-        <select aria-label={by === 'party' ? tr('Choose a party') : tr('Choose an item')} value={id} onChange={(e) => setId(e.target.value)} className="h-10 min-w-56 rounded-lg border border-line bg-surface px-2 text-small">
+        <select aria-label={by === 'party' ? tr('Choose a party') : tr('Choose an item')} value={id} onChange={(e) => setId(e.target.value)} className="h- pointer-coarse:h-11 min-w-56 rounded-lg border border-line bg-surface px-2 text-small pointer-coarse:text-base">
           <option value="">{by === 'party' ? tr('Choose a party') : tr('Choose an item')}</option>
           {choices.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
         </select>

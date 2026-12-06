@@ -179,11 +179,11 @@ const PharmacyPos = () => {
             {!payLater && rows.map((r, i) => (
               <div key={i} className="flex gap-2">
                 <Select aria-label={tr('Payment method')} value={r.method} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, method: e.target.value } : x)))} className="w-auto">{Object.entries(PAYMENT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
-                <input aria-label={tr('Amount')} placeholder={tr('the rest')} value={r.amount} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} inputMode="decimal" className="h-9 w-28 rounded-(--radius-control) border border-line px-2 text-small" />
+                <input aria-label={tr('Amount')} placeholder={tr('the rest')} value={r.amount} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} inputMode="decimal" className="h- pointer-coarse:h-11 w-28 rounded-(--radius-control) border border-line px-2 text-small pointer-coarse:text-base" />
                 {rows.length > 1 && <button type="button" aria-label={tr('Remove payment')} onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} className="rounded-lg p-1.5 text-ink-400 hover:bg-surface-2"><X className="h-4 w-4" /></button>}
               </div>
             ))}
-            {!payLater && rows.length < 3 && <button type="button" onClick={() => setRows((rs) => [...rs, { method: 'CASH', amount: '' }])} className="text-small font-medium text-brand-600 hover:text-brand-700">{tr('+ Split payment')}</button>}
+            {!payLater && rows.length < 3 && <button type="button" onClick={() => setRows((rs) => [...rs, { method: 'CASH', amount: '' }])} className="pointer-coarse:min-h-11 text-small font-medium text-brand-600 hover:text-brand-700">{tr('+ Split payment')}</button>}
           </div>
           <Button className="w-full" size="lg" onClick={charge} loading={saving} disabled={!cart.length || !fresh}>{tr('Charge {{money}}', { money: money(total) })}</Button>
         </div>
