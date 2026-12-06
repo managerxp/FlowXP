@@ -1039,7 +1039,7 @@ const ProductsPage = () => {
         <div role="tablist" aria-label={tr('Type')} className="mt-5 flex gap-1 overflow-x-auto border-b border-line">
           {tabs.map(([k, label, n]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setCategory(null); setNoCost(false); }}
-                    className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-small font-medium ${tab === k ? 'border-brand-500 text-ink-900' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>
+                    className={`-mb-px shrink-0 border-b-2 px-3 py-2 pointer-coarse:min-h-11 text-small font-medium ${tab === k ? 'border-brand-500 text-ink-900' : 'border-transparent text-ink-500 hover:text-ink-900'}`}>
               {tr(label)} <span className={`tabular ml-0.5 ${tab === k ? 'text-brand-700' : 'text-ink-400'}`}>{n}</span>
             </button>
           ))}
