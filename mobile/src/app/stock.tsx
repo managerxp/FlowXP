@@ -129,7 +129,7 @@ export default function Stock() {
         </View>
         <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
           {n.out || n.low ? <Button title="Order more" onPress={buy} /> : (
-            <Pressable accessibilityRole="button" onPress={buy} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 12, borderCurve: 'continuous', backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
+            <Pressable accessibilityRole="button" onPress={buy} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 12, borderCurve: 'continuous', backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
               <Ionicons name="download-outline" size={20} color={color.brand} />
               <Text style={{ flex: 1, color: color.brand, fontWeight: '600' }}>{t('Order more')}</Text>
               <Ionicons name="chevron-forward" size={18} color={color.soft} />

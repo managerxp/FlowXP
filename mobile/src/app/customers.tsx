@@ -78,7 +78,7 @@ export default function Customers() {
           <Button title="Add customer" onPress={() => setAdding(true)} />
           {!pick && !offline ? (
             <Pressable accessibilityRole="button" onPress={() => router.push('/customers-import')}
-              style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 12, borderCurve: 'continuous', backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
+              style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 12, borderCurve: 'continuous', backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
               <Ionicons name="download-outline" size={20} color={color.brand} />
               <Text style={{ flex: 1, color: color.brand, fontWeight: '600' }}>{t('Import customers')}</Text>
               <Ionicons name="chevron-forward" size={18} color={color.soft} />

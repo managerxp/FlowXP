@@ -109,7 +109,7 @@ export default function GymShop() {
             {member ? (
               <View style={[s.card, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
                 <Text style={{ color: color.ink, fontWeight: '600', flex: 1 }}>{member.name}{member.member_code ? ` · ${member.member_code}` : ''}</Text>
-                <Button title="Change" kind="quiet" onPress={() => setMember(null)} style={{ minHeight: 44 }} />
+                <Button title="Change" kind="quiet" onPress={() => setMember(null)} style={{ minHeight: 48 }} />
               </View>
             ) : (
               <>

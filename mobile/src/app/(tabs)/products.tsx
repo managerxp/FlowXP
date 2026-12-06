@@ -27,7 +27,7 @@ const PAGE = 60;
 /* The extra tools sit under the search as small buttons that wrap on a narrow screen. */
 const ToolLink = ({ label, go, icon }: { label: string; go: string; icon: React.ComponentProps<typeof Ionicons>['name'] }) => (
   <Pressable accessibilityRole="button" onPress={() => router.push(go as never)}
-    style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
+    style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
     <Ionicons name={icon} size={18} color={color.brand} />
     <Text style={{ color: color.brand, fontWeight: '600' }}>{t(label)}</Text>
   </Pressable>

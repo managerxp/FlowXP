@@ -32,7 +32,7 @@ const Multi = ({ items, values, onToggle }: { items: { id: string; label: string
   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
     {items.map((i) => {
       const on = values.includes(i.id);
-      return <Pressable key={i.id} onPress={() => onToggle(i.id)} accessibilityRole="button" accessibilityState={{ selected: on }} style={{ minHeight: 44, minWidth: 52, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: on ? color.brand : color.card, borderWidth: 1, borderColor: on ? color.brand : color.line }}><Text style={{ color: on ? '#fff' : color.ink, fontWeight: '600' }}>{i.label}</Text></Pressable>;
+      return <Pressable key={i.id} onPress={() => onToggle(i.id)} accessibilityRole="button" accessibilityState={{ selected: on }} style={{ minHeight: 48, minWidth: 52, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: on ? color.brand : color.card, borderWidth: 1, borderColor: on ? color.brand : color.line }}><Text style={{ color: on ? '#fff' : color.ink, fontWeight: '600' }}>{i.label}</Text></Pressable>;
     })}
   </View>
 );

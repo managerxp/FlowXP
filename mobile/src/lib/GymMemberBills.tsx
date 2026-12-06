@@ -64,8 +64,8 @@ export default function GymMemberBills({ memberId, onChange }: { memberId: strin
           <Text style={{ color: color.ink }}>{`${rupees(Number(b.total_paise) - Number(b.credited_paise))} · ${t('paid')} ${rupees(Number(b.amount_paid_paise))}`}</Text>
           {Number(b.balance_due_paise) > 0 ? <Text style={{ color: color.danger, fontWeight: '600' }}>{t('Due')}: {rupees(Number(b.balance_due_paise))}</Text> : <Text style={{ color: color.ok, fontWeight: '600' }}>{t('Paid in full')}</Text>}
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            {Number(b.balance_due_paise) > 0 ? <Button title="Add payment" onPress={() => start(b)} style={{ flex: 1, minHeight: 44 }} selected={paying?.invoice_id === b.invoice_id} /> : null}
-            <Button title="Share invoice" kind="quiet" onPress={() => { void share(b); }} style={{ flex: 1, minHeight: 44 }} />
+            {Number(b.balance_due_paise) > 0 ? <Button title="Add payment" onPress={() => start(b)} style={{ flex: 1, minHeight: 48 }} selected={paying?.invoice_id === b.invoice_id} /> : null}
+            <Button title="Share invoice" kind="quiet" onPress={() => { void share(b); }} style={{ flex: 1, minHeight: 48 }} />
           </View>
           {paying?.invoice_id === b.invoice_id ? (
             <View style={{ gap: 8 }}>

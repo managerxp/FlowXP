@@ -177,7 +177,7 @@ export default function Gaming() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
           {([['Bookings', '/gaming-bookings', 'calendar-number-outline'], ['Players', '/gaming-players', 'person-add-outline'], ['Tournaments', '/gaming-tournaments', 'trophy-outline']] as const).map(([label, go, icon]) => (
             <Pressable key={go} accessibilityRole="button" onPress={() => router.push(go)}
-              style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
+              style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
               <Ionicons name={icon} size={18} color={color.brand} />
               <Text style={{ color: color.brand, fontWeight: '600' }}>{t(label)}</Text>
             </Pressable>

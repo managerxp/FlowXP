@@ -65,7 +65,7 @@ const RETAIL = RETAIL_TYPES;
 
 /* The header's business/outlet pickers: a native select dressed to match the search box (room for an icon on the
    left and our chevron on the right). */
-const PICKER = 'h-9 w-full cursor-pointer appearance-none truncate rounded-lg border border-line bg-surface-2 pl-8 pr-8 text-small '
+const PICKER = 'h-9 pointer-coarse:h-11 pointer-coarse:text-base w-full cursor-pointer appearance-none truncate rounded-lg border border-line bg-surface-2 pl-8 pr-8 text-small '
   + 'transition-colors duration-(--duration-fast) hover:border-line-strong hover:bg-surface focus:border-brand-500 focus:bg-surface focus:outline-none focus:ring-3 focus:ring-brand-500/15 pointer-coarse:h-11';
 const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 /* the generic stock, buying and customer screens give way to the wholesale ones for a wholesaler */
@@ -573,7 +573,7 @@ const AppShell = () => {
           className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-line bg-surface transition-transform duration-(--duration-moderate) ease-(--ease-standard) lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0 lg:transition-[width] ${navOpen ? 'translate-x-0' : '-translate-x-full'} ${collapsed ? 'lg:w-16' : 'lg:w-60'} print:hidden`}
         >
           <div className={`flex h-14 shrink-0 items-center justify-between border-b border-line px-4 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}>
-            <Link to="/app" aria-label={t('shell.dashboardAria')} className={collapsed ? 'lg:hidden' : ''}><Logo /></Link>
+            <Link to="/app" aria-label={t('shell.dashboardAria')} className={`flex min-h-11 items-center ${collapsed ? 'lg:hidden' : ''}`}><Logo /></Link>
             <button type="button" onClick={closeNav} aria-label={t('shell.closeMenu')} className="rounded-lg p-1.5 text-ink-500 hover:bg-surface-2 pointer-coarse:p-3 lg:hidden">
               <X className="h-5 w-5" />
             </button>

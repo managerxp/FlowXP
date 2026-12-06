@@ -52,6 +52,7 @@ import { SHOP_TYPES } from '../../lib/categorySuggest.js';
 import { newFromSearch } from '../../lib/newFromSearch.js';
 import { catalogInfo, loadCatalog, localLookup, localSearch, subscribeCatalog, syncCatalog, upsertLocal } from '../../lib/posCatalog.js';
 import { useT, T } from '../../i18n/useT.js';
+import RollingNumber from '../../components/RollingNumber.jsx';
 import { customPresets, slabRate, GST_RATES } from '../../lib/customItems.js';
 
 /* How the bill is paid. "Pay later" records it unpaid (a customer's credit). */
@@ -1262,7 +1263,7 @@ const BillingPage = () => {
               : <div className="flex justify-between text-ink-400"><dt>{tr('Profit on this bill')}</dt><dd>{tr('cost not known for every item')}</dd></div>)}
             <div className="flex items-baseline justify-between pt-1">
               <dt className="text-small font-semibold text-ink-900">{tr('Total')}</dt>
-              <dd className="text-[22px] font-semibold leading-none tracking-tight text-ink-900">{formatCurrency(totals.total)}</dd>
+              <dd className="text-[22px] font-semibold leading-none tracking-tight text-ink-900 tabular"><RollingNumber value={formatCurrency(totals.total)} /></dd>
             </div>
           </dl>
 

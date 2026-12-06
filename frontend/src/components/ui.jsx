@@ -6,6 +6,7 @@
  * it; split them out when one of them grows its own state.
  */
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import RollingNumber from './RollingNumber.jsx';
 import { Link } from 'react-router-dom';
 import { Inbox, LoaderCircle, X } from 'lucide-react';
 import Reveal from './Reveal.jsx';
@@ -50,8 +51,8 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: 'h-8 px-3 text-sm',
-  md: 'h-10 px-4 text-sm',
+  sm: 'h-8 px-3 text-sm pointer-coarse:h-11',
+  md: 'h-10 px-4 text-sm pointer-coarse:h-11',
   lg: 'h-11 px-5 text-[15px]'
 };
 
@@ -93,7 +94,7 @@ export const IconButton = ({ label, className = '', children, ...rest }) => (
     type="button"
     aria-label={label}
     title={label}
-    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-(--radius-control) text-ink-500 transition-colors duration-(--duration-fast) hover:bg-surface-2 hover:text-ink-900 disabled:pointer-events-none disabled:opacity-50 ${className}`}
+    className={`inline-flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 shrink-0 items-center justify-center rounded-(--radius-control) text-ink-500 transition-colors duration-(--duration-fast) hover:bg-surface-2 hover:text-ink-900 disabled:pointer-events-none disabled:opacity-50 ${className}`}
     {...rest}
   >
     {children}
@@ -174,7 +175,7 @@ export const StatCard = ({
   const body = (
     <>
       <span className="block text-caption font-medium text-ink-500">{label}</span>
-      <span className={`font-display tabular block ${STAT_VALUE[size] || STAT_VALUE.md} ${toneClass}`}>{value}</span>
+      <span className={`font-display tabular block ${STAT_VALUE[size] || STAT_VALUE.md} ${toneClass}`}><RollingNumber value={value} /></span>
       {children}
       {(note ?? sub) != null && (note ?? sub) !== '' && (
         <span className={`block ${size === 'lg' ? 'mt-2' : 'mt-1'} text-caption text-ink-500`}>{note ?? sub}</span>

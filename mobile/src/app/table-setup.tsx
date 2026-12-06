@@ -124,8 +124,8 @@ export default function TableSetup() {
                       <Text style={{ color: color.ink, fontWeight: '600', fontSize: 16 }}>{row.name}</Text>
                       <Soft>{[row.zone, row.seats ? t('{n} seats', { n: row.seats }) : ''].filter(Boolean).join(' · ') || t('No area or seats set')}</Soft>
                     </View>
-                    <Pressable accessibilityRole="button" onPress={() => setEditing(row.table_id)} style={{ minHeight: 44, minWidth: 56, justifyContent: 'center', alignItems: 'center' }}><Text style={{ color: color.brand, fontWeight: '600' }}>{t('Edit')}</Text></Pressable>
-                    {row.open_order_id ? null : <Pressable accessibilityRole="button" onPress={() => remove(row)} style={{ minHeight: 44, minWidth: 64, justifyContent: 'center', alignItems: 'center' }}><Text style={{ color: color.danger, fontWeight: '600' }}>{t('Remove')}</Text></Pressable>}
+                    <Pressable accessibilityRole="button" onPress={() => setEditing(row.table_id)} style={{ minHeight: 48, minWidth: 56, justifyContent: 'center', alignItems: 'center' }}><Text style={{ color: color.brand, fontWeight: '600' }}>{t('Edit')}</Text></Pressable>
+                    {row.open_order_id ? null : <Pressable accessibilityRole="button" onPress={() => remove(row)} style={{ minHeight: 48, minWidth: 64, justifyContent: 'center', alignItems: 'center' }}><Text style={{ color: color.danger, fontWeight: '600' }}>{t('Remove')}</Text></Pressable>}
                   </View>
                 )}
               </View>

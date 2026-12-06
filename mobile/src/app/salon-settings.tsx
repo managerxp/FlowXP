@@ -32,7 +32,7 @@ const Days = ({ label, value, onChange }: { label: string; value: number[]; onCh
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {WEEKDAYS.map(([d, name]) => {
         const on = value.includes(d);
-        return <Pressable key={d} onPress={() => onChange(toggleDay(value, d))} accessibilityRole="button" accessibilityState={{ selected: on }} style={{ minHeight: 44, minWidth: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: on ? color.brand : color.card, borderWidth: 1, borderColor: on ? color.brand : color.line }}><Text style={{ color: on ? '#fff' : color.ink, fontWeight: '600' }}>{t(name)}</Text></Pressable>;
+        return <Pressable key={d} onPress={() => onChange(toggleDay(value, d))} accessibilityRole="button" accessibilityState={{ selected: on }} style={{ minHeight: 48, minWidth: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: on ? color.brand : color.card, borderWidth: 1, borderColor: on ? color.brand : color.line }}><Text style={{ color: on ? '#fff' : color.ink, fontWeight: '600' }}>{t(name)}</Text></Pressable>;
       })}
     </View>
   </Field>

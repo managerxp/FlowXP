@@ -18,7 +18,7 @@ const FILTERS = [{ id: '', label: 'All' }, { id: 'ACTIVE', label: 'Active' }, { 
 const tone = (x: string) => (STATE_TONE[x] === 'ok' ? color.ok : STATE_TONE[x] === 'bad' ? color.danger : STATE_TONE[x] === 'warn' ? color.warn : color.soft);
 
 const Act = ({ icon, label, go }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; go: () => void }) => (
-  <Pressable accessibilityRole="button" accessibilityLabel={t(label)} onPress={go} hitSlop={6} style={({ pressed }) => ({ flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, borderRadius: 10, backgroundColor: pressed ? color.press : color.wash })}>
+  <Pressable accessibilityRole="button" accessibilityLabel={t(label)} onPress={go} hitSlop={6} style={({ pressed }) => ({ flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, borderRadius: 10, backgroundColor: pressed ? color.press : color.wash })}>
     <Ionicons name={icon} size={18} color={color.ink} /><Text style={{ color: color.ink, fontSize: 13, fontWeight: '600' }}>{t(label)}</Text>
   </Pressable>
 );
@@ -41,7 +41,7 @@ export default function Members() {
         <View style={{ padding: 16, gap: 10 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <View><Title>Members</Title><Soft>{t('{n} shown', { n: list.data?.length ?? 0 })}</Soft></View>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('Front desk')} onPress={() => router.push('/gym')} style={{ minHeight: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: color.wash, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('Front desk')} onPress={() => router.push('/gym')} style={{ minHeight: 48, paddingHorizontal: 14, borderRadius: 22, backgroundColor: color.wash, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Ionicons name="qr-code-outline" size={18} color={color.ink} /><Text style={{ fontWeight: '600', color: color.ink }}>{t('Front desk')}</Text>
             </Pressable>
           </View>

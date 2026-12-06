@@ -92,7 +92,7 @@ const Part4 = ({ period, gstin }: { period: string; gstin: string }) => {
           <Line left={i.invoice_number} right={i.irn ? t('Has IRN') : i.ready ? t('Ready') : ''} sub={i.irn ? `${i.irn.slice(0, 16)}…` : i.ready ? undefined : t('Missing: {what}', { what: i.errors.join(', ') })} />
           {!i.irn && i.ready ? (
             <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 8 }}>
-              <TextInput style={[s.input, { flex: 1, fontFamily: 'monospace', fontSize: 12 }]} value={irn[i.invoice_id] ?? ''} onChangeText={(v) => setIrn((x) => ({ ...x, [i.invoice_id]: v }))} placeholder={t('Paste the IRN from the portal')} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Paste the IRN from the portal')} />
+              <TextInput style={[s.input, { flex: 1, fontFamily: 'monospace', fontSize: 16 }]} value={irn[i.invoice_id] ?? ''} onChangeText={(v) => setIrn((x) => ({ ...x, [i.invoice_id]: v }))} placeholder={t('Paste the IRN from the portal')} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('Paste the IRN from the portal')} />
               <Button title={t('Save')} kind="quiet" onPress={() => { void record(i.invoice_id); }} disabled={!(irn[i.invoice_id] ?? '').trim()} />
             </View>
           ) : null}

@@ -241,7 +241,7 @@ export default function Sell() {
         <TextInput style={[s.input, { flex: 1 }]} value={text} onChangeText={setText} onSubmitEditing={submit} placeholder={kitchenShop ? 'Search for an item' : 'Search or scan a barcode'} returnKeyType="search" autoCorrect={false} accessibilityLabel="Search products" />
         {kitchenShop ? null : <Button title="Scan" kind="quiet" onPress={() => router.push('/scan')} />}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('+ Add another item')} onPress={() => setOtherOpen(true)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('+ Add another item')} onPress={() => setOtherOpen(true)} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
         <Ionicons name="add" size={20} color={color.brand} />
         <Text style={{ color: color.brand, fontWeight: '600' }}>{t('+ Add another item').replace(/^\+\s*/, '')}</Text>
       </Pressable>

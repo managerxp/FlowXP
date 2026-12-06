@@ -83,7 +83,7 @@ const GuideHelper = ({ items }) => {
     <>
       {!open && (
         <button type="button" onClick={() => setOpen(true)} aria-label={tr('Help me find a screen')}
-                className="fixed bottom-[4.75rem] right-3 z-40 flex h-10 w-10 items-center justify-center gap-2 rounded-full bg-brand-500/90 text-small font-semibold text-white shadow-md hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 sm:bottom-20 sm:right-4 lg:h-auto lg:w-auto lg:px-4 lg:py-3 lg:bottom-6">
+                className="fixed bottom-[4.75rem] right-3 z-40 flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-brand-500/90 text-small font-semibold text-white shadow-md hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 sm:bottom-20 sm:right-4 lg:h-auto lg:w-auto lg:px-4 lg:py-3 lg:bottom-6">
           <LifeBuoy aria-hidden="true" className="h-5 w-5 lg:h-4 lg:w-4" /><span className="hidden lg:inline">{tr('Help me find')}</span>
         </button>
       )}

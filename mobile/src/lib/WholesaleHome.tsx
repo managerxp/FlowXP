@@ -43,7 +43,7 @@ export function WholesaleHome() {
               ['Collect payment', '/collect', 'cash-outline'], ['Orders', '/wholesale-orders', 'clipboard-outline'], ['Customers', '/wholesale-customers', 'people-outline']
             ] as const).map(([label, go, icon]) => (
               <Pressable key={go} accessibilityRole="button" onPress={() => { if (go === '/collect') fresh(); router.push(go); }}
-                style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
+                style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
                 <Ionicons name={icon} size={18} color={color.brand} />
                 <Text style={{ color: color.brand, fontWeight: '600' }}>{t(label)}</Text>
               </Pressable>

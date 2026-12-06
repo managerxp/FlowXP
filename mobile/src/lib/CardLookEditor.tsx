@@ -6,7 +6,7 @@ import { ACCENTS, ICONS, THEMES, isHex, readableOn, suggestedIcons, type CardLoo
 import { Button, Soft, color, s, TextInput } from './ui.tsx';
 
 const Swatch = ({ hex, on, label, onPress }: { hex: string; on: boolean; label: string; onPress: () => void }) => (
-  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={onPress} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: hex, borderWidth: 3, borderColor: on ? color.ink : color.line }} />
+  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={onPress} style={{ width: 48, height: 48, borderRadius: 22, backgroundColor: hex, borderWidth: 3, borderColor: on ? color.ink : color.line }} />
 );
 
 /* A card's look: colours (a theme or your own), stamp colour, an icon from five that suit the business, heading and message. */

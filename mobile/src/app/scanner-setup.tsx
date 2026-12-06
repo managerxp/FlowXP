@@ -56,7 +56,7 @@ export default function ScannerSetup() {
     <SafeAreaView style={s.screen}>
       <Page max={640}>
         <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('Back')} onPress={() => goBack()} style={{ width: 44, height: 44, justifyContent: 'center' }}><Ionicons name="chevron-back" size={26} color={color.ink} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Back')} onPress={() => goBack()} style={{ width: 48, height: 48, justifyContent: 'center' }}><Ionicons name="chevron-back" size={26} color={color.ink} /></Pressable>
           <Title>Barcode scanner</Title>
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">

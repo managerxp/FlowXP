@@ -103,7 +103,7 @@ export default function Tables() {
           {diningRoom ? <Hint id="tables" /> : null}
           {diningRoom ? (
             <Pressable accessibilityRole="button" onPress={() => router.push('/reservations')}
-              style={{ marginHorizontal: 16, marginBottom: 8, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 12, borderCurve: 'continuous', backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
+              style={{ marginHorizontal: 16, marginBottom: 8, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 12, borderCurve: 'continuous', backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
               <Ionicons name="calendar-outline" size={20} color={color.brand} />
               <Text style={{ flex: 1, color: color.brand, fontWeight: '600' }}>{tr('Bookings')}</Text>
               <Ionicons name="chevron-forward" size={18} color={color.soft} />
@@ -147,7 +147,7 @@ export default function Tables() {
                         {o ? <Text style={{ color: color.soft }}>{o.items} items · {rupees(toPaise(o.estimate))} · {ago(new Date(o.opened_at).getTime())}</Text> : null}
                         {o && o.ready > 0 ? <Text style={{ color: color.ok, fontWeight: '600' }}>{o.ready} ready to serve</Text> : null}
                         {o?.bill_printed_at ? <Text style={{ color: color.warn, fontWeight: '600' }}>{tr('Bill printed. Waiting for payment')}</Text> : null}
-                        {o && t.open_order_id ? <Pressable accessibilityRole="button" accessibilityLabel={tr('Print the bill')} onPress={() => { void printBill(t.open_order_id as number); }} style={{ marginTop: 6, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: color.line, backgroundColor: color.card, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontWeight: '600', color: color.brand }}>{printing === t.open_order_id ? '…' : tr('Print the bill')}</Text></Pressable> : null}
+                        {o && t.open_order_id ? <Pressable accessibilityRole="button" accessibilityLabel={tr('Print the bill')} onPress={() => { void printBill(t.open_order_id as number); }} style={{ marginTop: 6, minHeight: 48, borderRadius: 10, borderWidth: 1, borderColor: color.line, backgroundColor: color.card, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontWeight: '600', color: color.brand }}>{printing === t.open_order_id ? '…' : tr('Print the bill')}</Text></Pressable> : null}
                         {!o && t.next_reservation ? <Text style={{ color: color.warn }}>{t.next_reservation.guest_name ?? 'Booked'} at {new Date(t.next_reservation.reserved_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text> : null}
                       </View>
                     </Pressable>
@@ -183,7 +183,7 @@ export default function Tables() {
                   <View style={{ alignItems: 'flex-end', gap: 4 }}>
                     <Text style={{ fontWeight: '600', color: color.ink }}>{o.summary ? rupees(toPaise(o.summary.estimate)) : ''}</Text>
                     {o.bill_printed_at ? <Text style={{ color: color.warn, fontSize: 12, fontWeight: '600' }}>{tr('Bill printed')}</Text> : null}
-                    <Pressable accessibilityRole="button" accessibilityLabel={tr('Print the bill')} onPress={() => { void printBill(o.order_id); }} style={{ minHeight: 40, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: color.line, justifyContent: 'center' }}><Text style={{ fontWeight: '600', color: color.brand }}>{printing === o.order_id ? '…' : tr('Print the bill')}</Text></Pressable>
+                    <Pressable accessibilityRole="button" accessibilityLabel={tr('Print the bill')} onPress={() => { void printBill(o.order_id); }} style={{ minHeight: 48, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: color.line, justifyContent: 'center' }}><Text style={{ fontWeight: '600', color: color.brand }}>{printing === o.order_id ? '…' : tr('Print the bill')}</Text></Pressable>
                   </View>
                 </Pressable>
               ))}</Group>

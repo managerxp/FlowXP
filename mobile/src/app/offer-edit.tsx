@@ -89,7 +89,7 @@ export default function OfferEdit() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {f.products.map((p) => (
                 <Pressable key={p.product_id} onPress={() => set('products', f.products.filter((v) => v.product_id !== p.product_id))} accessibilityRole="button" accessibilityLabel={`${t('Remove')} ${p.name}`}
-                  style={{ minHeight: 40, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 20, backgroundColor: color.tint }}><Text style={{ color: color.brand, fontWeight: '600' }}>{p.name}  ✕</Text></Pressable>
+                  style={{ minHeight: 48, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 20, backgroundColor: color.tint }}><Text style={{ color: color.brand, fontWeight: '600' }}>{p.name}  ✕</Text></Pressable>
               ))}
             </View>
           ) : null}
@@ -106,7 +106,7 @@ export default function OfferEdit() {
                 const on = f.days.includes(d.day);
                 return (
                   <Pressable key={d.day} onPress={() => set('days', on ? f.days.filter((v) => v !== d.day) : [...f.days, d.day])} accessibilityRole="button" accessibilityState={{ selected: on }}
-                    style={{ minHeight: 44, minWidth: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: on ? color.brand : color.card, borderWidth: 1, borderColor: on ? color.brand : color.line }}>
+                    style={{ minHeight: 48, minWidth: 56, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: on ? color.brand : color.card, borderWidth: 1, borderColor: on ? color.brand : color.line }}>
                     <Text style={{ color: on ? '#fff' : color.ink, fontWeight: '600' }}>{t(d.label)}</Text>
                   </Pressable>
                 );

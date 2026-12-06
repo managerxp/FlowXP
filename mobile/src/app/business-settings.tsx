@@ -33,7 +33,7 @@ const TextField = ({ label, value, onChange, big = false, max, keyboard, caps }:
 );
 
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
-  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 }}>
+  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 48 }}>
     <Text style={{ flex: 1, color: color.ink }}>{t(label)}</Text>
     <Switch value={value} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={t(label)} />
   </View>

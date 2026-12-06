@@ -83,8 +83,8 @@ export default function GymMemberNew() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             {pic ? <Avatar name={name || 'Member'} url={pic.uri} size={72} /> : <Avatar name={name || '+'} size={72} />}
             <View style={{ flex: 1, gap: 8 }}>
-              <Button title={pic ? 'Change photo' : 'Add a photo'} kind="quiet" onPress={() => { void choosePhoto('library'); }} style={{ minHeight: 44 }} />
-              <Button title="Take a photo" kind="quiet" onPress={() => { void choosePhoto('camera'); }} style={{ minHeight: 44 }} />
+              <Button title={pic ? 'Change photo' : 'Add a photo'} kind="quiet" onPress={() => { void choosePhoto('library'); }} style={{ minHeight: 48 }} />
+              <Button title="Take a photo" kind="quiet" onPress={() => { void choosePhoto('camera'); }} style={{ minHeight: 48 }} />
             </View>
           </View>
           {field('Name', name, setName, { max: 80 })}

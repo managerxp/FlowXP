@@ -78,7 +78,7 @@ export default function QuickAddForm({ code, form, onChange, hit, looking, gstOn
         {unitChips(form.unit, allUnits).map((u) => {
           const on = u.id === form.unit;
           return (
-            <Pressable key={u.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { if (u.id === 'more') setAllUnits(true); else set({ unit: u.id }); }} style={{ flexGrow: 1, minWidth: 64, minHeight: 44, paddingHorizontal: 10, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.action : 'transparent' }}>
+            <Pressable key={u.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { if (u.id === 'more') setAllUnits(true); else set({ unit: u.id }); }} style={{ flexGrow: 1, minWidth: 64, minHeight: 48, paddingHorizontal: 10, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? color.action : 'transparent' }}>
               <Text style={{ fontSize: 15, fontWeight: '600', color: on ? color.onAction : color.soft }}>{t(u.label)}</Text>
             </Pressable>
           );

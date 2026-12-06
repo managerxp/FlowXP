@@ -44,7 +44,7 @@ export const SwitchRow = ({ icon, tone, title, sub, value, onChange }: { icon?: 
 );
 
 const Step = ({ sign, label, off, onPress }: { sign: string; label: string; off: boolean; onPress: () => void }) => (
-  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off }} disabled={off} onPress={onPress} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: off }} disabled={off} onPress={onPress} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
     <Text style={{ color: off ? color.lineStrong : color.ink, fontSize: 22 }}>{sign}</Text>
   </Pressable>
 );
@@ -63,7 +63,7 @@ export const Segmented = <T extends string>({ items, value, onChange }: { items:
       const on = i.id === value;
       return (
         <Pressable key={i.id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(i.id)}
-          style={{ flex: 1, minHeight: 44, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, backgroundColor: on ? color.action : 'transparent' }}>
+          style={{ flex: 1, minHeight: 48, borderRadius: radius.pill, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, backgroundColor: on ? color.action : 'transparent' }}>
           {i.icon ? <Ionicons name={i.icon} size={16} color={on ? color.onAction : color.soft} /> : null}
           <Text numberOfLines={1} style={{ color: on ? color.onAction : color.soft, fontWeight: '600', fontSize: 14 }}>{t(i.label)}</Text>
         </Pressable>

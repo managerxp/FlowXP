@@ -25,7 +25,7 @@ const ProductFind = ({ label, chosen, onPick, onClear }: { label: string; chosen
   return (
     <Field label={label}>
       <TextInput style={s.input} value={text} onChangeText={setText} placeholder={t('Name or barcode')} autoCapitalize="none" autoCorrect={false} accessibilityLabel={t(label)} />
-      {found.map((p) => <Pressable key={p.product_id} accessibilityRole="button" onPress={() => { onPick(p.product_id, p.name); setText(''); setFound([]); }} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: color.brand, fontWeight: '600' }}>{p.name}</Text></Pressable>)}
+      {found.map((p) => <Pressable key={p.product_id} accessibilityRole="button" onPress={() => { onPick(p.product_id, p.name); setText(''); setFound([]); }} style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ color: color.brand, fontWeight: '600' }}>{p.name}</Text></Pressable>)}
     </Field>
   );
 };

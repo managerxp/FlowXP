@@ -120,9 +120,9 @@ const Branches = ({ st, reload }: { st: GymSettings; reload: () => void }) => {
             <Text style={{ color: color.ink, width: 44 }}>{t(name)}</Text>
             {h ? (
               <>
-                <TextInput style={[s.input, { flex: 1, minHeight: 44 }]} value={h.open} onChangeText={(v) => setHours(setDayHours(hours, d, { ...h, open: v }))} maxLength={5} placeholder="06:00" accessibilityLabel={`${t(name)} ${t('Opens')}`} />
+                <TextInput style={[s.input, { flex: 1, minHeight: 48 }]} value={h.open} onChangeText={(v) => setHours(setDayHours(hours, d, { ...h, open: v }))} maxLength={5} placeholder="06:00" accessibilityLabel={`${t(name)} ${t('Opens')}`} />
                 <Text style={{ color: color.soft }}>{t('to')}</Text>
-                <TextInput style={[s.input, { flex: 1, minHeight: 44 }]} value={h.close} onChangeText={(v) => setHours(setDayHours(hours, d, { ...h, close: v }))} maxLength={5} placeholder="22:00" accessibilityLabel={`${t(name)} ${t('Closes')}`} />
+                <TextInput style={[s.input, { flex: 1, minHeight: 48 }]} value={h.close} onChangeText={(v) => setHours(setDayHours(hours, d, { ...h, close: v }))} maxLength={5} placeholder="22:00" accessibilityLabel={`${t(name)} ${t('Closes')}`} />
               </>
             ) : <Soft>{t('Closed')}</Soft>}
           </View>

@@ -65,8 +65,8 @@ export default function MemberPhoto({ memberId, name, url, onChange }: { memberI
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Enlarge the photo')} onPress={() => setBig(true)} disabled={!url}><Avatar name={name} url={url} size={72} /></Pressable>
         <View style={{ flex: 1, gap: 8 }}>
-          <Button title={url ? 'Change photo' : 'Add a photo'} kind="quiet" onPress={() => { void send('library'); }} busy={busy} style={{ minHeight: 44 }} />
-          <Button title="Take a photo" kind="quiet" onPress={() => { void send('camera'); }} disabled={busy} style={{ minHeight: 44 }} />
+          <Button title={url ? 'Change photo' : 'Add a photo'} kind="quiet" onPress={() => { void send('library'); }} busy={busy} style={{ minHeight: 48 }} />
+          <Button title="Take a photo" kind="quiet" onPress={() => { void send('camera'); }} disabled={busy} style={{ minHeight: 48 }} />
         </View>
       </View>
       <ErrorText>{error}</ErrorText>
