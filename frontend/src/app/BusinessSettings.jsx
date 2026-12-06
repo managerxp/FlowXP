@@ -24,7 +24,7 @@ import DisplaySettings from './DisplaySettings.jsx';
 import GstOptionsSettings from './GstOptionsSettings.jsx';
 import DocumentNumbersSettings from './DocumentNumbersSettings.jsx';
 import { useDirty, useUnsavedWarning } from '../lib/unsaved.js';
-import PrintersSettings from './PrintersSettings.jsx';
+import HardwareSettings from './HardwareSettings.jsx';
 import ReceiptPreview from './ReceiptPreview.jsx';
 import BackupSettings from './BackupSettings.jsx';
 import ScreenLockSettings from './ScreenLock.jsx';
@@ -484,7 +484,8 @@ const GROUPS = [
   { id: 'business', label: T('Your business'), hint: T('Name, address, GSTIN, UPI') },
   { id: 'billing', label: T('Billing'), hint: T('Round off, packaging, bill numbers') },
   { id: 'gst', label: T('GST'), hint: T('CGST, SGST, UTGST, IGST, rates') },
-  { id: 'printing', label: T('Printing'), hint: T('Printers, receipts, invoices') },
+  { id: 'hardware', label: T('Hardware'), hint: T('Printers, scanner, scale, card machine') },
+  { id: 'printing', label: T('Receipts and invoices'), hint: T('What a printed bill shows') },
   { id: 'look', label: T('Language and screen'), hint: T('Language, theme, display') },
   { id: 'safety', label: T('Safety and data'), hint: T('Screen lock, backup, start fresh') }
 ];
@@ -593,7 +594,8 @@ const BusinessSettings = () => {
           )}
           {page === 'billing' && (<><RoundOffSetting initial={form.round_off_enabled} /><PackagingSetting initial={form.packaging_charge} initialAuto={form.packaging_auto} /><SharedBarcodeSetting initial={form.share_barcode_names} /><DocumentNumbersSettings /></>)}
           {page === 'gst' && (<><GstHow state={form.state || stateFromGstin(form.gstin) || ''} /><GstOptionsSettings /><TaxRatesSettings /></>)}
-          {page === 'printing' && (<><PrintersSettings /><ReceiptSettings initial={form.receipt_settings} biz={form} /></>)}
+          {page === 'hardware' && <HardwareSettings />}
+          {page === 'printing' && <ReceiptSettings initial={form.receipt_settings} biz={form} />}
           {page === 'look' && (<><LanguageSetting businessDefault={form.default_language} /><DisplaySettings /></>)}
           {page === 'safety' && (<><ScreenLockSettings /><BackupSettings /><StartFreshSettings /></>)}
         </div>

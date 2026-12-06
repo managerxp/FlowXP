@@ -28,6 +28,7 @@ import QRCode from 'qrcode';
 import { api, formatCurrency, NetworkError } from '../../lib/api.js';
 import { useIdempotencyKey } from '../../lib/idempotency.js';
 import { withApproval } from '../../lib/approval.js';
+import { getHardware } from '../../lib/hardware.js';
 import { getDisplay } from '../../lib/display.js';
 import ModifierPicker, { needsChoices, useModifierGroups } from '../../components/ModifierPicker.jsx';
 import { FIELDS as TALLY_FIELDS } from './TallyInvoice.jsx';
@@ -731,6 +732,7 @@ const BillingPage = () => {
       if (parts.slice(0, -1).some((p) => !(Number(p.amount) > 0))) { setError(tr('Enter an amount for each part of the split. Leave only the last one blank for the rest.')); return; }
       if (fixedParts + (lastFixed || 0) > totals.total + 0.005) { setError(tr('The parts add up to {{formatCurrency}}, more than the bill.', { formatCurrency: formatCurrency(fixedParts + (lastFixed || 0)) })); return; }
     }
+    if (getHardware().card.needCode && ((!split && method === 'CARD' && !cardRef.trim()) || (split && parts.some((p) => p.method === 'CARD' && !p.reference?.trim())))) { setError(tr('Type the approval code from the card machine\'s slip.')); return; }
     setBusy(true);
     let payload = null;
     const sending = restaurant && toKitchen;
@@ -1288,7 +1290,7 @@ const BillingPage = () => {
                   </div>
                   {p.method === 'CARD' && (
                     <Input value={p.reference || ''} maxLength={80} onChange={(e) => setPart(p.key, { reference: e.target.value })}
-                           placeholder={tr('Machine approval code (optional)')} aria-label={tr('Part {{v}} card machine approval code', { v: i + 1 })} className="!py-2" />
+                           placeholder={getHardware().card.needCode ? tr('Machine approval code') : tr('Machine approval code (optional)')} aria-label={tr('Part {{v}} card machine approval code', { v: i + 1 })} className="!py-2" />
                   )}
                   </div>
                 );
@@ -1334,7 +1336,7 @@ const BillingPage = () => {
           {method === 'CARD' && !split && (
             <div className="mt-3">
               <Input value={cardRef} maxLength={80} onChange={(e) => setCardRef(e.target.value)}
-                     placeholder={tr('Machine approval code (optional)')} aria-label={tr('Card machine approval code')} className="!py-2 pointer-coarse:!py-3" />
+                     placeholder={getHardware().card.needCode ? tr('Machine approval code') : tr('Machine approval code (optional)')} aria-label={tr('Card machine approval code')} className="!py-2 pointer-coarse:!py-3" />
               <p className="pos-hint mt-1 text-caption text-ink-500">{tr('From the card machine\'s slip. It is saved on the bill so you can match your settlement.')}</p>
             </div>
           )}
