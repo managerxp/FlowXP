@@ -11,6 +11,7 @@ import { kvGet, kvSet } from '../lib/local.ts';
 import { Button, ErrorText, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
 import { EmailCode } from '../lib/EmailCode.tsx';
 import { Logo } from '../lib/Logo.tsx';
+import { GoogleButton } from '../lib/GoogleButton.tsx';
 import { PRIVACY_URL, TERMS_URL } from '../lib/account.ts';
 import { t } from '../lib/i18n.ts';
 
@@ -94,7 +95,7 @@ export default function Login() {
           {challenge || open
             ? <Button title={challenge ? 'Continue' : 'Sign in'} onPress={submit} busy={busy} disabled={challenge ? !code : !email.trim() || !password} />
             : <Button title="Continue with email" onPress={() => setOpen(true)} />}
-          {google && !challenge ? <Button title="Continue with Google" kind="quiet" onPress={withGoogle} busy={busy} /> : null}
+          {google && !challenge ? <GoogleButton onPress={withGoogle} busy={busy} /> : null}
           {challenge ? <Button title="Back" kind="quiet" onPress={() => { setChallenge(null); setCode(''); setError(''); }} /> : (
             <Pressable accessibilityRole="link" onPress={() => router.push('/forgot')} style={{ minHeight: 48, justifyContent: 'center', alignItems: 'center' }}>
               <Text style={{ color: color.brand, fontWeight: '600' }}>{t('Forgot your password?')}</Text>
