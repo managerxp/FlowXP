@@ -2,6 +2,7 @@
 
 /** Malayalam: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const ML: Record<string, string> = {
+  'Continue with Google': 'Google ഉപയോഗിച്ച് തുടരുക', 'Continue with email': 'ഇമെയിൽ ഉപയോഗിച്ച് തുടരുക',
   'Price (₹)': 'വില (₹)',
   'Sales value': 'വിൽപ്പന മൂല്യം',
   'Payments': 'പേയ്‌മെന്റുകൾ',
@@ -4040,6 +4041,7 @@ export const ML: Record<string, string> = {
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const TA: Record<string, string> = {
+  'Continue with Google': 'Google மூலம் தொடரவும்', 'Continue with email': 'மின்னஞ்சல் மூலம் தொடரவும்',
   'Price (₹)': 'விலை (₹)',
   'Sales value': 'விற்பனை மதிப்பு',
   'Payments': 'பணம் செலுத்துதல்',
@@ -8078,6 +8080,7 @@ export const TA: Record<string, string> = {
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const BN: Record<string, string> = {
+  'Continue with Google': 'Google দিয়ে চালিয়ে যান', 'Continue with email': 'ইমেল দিয়ে চালিয়ে যান',
   'Price (₹)': 'দাম (₹)',
   'Sales value': 'বিক্রির মূল্য',
   'Payments': 'পেমেন্ট',
@@ -12116,6 +12119,7 @@ export const BN: Record<string, string> = {
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const TE: Record<string, string> = {
+  'Continue with Google': 'Googleతో కొనసాగించండి', 'Continue with email': 'ఇమెయిల్‌తో కొనసాగించండి',
   'Price (₹)': 'ధర (₹)',
   'Sales value': 'అమ్మకాల విలువ',
   'Payments': 'చెల్లింపులు',
@@ -16154,6 +16158,7 @@ export const TE: Record<string, string> = {
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const KN: Record<string, string> = {
+  'Continue with Google': 'Google ಮೂಲಕ ಮುಂದುವರಿಸಿ', 'Continue with email': 'ಇಮೇಲ್ ಮೂಲಕ ಮುಂದುವರಿಸಿ',
   'Price (₹)': 'ಬೆಲೆ (₹)',
   'Sales value': 'ಮಾರಾಟ ಮೌಲ್ಯ',
   'Payments': 'ಪಾವತಿಗಳು',

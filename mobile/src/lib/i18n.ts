@@ -32,6 +32,7 @@ export const t = (text: string, vars?: Record<string, string | number>): string 
 export const tx = <T,>(v: T): T => (typeof v === 'string' ? (t(v) as unknown as T) : v);
 
 export const HI: Record<string, string> = {
+  'Continue with Google': 'Google से जारी रखें', 'Continue with email': 'ईमेल से जारी रखें',
   'Price (₹)': 'दाम (₹)',
   'Sales value': 'बिक्री मूल्य',
   'Payments': 'भुगतान',

@@ -106,7 +106,8 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-asset"
     ],
     "runtimeVersion": {
       "policy": "appVersion"
