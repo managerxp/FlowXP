@@ -7,11 +7,35 @@ import { api, useGstOn } from './session.ts';
 import { goBack } from './nav.ts';
 import { setCaptured, useCaptured } from './capture.ts';
 import { useLoad } from './useLoad.ts';
-import { FORMS, GST, SCHEDULES, blank, changedBody, fromMedicine, medicineBody, medicineProblem, trackingLocked, withTracking, type MedicineDraft, type MedicineFull } from './medicine.ts';
+import { FORMS, GST, SCHEDULES, blank, changedBody, fromGeneric, fromMedicine, medicineBody, medicineProblem, trackingLocked, withTracking, type MedicineDraft, type MedicineFull } from './medicine.ts';
 import { Page } from './responsive.tsx';
-import { Button, Chips, ErrorText, Failed, Loading, SectionTitle, Soft, Title, color, s, TextInput } from './ui.tsx';
+import { Button, Chips, ErrorText, Failed, Group, Line, Loading, SectionTitle, Soft, Title, color, s, TextInput } from './ui.tsx';
 
 type Category = { category_id: number; name: string };
+type Generic = { rxcui: string; generic: string; strength?: string; form?: string };
+
+/* Type a generic name, like paracetamol 500, and pick a suggestion to fill the salt, strength and form. The list is RxNorm (US), free to use: check before saving. */
+function GenericLookup({ onPick }: { onPick: (g: Generic) => void }) {
+  const [text, setText] = useState('');
+  const [rows, setRows] = useState<Generic[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const q = text.trim();
+    if (q.length < 3) { setRows(null); setBusy(false); return undefined; }
+    let live = true; setBusy(true);
+    const timer = setTimeout(() => { void api.get<Generic[]>(`/pharmacy/rxnorm/suggest?q=${encodeURIComponent(q)}`, { timeoutMs: 15000 }).then((r) => { if (live) setRows(r); }).catch(() => { if (live) setRows([]); }).finally(() => { if (live) setBusy(false); }); }, 400);
+    return () => { live = false; clearTimeout(timer); };
+  }, [text]);
+  return (
+    <View style={{ gap: 4 }}>
+      <Soft>Look up generic details</Soft>
+      <TextInput style={s.input} value={text} onChangeText={setText} placeholder="For example paracetamol 500" autoCorrect={false} accessibilityLabel="Look up generic details" />
+      {busy ? <Loading /> : null}
+      {!busy && rows && rows.length ? <Group>{rows.map((r) => <Line key={r.rxcui} left={r.generic} sub={[r.strength, r.form].filter(Boolean).join(', ')} onPress={() => { onPick(r); setText(''); setRows(null); }} />)}</Group> : null}
+      {!busy && rows && rows.length === 0 ? <Soft>No match. Indian brand names are usually not in this list, so fill the fields yourself.</Soft> : null}
+    </View>
+  );
+}
 
 /* One form for a new medicine and for changing one: name, strength, form, salt, maker, schedule, prices, GST, and how it is tracked (batches, use-by dates, prescription).
    Stock is not typed in here: it comes in with Receive medicines, batch by batch, so every strip has its date. */
@@ -34,6 +58,7 @@ export function MedicineForm({ id }: { id: string | null }) {
   const bad = medicineProblem(d);
   const locked = trackingLocked(m ?? null);
   const body = id == null ? medicineBody(d) : start ? changedBody(start, d) : {};
+  const shelfLocked = Boolean(m && (m.on_hand ?? 0) > 0);   // the pack size can change only with an empty shelf
   const nothing = id != null && Object.keys(body).length === 0;
 
   const save = async () => {
@@ -93,6 +118,7 @@ export function MedicineForm({ id }: { id: string | null }) {
         {id == null || m ? (
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>
             {field('Name', 'name', { placeholder: 'For example Paracetamol 500', caps: 'words' })}
+            <GenericLookup onPick={(g) => setD((x) => fromGeneric(x, g))} />
             {field('Strength', 'strength', { placeholder: 'For example 500 mg', caps: 'none' })}
             <Soft>Form</Soft>
             <Chips items={FORMS.map((f) => ({ id: f, label: f }))} value={FORMS.includes(d.dosage_form) ? d.dosage_form : 'Other'} onChange={(f) => set({ dosage_form: f })} />
@@ -100,11 +126,26 @@ export function MedicineForm({ id }: { id: string | null }) {
             {field('Made by', 'manufacturer', { caps: 'words' })}
 
             <SectionTitle>Price</SectionTitle>
-            {field('Selling price', 'price', { keyboard: 'decimal-pad' })}
-            {field('MRP', 'mrp', { keyboard: 'decimal-pad', placeholder: 'Printed on the pack' })}
-            {field('Cost price', 'cost', { keyboard: 'decimal-pad', placeholder: 'What you pay (optional)' })}
+            {toggle('Sold loose, by the tablet', d.loose, (v) => set({ loose: v }), shelfLocked ? 'Stock is on the shelf. Change this only when none is left.' : 'Stock is counted in single pieces. The bill can be a whole strip or a few tablets.', shelfLocked)}
+            {d.loose ? (
+              <>
+                {field('Pieces in one strip', 'pack_size', { keyboard: 'number-pad' })}
+                {field('Strip is called', 'pack_name', { caps: 'none' })}
+                {field('One piece is called', 'loose_name', { caps: 'none' })}
+                {field('Selling price of a strip', 'pack_selling', { keyboard: 'decimal-pad' })}
+                {field('MRP of a strip', 'pack_mrp', { keyboard: 'decimal-pad', placeholder: 'Printed on the strip' })}
+                {field('Cost of a strip', 'pack_cost', { keyboard: 'decimal-pad', placeholder: 'What you pay (optional)' })}
+                {Number(d.pack_size) >= 2 && Number(d.pack_selling) > 0 ? <Soft>{`One ${d.loose_name || 'piece'} sells at about ${(Math.floor((Number(d.pack_selling) * 100) / Number(d.pack_size)) / 100).toFixed(2)}. A whole strip sells at exactly ${Number(d.pack_selling).toFixed(2)}.`}</Soft> : null}
+              </>
+            ) : (
+              <>
+                {field('Selling price', 'price', { keyboard: 'decimal-pad' })}
+                {field('MRP', 'mrp', { keyboard: 'decimal-pad', placeholder: 'Printed on the pack' })}
+                {field('Cost price', 'cost', { keyboard: 'decimal-pad', placeholder: 'What you pay (optional)' })}
+              </>
+            )}
             {gstOn ? <><Soft>GST rate</Soft><Chips items={GST.map((g) => ({ id: g, label: `${g}%` }))} value={d.gst} onChange={(g) => set({ gst: g })} /></> : null}
-            {field('Sold by', 'unit', { placeholder: 'strip, bottle, piece', caps: 'none' })}
+            {d.loose ? null : field('Sold by', 'unit', { placeholder: 'strip, bottle, piece', caps: 'none' })}
 
             <SectionTitle>Rules</SectionTitle>
             <Soft>Schedule</Soft>

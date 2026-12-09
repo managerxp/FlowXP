@@ -121,3 +121,11 @@ test("a strip of 15 sold loose: tablets at the tablet price, whole strips at the
   assert.equal(addMedicine(l, strip).length, 2, "tablets and strips of one medicine are separate lines");
   assert.equal(shortBy(setQuantity(l, l[0].key, 11)[0]), 15, "11 strips = 165 tablets, 150 on the shelf");
 });
+
+test("a delivery of a strip medicine comes in strips by default and tells the server so", () => {
+  const strip = med(7, { pack_size: 15 });
+  const l = newGrnLine(strip); assert.equal(l.byPack, true); assert.equal(newGrnLine(med(1)).byPack, false);
+  const body = grnBody([{ ...l, received: "2", unit_cost: "22.5", batch_no: "G1", expiry: "06/2030" }], 3, "", "", "CASH");
+  assert.equal(body.items[0].unit, "PACK"); assert.equal(body.items[0].received, 2);
+  assert.equal(grnBody([{ ...newGrnLine(med(1)), received: "2", unit_cost: "5" }], 3, "", "", "CASH").items[0].unit, undefined);
+});

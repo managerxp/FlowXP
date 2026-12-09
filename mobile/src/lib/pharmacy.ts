@@ -123,8 +123,8 @@ export const expiryText = (iso: string | null, today: string): string => {
 };
 
 /* ── receiving a delivery (GRN) ── */
-export type GrnLine = { product: Medicine; received: string; damaged: string; unit_cost: string; batch_no: string; expiry: string; mfg: string };
-export const newGrnLine = (product: Medicine): GrnLine => ({ product, received: '', damaged: '', unit_cost: '', batch_no: '', expiry: '', mfg: '' });
+export type GrnLine = { product: Medicine; received: string; damaged: string; unit_cost: string; batch_no: string; expiry: string; mfg: string; byPack?: boolean };
+export const newGrnLine = (product: Medicine): GrnLine => ({ product, received: '', damaged: '', unit_cost: '', batch_no: '', expiry: '', mfg: '', byPack: isLoose(product) });   // a delivery of a loose-sold medicine comes in strips, so strips first
 
 export const grnLineProblem = (l: GrnLine, today: string): string => {
   const rec = Number(l.received); if (!(rec > 0)) return '';
@@ -156,7 +156,7 @@ export const grnBody = (lines: GrnLine[], supplierId: number, invoiceNo: string,
   supplier_id: supplierId,
   ...(invoiceNo.trim() ? { supplier_invoice_no: invoiceNo.trim() } : {}),
   items: lines.filter((l) => Number(l.received) > 0).map((l) => ({
-    product_id: l.product.product_id, received: Number(l.received), damaged: Number(l.damaged || 0), unit_cost: Number(l.unit_cost), tax_rate: l.product.tax_rate,
+    product_id: l.product.product_id, ...(l.byPack ? { unit: 'PACK' } : {}), received: Number(l.received), damaged: Number(l.damaged || 0), unit_cost: Number(l.unit_cost), tax_rate: l.product.tax_rate,
     ...(l.batch_no.trim() ? { batch_no: l.batch_no.trim() } : {}),
     ...(l.expiry.trim() ? { expiry_date: expiryFromMonth(l.expiry) } : {}),
     ...(l.mfg.trim() ? { mfg_date: expiryFromMonth(l.mfg) } : {})
