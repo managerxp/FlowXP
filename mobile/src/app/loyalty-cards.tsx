@@ -13,6 +13,7 @@ import { Button, Empty, ErrorText, Failed, Loading, Soft, color } from '../lib/u
 import { canDesign, lookOf, type CardLook } from '../lib/cardDesign.ts';
 import type { Saved } from '../lib/cardSetup.ts';
 import CardFace from '../lib/CardFace.tsx';
+import CardRewards from '../lib/CardRewards.tsx';
 
 /* Your loyalty cards, each shown as customers see it: make one, change its rules and rewards or its look, switch it on or off, and show the QR customers scan to join. */
 export default function LoyaltyCards() {
@@ -50,6 +51,7 @@ export default function LoyaltyCards() {
                   <Button title="Send the join link" kind="quiet" onPress={() => { void Share.share({ message: p.join_url! }); }} />
                 </View>
               ) : null}
+              <CardRewards programme={p} bare />
             </Card>
           ))}
           <Locations />
