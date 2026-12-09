@@ -11,7 +11,7 @@ import { api, useGstOn } from './session.ts';
 import { clearSale, setCustomer, useSale } from './sale.ts';
 import { setCaptured, useCaptured } from './capture.ts';
 import {
-  addMedicine, estimate, expiryText, fromProduct, pharmacyProblem, pickBatch, previewOf, quoteBody, removeLine, roughPaise, rxLines, rxNote, saleBody, sellable, setQuantity, shortBy,
+  addMedicine, estimate, expiryText, fromProduct, isLoose, lineBase, looseName, packName, piecesOf, pharmacyProblem, pickBatch, previewOf, quoteBody, removeLine, roughPaise, rxLines, rxNote, saleBody, sellable, setByPack, setQuantity, shortBy,
   type Batch, type Medicine, type PharmacyQuote, type PLine
 } from './pharmacy.ts';
 import { qty, rupees, toPaise } from './money.ts';
@@ -125,7 +125,7 @@ export function PharmacyTill() {
         // no usable connection: keep the sale on this phone, hand over the medicine, and send it later with the same key
         const entry = await scope.outbox.add({ id: key.current, body, preview: previewOf(lines, method, plan.payNowPaise), path: '/pharmacy/pos/invoices' });
         if (!entry) { setProblem('Too many bills are waiting to send. Connect to the internet before making more.'); setBusy(false); return; }
-        for (const l of lines) if (l.product.track_inventory) await scope.catalog.setLocal(l.product.product_id, { stockDelta: -l.quantity });
+        for (const l of lines) if (l.product.track_inventory) await scope.catalog.setLocal(l.product.product_id, { stockDelta: -piecesOf(l) });
         finish(); void refreshCounts(); void syncAll();
         router.replace({ pathname: '/receipt', params: { fresh: '1', local: entry.id } });
         setBusy(false); return;
@@ -172,7 +172,7 @@ export function PharmacyTill() {
                     {l.product.prescription_required ? <Text style={{ color: color.danger, fontWeight: '600' }}>Prescription medicine</Text> : null}
                     {short > 0 ? <Text style={{ color: color.warn }}>Only {qty(l.product.available ?? 0)} on the shelf</Text> : null}
                   </View>
-                  <Text style={{ fontWeight: '600', color: color.ink }}>{rupees(Math.round(toPaise(l.product.selling_price) * l.quantity))}</Text>
+                  <Text style={{ fontWeight: '600', color: color.ink }}>{rupees(lineBase(l))}</Text>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                   <Button title="−" kind="quiet" onPress={() => edit(setQuantity(lines, l.key, l.quantity - 1))} />
@@ -181,6 +181,12 @@ export function PharmacyTill() {
                   {!offline && (l.product.batch_tracking || l.product.expiry_tracking) ? <Button title={l.batch ? 'Automatic batch' : 'Choose batch'} kind="quiet" onPress={() => { if (l.batch) edit(pickBatch(lines, l.key, null)); else void openBatches(l); }} /> : null}
                   <Button title="Remove" kind="quiet" onPress={() => edit(removeLine(lines, l.key))} />
                 </View>
+                {isLoose(l.product) ? (
+                  <View style={{ gap: 6 }}>
+                    <Chips items={[{ id: "LOOSE", label: looseName(l.product) }, { id: "PACK", label: packName(l.product) }]} value={l.byPack ? "PACK" : "LOOSE"} onChange={(v) => edit(setByPack(lines, l.key, v === "PACK"))} />
+                    <Soft>{l.byPack ? t("{n} pieces, whole strips at the strip price", { n: qty(piecesOf(l)) }) : t("{n} in a strip, sold one by one", { n: l.product.pack_size ?? 1 })}</Soft>
+                  </View>
+                ) : null}
                 {choosing?.key === l.key ? (
                   <View style={{ borderWidth: 1, borderColor: color.brand, borderRadius: 12, backgroundColor: color.tint, overflow: 'hidden' }}>
                     {choosing.batches.length === 0 ? <Soft style={{ padding: 12 }}>No batch can be sold right now.</Soft> : choosing.batches.map((b) => (

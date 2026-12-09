@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addMedicine, batchActions, daysTo, previewOf, expiryFromMonth, expiryText, grnBody, grnLineProblem, grnProblem, itemsBody, newGrnLine, pharmacyProblem, pickBatch, quoteBody, removeLine, roughPaise, rxNote, saleBody, sellable, setQuantity, shortBy,
+  addMedicine, batchActions, daysTo, previewOf, expiryFromMonth, expiryText, grnBody, grnLineProblem, grnProblem, isLoose, itemsBody, lineBase, newGrnLine, piecesOf, setByPack, pharmacyProblem, pickBatch, quoteBody, removeLine, roughPaise, rxNote, saleBody, sellable, setQuantity, shortBy,
   type Batch, type Medicine
 } from '../src/lib/pharmacy.ts';
 
@@ -105,4 +105,19 @@ test('a pharmacy sale sends the whole bill, part of it, or no payment', () => {
   assert.deepEqual(saleBody(l, 5, 'UPI', ' T9 ', '', { payNowPaise: 1500 }).payments, [{ method: 'UPI', amount: 15, reference_number: 'T9' }], 'part: that amount now, the rest is owed');
   assert.deepEqual(saleBody(l, 5, 'CASH', '', '', { payNowPaise: 0 }).payments, [], 'later: nothing is paid, so the bill is left unpaid');
   assert.equal(previewOf(l, 'CASH', 500).paidPaise, 500); assert.equal('paidPaise' in previewOf(l, 'CASH'), false);
+});
+
+test("a strip of 15 sold loose: tablets at the tablet price, whole strips at the exact strip price, and the server is told which", () => {
+  const strip = med(7, { selling_price: 2.23, tax_rate: 0, pack_size: 15, pack_selling_price: 33.5, available: 150 });
+  assert.equal(isLoose(strip), true); assert.equal(isLoose(med(1)), false);
+  let l = addMedicine([], strip, 3);
+  assert.equal(lineBase(l[0]), 669);                                             // 3 tablets x 2.23
+  assert.deepEqual(itemsBody(l), [{ product_id: 7, quantity: 3 }]);
+  l = setByPack(addMedicine([], strip, 2), addMedicine([], strip, 2)[0].key, true);
+  l = setByPack(l, l[0].key, true);
+  assert.equal(lineBase(l[0]), 6700);                                            // 2 strips = 67.00, not 30 x 2.23
+  assert.equal(piecesOf(l[0]), 30);
+  assert.deepEqual(itemsBody(l), [{ product_id: 7, quantity: 2, unit: "PACK" }]);
+  assert.equal(addMedicine(l, strip).length, 2, "tablets and strips of one medicine are separate lines");
+  assert.equal(shortBy(setQuantity(l, l[0].key, 11)[0]), 15, "11 strips = 165 tablets, 150 on the shelf");
 });

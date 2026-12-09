@@ -6,9 +6,11 @@ export type Medicine = {
   product_id: number; name: string; sku: string | null; barcode: string | null; unit: string | null; selling_price: number; mrp: number | null; tax_rate: number; manufacturer: string | null;
   strength: string | null; dosage_form: string | null; salt_composition: string | null; schedule_class: string | null;
   batch_tracking: boolean; expiry_tracking: boolean; prescription_required: boolean; track_inventory: boolean; available?: number; on_hand?: number; low?: boolean;
+  /* sold loose: a strip of pack_size pieces, stock and selling_price are per piece, pack_selling_price is the exact price of a whole strip */
+  pack_size?: number; pack_name?: string; loose_name?: string; pack_selling_price?: number | null;
 };
 export type Batch = { batch_id: number; product_id: number; product: string; unit: string | null; batch_no: string; mfg_date: string | null; expiry_date: string | null; qty_on_hand: number; cost: number; status: 'ACTIVE' | 'QUARANTINED' | 'RECALLED' | 'BLOCKED'; branch: string };
-export type PLine = { key: string; product: Medicine; quantity: number; batch: Batch | null };
+export type PLine = { key: string; product: Medicine; quantity: number; batch: Batch | null; byPack?: boolean };
 export type PharmacyQuote = {
   invoice: { subtotal: number; discount: number; tax: number; total: number; invoice_id?: number; points_discount?: number };
   lines: { product_id: number; name: string; quantity: number; unit_price: number; line_total: number; batches: { batch_id: number; qty: number }[] }[];
@@ -19,7 +21,7 @@ const nextKey = () => `p${++counter}`;
 
 /** Add a medicine to the bill, or one more of it if it is already there (a medicine from a chosen batch is its own line). */
 export const addMedicine = (lines: PLine[], product: Medicine, quantity = 1): PLine[] => {
-  const have = lines.find((l) => l.product.product_id === product.product_id && !l.batch);
+  const have = lines.find((l) => l.product.product_id === product.product_id && !l.batch && !l.byPack);
   return have ? lines.map((l) => (l === have ? { ...l, quantity: l.quantity + quantity } : l)) : [...lines, { key: nextKey(), product, quantity, batch: null }];
 };
 export const setQuantity = (lines: PLine[], key: string, quantity: number): PLine[] => (quantity <= 0 ? lines.filter((l) => l.key !== key) : lines.map((l) => (l.key === key ? { ...l, quantity } : l)));
@@ -27,13 +29,23 @@ export const removeLine = (lines: PLine[], key: string): PLine[] => lines.filter
 /** Sell from one chosen batch instead of the earliest-expiry one (null goes back to automatic). */
 export const pickBatch = (lines: PLine[], key: string, batch: Batch | null): PLine[] => lines.map((l) => (l.key === key ? { ...l, batch } : l));
 
+/** A medicine sold loose from a strip, and what one piece / one strip of a line is called. */
+export const isLoose = (m: Medicine): boolean => (m.pack_size ?? 1) > 1;
+export const packName = (m: Medicine): string => m.pack_name || "strip";
+export const looseName = (m: Medicine): string => m.loose_name || "tablet";
+export const setByPack = (lines: PLine[], key: string, byPack: boolean): PLine[] => lines.map((l) => (l.key === key ? { ...l, byPack } : l));
+/** How many pieces a line takes off the shelf (strips count as their pieces). */
+export const piecesOf = (l: PLine): number => l.quantity * (l.byPack ? l.product.pack_size ?? 1 : 1);
+/** What a line costs before GST, in paise: a whole strip is the exact strip price. */
+export const lineBase = (l: PLine): number => (l.byPack && l.product.pack_selling_price != null ? Math.round(toPaise(l.product.pack_selling_price) * l.quantity) : Math.round(toPaise(l.product.selling_price) * piecesOf(l)));
+
 /** What can be sold from a batch: it is active, not past its date, and has stock. */
 export const sellable = (b: Batch, today: string): boolean => b.status === 'ACTIVE' && b.qty_on_hand > 0 && (!b.expiry_date || String(b.expiry_date).slice(0, 10) >= today);
 
 /** About what the bill comes to at the shelf price (the quote is exact, with GST). */
-export const roughPaise = (lines: PLine[]): number => lines.reduce((a, l) => a + Math.round(toPaise(l.product.selling_price) * l.quantity), 0);
+export const roughPaise = (lines: PLine[]): number => lines.reduce((a, l) => a + lineBase(l), 0);
 
-export const itemsBody = (lines: PLine[]) => lines.map((l) => ({ product_id: l.product.product_id, quantity: l.quantity, ...(l.batch ? { batch_id: l.batch.batch_id } : {}) }));
+export const itemsBody = (lines: PLine[]) => lines.map((l) => ({ product_id: l.product.product_id, quantity: l.quantity, ...(l.byPack ? { unit: 'PACK' } : {}), ...(l.batch ? { batch_id: l.batch.batch_id } : {}) }));
 
 /** The server reads the client as customerId (camel case) on the pharmacy till. */
 /** `redeem`: loyalty points spent on this bill, from the customer's card. */
@@ -63,14 +75,14 @@ export const fromProduct = (p: Product): Medicine => ({
 /** About what the bill comes to with GST added on the shelf price (the server's own figure replaces it when the sale arrives). */
 export const estimate = (lines: PLine[]): { subtotalPaise: number; taxPaise: number; totalPaise: number } => {
   let subtotal = 0; let tax = 0;
-  for (const l of lines) { const line = Math.round(toPaise(l.product.selling_price) * l.quantity); subtotal += line; tax += Math.round(line * (l.product.tax_rate / 100)); }
+  for (const l of lines) { const line = lineBase(l); subtotal += line; tax += Math.round(line * (l.product.tax_rate / 100)); }
   return { subtotalPaise: subtotal, taxPaise: tax, totalPaise: subtotal + tax };
 };
 
 /** What the provisional receipt of a queued bill shows. */
 export const previewOf = (lines: PLine[], method: string, paidPaise?: number | null) => {
   const t = estimate(lines);
-  return { lines: lines.map((l) => ({ name: l.product.name, quantity: l.quantity, unitPricePaise: toPaise(l.product.selling_price) })), subtotalPaise: t.subtotalPaise, taxPaise: t.taxPaise, totalPaise: t.totalPaise, method, ...(paidPaise != null ? { paidPaise } : {}) };
+  return { lines: lines.map((l) => ({ name: l.product.name, quantity: piecesOf(l), unitPricePaise: toPaise(l.product.selling_price) })), subtotalPaise: t.subtotalPaise, taxPaise: t.taxPaise, totalPaise: t.totalPaise, method, ...(paidPaise != null ? { paidPaise } : {}) };
 };
 
 /** Prescription medicines on the bill, to be checked before they are handed over. */
@@ -87,7 +99,7 @@ export const pharmacyProblem = (lines: PLine[], rxChecked: boolean): string => {
 };
 
 /** A warning before the server says it: more asked for than is on the shelf. */
-export const shortBy = (l: PLine): number => (l.product.track_inventory && l.product.available != null && l.quantity > l.product.available ? Math.round((l.quantity - l.product.available) * 1000) / 1000 : 0);
+export const shortBy = (l: PLine): number => (l.product.track_inventory && l.product.available != null && piecesOf(l) > l.product.available ? Math.round((piecesOf(l) - l.product.available) * 1000) / 1000 : 0);
 
 /* ── use-by dates ── */
 export const isRealDate = (v: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
