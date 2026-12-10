@@ -9,7 +9,7 @@ import { canSubscription, dateText, statusLabel, type Subscription } from '../li
 import { rupees } from '../lib/money.ts';
 import { Button, Empty, Failed, Line, Loading, SectionTitle, Soft, Title, color, s } from '../lib/ui.tsx';
 
-const CONTACT = 'flowxp.manager@gmail.com';
+const CONTACT = 'support@managerxp.com';
 const contact = (subject: string) => { void Linking.openURL(`mailto:${CONTACT}?subject=${encodeURIComponent(subject)}`); };
 
 /* The subscription (owner): the plan, the trial and the date it runs to. Information only: no prices, no payment button and no link to pay, because Google Play requires in-app payments for features to go through Play Billing. */

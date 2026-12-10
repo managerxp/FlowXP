@@ -1262,7 +1262,7 @@ export const ML: Record<string, string> = {
   'Pay {amount} now': 'ഇപ്പോൾ {amount} അടയ്ക്കുക',
   '{price}/month': '{price}/മാസം',
   'Pricing on request': 'വില അഭ്യർത്ഥന പ്രകാരം',
-  'Pricing is agreed with our team, not self-serve. Contact flowxp.manager@gmail.com and we will send a secure payment link for your plan.': 'വില ഞങ്ങളുടെ ടീമുമായി ധാരണയിലെത്തുന്നതാണ്, സ്വയം തിരഞ്ഞെടുക്കുന്നതല്ല. flowxp.manager@gmail.com-ൽ ബന്ധപ്പെടൂ, നിങ്ങളുടെ പ്ലാനിനായി സുരക്ഷിത പേയ്‌മെന്റ് ലിങ്ക് അയയ്ക്കാം.',
+  'Pricing is agreed with our team, not self-serve. Contact support@managerxp.com and we will send a secure payment link for your plan.': 'വില ഞങ്ങളുടെ ടീമുമായി ധാരണയിലെത്തുന്നതാണ്, സ്വയം തിരഞ്ഞെടുക്കുന്നതല്ല. support@managerxp.com-ൽ ബന്ധപ്പെടൂ, നിങ്ങളുടെ പ്ലാനിനായി സുരക്ഷിത പേയ്‌മെന്റ് ലിങ്ക് അയയ്ക്കാം.',
   'Only the owner can see the subscription.': 'ഉടമയ്ക്ക് മാത്രമേ സബ്സ്ക്രിപ്ഷൻ കാണാൻ കഴിയൂ.',
   'Could not open the payment page.': 'പേയ്‌മെന്റ് പേജ് തുറക്കാൻ കഴിഞ്ഞില്ല.',
   // Subscription (more)
@@ -5316,7 +5316,7 @@ export const TA: Record<string, string> = {
   'Pay {amount} now': 'இப்போது {amount} செலுத்து',
   '{price}/month': '{price}/மாதம்',
   'Pricing on request': 'விலை கோரிக்கையின் பேரில்',
-  'Pricing is agreed with our team, not self-serve. Contact flowxp.manager@gmail.com and we will send a secure payment link for your plan.': 'விலை எங்கள் குழுவுடன் ஒப்புக்கொள்ளப்படும், தானாக அல்ல. flowxp.manager@gmail.com-ஐத் தொடர்புகொள்ளுங்கள், உங்கள் திட்டத்துக்கான பாதுகாப்பான கட்டண இணைப்பை அனுப்புவோம்.',
+  'Pricing is agreed with our team, not self-serve. Contact support@managerxp.com and we will send a secure payment link for your plan.': 'விலை எங்கள் குழுவுடன் ஒப்புக்கொள்ளப்படும், தானாக அல்ல. support@managerxp.com-ஐத் தொடர்புகொள்ளுங்கள், உங்கள் திட்டத்துக்கான பாதுகாப்பான கட்டண இணைப்பை அனுப்புவோம்.',
   'Only the owner can see the subscription.': 'உரிமையாளர் மட்டுமே சந்தாவைப் பார்க்க முடியும்.',
   'Could not open the payment page.': 'கட்டணப் பக்கத்தைத் திறக்க முடியவில்லை.',
   // Subscription (more)
@@ -9370,7 +9370,7 @@ export const BN: Record<string, string> = {
   'Pay {amount} now': 'এখন {amount} পরিশোধ করুন',
   '{price}/month': '{price}/মাস',
   'Pricing on request': 'দাম অনুরোধে',
-  'Pricing is agreed with our team, not self-serve. Contact flowxp.manager@gmail.com and we will send a secure payment link for your plan.': 'দাম আমাদের টিমের সঙ্গে ঠিক হয়, নিজে নয়। flowxp.manager@gmail.com-এ যোগাযোগ করুন, আপনার প্ল্যানের জন্য নিরাপদ পেমেন্ট লিংক পাঠাব।',
+  'Pricing is agreed with our team, not self-serve. Contact support@managerxp.com and we will send a secure payment link for your plan.': 'দাম আমাদের টিমের সঙ্গে ঠিক হয়, নিজে নয়। support@managerxp.com-এ যোগাযোগ করুন, আপনার প্ল্যানের জন্য নিরাপদ পেমেন্ট লিংক পাঠাব।',
   'Only the owner can see the subscription.': 'শুধু মালিক সাবস্ক্রিপশন দেখতে পারেন।',
   'Could not open the payment page.': 'পেমেন্ট পেজ খোলা যায়নি।',
   // Subscription (more)
@@ -13424,7 +13424,7 @@ export const TE: Record<string, string> = {
   'Pay {amount} now': 'ఇప్పుడు {amount} చెల్లించండి',
   '{price}/month': '{price}/నెల',
   'Pricing on request': 'ధర అభ్యర్థనపై',
-  'Pricing is agreed with our team, not self-serve. Contact flowxp.manager@gmail.com and we will send a secure payment link for your plan.': 'ధర మా బృందంతో నిర్ణయించబడుతుంది, స్వయంగా కాదు. flowxp.manager@gmail.com ను సంప్రదించండి, మీ ప్లాన్ కోసం సురక్షిత చెల్లింపు లింక్ పంపుతాం.',
+  'Pricing is agreed with our team, not self-serve. Contact support@managerxp.com and we will send a secure payment link for your plan.': 'ధర మా బృందంతో నిర్ణయించబడుతుంది, స్వయంగా కాదు. support@managerxp.com ను సంప్రదించండి, మీ ప్లాన్ కోసం సురక్షిత చెల్లింపు లింక్ పంపుతాం.',
   'Only the owner can see the subscription.': 'యజమాని మాత్రమే సబ్‌స్క్రిప్షన్ చూడగలరు.',
   'Could not open the payment page.': 'చెల్లింపు పేజీ తెరవలేకపోయాం.',
   // Subscription (more)
@@ -17478,7 +17478,7 @@ export const KN: Record<string, string> = {
   'Pay {amount} now': 'ಈಗ {amount} ಪಾವತಿಸಿ',
   '{price}/month': '{price}/ತಿಂಗಳು',
   'Pricing on request': 'ಬೆಲೆ ಕೋರಿಕೆಯ ಮೇರೆಗೆ',
-  'Pricing is agreed with our team, not self-serve. Contact flowxp.manager@gmail.com and we will send a secure payment link for your plan.': 'ಬೆಲೆಯನ್ನು ನಮ್ಮ ತಂಡದೊಂದಿಗೆ ಒಪ್ಪಿಕೊಳ್ಳಲಾಗುತ್ತದೆ, ಸ್ವಯಂ ಅಲ್ಲ. flowxp.manager@gmail.com ಅನ್ನು ಸಂಪರ್ಕಿಸಿ, ನಿಮ್ಮ ಪ್ಲಾನ್‌ಗೆ ಸುರಕ್ಷಿತ ಪಾವತಿ ಲಿಂಕ್ ಕಳುಹಿಸುತ್ತೇವೆ.',
+  'Pricing is agreed with our team, not self-serve. Contact support@managerxp.com and we will send a secure payment link for your plan.': 'ಬೆಲೆಯನ್ನು ನಮ್ಮ ತಂಡದೊಂದಿಗೆ ಒಪ್ಪಿಕೊಳ್ಳಲಾಗುತ್ತದೆ, ಸ್ವಯಂ ಅಲ್ಲ. support@managerxp.com ಅನ್ನು ಸಂಪರ್ಕಿಸಿ, ನಿಮ್ಮ ಪ್ಲಾನ್‌ಗೆ ಸುರಕ್ಷಿತ ಪಾವತಿ ಲಿಂಕ್ ಕಳುಹಿಸುತ್ತೇವೆ.',
   'Only the owner can see the subscription.': 'ಮಾಲೀಕರು ಮಾತ್ರ ಚಂದಾದಾರಿಕೆ ನೋಡಬಹುದು.',
   'Could not open the payment page.': 'ಪಾವತಿ ಪುಟ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
   // Subscription (more)

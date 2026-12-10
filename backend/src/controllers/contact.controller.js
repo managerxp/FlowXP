@@ -6,7 +6,7 @@
 import { sendMail } from '../modules/mailer.js';
 import { checkEmail, checkName, firstError } from '../utils/validate.js';
 
-const CONTACT_EMAIL = 'flowxp.manager@gmail.com';   // the same address ContactPage.jsx shows directly
+const CONTACT_EMAIL = 'info@managerxp.com';   // the same address ContactPage.jsx shows directly
 const MAX_SUBJECT = 150;
 const MAX_MESSAGE = 4000;
 

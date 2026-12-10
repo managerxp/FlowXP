@@ -163,7 +163,7 @@ const Subscription = () => {
       {/* the one way to reach us: add-ons, WhatsApp credit, plan prices and questions */}
       <Card className="text-center">
         <p className="text-sm text-ink-500">For add-ons, WhatsApp credit, plan prices or any question, write to us.</p>
-        <a className="mt-3 inline-block rounded-lg border border-line px-6 py-2 text-sm font-medium text-ink-700" href={`mailto:flowxp.manager@gmail.com?subject=${encodeURIComponent('FlowXP subscription')}`}>Contact us</a>
+        <a className="mt-3 inline-block rounded-lg border border-line px-6 py-2 text-sm font-medium text-ink-700" href={`mailto:support@managerxp.com?subject=${encodeURIComponent('FlowXP subscription')}`}>Contact us</a>
       </Card>
     </div>
   );

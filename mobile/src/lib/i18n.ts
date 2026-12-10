@@ -1477,7 +1477,7 @@ export const HI: Record<string, string> = {
   'Pay {amount} now': 'अभी {amount} चुकाएँ',
   '{price}/month': '{price}/माह',
   'Pricing on request': 'कीमत अनुरोध पर',
-  'Pricing is agreed with our team, not self-serve. Contact flowxp.manager@gmail.com and we will send a secure payment link for your plan.': 'कीमत हमारी टीम के साथ तय होती है, खुद नहीं। flowxp.manager@gmail.com पर संपर्क करें और हम आपके प्लान के लिए सुरक्षित भुगतान लिंक भेजेंगे।',
+  'Pricing is agreed with our team, not self-serve. Contact support@managerxp.com and we will send a secure payment link for your plan.': 'कीमत हमारी टीम के साथ तय होती है, खुद नहीं। support@managerxp.com पर संपर्क करें और हम आपके प्लान के लिए सुरक्षित भुगतान लिंक भेजेंगे।',
   'Only the owner can see the subscription.': 'केवल मालिक सब्सक्रिप्शन देख सकता है।',
   'Could not open the payment page.': 'भुगतान पेज नहीं खुल सका।',
   // Subscription (more)

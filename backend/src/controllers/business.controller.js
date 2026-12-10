@@ -489,7 +489,7 @@ export const checkout = async (req, res) => {
     const plan = (await pool.query(`SELECT plan_code, name, price_monthly_paise, price_yearly_paise FROM plans WHERE plan_code = $1 AND is_active AND is_public`, [planCode])).rows[0];
     if (!plan) return res.status(404).json({ success: false, message: 'That plan is not available' });
     const paise = Number(cycle === 'YEARLY' ? plan.price_yearly_paise : plan.price_monthly_paise);
-    if (!(paise > 0)) return res.status(409).json({ success: false, message: 'This plan is priced with our team. Write to flowxp.manager@gmail.com and we will send a payment link.' });
+    if (!(paise > 0)) return res.status(409).json({ success: false, message: 'This plan is priced with our team. Write to support@managerxp.com and we will send a payment link.' });
     const { rows: [b] } = await pool.query(
       `SELECT b.name, u.name AS owner_name, u.email AS owner_email, u.phone AS owner_phone FROM businesses b JOIN users u ON u.user_id = b.owner_user_id WHERE b.business_id = $1`, [req.tenant.businessId]);
     // one open link per business: an older unpaid one is replaced, so there is never a choice of two prices to pay

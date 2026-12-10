@@ -11,7 +11,7 @@ import Reveal from '../components/Reveal.jsx';
 import { FAQ } from './content.js';
 import { PageHero, TextLink } from './parts.jsx';
 
-const EMAIL = 'flowxp.manager@gmail.com';
+const EMAIL = 'info@managerxp.com';
 
 /* The one bit of "delight" this deliberately form-free page earns: copying the address is one tap on a
    phone, rather than a long-press-to-select. Falls back to just the mailto link if the clipboard API is
