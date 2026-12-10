@@ -42,7 +42,7 @@ const google = (claims = {}, { ok = true } = {}) => {
 
 /* Start the flow the way a browser would, and come back with the cookie and the state Google would echo. */
 const start = () => {
-  const r = res(); oauth.googleStart({}, r);
+  const r = res(); oauth.googleStart({ query: {} }, r);
   const url = new URL(r.redirectedTo);
   return { r, url, cookie: r.cookies[STATE_COOKIE].value, state: url.searchParams.get('state'), nonce: url.searchParams.get('nonce') };
 };
