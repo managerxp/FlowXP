@@ -15,10 +15,10 @@ const KEY = 'flowxp.session';
 
 export type Outlet = { branch_id: number; name: string; is_primary: boolean };
 export type Business = {
-  business_id: number; name: string; business_type: string; distributor_enabled?: boolean; workshop_mode?: boolean; garage_kind?: 'BIKE' | 'CAR' | 'BOTH' | null; default_language?: string | null; currency: string; role: string; upi_vpa: string | null; /** the shop's set packaging charge in rupees; 0 = none */ packaging_charge?: number; packaging_auto?: boolean; /** joined the shared barcode list */ share_barcode_names?: boolean;
+  business_id: number; name: string; business_type: string; onboarding_step?: number; distributor_enabled?: boolean; workshop_mode?: boolean; garage_kind?: 'BIKE' | 'CAR' | 'BOTH' | null; default_language?: string | null; currency: string; role: string; upi_vpa: string | null; /** the shop's set packaging charge in rupees; 0 = none */ packaging_charge?: number; packaging_auto?: boolean; /** joined the shared barcode list */ share_barcode_names?: boolean;
   gst_enabled?: boolean; gst_options?: Partial<GstOptions>; subscription?: { feature_flags?: Record<string, boolean> }; permissions: Record<string, boolean>; effective_permissions?: Record<string, boolean>; branch_id: number | null; outlets: Outlet[];
 };
-export type User = { user_id: number; name: string; email: string; language?: string | null };
+export type User = { user_id: number; name: string; email: string; language?: string | null; phone?: string | null; email_verified?: boolean; phone_verified?: boolean };
 type State = { ready: boolean; token: string | null; user: User | null; businesses: Business[]; businessId: number | null; branchId: number | null };
 
 export const sessionStore = createStore<State>({ ready: false, token: null, user: null, businesses: [], businessId: null, branchId: null });

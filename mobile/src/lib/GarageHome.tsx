@@ -1,4 +1,5 @@
 /* The home of a mechanic garage on the phone: what is in the garage and what came in today. Big numbers and the vehicles in the garage; the few things the owner does all day are one tap away. */
+import { ConfirmContact } from './ConfirmContact.tsx';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
@@ -46,6 +47,7 @@ export default function GarageHome() {
             <SyncBadge />
           </View>
           <View style={{ paddingTop: 8 }}><OverdueBanner /></View>
+          <ConfirmContact />
           <View style={{ gap: 8, paddingHorizontal: 16, paddingTop: 12 }}>
             {can('billing') ? <Button title="New job card" onPress={() => router.push({ pathname: '/job-cards', params: { new: '1' } })} style={{ minHeight: 60 }} /> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>

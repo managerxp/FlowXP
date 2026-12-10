@@ -1,3 +1,4 @@
+import { ConfirmContact } from '../../lib/ConfirmContact.tsx';
 import { useCallback, useState } from 'react';
 import { tick } from '../../lib/haptic';
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
@@ -56,6 +57,7 @@ export default function Dashboard() {
         <Chips items={TABS} value={tab} onChange={setTab} />
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 60, gap: 8 }} refreshControl={<RefreshControl refreshing={d.busy && !!d.data} onRefresh={() => { tick(); void d.refresh(); }} />}>
           <OverdueBanner />
+          <ConfirmContact />
           {d.busy && !x ? <Loading /> : null}
           {d.error && !x ? <Failed message={d.error} onRetry={() => { void d.refresh(); }} /> : null}
 

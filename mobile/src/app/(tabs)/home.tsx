@@ -1,3 +1,4 @@
+import { ConfirmContact } from '../../lib/ConfirmContact.tsx';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { tick } from '../../lib/haptic';
 import { Ionicons } from '../../lib/icons.tsx';
@@ -200,6 +201,7 @@ function ShopHome() {
           <View style={{ paddingHorizontal: 16 }}><SyncBadge /></View>
           <SavedNote at={savedAt} />
           <OverdueBanner />
+          <ConfirmContact />
           {error && !data ? <Failed message={error} onRetry={() => { void refresh(); }} /> : null}
 
           {m ? <Hero sales={m.today_sales} change={change} bills={m.today_invoice_count} yesterday={m.yesterday_sales} worth={data?.sales?.today_items === undefined ? null : { items: data.sales.today_items, profit: data.sales.today_profit ?? null, uncosted: data.sales.uncosted_lines ?? 0 }} go={() => router.navigate('/sales')} /> : null}
