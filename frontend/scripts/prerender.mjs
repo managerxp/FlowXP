@@ -17,9 +17,10 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
 const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => p && existsSync(p));
+// app.html is made even without Chrome: nginx falls back to it for every /app address.
+copyFileSync(path.join(dist, 'index.html'), path.join(dist, 'app.html'));
 if (!CHROME) { console.warn('prerender: no Chrome found, skipped'); process.exit(0); }
 
-copyFileSync(path.join(dist, 'index.html'), path.join(dist, 'app.html'));
 const shell = readFileSync(path.join(dist, 'app.html'));
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
