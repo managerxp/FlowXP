@@ -30,7 +30,7 @@ import { Empty, Group as Card, Initials, Line, SectionTitle, Soft, Title, color,
 import { t } from '../../lib/i18n.ts';
 
 type Icon = React.ComponentProps<typeof Ionicons>['name'];
-type Item = { left: string; sub: string; icon: Icon; go: string; show?: boolean; main?: boolean };
+type Item = { left: string; sub: string; icon: Icon; go: string; show?: boolean; main?: boolean; feature?: string; locked?: boolean };
 type Group = { title: string; icon: Icon; items: Item[] };
 
 /* Everything that is not on a tab, grouped by what the owner is trying to do: sell, look after stock, deal with customers, understand the business, set up. Only what this person may use is shown. */
@@ -72,17 +72,17 @@ export default function More() {
       { left: 'Parts reports', sub: 'What to buy, what sells, stock age and value', icon: 'analytics-outline', go: '/parts-reports', show: parts && can('reports', 'inventory', 'purchases') },
       { left: 'Trade prices', sub: 'Price lists for garages and trade, and parts held for customers', icon: 'pricetags-outline', go: '/parts-trade', show: parts && can('billing', 'price_change', 'inventory') },
       { left: 'Receive parts', sub: 'A delivery: accepted, damaged and rejected counted apart', icon: 'download-outline', go: '/parts-receive', show: can('grn') },
-      { left: 'Suppliers and stock coming in', sub: 'Who you buy from, and receive a delivery', icon: 'people-outline', go: '/suppliers', show: can('suppliers', 'purchases', 'inventory') },
+      { left: 'Suppliers and stock coming in', sub: 'Who you buy from, and receive a delivery', icon: 'people-outline', go: '/suppliers', feature: 'purchases', show: can('suppliers', 'purchases', 'inventory') },
       { left: 'Staff', sub: 'People, attendance and payroll', icon: 'people-circle-outline', go: '/workshop-staff', show: can('hr', 'payroll') }
     ] },
     { title: 'Your business', icon: 'stats-chart-outline', items: [
       { left: 'What we earned', sub: 'Labour and parts earned, by day and mechanic', icon: 'stats-chart-outline', go: '/job-earnings', show: can('billing') },
       { left: 'Day Book', sub: 'End of Day, profit, cash and bank in one place', icon: 'book-outline', go: '/day-book', main: true, show: can('billing', 'reports', 'expenses') },
       { left: 'Reports', sub: 'How much you earned, and download it', icon: 'stats-chart-outline', go: '/reports', main: true, show: can('reports') },
-      { left: 'Expenses', sub: 'Rent, salary, electricity: what you spent', icon: 'receipt-outline', go: '/expenses', show: can('expenses') },
-      { left: 'Estimates', sub: 'A price before the sale: share it, then make the invoice', icon: 'document-text-outline', go: '/estimates', show: can('billing') && hasFeature(business, 'estimates') },
-      { left: 'Other income', sub: 'Interest, rent received, scrap: money in that is not from a bill', icon: 'cash-outline', go: '/other-income', show: can('expenses') && hasFeature(business, 'other_income') },
-      { left: 'Messaging', sub: 'WhatsApp or SMS: vehicle ready, estimate, offers', icon: 'chatbubbles-outline', go: '/messaging', show: canMessaging(business?.role) },
+      { left: 'Expenses', sub: 'Rent, salary, electricity: what you spent', icon: 'receipt-outline', go: '/expenses', feature: 'expenses', show: can('expenses') },
+      { left: 'Estimates', sub: 'A price before the sale: share it, then make the invoice', icon: 'document-text-outline', go: '/estimates', feature: 'estimates', show: can('billing') },
+      { left: 'Other income', sub: 'Interest, rent received, scrap: money in that is not from a bill', icon: 'cash-outline', go: '/other-income', feature: 'other_income', show: can('expenses') },
+      { left: 'Messaging', sub: 'WhatsApp or SMS: vehicle ready, estimate, offers', icon: 'chatbubbles-outline', go: '/messaging', feature: 'messaging', show: canMessaging(business?.role) },
     ] }
   ];
 
@@ -91,57 +91,58 @@ export default function More() {
     { title: 'Sell', icon: 'cart-outline', items: [
       { left: 'Bills on hold', sub: 'Resume or discard', icon: 'pause-circle-outline', go: '/held', main: true },
       { left: 'Bills waiting to send', sub: 'Made without internet, and recent', icon: 'cloud-upload-outline', go: '/waiting' },
-      { left: 'Estimates', sub: 'A price before the sale: share it, then make the invoice', icon: 'document-text-outline', go: '/estimates', show: can('billing') && hasFeature(business, 'estimates') },
+      { left: 'Estimates', sub: 'A price before the sale: share it, then make the invoice', icon: 'document-text-outline', go: '/estimates', feature: 'estimates', show: can('billing') && !wholesale },
       { left: 'Credit and debit notes', sub: 'Goods that came back, and goods sent back to suppliers', icon: 'receipt-outline', go: '/notes', show: !wholesale && (can('purchases') || can('refunds')) }
     ] },
     { title: 'Restaurant', icon: 'restaurant-outline', items: [
       { left: 'New online orders', sub: 'Zomato, Swiggy, QR and website orders waiting to be accepted', icon: 'notifications-outline', go: '/incoming', show: PLATFORMS_ON && food && can('billing', 'kitchen') },
       { left: 'Deliveries', sub: 'Open deliveries, their riders and where each has got to', icon: 'bicycle-outline', go: '/deliveries', show: food && can('billing', 'kitchen') },
-      { left: 'Kitchen screen', sub: 'What to make, what is ready to serve', icon: 'restaurant-outline', go: '/kitchen', show: food },
-      { left: 'Bookings and waiting', sub: 'Tables booked, guests waiting for one', icon: 'calendar-outline', go: '/reservations', show: food },
-      { left: 'Kitchen performance', sub: 'How long dishes take', icon: 'timer-outline', go: '/kitchen-performance', show: food && can('reports') },
-      { left: 'Delivery platforms and settlements', sub: 'Connect Zomato, Swiggy and others, and check what they paid', icon: 'bicycle-outline', go: '/delivery-platforms', show: PLATFORMS_ON && food && canDelivery((p) => allowed(business, p)) }
+      { left: 'Tables', sub: 'The floor plan and orders by table', icon: 'grid-outline', go: '/tables', feature: 'tables', show: food && !hasFeature(business, 'tables') },
+      { left: 'Kitchen screen', sub: 'What to make, what is ready to serve', icon: 'restaurant-outline', go: '/kitchen', feature: 'kitchen', show: food },
+      { left: 'Bookings and waiting', sub: 'Tables booked, guests waiting for one', icon: 'calendar-outline', go: '/reservations', feature: 'reservations', show: food },
+      { left: 'Kitchen performance', sub: 'How long dishes take', icon: 'timer-outline', go: '/kitchen-performance', feature: 'kitchen', show: food && can('reports') },
+      { left: 'Delivery platforms and settlements', sub: 'Connect Zomato, Swiggy and others, and check what they paid', icon: 'bicycle-outline', go: '/delivery-platforms', feature: 'integrations', show: PLATFORMS_ON && food && canDelivery((p) => allowed(business, p)) }
     ] },
     { title: 'Salon', icon: 'cut-outline', items: [
-      { left: 'Appointments', sub: 'Who is booked, who has arrived', icon: 'calendar-outline', go: '/appointments', show: salon },
+      { left: 'Appointments', sub: 'Who is booked, who has arrived', icon: 'calendar-outline', go: '/appointments', feature: 'salon_appointments', show: salon },
       { left: 'Clients', sub: 'Visits, memberships, notes and history', icon: 'heart-outline', go: '/salon-clients', show: salon },
       { left: 'Service menu', sub: 'What you offer, its price and how long it takes', icon: 'cut-outline', go: '/salon-services', show: salon && can('products') },
-      { left: 'Memberships and packages', sub: 'What you sell besides single services', icon: 'ribbon-outline', go: '/salon-plans', show: salon && can('products') },
+      { left: 'Memberships and packages', sub: 'What you sell besides single services', icon: 'ribbon-outline', go: '/salon-plans', feature: 'salon_memberships', show: salon && can('products') },
       { left: 'Team', sub: 'Who is in today, and commission', icon: 'people-circle-outline', go: '/salon-team', show: salon },
       { left: 'Salon stock', sub: 'What is running low or expiring, batches on the shelf, add stock', icon: 'flask-outline', go: '/salon-stock', show: salon && can('inventory', 'reports') },
       { left: 'Salon reports', sub: 'Today at a glance, and every report', icon: 'stats-chart-outline', go: '/salon-reports', show: salon },
       { left: 'Salon settings', sub: 'Hours, booking, tax, loyalty, reminders and campaigns', icon: 'options-outline', go: '/salon-settings', show: salon && canSalonSetup(business?.role) }
     ] },
     { title: 'Clothing and footwear', icon: 'shirt-outline', items: [
-      { left: 'Styles and sizes', sub: 'Each product with every size and colour, and what is left', icon: 'shirt-outline', go: '/clothing', show: clothing && can('billing', 'inventory', 'products') },
-      { left: 'Clothing insights', sub: 'What sells, what earns and what sits', icon: 'stats-chart-outline', go: '/clothing-insights', show: clothing && can('reports', 'inventory', 'products') }
+      { left: 'Styles and sizes', sub: 'Each product with every size and colour, and what is left', icon: 'shirt-outline', go: '/clothing', feature: 'cl_catalog', show: clothing && can('billing', 'inventory', 'products') },
+      { left: 'Clothing insights', sub: 'What sells, what earns and what sits', icon: 'stats-chart-outline', go: '/clothing-insights', feature: 'cl_catalog', show: clothing && can('reports', 'inventory', 'products') }
     ] },
     { title: 'Gym', icon: 'barbell-outline', items: [
-      { left: 'Gym front desk', sub: 'Let members in: scan a pass or find them', icon: 'barbell-outline', go: '/gym', show: gym && can('gym_desk') },
+      { left: 'Gym front desk', sub: 'Let members in: scan a pass or find them', icon: 'barbell-outline', go: '/gym', feature: 'gym_access', show: gym && can('gym_desk') },
       { left: 'Gym members', sub: 'Find a member, sell or renew a membership, freeze it, add a new member', icon: 'people-outline', go: '/gym-members', show: gym && can('gym_members', 'gym_desk') },
-      { left: 'Who came today', sub: 'Visits so far today, and who is still inside', icon: 'time-outline', go: '/gym-attendance', show: gym && can('gym_desk', 'gym_members') },
-      { left: 'Gym classes', sub: 'Today’s classes: who booked, who came', icon: 'calendar-outline', go: '/gym-classes', show: gym && can('gym_desk', 'gym_trainer') },
+      { left: 'Who came today', sub: 'Visits so far today, and who is still inside', icon: 'time-outline', go: '/gym-attendance', feature: 'gym_access', show: gym && can('gym_desk', 'gym_members') },
+      { left: 'Gym classes', sub: 'Today’s classes: who booked, who came', icon: 'calendar-outline', go: '/gym-classes', feature: 'gym_classes', show: gym && can('gym_desk', 'gym_trainer') },
       { left: 'Gym plans', sub: 'What the gym sells, for how long and for how much', icon: 'pricetags-outline', go: '/gym-plans', show: gym && canGymSetup((p) => allowed(business, p)) },
       { left: 'Gym settings', sub: 'Check-in rules, hours, holidays and the entrance QR', icon: 'settings-outline', go: '/gym-settings', show: gym && canGymSetup((p) => allowed(business, p)) }
     ] },
     { title: 'Gaming', icon: 'game-controller-outline', items: [
-      { left: 'Lounge board', sub: 'Every station with its timer: start, pause, stop, take payment', icon: 'game-controller-outline', go: '/gaming', show: gaming && can('gaming_desk', 'gaming_setup') },
-      { left: 'Bookings', sub: 'Who has a station and when; start the timer when they arrive', icon: 'calendar-number-outline', go: '/gaming-bookings', show: gaming && can('gaming_desk', 'gaming_setup') },
-      { left: 'Players', sub: 'Find a player, add one, top up a prepaid wallet', icon: 'person-add-outline', go: '/gaming-players', show: gaming && can('gaming_desk', 'gaming_setup') },
-      { left: 'Tournaments', sub: 'Entries, entry fees and check-in', icon: 'trophy-outline', go: '/gaming-tournaments', show: gaming && can('gaming_desk', 'gaming_setup') },
-      { left: 'Lounge takings', sub: 'Gaming time against food and drink, hours played, best stations', icon: 'stats-chart-outline', go: '/gaming-reports', show: gaming && can('gaming_setup', 'reports') },
-      { left: 'Gaming set-up', sub: 'Stations, rates, offers and the lounge rules', icon: 'construct-outline', go: '/gaming-setup', show: gaming && canGamingSetup((p) => allowed(business, p)) }
+      { left: 'Lounge board', sub: 'Every station with its timer: start, pause, stop, take payment', icon: 'game-controller-outline', go: '/gaming', feature: 'gaming_stations', show: gaming && can('gaming_desk', 'gaming_setup') },
+      { left: 'Bookings', sub: 'Who has a station and when; start the timer when they arrive', icon: 'calendar-number-outline', go: '/gaming-bookings', feature: 'gaming_bookings', show: gaming && can('gaming_desk', 'gaming_setup') },
+      { left: 'Players', sub: 'Find a player, add one, top up a prepaid wallet', icon: 'person-add-outline', go: '/gaming-players', feature: 'gaming_stations', show: gaming && can('gaming_desk', 'gaming_setup') },
+      { left: 'Tournaments', sub: 'Entries, entry fees and check-in', icon: 'trophy-outline', go: '/gaming-tournaments', feature: 'gaming_tournaments', show: gaming && can('gaming_desk', 'gaming_setup') },
+      { left: 'Lounge takings', sub: 'Gaming time against food and drink, hours played, best stations', icon: 'stats-chart-outline', go: '/gaming-reports', feature: 'gaming_stations', show: gaming && can('gaming_setup', 'reports') },
+      { left: 'Gaming set-up', sub: 'Stations, rates, offers and the lounge rules', icon: 'construct-outline', go: '/gaming-setup', feature: 'gaming_stations', show: gaming && canGamingSetup((p) => allowed(business, p)) }
     ] },
     { title: 'Spare parts', icon: 'car-outline', items: [
-      { left: 'Find a part', sub: 'By name, barcode or any part number: price, stock and shelf', icon: 'search-outline', go: '/parts', show: parts && can('billing', 'parts_catalog', 'warehouse', 'inventory') },
-      { left: 'Parts for a vehicle', sub: 'What fits a car or bike, each marked verified or not', icon: 'car-outline', go: '/parts-vehicle', show: parts && can('billing', 'parts_catalog', 'warehouse') },
-      { left: 'Racks and bins', sub: 'Look in a bin, put stock away, move it between bins', icon: 'file-tray-stacked-outline', go: '/parts-warehouse', show: parts && can('warehouse', 'grn', 'stock_count') },
-      { left: 'Receive parts', sub: 'A delivery: accepted, damaged and rejected counted apart', icon: 'download-outline', go: '/parts-receive', show: parts && can('grn') },
-      { left: 'Manage parts', sub: 'Add parts, numbers, vehicles and racks', icon: 'construct-outline', go: '/parts-manage', show: parts && can('parts_catalog', 'warehouse') },
-      { left: 'Job cards', sub: 'Vehicles in for service: parts, labour and one bill', icon: 'build-outline', go: '/job-cards', show: parts && workshop && can('billing') },
+      { left: 'Find a part', sub: 'By name, barcode or any part number: price, stock and shelf', icon: 'search-outline', go: '/parts', feature: 'ap_catalog', show: parts && can('billing', 'parts_catalog', 'warehouse', 'inventory') },
+      { left: 'Parts for a vehicle', sub: 'What fits a car or bike, each marked verified or not', icon: 'car-outline', go: '/parts-vehicle', feature: 'ap_catalog', show: parts && can('billing', 'parts_catalog', 'warehouse') },
+      { left: 'Racks and bins', sub: 'Look in a bin, put stock away, move it between bins', icon: 'file-tray-stacked-outline', go: '/parts-warehouse', feature: 'ap_racks', show: parts && can('warehouse', 'grn', 'stock_count') },
+      { left: 'Receive parts', sub: 'A delivery: accepted, damaged and rejected counted apart', icon: 'download-outline', go: '/parts-receive', feature: 'ap_grn', show: parts && can('grn') },
+      { left: 'Manage parts', sub: 'Add parts, numbers, vehicles and racks', icon: 'construct-outline', go: '/parts-manage', feature: 'ap_catalog', show: parts && can('parts_catalog', 'warehouse') },
+      { left: 'Job cards', sub: 'Vehicles in for service: parts, labour and one bill', icon: 'build-outline', go: '/job-cards', feature: 'ap_jobcards', show: parts && workshop && can('billing') },
       { left: 'Labour and services', sub: 'What you charge for work: oil change, alignment', icon: 'pricetag-outline', go: '/job-services', show: parts && workshop && can('billing') },
       { left: 'What we earned', sub: 'Labour and parts earned, by day and mechanic', icon: 'stats-chart-outline', go: '/job-earnings', show: parts && workshop && can('billing') },
-      { left: 'Staff', sub: 'People, attendance and payroll', icon: 'people-circle-outline', go: '/workshop-staff', show: parts && workshop && can('hr', 'payroll') },
+      { left: 'Staff', sub: 'People, attendance and payroll', icon: 'people-circle-outline', go: '/workshop-staff', feature: 'ap_staff', show: parts && workshop && can('hr', 'payroll') },
       { left: 'Mechanic mode', sub: 'Show job cards, labour and staff, or hide them for a parts-only shop', icon: 'build-outline', go: '/mechanic-mode', show: parts && business?.role === 'OWNER' }
     ] },
     { title: 'Pharmacy', icon: 'medkit-outline', items: [
@@ -150,14 +151,14 @@ export default function More() {
       { left: 'Medicines and items', sub: 'Add, change and price what you stock', icon: 'medkit-outline', go: '/medicine-admin', show: pharmacy && can('products') }
     ] },
     { title: 'Wholesale', icon: 'business-outline', items: [
-      { left: 'Orders', sub: 'What customers have ordered', icon: 'clipboard-outline', go: '/wholesale-orders', show: wholesale },
+      { left: 'Orders', sub: 'What customers have ordered', icon: 'clipboard-outline', go: '/wholesale-orders', feature: 'wholesale_orders', show: wholesale },
       { left: 'Customer accounts', sub: 'Who owes what, and their credit', icon: 'wallet-outline', go: '/wholesale-customers', show: wholesale },
       { left: 'Collect payment', sub: 'A customer pays what they owe', icon: 'cash-outline', go: '/collect', show: wholesale },
       { left: 'Returns', sub: 'Goods a shop sent back, and goods sent back to a supplier', icon: 'return-down-back-outline', go: '/returns', show: wholesale },
-      { left: 'Price lists', sub: 'Who pays what, and offer prices', icon: 'pricetags-outline', go: '/price-lists', show: wholesale && can('pricing', 'sales_orders') },
-      { left: 'Buying', sub: 'Orders to suppliers, and goods coming in', icon: 'cart-outline', go: '/purchasing', show: wholesale && can('purchases') },
-      { left: 'Warehouse', sub: 'Pick, pack and send out orders', icon: 'business-outline', go: '/warehouse', show: wholesale },
-      { left: 'Moving stock', sub: 'Send goods between warehouses, and receive them', icon: 'swap-horizontal-outline', go: '/transfers', show: wholesale && can('inventory', 'fulfilment') },
+      { left: 'Price lists', sub: 'Who pays what, and offer prices', icon: 'pricetags-outline', go: '/price-lists', feature: 'wholesale_pricing', show: wholesale && can('pricing', 'sales_orders') },
+      { left: 'Buying', sub: 'Orders to suppliers, and goods coming in', icon: 'cart-outline', go: '/purchasing', feature: 'purchases', show: wholesale && can('purchases') },
+      { left: 'Warehouse', sub: 'Pick, pack and send out orders', icon: 'business-outline', go: '/warehouse', feature: 'wholesale_fulfilment', show: wholesale },
+      { left: 'Moving stock', sub: 'Send goods between warehouses, and receive them', icon: 'swap-horizontal-outline', go: '/transfers', feature: 'wholesale_fulfilment', show: wholesale && can('inventory', 'fulfilment') },
       { left: 'Wholesale reports', sub: 'Sales, buying, stock and money, pick a report', icon: 'document-text-outline', go: '/wholesale-reports', show: wholesale && can('reports') },
       { left: 'Wholesale settings', sub: 'Credit rules, stock rules, messages and salespeople', icon: 'settings-outline', go: '/wholesale-settings', show: wholesale && can('settings') }
     ] },
@@ -175,33 +176,33 @@ export default function More() {
       { left: 'Stock', sub: 'What is running low, and fix a count', icon: 'layers-outline', go: '/stock', main: true, show: can('inventory') },
       { left: 'Stock counts', sub: 'Scan the shelf and see what differs', icon: 'clipboard-outline', go: '/stock-counts', show: retail && can('inventory') },
       { left: 'Use-by dates', sub: 'What is expiring, and what has expired', icon: 'time-outline', go: '/expiry', show: retail },
-      { left: 'Suppliers and stock coming in', sub: 'Who you buy from, and receive a delivery', icon: 'people-outline', go: '/suppliers', show: can('suppliers', 'purchases', 'inventory') },
+      { left: 'Suppliers and stock coming in', sub: 'Who you buy from, and receive a delivery', icon: 'people-outline', go: '/suppliers', feature: 'purchases', show: can('suppliers', 'purchases', 'inventory') },
       { left: "Scan a supplier's bill", sub: 'Photo or PDF: the items are read and added to stock', icon: 'scan-outline', go: '/receive', show: retail && can('inventory') },
       { left: 'Stock requests', sub: 'Ask another outlet for stock, or send what it asked for', icon: 'git-pull-request-outline', go: '/stock-requests', show: several && can('inventory') }
     ] },
     { title: 'Customers', icon: 'people-outline', items: [
       { left: 'Customers', sub: 'Their bills, and what they still owe', icon: 'person-outline', go: '/customers', main: true, show: can('customers', 'billing') },
-      { left: 'Member desk', sub: 'Find a member, stamp their card, give a reward', icon: 'ribbon-outline', go: '/member-desk', show: can('billing') && hasFeature(business, 'loyalty_programmes') && !wholesale },
-      { left: 'Card results', sub: 'How your loyalty cards are doing', icon: 'stats-chart-outline', go: '/loyalty-results', show: canLoyalty(business?.role) && hasFeature(business, 'loyalty_programmes') && !wholesale },
-      { left: 'Loyalty cards', sub: 'Make cards, rewards and the join QR', icon: 'color-palette-outline', go: '/loyalty-cards', show: canLoyalty(business?.role) && hasFeature(business, 'loyalty_programmes') && !wholesale },
+      { left: 'Member desk', sub: 'Find a member, stamp their card, give a reward', icon: 'ribbon-outline', go: '/member-desk', feature: 'loyalty_programmes', show: can('billing') && !wholesale },
+      { left: 'Card results', sub: 'How your loyalty cards are doing', icon: 'stats-chart-outline', go: '/loyalty-results', feature: 'loyalty_programmes', show: canLoyalty(business?.role) && !wholesale },
+      { left: 'Loyalty cards', sub: 'Make cards, rewards and the join QR', icon: 'color-palette-outline', go: '/loyalty-cards', feature: 'loyalty_programmes', show: canLoyalty(business?.role) && !wholesale },
       { left: 'Offers', sub: 'Discounts the till applies by itself', icon: 'pricetag-outline', go: '/offers', show: (retail || food) && canOffers((p) => allowed(business, p)) },
-      { left: 'Loyalty & coupons', sub: 'Coupons', icon: 'gift-outline', go: '/loyalty', show: canLoyalty(business?.role) && !wholesale },
-      { left: 'Messaging', sub: 'WhatsApp or SMS: bills, bookings, offers', icon: 'chatbubbles-outline', go: '/messaging', show: canMessaging(business?.role) },
-      { left: 'Reviews', sub: 'What customers said after their bill', icon: 'star-outline', go: '/reviews', show: can('settings') && hasFeature(business, 'reviews') }
+      { left: 'Loyalty & coupons', sub: 'Coupons', icon: 'gift-outline', go: '/loyalty', feature: 'loyalty', show: canLoyalty(business?.role) && !wholesale },
+      { left: 'Messaging', sub: 'WhatsApp or SMS: bills, bookings, offers', icon: 'chatbubbles-outline', go: '/messaging', feature: 'messaging', show: canMessaging(business?.role) },
+      { left: 'Reviews', sub: 'What customers said after their bill', icon: 'star-outline', go: '/reviews', feature: 'reviews', show: can('settings') }
     ] },
     { title: 'Business', icon: 'stats-chart-outline', items: [
-      { left: 'Payroll', sub: 'Salary from attendance, PF, ESI and tax', icon: 'wallet-outline', go: '/payroll', show: can('payroll') && hasFeature(business, 'payroll') },
+      { left: 'Payroll', sub: 'Salary from attendance, PF, ESI and tax', icon: 'wallet-outline', go: '/payroll', feature: 'payroll', show: can('payroll') },
       { left: 'Day Book', sub: 'End of Day, profit, cash and bank in one place', icon: 'book-outline', go: '/day-book', main: true, show: can('billing', 'reports', 'expenses') },
       { left: 'Reports', sub: 'How much you sold, and what sells best', icon: 'stats-chart-outline', go: '/reports', main: true, show: can('reports') },
       { left: 'More reports', sub: gstOn ? 'Day Book, profit and loss, GST, stock, who owes you' : 'Day Book, profit and loss, stock, who owes you', icon: 'document-text-outline', go: '/biz-reports', show: can('reports', 'gst', 'inventory') },
-      { left: 'Ask Flow AI', sub: 'Questions about your business, in plain words', icon: 'sparkles-outline', go: '/flow-ai', show: can('ai') },
-      { left: 'Expenses', sub: 'Rent, salary, electricity: what you spent', icon: 'receipt-outline', go: '/expenses', show: can('expenses') },
-      { left: 'Other income', sub: 'Interest, rent received, scrap: money in that is not from a bill', icon: 'cash-outline', go: '/other-income', show: can('expenses') && hasFeature(business, 'other_income') },
+      { left: 'Ask Flow AI', sub: 'Questions about your business, in plain words', icon: 'sparkles-outline', go: '/flow-ai', feature: 'ai', show: can('ai') },
+      { left: 'Expenses', sub: 'Rent, salary, electricity: what you spent', icon: 'receipt-outline', go: '/expenses', feature: 'expenses', show: can('expenses') },
+      { left: 'Other income', sub: 'Interest, rent received, scrap: money in that is not from a bill', icon: 'cash-outline', go: '/other-income', feature: 'other_income', show: can('expenses') },
       { left: 'GST filing', sub: 'GSTR-1 file, GSTR-3B figures, e-invoice', icon: 'document-attach-outline', go: '/gst-filing', show: gstOn && canManageTeam(business?.role) && can('gst') },
       { left: 'Accountant pack', sub: 'A ZIP of your books for the accountant', icon: 'briefcase-outline', go: '/accountant-pack', show: can('export') },
-      { left: 'Profitability', sub: 'What your sales leave after food cost, fees and commission', icon: 'trending-up-outline', go: '/profitability', show: food && can('reports') },
-      { left: 'Forecast', sub: 'The week ahead, and what to buy for it', icon: 'analytics-outline', go: '/forecast', show: food && can('reports') },
-      { left: 'Revenue leakage', sub: 'Unusual discounts, cancellations, refunds and wastage', icon: 'shield-outline', go: '/leakage', show: food && can('settings') }
+      { left: 'Profitability', sub: 'What your sales leave after food cost, fees and commission', icon: 'trending-up-outline', go: '/profitability', feature: 'advanced_reports', show: food && can('reports') },
+      { left: 'Forecast', sub: 'The week ahead, and what to buy for it', icon: 'analytics-outline', go: '/forecast', feature: 'advanced_reports', show: food && can('reports') },
+      { left: 'Revenue leakage', sub: 'Unusual discounts, cancellations, refunds and wastage', icon: 'shield-outline', go: '/leakage', feature: 'advanced_reports', show: food && can('settings') }
     ] },
     { title: 'Team', icon: 'people-circle-outline', items: [
       { left: 'Staff', sub: 'Who can sign in, their role and outlet', icon: 'people-circle-outline', go: '/staff', show: canManageTeam(business?.role) },
@@ -219,7 +220,8 @@ export default function More() {
     { left: 'Switch outlet', sub: outlet?.name ?? '', icon: 'swap-vertical-outline', go: '/choose', show: several }
   ] as Item[]).filter((i) => i.show !== false);
   const shown0 = (business?.business_type === 'MECHANIC' ? garageGroups : groups)
-    .map((g) => ({ ...g, items: g.items.filter((i) => i.show !== false) }))
+    // what the plan lacks stays on the list, marked as premium, and opens the plan page
+    .map((g) => ({ ...g, items: g.items.filter((i) => i.show !== false).map((i): Item => (i.feature && !hasFeature(business, i.feature) ? { ...i, icon: 'lock-closed-outline', sub: 'Premium feature. Upgrade your plan to use it.', go: '/subscription', main: false, locked: true } : i)) }))
     .filter((g) => g.items.length);
   /* The everyday options sit outside the grid as rows (once each); the groups keep the rest. */
   const top = shown0.flatMap((g) => g.items.filter((i) => i.main)).filter((i, n, all) => all.findIndex((o) => o.go === i.go) === n);
@@ -252,9 +254,9 @@ export default function More() {
               ) : (
                 <>
                 {top.length ? <SectionTitle>Quick access</SectionTitle> : null}
-                <Card><Rows>{top.map((i) => <Line key={i.go} icon={i.icon} left={i.left} sub={i.sub} onPress={() => go(i)} />)}</Rows></Card>
+                <Card><Rows>{top.map((i) => <Line key={i.left + i.go} icon={i.icon} left={i.left} sub={i.sub} onPress={() => go(i)} />)}</Rows></Card>
                 {shown.map((g) => <View key={g.title}><SectionTitle>{g.title}</SectionTitle><Card><Rows>{g.items.map((i) => <Line key={i.left + i.go} icon={i.icon} left={i.left} sub={i.sub} onPress={() => go(i)} />)}</Rows></Card></View>)}
-                <SectionTitle>Settings and help</SectionTitle><Card><Rows>{foot.map((i) => <Line key={i.go} icon={i.icon} left={i.left} sub={i.sub} onPress={() => go(i)} />)}</Rows></Card>
+                <SectionTitle>Settings and help</SectionTitle><Card><Rows>{foot.map((i) => <Line key={i.left + i.go} icon={i.icon} left={i.left} sub={i.sub} onPress={() => go(i)} />)}</Rows></Card>
                 </>
               )}
               <SectionTitle>Account</SectionTitle>

@@ -2,9 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { goBack } from '../lib/nav.ts';
 import { router, useLocalSearchParams } from 'expo-router';
-import { payRequestLines, upiPayLink } from '../lib/upiBill.ts';
-import { printReceipt } from '../lib/print.ts';
-import { COLUMNS } from '../lib/escpos.ts';
 import { kvGet, kvSet, useScope } from '../lib/local.ts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, NetworkError, newKey } from '../lib/api.ts';
@@ -129,7 +126,7 @@ export default function Pay() {
     setBusy(true); setError('');
     try {
       const invoice = await api.post<{ invoice_id: number }>(`/orders/${orderId}/bill`, { ...(packOn ? { packaging: true } : {}), ...billCuts(), ...(redeemBody ? { redeem_points: redeemBody.points, ...(redeemBody.membershipId ? { spend_membership_id: redeemBody.membershipId } : {}) } : {}), ...(split ? { payments: split.parts.map((p) => ({ method: p.method, amount: p.amountPaise == null ? 'REST' : p.amountPaise / 100 })) } : plan.payNowPaise === 0 ? {} : { payment: { method, amount: plan.payNowPaise ? plan.payNowPaise / 100 : 'FULL', ...(reference.trim() ? { reference_number: reference.trim() } : {}) } }), apply_promotions: true }, { idempotencyKey: orderKey.current });
-      router.replace({ pathname: '/receipt', params: { fresh: '1', id: String(invoice.invoice_id), change: change > 0 ? String(change) : '' } });
+      router.replace({ pathname: '/receipt', params: { fresh: '1', id: String(invoice.invoice_id), change: change > 0 ? String(change) : '', upi: upiParam } });
     } catch (e) {
       refused(e);
       setError(e instanceof NetworkError ? 'No internet. The order is still open and nothing was billed. Tap again when the internet is back. It will not be billed twice.' : e instanceof ApiError ? e.message : 'Could not make the bill');
@@ -153,9 +150,9 @@ export default function Pay() {
       clearSale(); markDone('first_bill');
       if (taken.kind === 'queued') {
         await refreshCounts(); void syncAll();
-        router.replace({ pathname: '/receipt', params: { fresh: '1', local: taken.entry.id, change: change > 0 ? String(change) : '' } });
+        router.replace({ pathname: '/receipt', params: { fresh: '1', local: taken.entry.id, change: change > 0 ? String(change) : '', upi: upiParam } });
       } else {
-        router.replace({ pathname: '/receipt', params: { fresh: '1', id: String(taken.invoiceId), change: change > 0 ? String(change) : '' } });
+        router.replace({ pathname: '/receipt', params: { fresh: '1', id: String(taken.invoiceId), change: change > 0 ? String(change) : '', upi: upiParam } });
       }
     } catch (e) {
       refused(e);
@@ -164,31 +161,14 @@ export default function Pay() {
   };
 
   const vpa = business?.upi_vpa;
-  const [printing, setPrinting] = useState(false);
-  const [printNote, setPrintNote] = useState('');
-  const [printProblem, setPrintProblem] = useState('');
-
-  /* UPI: nothing is shown on the phone. The bill is printed with a QR code for exactly what is owed; the customer scans the paper and their UPI app opens with the amount filled in. */
-  const printUpiBill = async () => {
-    if (!vpa || !summary) return;
-    setPrinting(true); setPrintNote(''); setPrintProblem('');
-    try {
-      const now = plan.payNowPaise ?? total;
-      const paper = (await kvGet('paper')) === '80' ? '80' : '58';
-      const lines = payRequestLines({ width: COLUMNS[paper], businessName: business?.name || 'FlowXP', title: orderId && order.data ? (order.data.table_name ?? order.data.order_number) : null, customer: customer?.name ?? null, summary, totalPaise: total, payNowPaise: plan.payNowPaise });
-      const how = await printReceipt(lines.join('\n'), paper, { qr: upiPayLink(vpa, business?.name || 'FlowXP', now) });
-      setPrintNote(how === 'fallback' ? t("Could not use the thermal printer, so the bill went to the phone's print screen.") : t('Printed. Give it to the customer to scan, then confirm the money has arrived.'));
-    } catch (e) { setPrintProblem(e instanceof Error ? e.message : t('Could not print.')); } finally { setPrinting(false); }
-  };
-  const upiNow = plan.payNowPaise ?? total;
+  // the part being paid by UPI: the receipt then carries a QR code for it, and the customer scans the paper
+  const upiPaise = split ? split.parts.reduce((n, x) => n + (x.method === 'UPI' ? x.amountPaise ?? total - splitFixed : 0), 0) : how === 'FULL' && method === 'UPI' ? total : 0;
+  const upiParam = vpa && upiPaise > 0 ? String(upiPaise) : '';
   const upiPanel = method === 'UPI' && how === 'FULL' ? (
     <View style={[s.card, { gap: 10 }]}>
       {vpa ? (
         <>
-          <Soft>{t('The bill is printed with a QR code for exactly {amount}. The customer scans the paper and their UPI app opens with the amount filled in.', { amount: rupees(upiNow) })}</Soft>
-          <Button title={t('Print the bill with the UPI QR')} onPress={() => { void printUpiBill(); }} busy={printing} disabled={total <= 0 || !plan.ok} />
-          <ErrorText>{printProblem}</ErrorText>
-          {printNote ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok }}>{printNote}</Text> : null}
+          <Soft>{t('The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.', { amount: rupees(total) })}</Soft>
         </>
       ) : <Soft>This business has no UPI ID set up. Add one in Settings (the owner can), or take the payment another way.</Soft>}
       <TextInput style={[s.input, { alignSelf: 'stretch' }]} value={reference} onChangeText={setReference} placeholder="UPI reference (optional)" accessibilityLabel="UPI reference" />
@@ -197,7 +177,7 @@ export default function Pay() {
   const HOWS: { id: PayHow; label: string }[] = [{ id: 'FULL', label: t('Pay in full') }, { id: 'SPLIT', label: t('Split') }, { id: 'LATER', label: t('Pay later') }];
   const confirmTitle = how === 'LATER' ? t('Save the bill, {amount} unpaid', { amount: rupees(total) })
     : how === 'SPLIT' ? t('Payment received, make the bill')
-    : method === 'CASH' ? 'Cash received, make the bill' : method === 'UPI' ? 'Money received, make the bill' : 'Card paid, make the bill';
+    : method === 'CASH' ? 'Cash received, make the bill' : method === 'UPI' ? (vpa ? t('Make the bill') : 'Money received, make the bill') : 'Card paid, make the bill';
   const levyOptions = !orderId ? ([
     gst.tcs ? ['tcs', t('Collect TCS ({rate}%)', { rate: gst.tcsRate })] : null,
     gst.tds ? ['tds', t('Customer deducts TDS ({rate}%)', { rate: gst.tdsRate })] : null,

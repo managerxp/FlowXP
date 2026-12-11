@@ -85,6 +85,7 @@ import Send from 'lucide-react-native/icons/send';
 import Settings from 'lucide-react-native/icons/settings';
 import Shield from 'lucide-react-native/icons/shield';
 import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import Lock from 'lucide-react-native/icons/lock';
 import Shirt from 'lucide-react-native/icons/shirt';
 import ShoppingCart from 'lucide-react-native/icons/shopping-cart';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
@@ -233,6 +234,7 @@ const MAP = {
   'settings': Settings,
   'settings-outline': Settings,
   'shield-checkmark-outline': ShieldCheck,
+  'lock-closed-outline': Lock,
   'shield-outline': Shield,
   'shirt': Shirt,
   'shirt-outline': Shirt,

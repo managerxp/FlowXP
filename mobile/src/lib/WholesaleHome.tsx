@@ -4,6 +4,7 @@ import { t } from './i18n.ts';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, currentBusiness, useSession } from './session.ts';
+import { hasFeature } from './access.ts';
 import { isDistributor } from './retail.ts';
 import { setCustomer } from './sale.ts';
 import { useLoad } from './useLoad.ts';
@@ -41,7 +42,7 @@ export function WholesaleHome() {
               ...(distributor ? [['My route', '/field', 'navigate-outline'], ['My van', '/van', 'bus-outline']] as const : []),
               ['Warehouse', '/warehouse', 'business-outline'], ['Buying', '/purchasing', 'cart-outline'], ['Returns', '/returns', 'return-down-back-outline'],
               ['Collect payment', '/collect', 'cash-outline'], ['Orders', '/wholesale-orders', 'clipboard-outline'], ['Customers', '/wholesale-customers', 'people-outline']
-            ] as const).map(([label, go, icon]) => (
+            ] as const).filter(([, go]) => hasFeature(currentBusiness(session), go === '/warehouse' ? 'wholesale_fulfilment' : go === '/purchasing' ? 'purchases' : go === '/wholesale-orders' ? 'wholesale_orders' : '')).map(([label, go, icon]) => (
               <Pressable key={go} accessibilityRole="button" onPress={() => { if (go === '/collect') fresh(); router.push(go); }}
                 style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, backgroundColor: color.card, borderWidth: 1, borderColor: color.line }}>
                 <Ionicons name={icon} size={18} color={color.brand} />

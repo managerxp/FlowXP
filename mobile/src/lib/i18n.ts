@@ -32,6 +32,9 @@ export const t = (text: string, vars?: Record<string, string | number>): string 
 export const tx = <T,>(v: T): T => (typeof v === 'string' ? (t(v) as unknown as T) : v);
 
 export const HI: Record<string, string> = {
+  'Premium feature. Upgrade your plan to use it.': 'प्रीमियम सुविधा। इसे इस्तेमाल करने के लिए प्लान बढ़ाएं।',
+  'The floor plan and orders by table': 'फ़्लोर प्लान और टेबल के हिसाब से ऑर्डर',
+  'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'रसीद पर {amount} का UPI QR कोड छपता है। ग्राहक उसे स्कैन करके भुगतान करता है।',
   'Find your shop on Google': 'Google पर अपनी दुकान खोजें',
   'Shop name and area': 'दुकान का नाम और इलाका',
   'Searching…': 'खोज रहे हैं…',

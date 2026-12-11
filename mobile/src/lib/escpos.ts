@@ -63,7 +63,7 @@ export const qrBytes = (data: string, paper: Paper): number[] => {
 /** The signal that opens a cash drawer wired to the printer (pin 2). */
 export const DRAWER_PULSE = [ESC, 0x70, 0x00, 0x19, 0xfa];
 
-/** Blank lines before anything is printed, so the receipt does not start at the very edge of the paper. */
+/** Blank lines before anything is printed, so the receipt does not start at the very edge of the paper. Not with an auto-cutter: it cuts below the print head, so that gap is already there. */
 export const TOP_LINES = 1;
 
 /** Initialise, a small top gap, the lines, an optional QR code, `extraLines` blank lines to feed the paper past the tear bar, and a partial cut. `drawer` also opens a cash drawer wired to the printer (once, however many copies). `copies` prints the whole receipt that many times. */
@@ -101,7 +101,7 @@ export const escposBytes = (text: string, paper: Paper, { cut = true, drawer = f
   const one = (withDrawer: boolean): number[] => {
     const bytes: number[] = [ESC, 0x40];                 // initialise
     if (withDrawer) bytes.push(...DRAWER_PULSE);
-    for (let i = 0; i < TOP_LINES + Math.max(0, Math.min(10, Math.round(topLines))); i++) bytes.push(LF);
+    for (let i = 0; i < (cut ? 0 : TOP_LINES) + Math.max(0, Math.min(10, Math.round(topLines))); i++) bytes.push(LF);
     if (validLogo(logo)) { const wb = logo.w / 8; bytes.push(ESC, 0x61, 0x01, GS, 0x76, 0x30, 0x00, wb & 255, wb >> 8, logo.h & 255, logo.h >> 8, ...fromBase64(logo.data), LF, ESC, 0x61, 0x00); }   // the logo, centred, first
     if (big) bytes.push(GS, 0x21, 0x11);                 // double width and height: a line then holds half the columns
     for (const source of text.split('\n')) {

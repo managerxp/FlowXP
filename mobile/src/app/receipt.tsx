@@ -30,7 +30,7 @@ import { Button, ErrorText, Soft, Title, color, s } from '../lib/ui.tsx';
 /* The bill as FlowXP made it (its number, GST and round-off), or, for a sale still waiting to be sent, the provisional receipt, plainly
    marked. When a waiting sale is sent, this screen switches to the real bill by itself. */
 export default function Receipt() {
-  const { id, local, change, fresh } = useLocalSearchParams<{ id?: string; local?: string; change?: string; fresh?: string }>();
+  const { id, local, change, fresh, upi } = useLocalSearchParams<{ id?: string; local?: string; change?: string; fresh?: string; upi?: string }>();
   const session = useSession();
   const scope = useScope();
   const sync = useSyncState();
@@ -67,13 +67,15 @@ export default function Receipt() {
   // a bill with money still owed carries a UPI QR code for exactly that amount, so the customer can settle it by scanning the paper
   const owed = invoice && invoice.balance_due > 0 ? toPaise(invoice.balance_due) : 0;
   // a bill with nothing owed carries the loyalty QR instead (scan it for the stamp), when the card has that switched on
-  const qrLink = owed && business?.upi_vpa && invoice?.receipt?.show_upi_qr !== false ? upiPayLink(business.upi_vpa, business.name, owed, invoice!.invoice_number) : invoice && !owed && invoice.loyalty_claim_url ? invoice.loyalty_claim_url : undefined;
+  // a bill just made as UPI carries the code for that amount: the customer scans this one receipt (no second slip). A later reprint has none.
+  const upiPaid = Number(upi) || 0;
+  const qrLink = upiPaid && business?.upi_vpa ? upiPayLink(business.upi_vpa, business.name, upiPaid, invoice?.invoice_number) : owed && business?.upi_vpa && invoice?.receipt?.show_upi_qr !== false ? upiPayLink(business.upi_vpa, business.name, owed, invoice!.invoice_number) : invoice && !owed && invoice.loyalty_claim_url ? invoice.loyalty_claim_url : undefined;
   const half = { flexGrow: 1, flexBasis: '45%' as const };   // the other choices sit two to a row, each the same size
   const token = invoice ? tokenText(invoice, name) : null;   // the daily token slip, printed after the bill
   const text = invoice ? receiptText(invoice, name, COLUMNS[paper]) : pending ? pendingReceiptText(pending, name, COLUMNS[paper], session.user?.name, shop) : '';
   // printed with a code, the points go below it, so they leave the text and travel by themselves
   const printText = invoice && qrLink ? receiptText(invoice, name, COLUMNS[paper], false) : text;
-  const qrOptions = qrLink ? { qr: qrLink, qrTitle: qrTitleFor(owed > 0), below: invoice ? loyaltyBox(invoice, COLUMNS[paper]).join('\n') : '' } : {};
+  const qrOptions = qrLink ? { qr: qrLink, qrTitle: qrTitleFor(owed > 0 || upiPaid > 0), below: invoice ? loyaltyBox(invoice, COLUMNS[paper]).join('\n') : '' } : {};
   const waiting = !invoice && pending && pending.state !== 'sent';
   // A sale just charged prints by itself when a thermal printer is saved on this phone: no button, no phone print screen. "Receipt printed" and OK is all the till sees.
   const [printedNote, setPrintedNote] = useState(false);

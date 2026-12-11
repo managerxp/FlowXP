@@ -5,7 +5,7 @@ import { Ionicons } from '../../lib/icons.tsx';
 import { useWide } from '../../lib/responsive.tsx';
 import { useSyncState } from '../../lib/sync.ts';
 import { currentBusiness, useSession } from '../../lib/session.ts';
-import { allowed } from '../../lib/access.ts';
+import { allowed, hasFeature } from '../../lib/access.ts';
 import { KITCHEN_TYPES } from '../../lib/cart.ts';
 import { GYM_TYPES } from '../../lib/gym.ts';
 import { workshopOn } from '../../lib/workshopExtras.ts';
@@ -61,8 +61,8 @@ export default function TabsLayout() {
     'members', 'dashboard', 'gymreports', 'gymhub',
     ...(garage ? [] : ['jobs']),   // the side rail reads this list, not each tab's href: without it a café on a tablet saw Jobs
     ...(mechanic ? ['sell'] : []), ...(mechanic && allowed(business, 'payments', 'expenses') ? [] : ['money']),
-    ...(food || garage ? ['products'] : []), ...(food ? [] : ['tables']), ...(noSell ? ['sell', 'tables', 'sales'] : []), ...(!allowed(business, 'products', 'inventory') ? ['products'] : []),
-    ...(salon && allowed(business, 'appointments') ? [] : ['appointments']), ...(salon ? [] : ['salon-clients']),
+    ...(food || garage ? ['products'] : []), ...(food && hasFeature(business, 'tables') ? [] : ['tables']), ...(noSell ? ['sell', 'tables', 'sales'] : []), ...(!allowed(business, 'products', 'inventory') ? ['products'] : []),
+    ...(salon && allowed(business, 'appointments') && hasFeature(business, 'salon_appointments') ? [] : ['appointments']), ...(salon ? [] : ['salon-clients']),
     ...(salon && !wide ? ['products', 'salon-clients'] : [])
   ];
   return (
@@ -86,7 +86,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="jobs" options={{ ...tab('Jobs', 'build-outline', 'build'), href: garage ? undefined : null }} />
       <Tabs.Screen name="money" options={{ ...tab('Money', 'wallet-outline', 'wallet'), href: hidden.includes('money') ? null : undefined }} />
       <Tabs.Screen name="sell" options={{ ...tab('Sell', 'cart-outline', 'cart'), href: noSell || mechanic ? null : undefined }} />
-      <Tabs.Screen name="tables" options={{ ...tab(diningRoom ? 'Tables' : 'Orders', 'grid-outline', 'grid'), href: food && !noSell ? undefined : null }} />
+      <Tabs.Screen name="tables" options={{ ...tab(diningRoom ? 'Tables' : 'Orders', 'grid-outline', 'grid'), href: hidden.includes('tables') ? null : undefined }} />
       <Tabs.Screen name="appointments" options={{ ...tab('Appointments', 'calendar-outline', 'calendar'), tabBarLabelStyle: { fontSize: 11, fontWeight: '600' }, href: hidden.includes('appointments') ? null : undefined }} />
       <Tabs.Screen name="salon-clients" options={{ ...tab('Clients', 'heart-outline', 'heart'), href: hidden.includes('salon-clients') ? null : undefined }} />
       <Tabs.Screen name="scanner" options={scanBar ? { tabBarButton: () => <ScanButton /> } : { href: null }} />

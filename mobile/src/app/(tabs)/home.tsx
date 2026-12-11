@@ -19,7 +19,7 @@ import { GettingStarted, useLearning } from '../../lib/learn.tsx';
 import { shouldOfferTour } from '../../lib/onboarding.ts';
 import { KITCHEN_TYPES } from '../../lib/cart.ts';
 import { t } from '../../lib/i18n.ts';
-import { allowed } from '../../lib/access.ts';
+import { allowed, hasFeature } from '../../lib/access.ts';
 import GarageHome from '../../lib/GarageHome.tsx';
 import { useEffect } from 'react';
 import { Empty, Failed, Loading, SavedNote, SectionTitle, Soft, color, s } from '../../lib/ui.tsx';
@@ -171,7 +171,7 @@ function ShopHome() {
     ...(!pharmacy && !food && allowed(business, 'products') ? [{ icon: 'cube-outline' as IconName, label: 'Add product', go: () => router.push('/product/new') }] : []),
     ...(canBill ? [{ icon: 'receipt-outline' as IconName, label: 'Bills', go: () => router.navigate('/sales') }] : []),
     ...(food && canBill ? [{ icon: 'grid-outline' as IconName, label: business?.business_type === 'CLOUD_KITCHEN' ? 'Take an order' : 'Open a table', go: () => router.navigate('/tables') }] : []),
-    ...(food && allowed(business, 'billing', 'kitchen') ? [{ icon: 'restaurant-outline' as IconName, label: 'Kitchen screen', go: () => router.push('/kitchen') }] : []),
+    ...(food && hasFeature(business, 'kitchen') && allowed(business, 'billing', 'kitchen') ? [{ icon: 'restaurant-outline' as IconName, label: 'Kitchen screen', go: () => router.push('/kitchen') }] : []),
     ...(allowed(business, 'customers', 'billing') ? [{ icon: 'people-outline' as IconName, label: 'Customers', go: () => router.push('/customers') }] : []),
     ...(allowed(business, 'reports') ? [{ icon: 'stats-chart-outline' as IconName, label: 'Reports', go: () => router.push('/reports') }] : [])
   ];

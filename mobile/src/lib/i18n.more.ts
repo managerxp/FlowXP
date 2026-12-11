@@ -2,6 +2,9 @@
 
 /** Malayalam: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const ML: Record<string, string> = {
+  'Premium feature. Upgrade your plan to use it.': 'പ്രീമിയം ഫീച്ചർ. ഉപയോഗിക്കാൻ പ്ലാൻ അപ്‌ഗ്രേഡ് ചെയ്യുക.',
+  'The floor plan and orders by table': 'ഫ്ലോർ പ്ലാനും ടേബിൾ തിരിച്ചുള്ള ഓർഡറുകളും',
+  'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'രസീതിൽ {amount}-ന്റെ UPI QR കോഡ് അച്ചടിക്കുന്നു. ഉപഭോക്താവ് അത് സ്കാൻ ചെയ്ത് പണമടയ്ക്കുന്നു.',
   'Find your shop on Google': 'Google-ൽ നിങ്ങളുടെ കട കണ്ടെത്തുക',
   'Shop name and area': 'കടയുടെ പേരും സ്ഥലവും',
   'Searching…': 'തിരയുന്നു…',
@@ -4094,6 +4097,9 @@ export const ML: Record<string, string> = {
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const TA: Record<string, string> = {
+  'Premium feature. Upgrade your plan to use it.': 'பிரீமியம் வசதி. பயன்படுத்த உங்கள் திட்டத்தை மேம்படுத்துங்கள்.',
+  'The floor plan and orders by table': 'தள அமைப்பும் மேசை வாரியான ஆர்டர்களும்',
+  'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'ரசீதில் {amount}-க்கான UPI QR குறியீடு அச்சிடப்படும். வாடிக்கையாளர் அதை ஸ்கேன் செய்து பணம் செலுத்துவார்.',
   'Find your shop on Google': 'Google-இல் உங்கள் கடையைத் தேடுங்கள்',
   'Shop name and area': 'கடைப் பெயரும் பகுதியும்',
   'Searching…': 'தேடுகிறது…',
@@ -8186,6 +8192,9 @@ export const TA: Record<string, string> = {
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const BN: Record<string, string> = {
+  'Premium feature. Upgrade your plan to use it.': 'প্রিমিয়াম সুবিধা। ব্যবহার করতে আপনার প্ল্যান আপগ্রেড করুন।',
+  'The floor plan and orders by table': 'ফ্লোর প্ল্যান ও টেবিল অনুযায়ী অর্ডার',
+  'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'রসিদে {amount}-এর UPI QR কোড ছাপা হয়। গ্রাহক সেটি স্ক্যান করে টাকা দেন।',
   'Find your shop on Google': 'Google-এ আপনার দোকান খুঁজুন',
   'Shop name and area': 'দোকানের নাম ও এলাকা',
   'Searching…': 'খোঁজা হচ্ছে…',
@@ -12278,6 +12287,9 @@ export const BN: Record<string, string> = {
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const TE: Record<string, string> = {
+  'Premium feature. Upgrade your plan to use it.': 'ప్రీమియం ఫీచర్. వాడటానికి మీ ప్లాన్ అప్‌గ్రేడ్ చేయండి.',
+  'The floor plan and orders by table': 'ఫ్లోర్ ప్లాన్, టేబుల్ వారీ ఆర్డర్లు',
+  'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'రసీదుపై {amount} UPI QR కోడ్ ముద్రించబడుతుంది. కస్టమర్ దాన్ని స్కాన్ చేసి చెల్లిస్తారు.',
   'Find your shop on Google': 'Googleలో మీ దుకాణాన్ని వెతకండి',
   'Shop name and area': 'దుకాణం పేరు, ప్రాంతం',
   'Searching…': 'వెతుకుతోంది…',
@@ -16370,6 +16382,9 @@ export const TE: Record<string, string> = {
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const KN: Record<string, string> = {
+  'Premium feature. Upgrade your plan to use it.': 'ಪ್ರೀಮಿಯಂ ಸೌಲಭ್ಯ. ಬಳಸಲು ನಿಮ್ಮ ಪ್ಲಾನ್ ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಿ.',
+  'The floor plan and orders by table': 'ಫ್ಲೋರ್ ಪ್ಲಾನ್ ಮತ್ತು ಟೇಬಲ್‌ವಾರು ಆರ್ಡರ್‌ಗಳು',
+  'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'ರಸೀದಿಯಲ್ಲಿ {amount} UPI QR ಕೋಡ್ ಮುದ್ರಣವಾಗುತ್ತದೆ. ಗ್ರಾಹಕರು ಅದನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಪಾವತಿಸುತ್ತಾರೆ.',
   'Find your shop on Google': 'Google ನಲ್ಲಿ ನಿಮ್ಮ ಅಂಗಡಿ ಹುಡುಕಿ',
   'Shop name and area': 'ಅಂಗಡಿ ಹೆಸರು ಮತ್ತು ಪ್ರದೇಶ',
   'Searching…': 'ಹುಡುಕಲಾಗುತ್ತಿದೆ…',
