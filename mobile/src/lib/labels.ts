@@ -3,6 +3,7 @@
  * phone prints (expo-print) or shares as a PDF. Two sizes: an A4 sheet, 3 across, or a 50 x 25 mm label roll. The barcode drawing is the same one the website uses.
  */
 import type { Product } from './catalog.ts';
+import { currencySymbol } from './currency.ts';
 
 const PATTERNS = [
   '212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '132212', '221213', '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132',
@@ -40,7 +41,7 @@ export const clampCopies = (n: number): number => (Number.isFinite(n) ? Math.max
 export const totalLabels = (lines: LabelLine[]): number => lines.reduce((s, l) => s + (codeOf(l.product) ? clampCopies(l.copies) : 0), 0);
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const inr = (n: number) => `₹${(Math.round(n * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+const inr = (n: number) => `${currencySymbol()}${(Math.round(n * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 
 /** The page to print or turn into a PDF: one label per copy, with the name, a barcode, its digits and the price (and the MRP struck through when it is higher). */
 export const labelsHtml = (lines: LabelLine[], size: LabelSize, showMrp: boolean): { html: string; width: number; height?: number } => {

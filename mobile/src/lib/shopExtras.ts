@@ -1,5 +1,6 @@
 /* Three smaller gaps closed on the phone: salon stock (alerts, batches, adding stock with an expiry), auto-parts reports and trade prices, and the wholesale report list.
    The server works everything out; these are the shapes and the small checks the screens need. */
+import { currencySymbol } from './currency.ts';
 
 /* ── salon stock ───────────────────────────────────────────────────────── */
 export type StockItem = { product_id: number; name: string; unit: string | null; stock?: number; min_stock?: number; batch_no?: string | null; expiry_date?: string | null; days_to_expiry?: number; remaining?: number };
@@ -47,7 +48,7 @@ export const groupReports = (defs: ReportDef[]): { name: string; items: ReportDe
 };
 export const cell = (type: string, v: unknown): string => {
   if (v == null || v === '') return '';
-  if (type === 'money') return `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  if (type === 'money') return `${currencySymbol()}${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
   if (type === 'number') return Number(v).toLocaleString('en-IN', { maximumFractionDigits: 3 });
   if (type === 'percent') return `${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 1 })}%`;
   return String(v);
@@ -59,4 +60,4 @@ export const periodFor = (id: 'today' | 'month' | 'last30', today = new Date()):
 };
 export const reportPath = (def: Pick<ReportDef, 'key' | 'period'>, p: { from: string; to: string }): string => `/wholesale/reports/${def.key}?${def.period ? `from=${p.from}&` : ''}to=${p.to}`;
 
-export const rs = (paise: number | string | null | undefined): string => `₹${Math.round(Number(paise || 0) / 100).toLocaleString('en-IN')}`;
+export const rs = (paise: number | string | null | undefined): string => `${currencySymbol()}${Math.round(Number(paise || 0) / 100).toLocaleString('en-IN')}`;

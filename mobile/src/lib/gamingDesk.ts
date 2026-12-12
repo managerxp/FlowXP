@@ -1,5 +1,6 @@
 /* The gaming lounge desk on a phone, beyond the board: bookings, players and their wallets, tournaments, and the takings. The server decides every rule (clashes, holds, fees);
    these are the shapes and the small sums the screens need. Times are real moments; the phone shows them in its own clock, which is the lounge's. */
+import { currencySymbol } from './currency.ts';
 
 export type Booking = {
   booking_id: number; station_id: number; station_name: string; starts_at: string; ends_at: string; minutes: number; players: number; name: string | null; phone: string | null;
@@ -51,4 +52,4 @@ export const entryBody = (p: { customer_id?: number | null; name?: string; phone
 
 /** The window for the takings: today, the last 7 days, or the last 30 (the end is today). */
 export const windowFor = (id: 'today' | 'week' | 'month', today = new Date()): { from: string; to: string } => ({ from: dateISO(addDays(today, id === 'today' ? 0 : id === 'week' ? -6 : -29)), to: dateISO(today) });
-export const inr = (n: number): string => `₹${Math.round(n || 0).toLocaleString('en-IN')}`;
+export const inr = (n: number): string => `${currencySymbol()}${Math.round(n || 0).toLocaleString('en-IN')}`;

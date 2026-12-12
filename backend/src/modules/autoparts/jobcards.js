@@ -90,6 +90,18 @@ export const getJob = async (db, tenant, id) => {
   return withRupees({ ...shapeJob(job), lines: lines.map((l) => shapeLine(l, fit)), estimate: estimateOf(lines), earlier_visits: earlier });
 };
 
+/** What this garage already knows about a registration: the last card for it (not a cancelled one) and how often it has come in. null for a new vehicle. Spaces and hyphens in the number do not matter. */
+export const vehicleByReg = async (db, tenant, reg) => {
+  const key = String(reg ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (key.length < 6 || key.length > 11) return null;
+  const rows = (await db.query(
+    `SELECT j.customer_id, c.name AS customer_name, c.phone AS customer_phone, j.vehicle_type, j.make, j.model, j.variant, j.vehicle_year, j.odometer_km, j.complaint, j.opened_at::date::text AS last_visit, COUNT(*) OVER () AS visits
+       FROM job_cards j LEFT JOIN customers c ON c.customer_id = j.customer_id
+      WHERE j.business_id = $1 AND regexp_replace(upper(j.vehicle_reg), '[^A-Z0-9]', '', 'g') = $2 AND j.status <> 'CANCELLED' AND ($3::int IS NULL OR j.branch_id = $3)
+      ORDER BY j.job_id DESC LIMIT 1`, [tenant.businessId, key, tenant.scopeBranchId ?? null])).rows;
+  return rows[0] ? { ...rows[0], visits: Number(rows[0].visits) } : null;
+};
+
 const shapeJob = (r) => ({
   job_id: r.job_id, job_no: r.job_no, status: r.status, customer_id: r.customer_id, customer_name: r.customer_name, customer_phone: r.customer_phone, vehicle_reg: r.vehicle_reg, vehicle_type: r.vehicle_type,
   make: r.make, model: r.model, variant: r.variant, model_id: r.model_id, vehicle_year: r.vehicle_year, odometer_km: r.odometer_km, complaint: r.complaint, diagnosis: r.diagnosis, notes: r.notes,

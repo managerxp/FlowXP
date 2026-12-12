@@ -240,3 +240,12 @@ test('a job billed by a phone with no signal keeps its key and day, and sent aga
   assert.equal(again.invoice.invoice_id, first.invoice.invoice_id);
   assert.equal(Number((await pool.query(`SELECT count(*) FROM invoices WHERE client_key = 'job-off-1'`)).rows[0].count), 1);
 });
+
+test('a returning vehicle: the last card is found by its number however it is typed, and only by its own business', { skip }, async () => {
+  const seen = okBody(await call(jobs.vehicle, { query: { reg: 'KA01-AB-1234' } }));
+  assert.equal(seen.customer_id, customer); assert.equal(seen.customer_name, 'Anil Kumar'); assert.equal(seen.vehicle_type, 'CAR'); assert.ok(seen.visits >= 1); assert.match(seen.last_visit, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(okBody(await call(jobs.vehicle, { query: { reg: 'MH12ZZ9999' } })), null);
+  assert.equal(okBody(await call(jobs.vehicle, { query: { reg: 'KA0' } })), null);
+  const other = await makeShop(pool, 'jc2');
+  assert.equal(okBody(await call(jobs.vehicle, { query: { reg: 'KA01AB1234' } }, other.tenantFor())), null);
+});

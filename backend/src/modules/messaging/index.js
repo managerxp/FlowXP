@@ -9,7 +9,7 @@
 import crypto from 'node:crypto';
 import pool from '../../config/database.js';
 import config from '../../config/env.js';
-import { normalisePhone } from '../phone.js';
+import { phoneForSend, phoneForLink } from '../phone.js';
 import { businessToday } from '../../utils/dates.js';
 import { toRupees } from '../../utils/money.js';
 import { deliver } from './provider.js';
@@ -61,7 +61,7 @@ export const send = async (db, { businessId, branchId = null, customerId = null,
   const settings = await getSettings(db, businessId);
   const useChannel = channel || settings.channel;
   if (useChannel === 'OFF') return { skipped: 'OFF' };
-  const to = normalisePhone(phone);
+  const to = phoneForSend(phone);
   if (!to) return { skipped: 'NO_PHONE' };
 
   if (useChannel === 'WHATSAPP' && !FREE_KINDS.includes(kind)) {
@@ -138,7 +138,7 @@ export const sendBill = async (db, { businessId, invoiceId, phone = null, create
      WHERE i.invoice_id = $1 AND i.business_id = $2 AND i.status = 'ISSUED'`, [invoiceId, businessId])).rows[0];
   if (!inv) return { problem: 'Invoice not found', code: 404 };
   const to = phone || inv.customer_phone;
-  if (!normalisePhone(to)) return { problem: 'This bill has no customer mobile number to send to', code: 400 };
+  if (!phoneForSend(to)) return { problem: 'This bill has no customer mobile number to send to', code: 400 };
   const link = await shareLink(db, inv.invoice_id);
   const paid = Number(inv.total_paise) - Number(inv.balance_due_paise);
   const status = Number(inv.balance_due_paise) <= 0 ? 'Paid in full' : paid > 0 ? `Part paid, ${money(inv.balance_due_paise)} due` : `${money(inv.balance_due_paise)} due`;
@@ -193,8 +193,7 @@ export const billShare = async (db, { businessId, invoiceId, phone = null }) => 
     pay ? `\nPay by any UPI app here: ${link}` : `View it here: ${link}`,
     inv.google_review_link ? `\nRate us on Google: ${inv.google_review_link}` : null
   ].filter(Boolean).join('\n');
-  const digits = normalisePhone(phone || inv.customer_phone);
-  const to = digits ? (digits.length === 10 ? `${config.messaging.countryCode}${digits}` : digits) : null;
+  const to = phoneForLink(phone || inv.customer_phone, config.messaging.countryCode);
   return { link, text, pay, due: toRupees(billDue), phone: to, wa_url: `https://wa.me/${to || ''}?text=${encodeURIComponent(text)}` };
 };
 
@@ -213,8 +212,7 @@ export const balanceShare = async (db, { businessId, customerId }) => {
   if (!due) return { problem: 'Nothing is due from this customer', code: 409 };
   const listed = bills.slice(0, 5).map((b) => `${b.invoice_number} (${b.date}) ${money(b.balance_due_paise)}`).join(', ');
   const text = `Hi ${c.name || 'there'}, a gentle reminder from ${c.business_name}: ${money(due)} is due on your account. Unpaid: ${listed}${bills.length > 5 ? ` and ${bills.length - 5} more` : ''}. Please pay when you can. Thank you!`;
-  const digits = normalisePhone(c.phone);
-  const to = digits ? `${config.messaging.countryCode}${digits}` : null;
+  const to = phoneForLink(c.phone, config.messaging.countryCode);
   return { due: toRupees(due), text, phone: to, wa_url: `https://wa.me/${to || ''}?text=${encodeURIComponent(text)}` };
 };
 
@@ -236,8 +234,7 @@ export const statementText = (data, businessName) => {
 /** A WhatsApp address for a customer's statement, ready to send from the shop's own WhatsApp. */
 export const statementShare = (data, businessName, phone) => {
   const text = statementText(data, businessName);
-  const digits = normalisePhone(phone);
-  const to = digits ? `${config.messaging.countryCode}${digits}` : null;
+  const to = phoneForLink(phone, config.messaging.countryCode);
   return { text, closing: data.closing_balance, phone: to, wa_url: `https://wa.me/${to || ''}?text=${encodeURIComponent(text)}` };
 };
 
@@ -249,7 +246,7 @@ export const sendBalance = async (db, { businessId, customerId, createdBy = null
   const c = (await db.query(
     `SELECT c.name, c.phone, b.name AS business_name FROM customers c JOIN businesses b ON b.business_id = c.business_id WHERE c.customer_id = $1 AND c.business_id = $2`, [customerId, businessId])).rows[0];
   if (!c) return { problem: 'Customer not found', code: 404 };
-  if (!normalisePhone(c.phone)) return { problem: 'This customer has no mobile number to send to', code: 400 };
+  if (!phoneForSend(c.phone)) return { problem: 'This customer has no mobile number to send to', code: 400 };
   const bills = (await db.query(
     `SELECT invoice_number, invoice_date::text AS date, balance_due_paise FROM invoices
      WHERE business_id = $1 AND customer_id = $2 AND status = 'ISSUED' AND balance_due_paise > 0 ORDER BY invoice_date, invoice_id`, [businessId, customerId])).rows;
@@ -369,7 +366,7 @@ export const afterBill = (businessId, invoiceId) => quiet('bill message', async 
   const inv = (await pool.query(`SELECT customer_id, invoice_date::text AS d FROM invoices WHERE invoice_id = $1`, [invoiceId])).rows[0];
   if (!inv?.customer_id) return;
   const customer = (await pool.query(`SELECT name, phone FROM customers WHERE customer_id = $1`, [inv.customer_id])).rows[0];
-  if (!normalisePhone(customer?.phone)) return;
+  if (!phoneForSend(customer?.phone)) return;
 
   if (settings.bill_auto) {
     await sendBill(pool, { businessId, invoiceId });

@@ -18,6 +18,8 @@ import {
 import type { GstOptions } from '../lib/gst.ts';
 import type { PrintSettings } from '../lib/taxInvoice.ts';
 import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, Soft, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
+import { CURRENCY_LIST } from '../lib/currency.ts';
+import { PhoneField } from '../lib/PhoneField.tsx';
 import { sampleReceipt } from '../lib/receiptPreview.ts';
 import { readPrinters } from '../lib/printerLink.ts';
 import { printerFor } from '../lib/printerSetup.ts';
@@ -70,15 +72,22 @@ const Details = ({ rec, reload }: { rec: BusinessRecord; reload: () => Promise<v
   const [p, setP] = useState<Profile>(before);
   const set = (k: keyof Profile) => (v: string) => setP((o) => ({ ...o, [k]: v, ...(k === 'gstin' && stateFromGstin(v) ? { state: stateFromGstin(v) as string } : {}) }));   // a GSTIN fixes the state
   const hints = stateSuggestions(p.state);
+  const was = String((rec as { currency?: string }).currency ?? 'INR');
+  const [cur, setCur] = useState(was);
   return (
-    <Card title="Business details" save={async () => { const d = profilePatch(before, p); if (!d) return t('Nothing changed.'); await patch(d); await reload(); void loadMe(); return null; }}>
+    <Card title="Business details" save={async () => { const d = profilePatch(before, p); const body = { ...(d ?? {}), ...(cur !== was ? { currency: cur } : {}) }; if (!Object.keys(body).length) return t('Nothing changed.'); await patch(body); await reload(); void loadMe(); return null; }}>
       {PROFILE_FIELDS.filter((k) => gstOn || k !== 'gstin').map((k) => (
         <View key={k} style={{ gap: 4 }}>
-          <TextField label={LABEL[k]} value={p[k]} onChange={set(k)} big={k === 'address'} caps={k === 'gstin'} keyboard={k === 'phone' ? 'phone-pad' : k === 'email' ? 'email-address' : k === 'postal_code' ? 'numeric' : 'default'} max={k === 'gstin' ? 15 : undefined} />
+          {k === 'phone' ? <><Text style={{ color: color.soft, fontSize: 13 }}>{t(LABEL[k])}</Text><PhoneField label={LABEL[k]} value={p[k]} onChange={set(k)} /></> : <TextField label={LABEL[k]} value={p[k]} onChange={set(k)} big={k === 'address'} caps={k === 'gstin'} keyboard={k === 'email' ? 'email-address' : k === 'postal_code' ? 'numeric' : 'default'} max={k === 'gstin' ? 15 : undefined} />}
           <Group>{k === 'state' ? hints.map((h) => <Line key={h} left={h} onPress={() => set('state')(h)} />) : null}</Group>
           {k === 'gstin' ? <Soft>{t('Optional. Only needed if you charge GST.')}</Soft> : null}
         </View>
       ))}
+      <View style={{ gap: 4 }}>
+        <Text style={{ color: color.soft, fontSize: 13 }}>{t('Currency')}</Text>
+        <View style={{ marginHorizontal: -16 }}><Chips items={CURRENCY_LIST.map((c) => ({ id: c.code, label: `${c.symbol.trim()} ${c.code}` }))} value={cur} onChange={setCur} /></View>
+        <Soft>{t('Amounts and receipts use this sign. Change it only if you trade outside India.')}</Soft>
+      </View>
     </Card>
   );
 };

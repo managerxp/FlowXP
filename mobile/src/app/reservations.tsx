@@ -11,6 +11,8 @@ import type { TableRow } from '../lib/orders.ts';
 import { RESERVATION_LABEL, clock, clockToday, freeTables, guestProblem, inMinutes, type Reservation, type WaitEntry } from '../lib/floor.ts';
 import { Page } from '../lib/responsive.tsx';
 import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, SavedNote, SectionTitle, Soft, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
+import { t } from '../lib/i18n.ts';
+import { PhoneField } from '../lib/PhoneField.tsx';
 
 type Tab = 'book' | 'wait';
 
@@ -79,7 +81,7 @@ export default function Reservations() {
           {!adding ? <View style={{ padding: 16 }}><Button title={tab === 'book' ? 'Add a booking' : 'Add to waiting list'} onPress={() => { setAdding(true); setProblem(''); }} /></View> : (
             <View style={{ padding: 16, gap: 10 }}>
               <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Guest name" accessibilityLabel="Guest name" autoFocus />
-              <TextInput style={s.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Mobile number (optional)" accessibilityLabel="Mobile number" />
+              <PhoneField value={phone} onChange={setPhone} placeholder={t('Mobile number (optional)')} />
               <TextInput style={s.input} value={party} onChangeText={setParty} keyboardType="number-pad" placeholder="How many people" accessibilityLabel="How many people" />
               {tab === 'book' ? (
                 <>

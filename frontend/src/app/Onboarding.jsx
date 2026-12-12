@@ -26,6 +26,7 @@ import PincodeHint from '../components/PincodeHint.jsx';
 import PlaceSearch from '../components/PlaceSearch.jsx';
 import MapPicker from '../components/MapPicker.jsx';
 import { Alert, Button, Card, Field, Input, Select, useToast, PageLoader } from '../components/ui.jsx';
+import PhoneInput from '../components/PhoneInput.jsx';
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -436,7 +437,7 @@ const Onboarding = () => {
               </Field>
             </div>
             <Field id="phone" label="Phone">
-              <Input id="phone" type="tel" value={form.phone} onChange={set('phone')} />
+              <PhoneInput id="phone" value={form.phone} onChange={set('phone')} />
             </Field>
             <Field id="email" label="Business email" hint="Where customers reply to your invoices.">
               <Input id="email" type="email" value={form.email} onChange={set('email')} />
@@ -496,6 +497,20 @@ const Onboarding = () => {
                   <option value="USD">$ US Dollar (USD)</option>
                   <option value="AED">د.إ UAE Dirham (AED)</option>
                   <option value="GBP">£ Pound Sterling (GBP)</option>
+                  <option value="EUR">€ Euro (EUR)</option>
+                  <option value="SAR">Saudi Riyal (SAR)</option>
+                  <option value="QAR">Qatari Riyal (QAR)</option>
+                  <option value="KWD">Kuwaiti Dinar (KWD)</option>
+                  <option value="OMR">Omani Rial (OMR)</option>
+                  <option value="BHD">Bahraini Dinar (BHD)</option>
+                  <option value="SGD">S$ Singapore Dollar (SGD)</option>
+                  <option value="MYR">RM Malaysian Ringgit (MYR)</option>
+                  <option value="AUD">A$ Australian Dollar (AUD)</option>
+                  <option value="CAD">C$ Canadian Dollar (CAD)</option>
+                  <option value="NPR">Nepalese Rupee (NPR)</option>
+                  <option value="LKR">Sri Lankan Rupee (LKR)</option>
+                  <option value="BDT">৳ Bangladeshi Taka (BDT)</option>
+                  <option value="PKR">Pakistani Rupee (PKR)</option>
                 </Select>
               </Field>
               <Field id="fy" label="Financial year starts">

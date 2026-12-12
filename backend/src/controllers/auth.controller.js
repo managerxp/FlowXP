@@ -15,7 +15,7 @@ import pool from '../config/database.js';
 import config from '../config/env.js';
 import { deliver } from '../modules/messaging/provider.js';
 import { render } from '../modules/messaging/templates.js';
-import { normalisePhone } from '../modules/phone.js';
+import { normalisePhone, phoneForLink } from '../modules/phone.js';
 import { readChallenge, signChallenge, signToken, setSessionCookie } from '../middleware/auth.js';
 import { alertNewDevice, decryptSecret, lockedMinutes, recordLogin, recoveryCodesLeft, useRecoveryCode, verifyTotp } from '../modules/security.js';
 import { newTrialWindow, subscriptionSummary } from '../modules/subscription.js';
@@ -47,7 +47,7 @@ const RESEND_GAP_MS = 30 * 1000;
 /* A WhatsApp code is hashed with a 'whatsapp:' prefix, so a code that went to the email can never confirm the mobile number
    (an email code keeps the plain hash the staff sign-in also checks). */
 const codeHash = (via, code) => crypto.createHash('sha256').update(via === 'whatsapp' ? `whatsapp:${code}` : code).digest('hex');
-const whatsappTo = (phone) => { const d = normalisePhone(phone); return d ? `${config.messaging.countryCode}${d}` : null; };
+const whatsappTo = (phone) => phoneForLink(phone, config.messaging.countryCode);
 
 /**
  * One 6-digit code for the person, sent on WhatsApp (FlowXP's own number, the flow_otp template) when `via` asks for it

@@ -16,3 +16,20 @@ export const findCustomerByPhone = async (db, businessId, phone) => {
     [businessId, mobile]
   )).rows[0] || null;
 };
+
+/**
+ * The number to send a message to. An Indian mobile stays its last 10 digits (the sender adds 91, as always); a number written with another
+ * country's code ("+971 50 123 4567") stays whole, so it is not cut to ten digits and given an Indian code. Null when it cannot be a mobile number.
+ */
+export const phoneForSend = (value) => {
+  const raw = String(value ?? '').trim();
+  const digits = raw.replace(/\D/g, '');
+  if (raw.startsWith('+') && !digits.startsWith('91') && digits.length >= 8 && digits.length <= 15) return `+${digits}`;
+  return normalisePhone(value);
+};
+
+/** The same with its country code, ready for wa.me and the providers (digits only, no plus). */
+export const phoneForLink = (value, countryCode = '91') => {
+  const d = phoneForSend(value);
+  return d ? (d.startsWith('+') ? d.slice(1) : d.length === 10 ? `${countryCode}${d}` : d) : null;
+};

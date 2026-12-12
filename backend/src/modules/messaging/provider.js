@@ -41,9 +41,11 @@ const resolveConfig = async () => {
 /** What Meta's callbacks are checked against: the text typed into Meta's webhook screen, and the app secret that signs every callback. */
 export const webhookSecrets = async () => { const c = await resolveConfig(); return { verifyToken: c.whatsappVerifyToken, appSecret: c.whatsappAppSecret }; };
 
-/** 10-digit Indian mobile (or any digits) to E.164 without the plus. */
+/** A mobile to E.164 without the plus. A number written with its own country code ("+971 50 123 4567") is used as it is; a bare 10-digit number gets the platform default (India, 91). */
 export const toE164 = (phone, countryCode = config.messaging.countryCode) => {
-  const digits = String(phone ?? '').replace(/\D/g, '');
+  const raw = String(phone ?? '').trim();
+  const digits = raw.replace(/\D/g, '');
+  if (raw.startsWith('+')) return digits;
   return digits.length === 10 ? `${countryCode}${digits}` : digits;
 };
 

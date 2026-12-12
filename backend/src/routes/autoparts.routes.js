@@ -123,7 +123,7 @@ router.get('/parts/:id/together', ...read, viewer, intelF, rep.together);
 router.get('/parts/:id/ledger', ...read, any('reports', 'inventory', 'warehouse', 'valuation'), cat, rep.ledger);
 
 /* -- workshop job cards: a vehicle in for service, its parts and labour, one bill. The counter ('billing') runs them; billing a card is billing. ------------------------- */
-/* reading a plate costs an AI request, so a person is limited on top of the plan's monthly allowance */
+/* reading a plate takes server time (and an AI request when the backup AI is used), so a person is limited */
 const plateLimiter = rateLimit({ windowMs: 10 * 60 * 1000, max: 30, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => `u${req.auth?.userId ?? req.ip}`, message: { success: false, message: 'Too many photos in a short time. Type the number or try again in a few minutes.' } });
 router.post('/jobcards/plate-scan', ...write, can('billing'), jobF, plateLimiter, uploadPlatePhoto, plate.scan,
   (error, _req, res, _next) => res.status(400).json({ success: false, message: error.message || 'Could not read that photo' }));
@@ -132,6 +132,7 @@ router.get('/jobcards/due', ...read, can('billing'), jobF, jobs.due);
 router.get('/garage/money', ...read, any('payments', 'expenses', 'reports'), jobF, jobs.garageMoney);
 router.get('/garage/today', ...read, any('billing', 'reports'), jobF, jobs.garageToday);
 router.get('/vehicle-master', ...read, can('billing'), jobF, jobs.vehicleMaster);
+router.get('/jobcards/vehicle', ...read, can('billing'), jobF, jobs.vehicle);
 router.get('/jobcards/mechanics', ...read, can('billing'), jobF, jobs.mechanics);
 router.get('/jobcards/report', ...read, can('billing'), jobF, jobs.report);
 router.get('/jobcards/services', ...read, can('billing'), jobF, jobs.services);

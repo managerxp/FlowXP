@@ -111,3 +111,20 @@ export const JOB_TEXTS: string[] = [
   'Company', 'Model', 'Model number or variant (optional)', 'Year (optional)', 'Pick from the list or type it. A new one is remembered.', 'Hero, Honda, Maruti Suzuki', 'Splendor Plus, Swift', 'VXI, 110cc, Disc',
   'The year is four digits, like 2021', 'Type the company too, like Hero or Maruti Suzuki'
 ];
+
+/* A vehicle the garage has seen before: the server's answer for its number. */
+export type Seen = { customer_id: number | null; customer_name: string | null; vehicle_type: string; make: string | null; model: string | null; variant: string | null; vehicle_year: number | null; last_visit: string; visits: number; complaint: string | null };
+/** Fill what is empty from the vehicle's last visit. First take back what an earlier number filled (if the person has not changed it), so a wrong scan never leaves another customer on the card. */
+export const applySeen = (f: NewJobForm, filled: Partial<NewJobForm>, seen: Seen | null, kinds: string[]): { patch: Partial<NewJobForm>; filled: Partial<NewJobForm> } => {
+  const patch: Partial<NewJobForm> = {};
+  for (const k of Object.keys(filled) as (keyof NewJobForm)[]) if (f[k] === filled[k]) Object.assign(patch, { [k]: k === 'customer_id' ? null : '' });
+  const next: Partial<NewJobForm> = {};
+  if (!seen) return { patch, filled: next };
+  const now = { ...f, ...patch };
+  const put = (k: keyof NewJobForm, v: string | number | null | undefined) => { if (v && !now[k]) Object.assign(next, { [k]: v }); };
+  if (!now.customer_id && seen.customer_id && seen.customer_name) { next.customer_id = seen.customer_id; next.customer_name = seen.customer_name; }
+  put('make', seen.make);
+  // the model and year go with the make: never put them under a different company the person typed
+  if (!now.make || now.make.toLowerCase() === (seen.make ?? '').toLowerCase()) { put('model', seen.model); put('variant', seen.variant); put('vehicle_year', seen.vehicle_year ? String(seen.vehicle_year) : ''); }
+  return { patch: { ...patch, ...next, ...(kinds.includes(seen.vehicle_type) ? { vehicle_type: seen.vehicle_type } : {}) }, filled: next };
+};

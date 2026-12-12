@@ -13,9 +13,11 @@ import LogoSetting from '../lib/LogoSetting.tsx';
 import { stateFromGstin, stateSuggestions } from '../lib/bizSettings.ts';
 import { withinMs } from '../lib/spot.ts';
 import { SETUP_STEPS, formOf, resumeAt, setupBody, skipKey, type Coords, type SetupForm, type SetupRecord } from '../lib/setup.ts';
+import { CURRENCY_LIST } from '../lib/currency.ts';
 import { Button, Chips, ErrorText, Failed, Loading, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
+import { PhoneField } from '../lib/PhoneField.tsx';
 
-const CURRENCIES = [{ id: 'INR', label: '₹ INR' }, { id: 'USD', label: '$ USD' }, { id: 'AED', label: 'AED' }, { id: 'GBP', label: '£ GBP' }];
+
 const QUARTERS = [['January', 'February', 'March'], ['April', 'May', 'June'], ['July', 'August', 'September'], ['October', 'November', 'December']];
 
 /* The website's setup wizard on the phone: four steps, each skippable, each saved as it goes. */
@@ -27,6 +29,7 @@ export default function BusinessSetup() {
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [moreMoney, setMoreMoney] = useState(false);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
 
@@ -112,7 +115,7 @@ export default function BusinessSetup() {
                 )) : null}
                 {box('PIN code', 'postal_code', { keyboardType: 'number-pad' })}
                 {box('Country', 'country')}
-                {box('Phone', 'phone', { keyboardType: 'phone-pad' })}
+                <Field label="Phone"><PhoneField label="Phone" value={form.phone} onChange={(v) => set('phone', v)} /></Field>
                 {box('Business email', 'email', { keyboardType: 'email-address', autoCapitalize: 'none', autoCorrect: false }, 'Where customers reply to your invoices.')}
               </View>
             ) : null}
@@ -123,7 +126,7 @@ export default function BusinessSetup() {
               <View style={{ gap: 12 }}>
                 <Row label="My business is registered for GST" value={form.gst_enabled} onChange={(v) => set('gst_enabled', v)} />
                 {form.gst_enabled ? box('GSTIN', 'gstin', { maxLength: 15, autoCapitalize: 'characters', autoCorrect: false, onChangeText: (v: string) => { const g = v.toUpperCase(); set('gstin', g); const st = stateFromGstin(g); if (st && !form.state) set('state', st); } }, '15 characters, for example 36ABCDE1234F1Z5.') : null}
-                <Field label="Currency"><View style={{ marginHorizontal: -16 }}><Chips items={CURRENCIES} value={form.currency} onChange={(v) => set('currency', v)} /></View></Field>
+                <Field label="Currency" hint="Amounts and receipts use this sign. Change it only if you trade outside India."><View style={{ marginHorizontal: -16 }}><Chips items={(moreMoney || CURRENCY_LIST.slice(6).some((c) => c.code === form.currency) ? CURRENCY_LIST : CURRENCY_LIST.slice(0, 6)).map((c) => ({ id: c.code, label: `${c.symbol.trim()} ${c.code}` }))} value={form.currency} onChange={(v) => set('currency', v)} /></View><Button title={moreMoney ? 'Fewer currencies' : 'More currencies'} kind="quiet" onPress={() => setMoreMoney(!moreMoney)} /></Field>
                 <Field label="Financial year starts">
                   <View style={{ gap: 8 }}>
                     {QUARTERS.map((q, qi) => <Multi key={q[0]} items={q.map((m, i) => ({ id: String(qi * 3 + i + 1), label: t(m) }))} values={[String(form.financial_year_start_month)]} onToggle={(id) => set('financial_year_start_month', Number(id))} />)}

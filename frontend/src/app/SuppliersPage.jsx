@@ -17,6 +17,7 @@ import { formatDate } from '../lib/display.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { CLOTHING_TYPES } from '../lib/business.js';
 import SupplierStyles from './clothing/SupplierStyles.jsx';
+import PhoneInput from '../components/PhoneInput.jsx';
 
 const day = (d) => (d ? formatDate(String(d).slice(0, 10)) : null);
 const daysSince = (d) => (d ? Math.round((new Date(`${localISO()}T00:00`) - new Date(`${String(d).slice(0, 10)}T00:00`)) / 86400000) : null);
@@ -78,7 +79,7 @@ const SupplierForm = ({ initial, onSaved, onClose }) => {
           <legend className={legend}>Contact</legend>
           <Field id="s-name" label="Business name"><Input id="s-name" value={form.name} onChange={set('name')} required autoFocus /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="s-phone" label="Mobile" hint="Orders can be sent to it on WhatsApp"><Input id="s-phone" type="tel" inputMode="tel" value={form.phone || ''} onChange={set('phone')} /></Field>
+            <Field id="s-phone" label="Mobile" hint="Orders can be sent to it on WhatsApp"><PhoneInput id="s-phone" value={form.phone || ''} onChange={set('phone')} /></Field>
             <Field id="s-email" label="Email (optional)" hint="Orders are emailed here when you send them"><Input id="s-email" type="email" value={form.email || ''} onChange={set('email')} /></Field>
           </div>
         </fieldset>

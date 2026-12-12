@@ -40,6 +40,7 @@ export const unseal = (sealed: string): string => {
 /** Digits only, country code added to a 10-digit Indian number. Null when it cannot be a mobile number. */
 export const toE164 = (phone: string | null | undefined): string | null => {
   let d = String(phone ?? '').replace(/\D/g, '');
+  if (String(phone ?? '').trim().startsWith('+')) return d.length >= 8 && d.length <= 15 ? d : null;   // written with its own country code: used as it is
   if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
   if (d.length === 10) d = `91${d}`;
   return d.length >= 11 && d.length <= 15 ? d : null;

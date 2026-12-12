@@ -20,6 +20,7 @@ import CustomerSizes from './clothing/CustomerSizes.jsx';
 import { formatDate } from '../lib/display.js';
 import { stateFromGstin } from '../lib/states.js';
 import { CsvImportModal } from './wholesale/parts.jsx';
+import PhoneInput from '../components/PhoneInput.jsx';
 
 const IMPORT = {
   file: 'customers-template.csv', columns: ['Name', 'Phone', 'Email', 'GSTIN', 'Address', 'State', 'Pincode', 'Credit Limit'],
@@ -97,7 +98,7 @@ const CustomerForm = ({ initial, onSaved, onClose }) => {
           <legend className={legend}>{tr('Contact')}</legend>
           <Field id="c-name" label={tr('Name')}><Input id="c-name" value={form.name} onChange={set('name')} required autoFocus /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="c-phone" label={tr('Mobile')} hint={tr('Finds them at the counter and on their loyalty card')}><Input id="c-phone" type="tel" inputMode="tel" value={form.phone || ''} onChange={set('phone')} /></Field>
+            <Field id="c-phone" label={tr('Mobile')} hint={tr('Finds them at the counter and on their loyalty card')}><PhoneInput id="c-phone" value={form.phone || ''} onChange={set('phone')} /></Field>
             <Field id="c-email" label={tr('Email (optional)')}><Input id="c-email" type="email" value={form.email || ''} onChange={set('email')} /></Field>
           </div>
         </fieldset>

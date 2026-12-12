@@ -8,6 +8,7 @@ import Ticket from './Ticket.tsx';
 import { FadeIn } from './motion.tsx';
 import { firstLetter } from './categoryIcon.ts';
 import { useSideBySide } from './ScanScreen.tsx';
+import { currencySymbol } from './currency.ts';
 
 export default function ScanTray({ items, onOpen, onRemove }: { items: TrayItem[]; onOpen: (code: string) => void; onRemove: (code: string) => void }) {
   const { height } = useWindowDimensions();
@@ -22,7 +23,7 @@ export default function ScanTray({ items, onOpen, onRemove }: { items: TrayItem[
         {items.map((x) => {
           const ready = isReady(x);
           const title = x.form.name || t(x.looking ? 'Looking up the name…' : 'Tap to add name and price');
-          const action = ready ? `₹${x.form.selling_price}` : t('Add price');
+          const action = ready ? `${currencySymbol()}${x.form.selling_price}` : t('Add price');
           return (
             <FadeIn key={x.code}>
               <Ticket title={title} code={x.code} note={x.error} looking={Boolean(x.looking) && !x.form.name} onPress={() => onOpen(x.code)} onRemove={() => onRemove(x.code)}

@@ -9,6 +9,7 @@ import { createStore, useStore } from './store.ts';
 import { closeScope, kvGet, kvSet, openScope } from './local.ts';
 import { applyAccountLanguage } from './langpref.ts';
 import { gstView, type GstOptions } from './gst.ts';
+import { setCurrency } from './currency.ts';
 
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:5100').replace(/\/$/, '');   // 10.0.2.2 = the computer, seen from an Android emulator
 const KEY = 'flowxp.session';
@@ -103,3 +104,6 @@ export const useSession = () => useStore(sessionStore);
 export const useGstOn = (): boolean => gstView(currentBusiness(useSession())).on;
 
 export const currentBusiness = (s: State) => s.businesses.find((b) => b.business_id === s.businessId) ?? null;
+
+/* Amounts follow the business's currency, from the moment it is known (sign-in, switching business, or the copy kept offline) */
+sessionStore.subscribe(() => setCurrency(currentBusiness(sessionStore.get())?.currency));

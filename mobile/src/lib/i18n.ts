@@ -5,6 +5,7 @@
  */
 import { createStore, useStore } from './store.ts';
 import { BN, KN, ML, TA, TE } from './i18n.more.ts';
+import { withCurrency } from './currency.ts';
 
 export type Lang = 'en' | 'hi' | 'ml' | 'ta' | 'bn' | 'te' | 'kn';
 /* Each language is written in itself. Only the ones with a dictionary below are translated; the others are offered now and show English
@@ -26,12 +27,20 @@ export const useLang = (): Lang => useStore(store).lang;
 /* {name} or {{name}}: both spellings are in the texts, and the double one must not leave its outer braces behind ({{n}} things was showing as "{3} things") */
 export const fill = (text: string, vars?: Record<string, string | number>): string => (vars ? text.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (all, a: string | undefined, b: string | undefined) => { const k = (a ?? b) as string; return k in vars ? String(vars[k]) : all; }) : text);
 
-export const t = (text: string, vars?: Record<string, string | number>): string => fill(DICTS[store.get().lang]?.[text] ?? text, vars);
+export const t = (text: string, vars?: Record<string, string | number>): string => withCurrency(fill(DICTS[store.get().lang]?.[text] ?? text, vars));
 
 /** Text that may be a plain string (translate it) or anything else (leave it). */
 export const tx = <T,>(v: T): T => (typeof v === 'string' ? (t(v) as unknown as T) : v);
 
 export const HI: Record<string, string> = {
+  'Been here before. Last visit': 'पहले आ चुका है। पिछली बार',
+  'Country code': 'देश कोड',
+  'Choose a country': 'देश चुनें',
+  'Search country or code': 'देश या कोड खोजें',
+  'No country found.': 'कोई देश नहीं मिला।',
+  'More currencies': 'और मुद्राएँ',
+  'Fewer currencies': 'कम मुद्राएँ',
+  'Amounts and receipts use this sign. Change it only if you trade outside India.': 'रकम और रसीद इसी चिह्न में दिखती हैं। इसे तभी बदलें जब आप भारत के बाहर कारोबार करते हों।',
   'Premium feature. Upgrade your plan to use it.': 'प्रीमियम सुविधा। इसे इस्तेमाल करने के लिए प्लान बढ़ाएं।',
   'The floor plan and orders by table': 'फ़्लोर प्लान और टेबल के हिसाब से ऑर्डर',
   'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'रसीद पर {amount} का UPI QR कोड छपता है। ग्राहक उसे स्कैन करके भुगतान करता है।',

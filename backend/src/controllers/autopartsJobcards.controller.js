@@ -19,6 +19,7 @@ const SKIP_WORDS = { PLAN: 'WhatsApp messages are not part of this plan.', NO_PH
 export default wrapAll({
   list: async (req, res) => ok(res, await jobs.listJobs(pool, req.tenant, { status: req.query.status, q: req.query.q ? String(req.query.q).trim().slice(0, 60) : null, reg: req.query.reg, customerId: req.query.customer_id, mechanicId: req.query.mechanic_id, ...paging(req.query, { max: 200, fallback: 50 }), like })),
   due: async (req, res) => ok(res, await jobs.dueServices(pool, req.tenant, { days: Math.min(90, Math.max(0, Number(req.query.days) || 14)) })),
+  vehicle: async (req, res) => ok(res, await jobs.vehicleByReg(pool, req.tenant, req.query.reg)),
   mechanics: async (req, res) => ok(res, await jobs.mechanics(pool, req.tenant)),
   garageMoney: async (req, res) => {
     const from = req.query.from ? isoDate(req.query.from, 'From') : await businessToday(req.tenant.businessId); const to = req.query.to ? isoDate(req.query.to, 'To') : from;

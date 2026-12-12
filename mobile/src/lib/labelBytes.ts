@@ -6,6 +6,7 @@
 import { COLUMNS, escposBytes, fitLine, printable, qrBytes, RUPEE } from './escpos.ts';
 import type { Paper } from './print.ts';
 import { clampCopies, codeOf, type LabelLine } from './labels.ts';
+import { printSymbol } from './currency.ts';
 
 export type LabelStyle = 'barcode' | 'qr';
 
@@ -35,8 +36,8 @@ const tag = (p: LabelLine['product'], paper: Paper, { style, showMrp, cut, rs }:
   const bars = style === 'barcode' ? barcodeBytes(code, paper) : null;
   const out: number[] = [ESC, 0x40, ESC, 0x61, 0x01, ESC, 0x45, 0x01];                       // centre, bold
   for (const line of fitLine(printable(p.name), COLUMNS[paper]).slice(0, 2)) out.push(...ascii(line), LF);
-  out.push(GS, 0x21, 0x11, ...words(`₹${money(p.selling_price)}`, rs), LF, GS, 0x21, 0x00, ESC, 0x45, 0x00);   // the price at double size
-  if (showMrp && p.mrp != null && p.mrp > p.selling_price) out.push(...words(`MRP ₹${money(p.mrp)}`, rs), LF);
+  out.push(GS, 0x21, 0x11, ...words(`${printSymbol()}${money(p.selling_price)}`, rs), LF, GS, 0x21, 0x00, ESC, 0x45, 0x00);   // the price at double size
+  if (showMrp && p.mrp != null && p.mrp > p.selling_price) out.push(...words(`MRP ${printSymbol()}${money(p.mrp)}`, rs), LF);
   if (bars) out.push(...bars);
   else out.push(...qrBytes(code, paper), ESC, 0x61, 0x01, ...ascii(printable(code)), LF);
   out.push(ESC, 0x61, 0x00, LF, LF, LF);

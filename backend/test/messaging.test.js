@@ -69,6 +69,18 @@ test('phone numbers become international, once', () => {
   assert.equal(toE164('+91 98765 43210'), '919876543210');
 });
 
+test('a number with another country\'s code keeps it, even when it is only ten digits long', async () => {
+  const { phoneForSend, phoneForLink } = await import('../src/modules/phone.js');
+  assert.equal(toE164('+971 50 123 4567'), '971501234567');
+  assert.equal(toE164('+65 9123 4567'), '6591234567');   // Singapore: ten digits with its code, must not get 91 in front
+  assert.equal(phoneForSend('+971 50 123 4567'), '+971501234567');
+  assert.equal(phoneForSend('+91 98765 43210'), '9876543210');   // India stays as before
+  assert.equal(phoneForSend('98765 43210'), '9876543210');
+  assert.equal(phoneForLink('+65 9123 4567'), '6591234567');
+  assert.equal(phoneForLink('98765 43210'), '919876543210');
+  assert.equal(phoneForLink(''), null);
+});
+
 test('settings accept only known values', () => {
   const cur = { ...mod.DEFAULT_SETTINGS };
   assert.equal(mod.cleanSettings({ channel: 'FAX' }, cur).error, 'Channel must be WhatsApp, SMS or off');

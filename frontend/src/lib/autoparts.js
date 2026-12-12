@@ -25,3 +25,18 @@ export const RETURN_REASONS = [['WRONG_PART', 'Wrong part'], ['DEFECTIVE', 'Defe
 export const DISPOSITIONS = [['RESTOCK', 'Back on the shelf'], ['DAMAGED', 'Damaged (not sellable)'], ['SUPPLIER', 'Send to supplier'], ['SCRAP', 'Scrap']];
 export const CUSTOMER_CLASSES = [['RETAIL', 'Retail'], ['WORKSHOP', 'Workshop'], ['GARAGE', 'Garage'], ['FLEET', 'Fleet'], ['WHOLESALE', 'Wholesale']];
 export const MOVER_TONE = { FAST: 'success', MEDIUM: 'neutral', SLOW: 'warning', DEAD: 'danger' };
+
+/** Fill what is empty on a new job card from the vehicle's last visit. First take back what an earlier number filled (if it has not been changed), so a wrong scan never leaves another customer on the card. */
+export const applySeen = (f, customer, filled, seen, kinds) => {
+  const next = { ...f }; let who = customer; const put = {};
+  for (const [k, v] of Object.entries(filled)) { if (k === 'customer_id') { if (who?.customer_id === v) who = null; } else if (next[k] === v) next[k] = ''; }
+  if (seen) {
+    if (!who && seen.customer_id && seen.customer_name) { who = { customer_id: seen.customer_id, name: seen.customer_name, phone: seen.customer_phone }; put.customer_id = seen.customer_id; }
+    const set = (k, v) => { if (v && !next[k]) { next[k] = v; put[k] = v; } };
+    set('make', seen.make);
+    // the model and year go with the make: never put them under a different company the person typed
+    if ((next.make || '').toLowerCase() === (seen.make || '').toLowerCase()) { set('model', seen.model); set('variant', seen.variant); set('vehicle_year', seen.vehicle_year ? String(seen.vehicle_year) : ''); }
+    if (kinds.includes(seen.vehicle_type)) next.vehicle_type = seen.vehicle_type;
+  }
+  return { form: next, customer: who, filled: put };
+};

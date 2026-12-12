@@ -2,6 +2,14 @@
 
 /** Malayalam: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const ML: Record<string, string> = {
+  'Been here before. Last visit': 'മുമ്പ് വന്നിട്ടുണ്ട്. അവസാന സന്ദർശനം',
+  'Country code': 'രാജ്യ കോഡ്',
+  'Choose a country': 'രാജ്യം തിരഞ്ഞെടുക്കുക',
+  'Search country or code': 'രാജ്യമോ കോഡോ തിരയുക',
+  'No country found.': 'രാജ്യം കണ്ടെത്തിയില്ല.',
+  'More currencies': 'കൂടുതൽ കറൻസികൾ',
+  'Fewer currencies': 'കുറച്ച് കറൻസികൾ',
+  'Amounts and receipts use this sign. Change it only if you trade outside India.': 'തുകകളും രസീതുകളും ഈ ചിഹ്നം ഉപയോഗിക്കുന്നു. ഇന്ത്യയ്ക്ക് പുറത്ത് വ്യാപാരം ചെയ്യുന്നെങ്കിൽ മാത്രം മാറ്റുക.',
   'Premium feature. Upgrade your plan to use it.': 'പ്രീമിയം ഫീച്ചർ. ഉപയോഗിക്കാൻ പ്ലാൻ അപ്‌ഗ്രേഡ് ചെയ്യുക.',
   'The floor plan and orders by table': 'ഫ്ലോർ പ്ലാനും ടേബിൾ തിരിച്ചുള്ള ഓർഡറുകളും',
   'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'രസീതിൽ {amount}-ന്റെ UPI QR കോഡ് അച്ചടിക്കുന്നു. ഉപഭോക്താവ് അത് സ്കാൻ ചെയ്ത് പണമടയ്ക്കുന്നു.',
@@ -4097,6 +4105,14 @@ export const ML: Record<string, string> = {
 
 /** Tamil: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const TA: Record<string, string> = {
+  'Been here before. Last visit': 'முன்பு வந்துள்ளது. கடைசி வருகை',
+  'Country code': 'நாட்டுக் குறியீடு',
+  'Choose a country': 'நாட்டைத் தேர்ந்தெடுக்கவும்',
+  'Search country or code': 'நாடு அல்லது குறியீட்டைத் தேடுங்கள்',
+  'No country found.': 'நாடு எதுவும் கிடைக்கவில்லை.',
+  'More currencies': 'மேலும் நாணயங்கள்',
+  'Fewer currencies': 'குறைவான நாணயங்கள்',
+  'Amounts and receipts use this sign. Change it only if you trade outside India.': 'தொகைகளும் ரசீதுகளும் இந்தக் குறியீட்டைப் பயன்படுத்தும். இந்தியாவுக்கு வெளியே வணிகம் செய்தால் மட்டும் மாற்றவும்.',
   'Premium feature. Upgrade your plan to use it.': 'பிரீமியம் வசதி. பயன்படுத்த உங்கள் திட்டத்தை மேம்படுத்துங்கள்.',
   'The floor plan and orders by table': 'தள அமைப்பும் மேசை வாரியான ஆர்டர்களும்',
   'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'ரசீதில் {amount}-க்கான UPI QR குறியீடு அச்சிடப்படும். வாடிக்கையாளர் அதை ஸ்கேன் செய்து பணம் செலுத்துவார்.',
@@ -8192,6 +8208,14 @@ export const TA: Record<string, string> = {
 
 /** Bengali: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const BN: Record<string, string> = {
+  'Been here before. Last visit': 'আগে এসেছে। শেষ বার',
+  'Country code': 'দেশের কোড',
+  'Choose a country': 'দেশ বেছে নিন',
+  'Search country or code': 'দেশ বা কোড খুঁজুন',
+  'No country found.': 'কোনো দেশ পাওয়া যায়নি।',
+  'More currencies': 'আরও মুদ্রা',
+  'Fewer currencies': 'কম মুদ্রা',
+  'Amounts and receipts use this sign. Change it only if you trade outside India.': 'টাকার অঙ্ক ও রসিদে এই চিহ্ন ব্যবহার হয়। ভারতের বাইরে ব্যবসা করলে তবেই বদলান।',
   'Premium feature. Upgrade your plan to use it.': 'প্রিমিয়াম সুবিধা। ব্যবহার করতে আপনার প্ল্যান আপগ্রেড করুন।',
   'The floor plan and orders by table': 'ফ্লোর প্ল্যান ও টেবিল অনুযায়ী অর্ডার',
   'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'রসিদে {amount}-এর UPI QR কোড ছাপা হয়। গ্রাহক সেটি স্ক্যান করে টাকা দেন।',
@@ -12287,6 +12311,14 @@ export const BN: Record<string, string> = {
 
 /** Telugu: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const TE: Record<string, string> = {
+  'Been here before. Last visit': 'ఇంతకు ముందు వచ్చింది. చివరి సందర్శన',
+  'Country code': 'దేశ కోడ్',
+  'Choose a country': 'దేశాన్ని ఎంచుకోండి',
+  'Search country or code': 'దేశం లేదా కోడ్ వెతకండి',
+  'No country found.': 'దేశం దొరకలేదు.',
+  'More currencies': 'మరిన్ని కరెన్సీలు',
+  'Fewer currencies': 'తక్కువ కరెన్సీలు',
+  'Amounts and receipts use this sign. Change it only if you trade outside India.': 'మొత్తాలు, రసీదులు ఈ గుర్తును వాడతాయి. భారతదేశం బయట వ్యాపారం చేస్తేనే మార్చండి.',
   'Premium feature. Upgrade your plan to use it.': 'ప్రీమియం ఫీచర్. వాడటానికి మీ ప్లాన్ అప్‌గ్రేడ్ చేయండి.',
   'The floor plan and orders by table': 'ఫ్లోర్ ప్లాన్, టేబుల్ వారీ ఆర్డర్లు',
   'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'రసీదుపై {amount} UPI QR కోడ్ ముద్రించబడుతుంది. కస్టమర్ దాన్ని స్కాన్ చేసి చెల్లిస్తారు.',
@@ -16382,6 +16414,14 @@ export const TE: Record<string, string> = {
 
 /** Kannada: machine-translated core screens (tabs, signing in, billing buttons, offline and error screens). Not yet checked by a native speaker. Anything missing shows in English. */
 export const KN: Record<string, string> = {
+  'Been here before. Last visit': 'ಮೊದಲು ಬಂದಿದೆ. ಕೊನೆಯ ಭೇಟಿ',
+  'Country code': 'ದೇಶದ ಕೋಡ್',
+  'Choose a country': 'ದೇಶವನ್ನು ಆರಿಸಿ',
+  'Search country or code': 'ದೇಶ ಅಥವಾ ಕೋಡ್ ಹುಡುಕಿ',
+  'No country found.': 'ದೇಶ ಸಿಗಲಿಲ್ಲ.',
+  'More currencies': 'ಇನ್ನಷ್ಟು ಕರೆನ್ಸಿಗಳು',
+  'Fewer currencies': 'ಕಡಿಮೆ ಕರೆನ್ಸಿಗಳು',
+  'Amounts and receipts use this sign. Change it only if you trade outside India.': 'ಮೊತ್ತಗಳು ಮತ್ತು ರಸೀದಿಗಳು ಈ ಚಿಹ್ನೆಯನ್ನು ಬಳಸುತ್ತವೆ. ಭಾರತದ ಹೊರಗೆ ವ್ಯಾಪಾರ ಮಾಡಿದರೆ ಮಾತ್ರ ಬದಲಿಸಿ.',
   'Premium feature. Upgrade your plan to use it.': 'ಪ್ರೀಮಿಯಂ ಸೌಲಭ್ಯ. ಬಳಸಲು ನಿಮ್ಮ ಪ್ಲಾನ್ ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಿ.',
   'The floor plan and orders by table': 'ಫ್ಲೋರ್ ಪ್ಲಾನ್ ಮತ್ತು ಟೇಬಲ್‌ವಾರು ಆರ್ಡರ್‌ಗಳು',
   'The receipt prints with a UPI QR code for {amount}. The customer scans it to pay.': 'ರಸೀದಿಯಲ್ಲಿ {amount} UPI QR ಕೋಡ್ ಮುದ್ರಣವಾಗುತ್ತದೆ. ಗ್ರಾಹಕರು ಅದನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಪಾವತಿಸುತ್ತಾರೆ.',

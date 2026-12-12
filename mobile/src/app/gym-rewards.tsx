@@ -10,6 +10,7 @@ import { rupees } from '../lib/money.ts';
 import { t } from '../lib/i18n.ts';
 import { Page } from '../lib/responsive.tsx';
 import { Button, Chips, Empty, ErrorText, Failed, Loading, SectionTitle, Soft, Stat, Title, color, s, TextInput } from '../lib/ui.tsx';
+import { currencySymbol } from '../lib/currency.ts';
 
 /* Rewards: what is waiting to be handed over, the rewards members can spend points on, and how many points the gym owes. */
 
@@ -19,7 +20,7 @@ type Owed = { outstanding_points: number; members_with_points: number; liability
 const KINDS = [['ITEM', 'A gift'], ['FREE_DAYS', 'Free days'], ['DISCOUNT', 'A discount']] as const;
 const why = (e: unknown) => (e instanceof Error ? t(e.message) : t('Could not save. Check the connection and try again.'));
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => <View style={{ gap: 4 }}><Text style={{ color: color.soft, fontSize: 13 }}>{t(label)}</Text>{children}</View>;
-const kindText = (r: Reward) => (r.kind === 'FREE_DAYS' ? t('{n} free days', { n: r.value }) : r.kind === 'DISCOUNT' ? t('{amount} off', { amount: `₹${r.value}` }) : t('Gift'));
+const kindText = (r: Reward) => (r.kind === 'FREE_DAYS' ? t('{n} free days', { n: r.value }) : r.kind === 'DISCOUNT' ? t('{amount} off', { amount: `${currencySymbol()}${r.value}` }) : t('Gift'));
 const n = (v: number) => v.toLocaleString('en-IN');
 
 const Handover = ({ manage }: { manage: boolean }) => {

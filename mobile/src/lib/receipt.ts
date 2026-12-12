@@ -4,9 +4,10 @@ import { PACKAGING } from './escpos.ts';
 import { rupeesExact as rupees, toPaise, qty } from './money.ts';
 import { isBillNumber, type Preview } from './outbox.ts';
 import { wholeInWords } from './taxInvoice.ts';
+import { getCurrency } from './currency.ts';
 
 /** 2120.34 becomes "Two Thousand One Hundred Twenty Rupees and Thirty Four Paise Only", the same wording as the thermal printer's receipt. */
-export const rupeesInWords = (amount: number): string => { const paise = Math.round(Math.abs(amount) * 100); const p = paise % 100; return `${wholeInWords(Math.floor(paise / 100))} Rupees${p ? ` and ${wholeInWords(p)} Paise` : ''} Only`; };
+export const rupeesInWords = (amount: number): string => { const paise = Math.round(Math.abs(amount) * 100); const p = paise % 100; const { code } = getCurrency(); if (code !== 'INR') return `${wholeInWords(Math.floor(paise / 100))} ${code}${p ? ` and ${String(p).padStart(2, '0')}/100` : ''} Only`; return `${wholeInWords(Math.floor(paise / 100))} Rupees${p ? ` and ${wholeInWords(p)} Paise` : ''} Only`; };
 
 export type InvoiceLine = { description: string; quantity: number; unit_price: number; discount: number; tax_rate: number; line_total: number; tax_amount?: number; cess?: number; unit?: string | null; hsn?: string | null };
 export type Invoice = { status?: string;
@@ -25,7 +26,7 @@ export type Invoice = { status?: string;
 export const WIDTH = 32;
 export const two = (left: string, right: string, width = WIDTH) => (left.length + right.length + 1 > width ? `${left}\n${' '.repeat(Math.max(1, width - right.length))}${right}` : `${left}${' '.repeat(width - left.length - right.length)}${right}`);
 /* On a printed bill only the final total carries the rupee sign; every other amount is the bare number. */
-const bare = (paise: number) => rupees(paise).replace('₹', '');
+const bare = (paise: number) => rupees(paise).replace(getCurrency().symbol, '');
 const money = (r: number) => bare(toPaise(r));
 
 const plain = (r: number) => (Math.round(r * 100) / 100).toFixed(2);

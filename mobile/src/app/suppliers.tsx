@@ -12,6 +12,8 @@ import { rupees, toPaise } from '../lib/money.ts';
 import { WHOLESALE_TYPES } from '../lib/retail.ts';
 import { Page, ColumnList } from '../lib/responsive.tsx';
 import { Button, Empty, ErrorText, Failed, Line, Loading, SavedNote, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
+import { t } from '../lib/i18n.ts';
+import { PhoneField } from '../lib/PhoneField.tsx';
 
 /* Who you buy from and what you owe them. Receive stock when a delivery arrives. */
 export default function Suppliers() {
@@ -51,7 +53,7 @@ export default function Suppliers() {
           {!adding ? <Button title="Add a supplier" kind="quiet" onPress={() => { setAdding(true); setProblem(''); }} /> : (
             <View style={{ gap: 10 }}>
               <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Supplier name" accessibilityLabel="Supplier name" autoFocus />
-              <TextInput style={s.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Mobile number (optional)" accessibilityLabel="Mobile number" />
+              <PhoneField value={phone} onChange={setPhone} placeholder={t('Mobile number (optional)')} />
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Button title="Save" onPress={() => { void save(); }} busy={busy} style={{ flex: 1 }} />
                 <Button title="Cancel" kind="quiet" onPress={() => { setAdding(false); setProblem(''); }} />

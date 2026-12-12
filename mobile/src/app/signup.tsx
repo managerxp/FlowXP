@@ -10,6 +10,7 @@ import { BUSINESS_TYPES, PRIVACY_URL, TERMS_URL, emptySignup, signupBody, signup
 import { EmailCode } from '../lib/EmailCode.tsx';
 import { Logo } from '../lib/Logo.tsx';
 import { Button, ErrorText, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
+import { PhoneField } from '../lib/PhoneField.tsx';
 
 /* Start the 7-day free trial from the phone: about you, your business, agree to the terms, then confirm the email with a 6-digit code. No card, no sales call. */
 export default function Signup() {
@@ -48,7 +49,7 @@ export default function Signup() {
               <TextInput style={s.input} value={f.name} onChangeText={(v) => set('name', v)} placeholder="Your name" autoComplete="name" accessibilityLabel="Your name" />
               <TextInput style={s.input} value={f.email} onChangeText={(v) => set('email', v)} placeholder="Email" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" accessibilityLabel="Email" />
               {mend ? <Pressable accessibilityRole="button" onPress={() => set('email', mend)} style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ color: color.warn }}>{`Did you mean ${mend}? Tap to use it.`}</Text></Pressable> : <Soft>You can confirm it later, from inside FlowXP.</Soft>}
-              <TextInput style={s.input} value={f.phone} onChangeText={(v) => set('phone', v)} placeholder="Mobile number" keyboardType="phone-pad" autoComplete="tel" accessibilityLabel="Mobile number" />
+              <PhoneField value={f.phone} onChange={(v) => set('phone', v)} />
               <Soft>We send a 6-digit code on WhatsApp to confirm it is yours.</Soft>
               <View>
                 <TextInput style={[s.input, { paddingRight: 84 }]} value={f.password} onChangeText={(v) => set('password', v)} placeholder="Password, at least 8 characters" secureTextEntry={!show} autoComplete="new-password" autoCapitalize="none" accessibilityLabel="Password" />

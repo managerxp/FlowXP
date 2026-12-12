@@ -10,6 +10,7 @@ import { todayISO } from '../lib/gymMembers.ts';
 import { t } from '../lib/i18n.ts';
 import { Page } from '../lib/responsive.tsx';
 import { Button, Chips, Empty, ErrorText, Failed, Loading, SectionTitle, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
+import { PhoneField } from '../lib/PhoneField.tsx';
 
 /* Enquiries: who asked about joining, who to call today, a note after each call, one tap to make them a member. */
 
@@ -40,7 +41,7 @@ const AddForm = ({ done }: { done: () => void }) => {
   return (
     <View style={[s.card, { gap: 10 }]}>
       <Field label="Name"><TextInput accessibilityLabel={t('Name')} style={s.input} value={name} onChangeText={setName} maxLength={160} /></Field>
-      <Field label="Phone"><TextInput accessibilityLabel={t('Phone')} style={s.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={20} /></Field>
+      <Field label="Phone"><PhoneField label="Phone" value={phone} onChange={setPhone} /></Field>
       <Field label="How did they find you?"><Chips items={SOURCES.map(([id, label]) => ({ id, label }))} value={source} onChange={setSource} /></Field>
       <Field label="What are they looking for?"><Chips items={INTERESTS.map((x) => ({ id: x, label: x }))} value={interest} onChange={(v) => setInterest(v === interest ? '' : v)} /></Field>
       <Field label="Call them"><Chips items={DAYS.map(([label, n]) => ({ id: String(n), label }))} value={days} onChange={setDays} /></Field>

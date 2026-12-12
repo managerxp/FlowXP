@@ -14,6 +14,7 @@ import { suggestEmail } from '../lib/emailTypos.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Alert, Button, Field, Input, Logo } from '../components/ui.jsx';
 import { Check, Shot } from '../site/parts.jsx';
+import PhoneInput from '../components/PhoneInput.jsx';
 
 /* Mirrors SIGNUP_TYPES in the API (backend/src/utils/validate.js): only the businesses FlowXP is built for. Older accounts of other types keep working.
    The API validates against it. A mismatch here is a 400 the
@@ -291,7 +292,7 @@ export const Signup = () => {
             )}
           </Field>
           <Field id="phone" label={t('signup.phone')} hint={t('signup.phoneHint')}>
-            <Input id="phone" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" required />
+            <PhoneInput id="phone" value={form.phone} onChange={set('phone')} required />
           </Field>
           <Field id="password" label={t('signup.password')} hint={t('signup.passwordHint')}>
             <PasswordInput id="password" value={form.password} onChange={set('password')} autoComplete="new-password" minLength={10} required />

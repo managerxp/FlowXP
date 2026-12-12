@@ -3,10 +3,11 @@
 import { PACKAGING } from './escpos.ts';
 import { qty, rupeesExact as rupees } from './money.ts';
 /* As on the bill: only the amount to pay carries the rupee sign. */
-const bare = (paise: number) => rupees(paise).replace('₹', '');
+const bare = (paise: number) => rupees(paise).replace(getCurrency().symbol, '');
 import { two as twoWide, WIDTH } from './receipt.ts';
 import { upiLink } from './cart.ts';
 import type { Summary } from './billing.ts';
+import { getCurrency } from './currency.ts';
 
 /** The UPI payment link for this amount. Its text is what the printer turns into the QR code. */
 /** The words printed above a receipt's code, so the customer knows what scanning it does. */

@@ -18,6 +18,7 @@ import { arrange, headline, sub, totalDuePaise, owes, type Show } from '../lib/c
 import { t } from '../lib/i18n.ts';
 import { Field } from '../lib/formKit.tsx';
 import { Button, Chips, Empty, ErrorText, Failed, ListRow, Loading, SavedNote, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
+import { PhoneField } from '../lib/PhoneField.tsx';
 
 const CustomerRow = memo(({ c, offline, onChoose }: { c: Customer; offline: boolean; onChoose: (c: Customer) => void }) => (
   <ListRow avatar={c.name} title={c.name} right={headline(c, (n) => rupees(toPaise(n)))?.text} rightTone={owes(c) ? color.warn : undefined} sub={offline ? c.phone ?? undefined : sub(c)} onPress={() => onChoose(c)} />
@@ -128,7 +129,7 @@ const AddCustomer = ({ onDone }: { onDone: (c?: Customer) => void }) => {
             <TextInput style={s.input} value={name} onChangeText={setName} placeholder="Name" accessibilityLabel="Name" autoFocus />
           </Field>
           <Field label="Mobile number">
-            <TextInput style={s.input} value={phone} onChangeText={setPhone} placeholder="Mobile number" keyboardType="phone-pad" accessibilityLabel="Mobile number" />
+            <PhoneField value={phone} onChange={setPhone} />
           </Field>
           <Field label="Email (optional)">
             <TextInput style={s.input} value={email} onChangeText={setEmail} placeholder="Email (optional)" keyboardType="email-address" autoCapitalize="none" accessibilityLabel="Email" />

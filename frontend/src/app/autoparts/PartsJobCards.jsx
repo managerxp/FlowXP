@@ -1,15 +1,16 @@
 /* Workshop job cards: a vehicle in for service, the spare parts fitted (held for the customer) and the labour, and one bill when the work is done. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Wrench } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { useAuth, useGstOn } from '../../context/AuthContext.jsx';
-import { FIT, VEHICLE_TYPES, n3, qs, rsPaise, useDebounced, useLoad } from '../../lib/autoparts.js';
+import { FIT, VEHICLE_TYPES, applySeen, n3, qs, rsPaise, useDebounced, useLoad } from '../../lib/autoparts.js';
 import { Alert, Badge, Button, Field, Input, ListState, Modal, PageHeader, Select, Table, Td, Th, Thead, Tr, useDialog } from '../../components/ui.jsx';
 import { Chips, NumberField, Panel, Tabs, useAction } from '../salon/parts.jsx';
 import { T, useT } from '../../i18n/useT.js';
 import { PointsPanel } from '../../components/LoyaltyCard.jsx';
 import { WorkshopToday } from './PartsHome.jsx';
+import PlateScan from './PlateScan.jsx';
 import Suggest from './Suggest.jsx';
 import { printJobCard } from './printJobCard.js';
 import { autoReceipt, printReceipt } from '../../lib/printing.js';
@@ -56,6 +57,21 @@ const NewJob = ({ onClose, onSaved }) => {
   const veh = useLoad('/autoparts/vehicles'); const mech = useLoad('/autoparts/jobcards/mechanics');
   const [error, setError] = useState(''); const [busy, run] = useAction();
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
+  // a vehicle that has been here before fills in its customer and model as soon as its number is typed or scanned
+  const [seen, setSeen] = useState(null);
+  const filled = useRef({});
+  const now = useRef({ f, customer }); now.current = { f, customer };
+  const regKey = useDebounced(f.vehicle_reg.replace(/[^A-Za-z0-9]/g, '').toUpperCase(), 400);
+  useEffect(() => {
+    let live = true;
+    (regKey.length >= 6 ? api(`/autoparts/jobcards/vehicle${qs({ reg: regKey })}`) : Promise.resolve(null)).then((hit) => {
+      if (!live) return;
+      setSeen(hit);
+      const r = applySeen(now.current.f, now.current.customer, filled.current, hit, kinds || VEHICLE_TYPES.map(([v]) => v));
+      filled.current = r.filled; setF(r.form); setCustomer(r.customer);
+    }).catch(() => {});   // no network: the person types as before
+    return () => { live = false; };
+  }, [regKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   // companies of this kind of vehicle, and the models of the company that is typed or picked: suggestions only, anything can be typed
   const makes = (veh.data || []).filter((mk) => mk.vehicle_type === f.vehicle_type);
   const chosen = makes.find((mk) => mk.name.toLowerCase() === f.make.trim().toLowerCase());
@@ -76,7 +92,7 @@ const NewJob = ({ onClose, onSaved }) => {
         <Alert>{error}</Alert>
         <Field id="jc-cust" label={tr('Customer')}><CustomerFind value={customer} onChange={setCustomer} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id="jc-reg" label={tr('Registration number')}><Input id="jc-reg" value={f.vehicle_reg} onChange={(e) => setF((x) => ({ ...x, vehicle_reg: e.target.value.toUpperCase() }))} placeholder={tr('KA01AB1234')} maxLength={20} /></Field>
+          <Field id="jc-reg" label={tr('Registration number')}><Input id="jc-reg" value={f.vehicle_reg} onChange={(e) => setF((x) => ({ ...x, vehicle_reg: e.target.value.toUpperCase() }))} placeholder={tr('KA01AB1234')} maxLength={20} /><PlateScan onPlate={(p) => setF((x) => ({ ...x, vehicle_reg: p }))} />{seen ? <p role="status" className="mt-2 text-caption text-ink-500">{tr('Been here before. Last visit {{date}}, visits: {{n}}.', { date: seen.last_visit, n: seen.visits })}{seen.complaint ? ` ${seen.complaint}` : ''}</p> : null}</Field>
           <Field id="jc-type" label={tr('Vehicle')}><Select id="jc-type" value={f.vehicle_type} onChange={(e) => setF((x) => ({ ...x, vehicle_type: e.target.value, make: '', model: '' }))}>{VEHICLE_TYPES.filter(([v]) => !kinds || kinds.includes(v)).map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}</Select></Field>
           <Field id="jc-make" label={tr('Company')} hint={tr('Tap the box to see the list, or start typing. A new one is remembered.')}><Suggest id="jc-make" label={tr('Company')} value={f.make} options={makeNames} onChange={(v) => setF((x) => ({ ...x, make: v, model: v.trim().toLowerCase() === x.make.trim().toLowerCase() ? x.model : '' }))} placeholder={tr('Hero, Honda, Maruti Suzuki')} maxLength={60} /></Field>
           <Field id="jc-model" label={tr('Model')} hint={tr('Tap to see this company\'s models, or type it.')}><Suggest id="jc-model" label={tr('Model')} value={f.model} options={modelNames} onChange={(v) => setF((x) => ({ ...x, model: v }))} placeholder={tr('Splendor Plus, Swift')} maxLength={80} /></Field>

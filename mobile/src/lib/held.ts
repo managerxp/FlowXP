@@ -15,6 +15,7 @@ import type { GstView } from './gst.ts';
 import { toPaise } from './money.ts';
 import { discountPaiseOf, noCuts, type Cuts } from './billCuts.ts';
 import { picked as pickedOf } from './options.ts';
+import { currencySymbol } from './currency.ts';
 
 export type HeldLine = {
   product_id: number | null; custom: boolean; name: string; unit: string; unit_price: number; quantity: number; discount: number; tax_rate: number;
@@ -49,7 +50,7 @@ export const fromSnapshot = async (
   let cart = emptyCart(); const skipped: string[] = [];
   for (const l of bill.lines) {
     // the website can discount a single line; the phone's till cannot, so the cashier is told
-    if (l.discount > 0) skipped.push(`${l.name}: its line discount of ₹${l.discount} was not carried over`);
+    if (l.discount > 0) skipped.push(`${l.name}: its line discount of ${currencySymbol()}${l.discount} was not carried over`);
     if (l.custom || !l.product_id) { cart = addCustom(cart, l.name, Math.round(l.unit_price * 100), l.quantity, l.tax_rate || 0, -(cart.lines.length + 1) - Date.now()); continue; }
     const product = await find(l.product_id);
     if (!product) { skipped.push(`${l.name || `Product ${l.product_id}`} (no longer on the menu)`); continue; }

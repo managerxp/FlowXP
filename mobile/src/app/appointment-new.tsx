@@ -11,6 +11,8 @@ import { bookBody, bookProblem, dayChoices, freeAt, slotStart, totalMinutes, typ
 import { rupees, toPaise } from '../lib/money.ts';
 import { Page } from '../lib/responsive.tsx';
 import { Button, Chips, Empty, ErrorText, Loading, SectionTitle, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
+import { t } from '../lib/i18n.ts';
+import { PhoneField } from '../lib/PhoneField.tsx';
 
 /* Book an appointment (or, opened with move=<id>, move one): the client, the services, a day, then a time that is really free. The server checks again when you book. */
 export default function NewAppointment() {
@@ -85,7 +87,7 @@ export default function NewAppointment() {
                 {customer ? <Text style={{ fontSize: 16, color: color.ink }}>{customer.name}{customer.phone ? ` · ${customer.phone}` : ''}</Text> : (
                   <>
                     <TextInput style={s.input} value={guest} onChangeText={setGuest} placeholder="New guest name" accessibilityLabel="Guest name" />
-                    <TextInput style={s.input} value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="Mobile number (optional)" accessibilityLabel="Mobile number" />
+                    <PhoneField value={phone} onChange={setPhone} placeholder={t('Mobile number (optional)')} />
                   </>
                 )}
                 <Button title={customer ? 'Change client' : 'Choose an existing client'} kind="quiet" onPress={() => router.push({ pathname: '/customers', params: { pick: '1' } })} />

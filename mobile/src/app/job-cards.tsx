@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { View } from 'react-native';
 import { SearchBox } from '../lib/SearchBox.tsx';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -6,7 +6,7 @@ import { currentBusiness, useSession, api } from '../lib/session.ts';
 import { allowed } from '../lib/access.ts';
 import { t } from '../lib/i18n.ts';
 import { Card, Field, Input, Msg, Panel, SetupShell, useAct, useList } from '../lib/formKit.tsx';
-import { canJobCards, customerProblem, dueLine, emptyJob, jobSub, newJobBody, newJobProblem, promiseDays, suggestMakes, suggestModels, vehicleOf, type JobRow, type NewJobForm, type VehicleTree } from '../lib/jobCards.ts';
+import { applySeen, type Seen, canJobCards, customerProblem, dueLine, emptyJob, jobSub, newJobBody, newJobProblem, promiseDays, suggestMakes, suggestModels, vehicleOf, type JobRow, type NewJobForm, type VehicleTree } from '../lib/jobCards.ts';
 import { garageTypes, isGarage, mergeNames, suggestNames, type MasterBrands, type MasterModels } from '../lib/garage.ts';
 import PlateScan from '../lib/PlateScan.tsx';
 import { Button, Chips, Failed, Line, Loading, SectionTitle, Soft, s, Group, TextInput } from '../lib/ui.tsx';
@@ -66,6 +66,22 @@ export default function JobCardsScreen() {
   const masterBrands = useList<MasterBrands>(garage && form ? `/autoparts/vehicle-master?type=${mtype}` : null);
   const masterModels = useList<MasterModels>(garage && form && typedMake.length > 1 ? `/autoparts/vehicle-master?type=${mtype}&brand=${encodeURIComponent(typedMake)}` : null);
   const a = useAct();
+  // a vehicle that has been here before fills in its customer and model as soon as its number is typed or scanned
+  const [seen, setSeen] = useState<Seen | null>(null);
+  const filled = useRef<Partial<NewJobForm>>({});
+  const regKey = (form?.vehicle_reg ?? '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  useEffect(() => {
+    if (!form) { filled.current = {}; setSeen(null); return; }
+    let live = true;
+    const timer = setTimeout(() => {
+      void (regKey.length >= 6 ? api.get<Seen | null>(`/autoparts/jobcards/vehicle?reg=${encodeURIComponent(regKey)}`) : Promise.resolve(null)).then((hit) => {
+        if (!live) return;
+        setSeen(hit);
+        setForm((f) => { if (!f) return f; const r = applySeen(f, filled.current, hit, kinds.map((k) => k.id)); filled.current = r.filled; return { ...f, ...r.patch }; });
+      }).catch(() => {});   // no network: the person types as before
+    }, 400);
+    return () => { live = false; clearTimeout(timer); };
+  }, [regKey, Boolean(form)]);   // eslint-disable-line react-hooks/exhaustive-deps
   const set = (patch: Partial<NewJobForm>) => form && setForm({ ...form, ...patch });
   const tree = makes.data ?? [];
   return (
@@ -87,6 +103,7 @@ export default function JobCardsScreen() {
                   <CustomerFind form={form} set={set} />
                   <Input label="Registration number" upper value={form.vehicle_reg} onChange={(v) => set({ vehicle_reg: v })} max={20} placeholder="KA01AB1234" />
                   <PlateScan onPlate={(p, read) => set({ vehicle_reg: p, ...(read.make && !form.make ? { make: read.make } : {}) })} />
+                  {seen ? <Soft>{`${t('Been here before. Last visit')}: ${seen.last_visit}. ${t('Visits')}: ${seen.visits}${seen.complaint ? `. ${seen.complaint}` : ''}`}</Soft> : null}
                   <Field label="Vehicle"><Chips items={kinds} value={form.vehicle_type} onChange={(v) => set({ vehicle_type: v, make: '', model: '' })} /></Field>
                   <Input label="Company" hint="Pick from the list or type it. A new one is remembered." value={form.make} onChange={(v) => set({ make: v, model: '' })} max={60} placeholder="Hero, Honda, Maruti Suzuki" />
                   <Group>{(garage ? suggestNames(mergeNames(tree.filter((m) => m.vehicle_type === form.vehicle_type).map((m) => m.name), (masterBrands.data?.brands ?? []).map((b) => b.brand)), form.make, 10) : suggestMakes(tree, form.vehicle_type, form.make)).map((n) => <Line key={n} left={n} onPress={() => set({ make: n, model: '' })} />)}</Group>

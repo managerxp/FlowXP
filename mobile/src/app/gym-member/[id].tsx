@@ -19,8 +19,9 @@ import { router } from 'expo-router';
 import { Page } from '../../lib/responsive.tsx';
 import { t } from '../../lib/i18n.ts';
 import { Button, Chips, ErrorText, Failed, Line, Loading, SectionTitle, Soft, Title, color, s, Group, TextInput } from '../../lib/ui.tsx';
+import { currencySymbol } from '../../lib/currency.ts';
 
-const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+const inr = (n: number) => `${currencySymbol()}${Math.round(n).toLocaleString('en-IN')}`;
 const left = (c: { state: string; days_left: number | null }) => (c.state !== 'ACTIVE' || c.days_left == null ? '' : ` · ${c.days_left <= 0 ? t('Ends today') : t(c.days_left === 1 ? '1 day left' : '{n} days left', { n: c.days_left })}`);
 const day = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
 
