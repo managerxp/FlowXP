@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Linking, ScrollView, Share, Switch, Text, View } from 'react-native';
+import { Alert, Linking, ScrollView, Share, Text, View } from 'react-native';
+import { Switch } from '../lib/motion.tsx';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '../lib/api.ts';
@@ -12,6 +13,7 @@ import {
   type ApprovalRules, type LoginEvent, type TeamSecurity, type TwoFactorSetup, type TwoFactorStatus
 } from '../lib/security.ts';
 import { Button, ErrorText, Failed, Line, Loading, Soft, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
+import { CopyButton } from '../lib/fx.tsx';
 
 const failText = (e: unknown) => (e instanceof ApiError ? e.message : t('Could not save. Check the connection and try again.'));
 
@@ -84,6 +86,7 @@ const TwoFactor = ({ onChanged }: { onChanged: () => void }) => {
           <Soft>{t('Each works once if you lose your phone. They are shown only this time. Keep them somewhere safe, not on the same phone.')}</Soft>
           {codes.map((c) => <Text key={c} selectable style={{ fontFamily: 'monospace', fontSize: 16, color: color.ink }}>{c}</Text>)}
           <Button title="Save the codes" kind="quiet" onPress={() => { void Share.share({ message: recoveryText(codes) }); }} />
+          <CopyButton text={recoveryText(codes)} title="Copy the codes" />
           <Button title="I have saved them" onPress={() => setCodes(null)} />
         </View>
       ) : null}

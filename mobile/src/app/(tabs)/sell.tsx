@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { tick } from '../../lib/haptic';
-import { ActivityIndicator, Alert, FlatList, Image, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { API_URL, api, currentBusiness, useSession } from '../../lib/session.ts';
@@ -14,6 +14,7 @@ import { gstView } from '../../lib/gst.ts';
 import { KITCHEN_TYPES, lineName, linePricePaise, totals, type Line } from '../../lib/cart.ts';
 import { noOffers, previewOffers } from '../../lib/offers.ts';
 import { qty, rupees, toPaise } from '../../lib/money.ts';
+import { useFavourites } from '../../lib/favourites.ts';
 import { pname, type Product } from '../../lib/catalog.ts';
 import { cachedShelves, loadShelves, noShelves, type Shelves } from '../../lib/shelves.ts';
 import { SyncBadge } from '../../lib/SyncBadge.tsx';
@@ -33,7 +34,7 @@ import { SHOP_TYPES } from '../../lib/categorySuggest.ts';
 import QuickAddSheet from '../../lib/QuickAddSheet.tsx';
 import { barcodeShown, newFromSearch } from '../../lib/newFromSearch.ts';
 import { BarcodePill } from '../../lib/Ticket.tsx';
-import { SkeletonRows } from '../../lib/motion.tsx';
+import { SkeletonRows, Switch } from '../../lib/motion.tsx';
 import { allowed } from '../../lib/access.ts';
 import { canQuickAdd } from '../../lib/stockCount.ts';
 import { scanFeedback } from '../../lib/scanFeedback.ts';
@@ -62,6 +63,7 @@ const MenuTile = memo(({ item, n, cols, offer, shop, onPick }: { item: Product; 
 ));
 
 const POPULAR = '__popular__';
+const FAVOURITES = '__favourites__';
 const ALL = '__all__';   // the whole menu at once
 const OFFERS = '__offers__';
 const PAGE = 120;   // tiles / results shown at first; scrolling to the end shows the next page, so every product is reachable
@@ -128,6 +130,7 @@ export default function Sell() {
   const hasPopular = hot.length > 0;
   const hasOffers = shelves.offers.size > 0;
   const offerIds = useMemo(() => [...shelves.offers.keys()], [shelves.offers]);
+  const [favs] = useFavourites(session.businessId);
   const chosen = category === '__first__' ? ALL : category;
   const [limit, setLimit] = useState(PAGE);
   useEffect(() => { setLimit(PAGE); }, [chosen]);
@@ -135,14 +138,14 @@ export default function Sell() {
   useEffect(() => {
     let alive = true;
     if (!scope || chosen === undefined) { setTiles([]); return; }
-    if (chosen === POPULAR || chosen === OFFERS) {
-      const ids = chosen === POPULAR ? hot : offerIds;
+    if (chosen === POPULAR || chosen === OFFERS || chosen === FAVOURITES) {
+      const ids = chosen === POPULAR ? hot : chosen === OFFERS ? offerIds : favs;
       void Promise.all(ids.map((id) => scope.catalog.byId(id))).then((r) => { if (alive) { setTiles(r.filter((x): x is Product => Boolean(x))); setMore(false); setTilesFor(chosen); } });
       return () => { alive = false; };
     }
     void scope.catalog.search('', limit, chosen === ALL ? undefined : chosen).then((r) => { if (alive) { setTiles(r); setMore(r.length >= limit); setTilesFor(chosen); } });
     return () => { alive = false; };
-  }, [scope, chosen, limit, sync.products, sync.syncedAt, chosen === POPULAR ? hot.join(',') : '', chosen === OFFERS ? offerIds.join(',') : '']);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [scope, chosen, limit, sync.products, sync.syncedAt, chosen === POPULAR ? hot.join(',') : '', chosen === OFFERS ? offerIds.join(',') : '', chosen === FAVOURITES ? favs.join(',') : '']);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // the server owns the offers: ask what they save on this bill (online only; with no signal the total stays "about")
   useEffect(() => {
@@ -283,8 +286,8 @@ export default function Sell() {
   const renderTile = useCallback(({ item }: { item: Product }) => <MenuTile item={item} n={inBill.get(item.product_id) ?? 0} cols={cols} offer={shelves.offers.get(item.product_id)} shop={shop} onPick={onPick} />, [inBill, cols, onPick, shelves.offers, shop]);
   const CategoryMenu = (
     <View style={{ flex: 1 }}>
-      {categories.length > 1 || hasPopular || hasOffers ? (
-        <Chips items={[{ id: ALL, label: 'All' }, ...(hasOffers ? [{ id: OFFERS, label: `Offers (${offerIds.length})` }] : []), ...(hasPopular ? [{ id: POPULAR, label: 'Popular' }] : []), ...categories.map((c) => ({ id: c.name, label: c.name || 'Other' }))]} value={chosen ?? ''} onChange={setCategory} />
+      {categories.length > 1 || hasPopular || hasOffers || favs.length ? (
+        <Chips items={[{ id: ALL, label: 'All' }, ...(favs.length ? [{ id: FAVOURITES, label: 'Favourites' }] : []), ...(hasOffers ? [{ id: OFFERS, label: `Offers (${offerIds.length})` }] : []), ...(hasPopular ? [{ id: POPULAR, label: 'Popular' }] : []), ...categories.map((c) => ({ id: c.name, label: c.name || 'Other' }))]} value={chosen ?? ''} onChange={setCategory} />
       ) : null}
       <FlatList keyboardShouldPersistTaps="handled"
         key={cols} numColumns={cols} data={tiles} keyExtractor={(p) => String(p.product_id)} initialNumToRender={16} maxToRenderPerBatch={12} windowSize={7} removeClippedSubviews={Platform.OS === 'android'}
@@ -342,13 +345,13 @@ export default function Sell() {
       {kitchenShop ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
           <Text style={{ color: color.ink }}>{t('Send to the kitchen / barista')}</Text>
-          <Switch value={kitchen} onValueChange={(v) => { tick(); setKitchen(v); }} accessibilityLabel="Send to the kitchen" />
+          <Switch value={kitchen} onValueChange={(v) => { setKitchen(v); }} accessibilityLabel="Send to the kitchen" />
         </View>
       ) : null}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Button title="Hold bill" kind="quiet" onPress={() => setHolding(true)} disabled={!cart.lines.length} />
-        <Button title="Clear bill" kind="quiet" onPress={() => { if (cart.lines.length > 2) Alert.alert(t('Clear this bill?'), t('All {n} items will be removed.', { n: cart.lines.length }), [{ text: t('Keep the bill'), style: 'cancel' }, { text: t('Clear bill'), style: 'destructive', onPress: clearSale }]); else clearSale(); }} disabled={!cart.lines.length && !customer} />
-        <Button title={cart.lines.length ? `${t('Take payment')} · ${rupees(sum.totalPaise)}` : 'Take payment'} onPress={() => router.push('/pay')} disabled={!cart.lines.length} style={{ flex: 1, minHeight: 56 }} />
+        <Button title="Hold bill" kind="quiet" onPress={() => setHolding(true)} disabled={!cart.lines.length} why="Add an item first" />
+        <Button title="Clear bill" kind="quiet" onPress={() => { if (cart.lines.length > 2) Alert.alert(t('Clear this bill?'), t('All {n} items will be removed.', { n: cart.lines.length }), [{ text: t('Keep the bill'), style: 'cancel' }, { text: t('Clear bill'), style: 'destructive', onPress: clearSale }]); else clearSale(); }} disabled={!cart.lines.length && !customer} why="Nothing to clear" />
+        <Button title={cart.lines.length ? `${t('Take payment')} · ${rupees(sum.totalPaise)}` : 'Take payment'} onPress={() => router.push('/pay')} disabled={!cart.lines.length} why="Add an item first" style={{ flex: 1, minHeight: 56 }} />
       </View>
       {customer ? <Pressable accessibilityRole="button" onPress={() => setCustomer(null)} style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ color: color.soft, textAlign: 'center' }}>{t('Customer: {name}. Tap to remove.', { name: customer.name })}</Text></Pressable> : null}
     </View>

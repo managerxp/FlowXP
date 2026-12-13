@@ -1849,3 +1849,9 @@ Flow: the receipt carries the bill's own QR (`/card/bill/<share_token>`). After 
 - Website: `frontend/src/app/autoparts/PlateScan.jsx` on New job card. Phone: unchanged `lib/PlateScan.tsx`, same endpoint.
 - Checks: `backend/test/plateOcr.test.js`; benchmark `node scripts/plateBench.mjs [n]` or `--dir <folder of photos named PLATE_x.jpg>`. All 3 of the owner's real scooter/bike photos read (2026-12-12). About 3 to 7 s a photo on the dev laptop (longer for 12 MP uploads and the first read). A deploy needs `npm install` in backend, then a pm2 restart. Do not commit photos of real plates.
 - Returning vehicle (2026-12-12, uncommitted): `GET /autoparts/jobcards/vehicle?reg=` gives the last job card for that number (same business and branch scope). New job card on web and phone fills empty customer, company, model, variant and year from it (`applySeen`, takes its own fill back if the number changes). Owner or VAHAN details are not looked up (would need a paid API provider).
+
+## Phone: small effects and haptics (2026-12-13)
+- `mobile/src/lib/fx.tsx`: HoldButton (cancel order, cancel stock count), SlideConfirm (close the day), Grow (member and product photo), CopyButton (join/booking links, recovery codes), PlusMenu (Home), Sent (paper plane: bill sent, kitchen ticket).
+- `motion.tsx`: Shake (every ErrorText), Switch (replaces React Native's everywhere), Heart (product page; favourites in `favourites.ts`, kept on the phone, shown as a chip on the till).
+- `ui.tsx` Button: `done` (tick, with `useDone`) and `why` (a grey button says what is missing).
+- No new native modules, so it ships as an update. Glass is a frosted card, not real blur; clipboard is React Native's deprecated one until the next APK.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Switch, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Switch } from './motion.tsx';
 import { api } from './session.ts';
 import { t } from './i18n.ts';
 import { withChange, type Preference } from './inbox.ts';

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, Modal, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Text, View } from 'react-native';
+import { Grow } from './fx.tsx';
 import { API_URL, sessionStore } from './session.ts';
 import { authHeaders } from './backup.ts';
 import { logoSrc } from './logo.ts';
@@ -50,8 +51,6 @@ export const Avatar = ({ name, url, size = 72 }: { name: string; url?: string | 
 export default function MemberPhoto({ memberId, name, url, onChange }: { memberId: number | string; name: string; url?: string | null; onChange: (url: string) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [big, setBig] = useState(false);
-  const { width } = useWindowDimensions();
   const send = async (from: 'library' | 'camera') => {
     setError('');
     const pic = await pickMemberPhoto(from);
@@ -63,19 +62,13 @@ export default function MemberPhoto({ memberId, name, url, onChange }: { memberI
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Enlarge the photo')} onPress={() => setBig(true)} disabled={!url}><Avatar name={name} url={url} size={72} /></Pressable>
+        <Grow label="Enlarge the photo" caption={name} disabled={!url} big={(w) => <Avatar name={name} url={url} size={w} />}><Avatar name={name} url={url} size={72} /></Grow>
         <View style={{ flex: 1, gap: 8 }}>
           <Button title={url ? 'Change photo' : 'Add a photo'} kind="quiet" onPress={() => { void send('library'); }} busy={busy} style={{ minHeight: 48 }} />
           <Button title="Take a photo" kind="quiet" onPress={() => { void send('camera'); }} disabled={busy} style={{ minHeight: 48 }} />
         </View>
       </View>
       <ErrorText>{error}</ErrorText>
-      <Modal visible={big} transparent animationType="fade" onRequestClose={() => setBig(false)}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Close')} onPress={() => setBig(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', alignItems: 'center', justifyContent: 'center' }}>
-          <Avatar name={name} url={url} size={Math.min(width - 32, 520)} />
-          <Text style={{ color: '#fff', marginTop: 16, fontWeight: '600' }}>{name}</Text>
-        </Pressable>
-      </Modal>
     </View>
   );
 }

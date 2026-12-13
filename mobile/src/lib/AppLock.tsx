@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppState, Switch, Text, View } from 'react-native';
+import { AppState, Text, View } from 'react-native';
+import { Switch } from './motion.tsx';
 import * as SecureStore from 'expo-secure-store';
 import { Button, ErrorText, Soft, color, TextInput } from './ui.tsx';
 import { Logo } from './Logo.tsx';

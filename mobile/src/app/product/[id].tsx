@@ -14,7 +14,10 @@ import { qty, rupees, toPaise } from '../../lib/money.ts';
 import { gstView } from '../../lib/gst.ts';
 import { Page } from '../../lib/responsive.tsx';
 import ProductPhoto from '../../lib/ProductPhoto.tsx';
-import { Button, ErrorText, Failed, Line, Loading, SavedNote, SectionTitle, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
+import { Heart } from '../../lib/motion.tsx';
+import { useFavourites } from '../../lib/favourites.ts';
+import { t } from '../../lib/i18n.ts';
+import { useDone, Button, ErrorText, Failed, Line, Loading, SavedNote, SectionTitle, Soft, Title, color, s, TextInput } from '../../lib/ui.tsx';
 
 const money = (r: number) => rupees(toPaise(r));
 
@@ -41,6 +44,9 @@ export default function ProductDetail() {
   const [message, setMessage] = useState('');
   const [problem, setProblem] = useState('');
   const [adjustKey, setAdjustKey] = useState(newKey());
+  const [favs, toggleFav] = useFavourites(session.businessId);
+  const [priceDone, priceFlash] = useDone();
+  const [stockDone, stockFlash] = useDone();
 
   const run = async (what: string, work: () => Promise<void>) => {
     setBusy(what); setProblem(''); setMessage('');
@@ -53,7 +59,7 @@ export default function ProductDetail() {
     const v = Number(price);
     if (!(v >= 0) || price.trim() === '') throw new Error('Enter the new selling price');
     const body = { selling_price: v };
-    try { await api.call(`/products/${id}`, { method: 'PATCH', body }); setPrice(''); setMessage('Price saved.'); await scope?.catalog.setLocal(Number(id), { selling_price: v }); }
+    try { await api.call(`/products/${id}`, { method: 'PATCH', body }); setPrice(''); setMessage('Price saved.'); priceFlash(); await scope?.catalog.setLocal(Number(id), { selling_price: v }); }
     catch (e) {
       if (!(e instanceof NetworkError) || !scope) throw e;
       // no internet: keep the change on this phone, show it on the till at once, and send it later
@@ -70,7 +76,7 @@ export default function ProductDetail() {
     if (!Number.isFinite(v) || v === 0 || delta.trim() === '') throw new Error('Enter how many to add (like 10) or take away (like -3)');
     if (!reason.trim()) throw new Error('Say why you are changing the stock');
     const body = { product_id: Number(id), quantity: v, reason: reason.trim() };
-    try { await api.call('/inventory/adjust', { method: 'POST', body, idempotencyKey: adjustKey }); setMessage('Stock updated.'); }
+    try { await api.call('/inventory/adjust', { method: 'POST', body, idempotencyKey: adjustKey }); setMessage('Stock updated.'); stockFlash(); }
     catch (e) {
       if (!(e instanceof NetworkError) || !scope) throw e;
       // the SAME key is kept, so if the first try did reach the server before the signal dropped, sending it again changes the stock only once
@@ -93,6 +99,7 @@ export default function ProductDetail() {
         <ScrollView contentContainerStyle={{ paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
           <View style={{ padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <View style={{ flex: 1 }}><Title>{p?.name ?? 'Product'}</Title>{p ? <Soft>{[p.category_name, p.sku].filter(Boolean).join(' · ')}</Soft> : null}</View>
+            {p ? <Heart on={favs.includes(p.product_id)} onPress={() => toggleFav(p.product_id)} label={t(favs.includes(p.product_id) ? 'Remove from favourites' : 'Add to favourites')} /> : null}
             <Button title="Back" kind="quiet" onPress={() => goBack()} />
           </View>
           <SavedNote at={savedAt} />
@@ -113,7 +120,7 @@ export default function ProductDetail() {
               <SectionTitle>Change the price</SectionTitle>
               <View style={{ paddingHorizontal: 16, gap: 8 }}>
                 <TextInput style={s.input} value={price} onChangeText={setPrice} keyboardType="decimal-pad" placeholder={`New selling price (now ${p.selling_price})`} accessibilityLabel="New selling price" />
-                <Button title="Save price" kind="quiet" onPress={savePrice} busy={busy === 'price'} disabled={!price.trim()} />
+                <Button title="Save price" kind="quiet" onPress={savePrice} busy={busy === 'price'} done={priceDone} disabled={!price.trim()} why="Type the new price first" />
               </View>
 
               {p.track_inventory ? (
@@ -123,7 +130,7 @@ export default function ProductDetail() {
                     <Soft>Add or take away from what the system shows. Use a minus to take away.</Soft>
                     <TextInput style={s.input} value={delta} onChangeText={setDelta} keyboardType="numbers-and-punctuation" placeholder="How many (10 or -3)" accessibilityLabel="Stock change" />
                     <TextInput style={s.input} value={reason} onChangeText={setReason} placeholder="Why (counted, damaged, received…)" accessibilityLabel="Reason" />
-                    <Button title="Update stock" kind="quiet" onPress={saveStock} busy={busy === 'stock'} disabled={!delta.trim() || !reason.trim()} />
+                    <Button title="Update stock" kind="quiet" onPress={saveStock} busy={busy === 'stock'} done={stockDone} disabled={!delta.trim() || !reason.trim()} why="Type how many and why first" />
                   </View>
                 </>
               ) : null}

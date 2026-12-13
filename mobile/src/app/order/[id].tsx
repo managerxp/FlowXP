@@ -10,6 +10,7 @@ import { readMode } from '../../lib/thermal.ts';
 import { printRunningBill } from '../../lib/printBill.ts';
 import { useLoad } from '../../lib/useLoad.ts';
 import ReadBack from '../../lib/ReadBack.tsx';
+import { HoldButton, Sent } from '../../lib/fx.tsx';
 import { ITEM_LABEL, itemName, liveItems, orderTotals, type Order, type OrderItem } from '../../lib/orders.ts';
 import { qty, rupees, toPaise } from '../../lib/money.ts';
 import { Page } from '../../lib/responsive.tsx';
@@ -27,6 +28,7 @@ export default function OrderScreen() {
   const [busy, setBusy] = useState('');
   const [problem, setProblem] = useState('');
   const [note, setNote] = useState('');
+  const [went, setWent] = useState('');   // the kitchen note, shown with the paper plane
   const [readBack, setReadBack] = useState(false);
   const o = order.data;
   const t = o ? orderTotals(o) : null;
@@ -41,7 +43,7 @@ export default function OrderScreen() {
   }, [focused]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const act = async (what: string, work: () => Promise<void>) => {
-    setBusy(what); setProblem(''); setNote('');
+    setBusy(what); setProblem(''); setNote(''); setWent('');
     try { await work(); await order.refresh(); }
     catch (e) { setProblem(e instanceof ApiError ? e.message : e instanceof Error ? e.message : 'That did not work'); }
     finally { setBusy(''); }
@@ -69,12 +71,13 @@ export default function OrderScreen() {
       try { if (await (await import('../../lib/printerLink.ts')).printKitchenDirect(api, kotId)) note += ` ${tr('Kitchen ticket sent to the printer.')}`; }
       catch { setProblem(tr('The kitchen ticket did not print. Tell the kitchen, or print it again from Printers.')); }
     }
-    setNote(note);
+    setWent(note);
   });
 
+  const doCancel = () => { void act('cancel', async () => { const out = await api.call<{ cancel_kot_id?: number | null }>(`/orders/${id}/cancel`, { method: 'POST', body: {} }); if (await printCancelSlip(out.data?.cancel_kot_id)) goBack(); }); };
   const cancelOrder = () => Alert.alert('Cancel the whole order?', 'Every item comes off and the table is freed. Items already billed stay billed.', [
     { text: 'Keep it', style: 'cancel' },
-    { text: 'Cancel order', style: 'destructive', onPress: () => { void act('cancel', async () => { const out = await api.call<{ cancel_kot_id?: number | null }>(`/orders/${id}/cancel`, { method: 'POST', body: {} }); if (await printCancelSlip(out.data?.cancel_kot_id)) goBack(); }); } }
+    { text: 'Cancel order', style: 'destructive', onPress: doCancel }
   ]);
 
   const title = o ? (o.table_name ?? (o.order_type === 'DELIVERY' ? 'Delivery' : 'Takeaway')) : 'Order';
@@ -132,19 +135,20 @@ export default function OrderScreen() {
             </View>
             <ErrorText>{problem}</ErrorText>
             {note ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok, fontWeight: '600' }}>{note}</Text> : null}
+            {went ? <Sent>{went}</Sent> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button title="Add items" kind="quiet" onPress={() => router.push({ pathname: '/order/add', params: { id: String(id) } })} style={{ flex: 1 }} />
-              <Button title={t.notSent ? `Send ${t.notSent} to kitchen` : 'Sent'} kind={t.notSent ? 'primary' : 'quiet'} onPress={() => setReadBack(true)} busy={busy === 'send'} disabled={!t.notSent} style={{ flex: 1 }} />
+              <Button title={t.notSent ? `Send ${t.notSent} to kitchen` : 'Sent'} kind={t.notSent ? 'primary' : 'quiet'} onPress={() => setReadBack(true)} busy={busy === 'send'} disabled={!t.notSent} why="Everything is sent already" style={{ flex: 1 }} />
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button title="Customer" kind="quiet" onPress={() => router.push({ pathname: '/customers', params: { pick: `order-${id}` } })} />
               <Button title="Table" kind="quiet" onPress={() => router.push({ pathname: '/order/table', params: { id: String(id) } })} />
             </View>
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Button style={{ flex: 1 }} title={o.bill_printed_at ? tr('Bill printed. Print again') : tr('Print the bill')} kind="quiet" onPress={() => { setBusy('bill'); setProblem(''); setNote(''); printRunningBill(Number(id)).then((m) => { setNote(m); void order.refresh(); }).catch((e) => setProblem(e instanceof Error ? e.message : tr('Could not print.'))).finally(() => setBusy('')); }} busy={busy === 'bill'} disabled={t.lines === 0} />
-              <Button title="Bill and pay" onPress={() => router.push({ pathname: '/pay', params: { order: String(id) } })} disabled={t.lines === 0} style={{ flex: 1 }} />
+              <Button style={{ flex: 1 }} title={o.bill_printed_at ? tr('Bill printed. Print again') : tr('Print the bill')} kind="quiet" onPress={() => { setBusy('bill'); setProblem(''); setNote(''); printRunningBill(Number(id)).then((m) => { setNote(m); void order.refresh(); }).catch((e) => setProblem(e instanceof Error ? e.message : tr('Could not print.'))).finally(() => setBusy('')); }} busy={busy === 'bill'} disabled={t.lines === 0} why="Add an item first" />
+              <Button title="Bill and pay" onPress={() => router.push({ pathname: '/pay', params: { order: String(id) } })} disabled={t.lines === 0} why="Add an item first" style={{ flex: 1 }} />
             </View>
-            <Pressable accessibilityRole="button" onPress={cancelOrder} style={{ minHeight: 48, justifyContent: 'center' }}><Text style={{ color: color.danger, textAlign: 'center' }}>Cancel the whole order</Text></Pressable>
+            <HoldButton title="Hold to cancel the whole order" onDone={doCancel} ask={cancelOrder} />
           </View>
         ) : null}
       </Page>

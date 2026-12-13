@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { tick } from '../lib/haptic';
-import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '../lib/icons.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,7 +10,7 @@ import { goBack } from '../lib/nav.ts';
 import { hasFeature } from '../lib/access.ts';
 import { t } from '../lib/i18n.ts';
 import { Page } from '../lib/responsive.tsx';
-import { FadeIn } from '../lib/motion.tsx';
+import { FadeIn, Switch } from '../lib/motion.tsx';
 import {
   ACCENTS, COPY_LABELS, KITCHEN_TOGGLE, TOKEN_TOGGLE, NUMBER_KINDS, TAX_INVOICE_TYPES, TERMS_TOGGLE, OPTION_ROWS, PROFILE_FIELDS, SHOW_OPTIONS, TOGGLES, gstOf, gstPatch, numberExample, numbersOf, numbersPatch, printOf, printPatch, profileOf, profilePatch, receiptOf, receiptPatch, stateFromGstin, stateSuggestions,
   type BusinessRecord, type Gst, type Profile, type Receipt
@@ -37,7 +37,7 @@ const TextField = ({ label, value, onChange, big = false, max, keyboard, caps }:
 const Toggle = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 48 }}>
     <Text style={{ flex: 1, color: color.ink }}>{t(label)}</Text>
-    <Switch value={value} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={t(label)} />
+    <Switch value={value} onValueChange={(v) => { onChange(v); }} accessibilityLabel={t(label)} />
   </View>
 );
 

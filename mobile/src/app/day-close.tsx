@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { currentBusiness, useSession, api } from '../lib/session.ts';
 import { allowed } from '../lib/access.ts';
 import { newKey } from '../lib/api.ts';
@@ -9,6 +9,8 @@ import { formatDate } from '../lib/display.ts';
 import { Card, Input, Msg, Panel, SetupShell, useAct, useList } from '../lib/formKit.tsx';
 import { CASH_IN_REASONS, CASH_OUT_REASONS, METHOD_LABEL, NOTES, countNotes, difference, type Day } from '../lib/dayBook.ts';
 import { DailyReports, DayEndSettingsCard, OverdueBox } from '../lib/DayEndUi.tsx';
+import Sheet from '../lib/Sheet.tsx';
+import { SlideConfirm } from '../lib/fx.tsx';
 import { Button, Chips, Failed, Group, Line, Loading, SectionTitle, Soft, color } from '../lib/ui.tsx';
 
 const money = (n: number) => rupees(toPaise(n));
@@ -30,6 +32,7 @@ export default function DayCloseScreen() {
   const [coins, setCoins] = useState('');
   const [total, setTotal] = useState('');
   const [closeKey, setCloseKey] = useState(newKey());   // one key per closing: a double tap closes once
+  const [ask, setAsk] = useState<string | null>(null);   // the summary to read before sliding
 
   const entered = mode === 'total' ? total !== '' : coins !== '' || Object.values(notes).some((v) => v !== '');
   const counted = mode === 'total' ? Number(total) || 0 : countNotes(notes, coins);
@@ -46,11 +49,12 @@ export default function DayCloseScreen() {
     if (!entered) { a.setError(t('Count the cash first')); return; }
     const summary = [`${t('Net sales')}: ${money(d.net_sales)}`, t('{n} bills', { n: d.bills }), `${t('Expected in drawer')}: ${money(d.expected)}`, `${t('Cash counted')}: ${money(counted)}`, `${t('Difference')}: ${differenceText(counted, d.expected)}`, '',
       t('This saves a closing report. Sales after this start a new count, and you can close again later.')].join('\n');
-    Alert.alert(t('Close the day?'), summary, [{ text: t('Cancel'), style: 'cancel' }, { text: t('Close'), onPress: () => { void a.run('', async () => {
-      await api.call('/day-close', { method: 'POST', idempotencyKey: closeKey, body: { counted } });
-      setCloseKey(newKey()); setNotes({}); setCoins(''); setTotal(''); day.reload();
-    }, 'Day closed'); } }]);
+    setAsk(summary);
   };
+  const reallyClose = () => { setAsk(null); void a.run('', async () => {
+    await api.call('/day-close', { method: 'POST', idempotencyKey: closeKey, body: { counted } });
+    setCloseKey(newKey()); setNotes({}); setCoins(''); setTotal(''); day.reload();
+  }, 'Day closed'); };
 
   return (
     <SetupShell title="End of Day" sub="Count cash, match sales and close the day" ok={allowed(me, 'billing')} denied="You do not have access to this.">
@@ -116,6 +120,11 @@ export default function DayCloseScreen() {
           </>
         )}
       </Panel>
+      {ask ? (
+        <Sheet title={t('Close the day?')} onClose={() => setAsk(null)} footer={<SlideConfirm title="Slide to close the day" onDone={reallyClose} />}>
+          <Text style={{ color: color.ink, fontSize: 16, lineHeight: 24 }}>{ask}</Text>
+        </Sheet>
+      ) : null}
     </SetupShell>
   );
 }

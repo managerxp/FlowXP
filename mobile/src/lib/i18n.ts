@@ -33,6 +33,22 @@ export const t = (text: string, vars?: Record<string, string | number>): string 
 export const tx = <T,>(v: T): T => (typeof v === 'string' ? (t(v) as unknown as T) : v);
 
 export const HI: Record<string, string> = {
+  'Favourites': 'पसंदीदा',
+  'Add to favourites': 'पसंदीदा में जोड़ें',
+  'Remove from favourites': 'पसंदीदा से हटाएँ',
+  'Keep holding': 'दबाए रखें',
+  'Hold to cancel the whole order': 'पूरा ऑर्डर रद्द करने के लिए दबाए रखें',
+  'Hold to cancel this count': 'यह गिनती रद्द करने के लिए दबाए रखें',
+  'Slide to close the day': 'दिन बंद करने के लिए सरकाएँ',
+  'Copy': 'कॉपी करें',
+  'Copied': 'कॉपी हो गया',
+  'Copy link': 'लिंक कॉपी करें',
+  'Copy the codes': 'कोड कॉपी करें',
+  'Type the new price first': 'पहले नई कीमत लिखें',
+  'Type how many and why first': 'पहले लिखें कितने और क्यों',
+  'Add an item first': 'पहले कोई आइटम जोड़ें',
+  'Nothing to clear': 'हटाने को कुछ नहीं',
+  'Everything is sent already': 'सब पहले ही भेजा जा चुका है',
   'Been here before. Last visit': 'पहले आ चुका है। पिछली बार',
   'Country code': 'देश कोड',
   'Choose a country': 'देश चुनें',

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { tick } from '../lib/haptic';
-import { RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Switch } from '../lib/motion.tsx';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../lib/session.ts';
@@ -49,7 +50,7 @@ export default function Notifications() {
         <ScrollView refreshControl={<RefreshControl refreshing={busy && !items} onRefresh={() => { tick(); void load(false); }} />} contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 32 }}>
           <Soft>{t("What needs your attention, so you don't have to go looking.")}</Soft>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={unreadOnly} onValueChange={(v) => { tick(); setUnreadOnly(v); }} accessibilityLabel={t('Unread only')} /><Text style={{ color: color.ink }}>{t('Unread only')}</Text></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Switch value={unreadOnly} onValueChange={(v) => { setUnreadOnly(v); }} accessibilityLabel={t('Unread only')} /><Text style={{ color: color.ink }}>{t('Unread only')}</Text></View>
             <Button title="Mark all read" kind="quiet" onPress={() => { void readAll(); }} disabled={!unread} />
           </View>
           {error && !items ? <Failed message={error} onRetry={() => { void load(false); }} /> : null}

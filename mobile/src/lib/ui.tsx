@@ -2,25 +2,44 @@ import { ActivityIndicator, Pressable, Pressable as P2, ScrollView as S2, StyleS
 import { ago } from './ranges.ts';
 import { isOfflineMessage } from './net.ts';
 import { t, tx } from './i18n.ts';
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Ionicons } from './icons.tsx';
-import { SkeletonRows } from './motion.tsx';
+import { Pop, Shake, SkeletonRows } from './motion.tsx';
 
 import { color, display, radius, shadow } from './theme.ts';
 /** The app's colours (lib/theme.ts): one shared object that follows the theme chosen in Settings > Display. */
 export { color };
 
-/** `selected` is for a choice among options (a payment method, a paper size): the chosen one is solid blue with a tick, the others are outlined, so it reads without relying on colour alone. */
-export const Button = ({ title, onPress, kind: asked = 'primary', busy = false, disabled = false, selected, style }: { title: string; onPress: () => void; kind?: 'primary' | 'quiet' | 'danger'; busy?: boolean; disabled?: boolean; selected?: boolean; style?: ViewStyle }) => {
+/** `selected` is for a choice among options (a payment method, a paper size): the chosen one is solid blue with a tick, the others are outlined, so it reads without relying on colour alone.
+ *  `done` shows a tick in place of the words (see useDone). `why` is for a grey button: tapping it says what is missing, inside the button. */
+export const Button = ({ title, onPress, kind: asked = 'primary', busy = false, disabled = false, selected, done = false, why, style }: { title: string; onPress: () => void; kind?: 'primary' | 'quiet' | 'danger'; busy?: boolean; disabled?: boolean; selected?: boolean; done?: boolean; why?: string; style?: ViewStyle }) => {
   const kind = selected === undefined ? asked : selected ? 'primary' : 'quiet';
+  const [telling, setTelling] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => { if (!disabled) setTelling(false); return () => clearTimeout(timer.current); }, [disabled]);
+  const explains = disabled && !busy && Boolean(why);
+  const say = () => { setTelling(true); clearTimeout(timer.current); timer.current = setTimeout(() => setTelling(false), 2500); };
+  const ink = kind === 'primary' ? color.onAction : kind === 'danger' ? color.danger : color.ink;
   return (
     <Pressable
-      accessibilityRole="button" accessibilityState={{ disabled: busy || disabled, busy, ...(selected === undefined ? {} : { selected }) }} onPress={onPress} disabled={busy || disabled} android_ripple={{ color: '#ffffff33' }}
-      style={({ pressed }) => [s.button, kind === 'primary' && s.primary, kind === 'quiet' && s.quiet, kind === 'danger' && s.dangerBtn, (disabled || busy) && { opacity: 0.5 }, pressed && { transform: [{ scale: 0.98 }] }, style]}
+      accessibilityRole="button" accessibilityState={{ disabled: busy || disabled, busy, ...(selected === undefined ? {} : { selected }) }} accessibilityHint={explains ? t(why!) : undefined}
+      onPress={explains ? say : onPress} disabled={busy || (disabled && !explains)} android_ripple={{ color: '#ffffff33' }}
+      style={({ pressed }) => [s.button, kind === 'primary' && s.primary, kind === 'quiet' && s.quiet, kind === 'danger' && s.dangerBtn, (disabled || busy) && { opacity: 0.5 }, pressed && { transform: [{ scale: 0.98 }] }, style, telling && explains && s.telling]}
     >
-      {busy ? <ActivityIndicator color={kind === 'primary' ? color.onAction : color.ink} /> : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{selected ? <Ionicons name="checkmark" size={18} color={kind === 'primary' ? color.onAction : color.ink} /> : null}<Text style={[s.buttonText, kind !== 'primary' && { color: kind === 'danger' ? color.danger : color.ink }]}>{t(title)}</Text></View>}
+      {busy ? <ActivityIndicator color={kind === 'primary' ? color.onAction : color.ink} />
+        : done ? <Pop><Ionicons name="checkmark" size={24} color={ink} /></Pop>
+        : telling && explains ? <Shake on={why}><Text accessibilityLiveRegion="polite" style={[s.buttonText, { color: color.ink, fontSize: 14 }]}>{t(why!)}</Text></Shake>
+        : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{selected ? <Ionicons name="checkmark" size={18} color={ink} /> : null}<Text style={[s.buttonText, { color: ink }]}>{t(title)}</Text></View>}
     </Pressable>
   );
+};
+
+/** For `<Button done={done}>`: call `flash()` once the work has succeeded and the tick shows for a moment. */
+export const useDone = (): [boolean, () => void] => {
+  const [done, setDone] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return [done, () => { setDone(true); clearTimeout(timer.current); timer.current = setTimeout(() => setDone(false), 1200); }];
 };
 
 /** The round - and + beside a quantity: one size (48), one look, drawn icons. `tone="tint"` is the blue one used where the order is already sent. */
@@ -34,7 +53,7 @@ export const StepButton = ({ kind, label, onPress, disabled, tone = 'wash', size
 export const Screen = ({ children, pad = true }: { children: ReactNode; pad?: boolean }) => <View style={[s.screen, pad && { padding: 16 }]}>{children}</View>;
 export const Title = ({ children }: { children: ReactNode }) => <Text accessibilityRole="header" style={s.title}>{tx(children)}</Text>;
 export const Soft = ({ children, style }: { children: ReactNode; style?: object }) => <Text style={[s.soft, style]}>{tx(children)}</Text>;
-export const ErrorText = ({ children }: { children: ReactNode }) => (children ? <Text accessibilityRole="alert" style={s.error}>{children}</Text> : null);
+export const ErrorText = ({ children }: { children: ReactNode }) => (children ? <Shake on={typeof children === 'string' ? children : Boolean(children)}><Text accessibilityRole="alert" style={s.error}>{children}</Text></Shake> : null);
 
 /* Every text box in the app is this one. Android's own hint colour follows the device's theme and came out white on a white box on a dark-mode tablet,
    which left whole forms as blank boxes; the hint colour is therefore always set here. The guard is test/textboxes.test.ts. */
@@ -51,6 +70,7 @@ const makeStyles = () => StyleSheet.create({
   quiet: { backgroundColor: color.card, borderWidth: 1, borderColor: color.lineStrong },
   dangerBtn: { backgroundColor: color.dangerBg },
   buttonText: { textAlign: 'center', color: color.onAction, fontSize: 16, fontWeight: '600', letterSpacing: 0.1 },
+  telling: { opacity: 1, backgroundColor: color.card, borderWidth: 1, borderColor: color.lineStrong },
   input: { minHeight: 52, borderWidth: 1, borderColor: color.lineStrong, borderRadius: radius.control, borderCurve: 'continuous', paddingHorizontal: 14, fontSize: 16, backgroundColor: color.card, color: color.ink },
   card: { backgroundColor: color.card, borderRadius: radius.card, borderCurve: 'continuous', borderWidth: 1, borderColor: color.line, padding: 16, boxShadow: shadow.card }
 });

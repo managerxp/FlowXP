@@ -9,3 +9,5 @@ export const light = () => quiet(Haptics.impactAsync(Haptics.ImpactFeedbackStyle
 export const success = () => quiet(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
 /** A switch flipped, or a pull to refresh: a real moment, felt once. */
 export const tick = () => quiet(Haptics.selectionAsync());
+/** Something was refused: felt once, beside the message that says why. */
+export const fail = () => quiet(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error));

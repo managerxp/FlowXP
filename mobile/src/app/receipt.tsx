@@ -25,6 +25,7 @@ import Sheet from '../lib/Sheet.tsx';
 import { Page } from '../lib/responsive.tsx';
 import { Pop } from '../lib/motion.tsx';
 import { success } from '../lib/haptic.ts';
+import { Sent } from '../lib/fx.tsx';
 import { Button, ErrorText, Soft, Title, color, s } from '../lib/ui.tsx';
 
 /* The bill as FlowXP made it (its number, GST and round-off), or, for a sale still waiting to be sent, the provisional receipt, plainly
@@ -151,7 +152,7 @@ export default function Receipt() {
         ) : null}
           {invoice ? <Button style={half} title="Return items" kind="quiet" onPress={() => router.push(['WHOLESALE', 'DISTRIBUTOR'].includes(business?.business_type ?? '') ? { pathname: '/return-sale', params: { invoice: String(invoiceId) } } : { pathname: '/return', params: { id: String(invoiceId) } })} /> : null}
         </View>
-        {sentNote ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok }}>{sentNote}</Text> : null}
+        {sentNote ? <Sent>{sentNote}</Sent> : null}
       </ScrollView>
       <View style={{ padding: 16, paddingTop: 10, gap: 10, borderTopWidth: 1, borderColor: color.line, backgroundColor: color.card }}>
         {printedNote ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok, fontWeight: '600', textAlign: 'center' }}>{t('Receipt printed')}</Text> : null}

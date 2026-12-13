@@ -1,8 +1,10 @@
 /* Small form pieces shared by the set-up screens that follow the same pattern: labelled inputs, switches, lists loaded from the server, and a save/remove runner that never throws. */
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from './session.ts';
+import { Ionicons } from './icons.tsx';
+import { Pop, Switch } from './motion.tsx';
 import { goBack } from './nav.ts';
 import { t } from './i18n.ts';
 import { Page } from './responsive.tsx';
@@ -51,7 +53,7 @@ export const useAct = () => {
   };
   return { error, note, busy, run, setError, setNote };
 };
-export const Msg = ({ a }: { a: { error: string; note: string } }) => <><ErrorText>{a.error}</ErrorText>{a.note ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok }}>{a.note}</Text> : null}</>;
+export const Msg = ({ a }: { a: { error: string; note: string } }) => <><ErrorText>{a.error}</ErrorText>{a.note ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Pop><Ionicons name="checkmark-circle" size={20} color={color.ok} /></Pop><Text accessibilityLiveRegion="polite" style={{ color: color.ok, flex: 1 }}>{a.note}</Text></View> : null}</>;
 export const confirm = (title: string, body: string, ok: string, go: () => void) => Alert.alert(title, body, [{ text: t('Cancel'), style: 'cancel' }, { text: t(ok), style: 'destructive', onPress: go }]);
 
 /** The frame every set-up screen sits in: a title, a Back button, and a notice when the person lacks the right. */

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { tick } from '../lib/haptic';
-import { Alert, Pressable, ScrollView, Share, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Switch } from '../lib/motion.tsx';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { API_URL, api, currentBusiness, useSession, useGstOn } from '../lib/session.ts';
@@ -13,6 +14,7 @@ import {
   type Automation, type Automations, type HoursForm, type OnlineForm, type ProfileForm, type SalonBranch, type SegmentForm, type SettingsData, type TaxForm
 } from '../lib/salonSetup.ts';
 import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, SectionTitle, Soft, Stat, Title, color, s, TextInput } from '../lib/ui.tsx';
+import { CopyButton } from '../lib/fx.tsx';
 
 const why = (e: unknown) => (e instanceof Error ? e.message : t('Could not save. Check the connection and try again.'));
 
@@ -25,7 +27,7 @@ const Input = ({ label, value, onChange, hint, numeric, max, placeholder, multil
   </Field>
 );
 const Row = ({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) => (
-  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t(label)}</Text>{hint ? <Soft>{t(hint)}</Soft> : null}</View><Switch value={value} onValueChange={(v) => { tick(); onChange(v); }} accessibilityLabel={t(label)} /></View>
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t(label)}</Text>{hint ? <Soft>{t(hint)}</Soft> : null}</View><Switch value={value} onValueChange={(v) => { onChange(v); }} accessibilityLabel={t(label)} /></View>
 );
 const Days = ({ label, value, onChange }: { label: string; value: number[]; onChange: (v: number[]) => void }) => (
   <Field label={label}>
@@ -147,7 +149,7 @@ const Hours = ({ d, reload }: { d: SettingsData; reload: () => void }) => {
       <Row label="Let clients book online" hint="Needs the Appointments feature on your plan." value={o.enabled} onChange={(v) => setO((x) => ({ ...x, enabled: v }))} />
       <Input label="Your booking address" hint="Letters, numbers and dashes. This becomes part of the link." value={o.slug} onChange={(v) => setO((x) => ({ ...x, slug: cleanSlug(v) }))} max={40} placeholder="glow-salon" />
       <Input label="Message at the top of the page" hint="Optional — parking, what to bring, a festive notice." value={o.notice} onChange={(v) => setO((x) => ({ ...x, notice: v }))} max={300} />
-      {d.settings.online_booking_enabled && link ? <><Soft>{link}</Soft><Button title="Share link" kind="quiet" onPress={() => { void Share.share({ message: link }); }} /></> : null}
+      {d.settings.online_booking_enabled && link ? <><Soft>{link}</Soft><Button title="Share link" kind="quiet" onPress={() => { void Share.share({ message: link }); }} /><CopyButton text={link} title="Copy link" /></> : null}
       <Soft>{t('Online bookings arrive as Booked appointments marked Online. One mobile number can hold up to three upcoming online bookings.')}</Soft>
       <Saved note={ob.note} error={ob.error} />
       <Button title="Save changes" onPress={() => { void ob.run(onlineProblem(o), async () => { await put(onlineBody(o)); reload(); }, o.enabled ? 'Online booking is on' : 'Saved'); }} busy={ob.busy} />

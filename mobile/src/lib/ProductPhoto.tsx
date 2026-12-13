@@ -3,6 +3,7 @@ import { Image, View } from 'react-native';
 import { API_URL, sessionStore } from './session.ts';
 import { authHeaders } from './backup.ts';
 import { filePart } from './filePart.ts';
+import { Grow } from './fx.tsx';
 import { LOGO_TYPES, logoFileName, logoSrc } from './logo.ts';
 import { Button, ErrorText, Soft, color } from './ui.tsx';
 
@@ -50,7 +51,9 @@ export default function ProductPhoto({ productId, url, onChange }: { productId: 
   return (
     <View style={{ gap: 8 }}>
       {src
-        ? <Image source={{ uri: src }} accessibilityLabel="Product photo" style={{ height: 180, borderRadius: 12, backgroundColor: color.wash }} resizeMode="cover" />
+        ? <Grow label="Enlarge the photo" big={(w) => <Image source={{ uri: src }} style={{ width: w, height: w * 0.75, borderRadius: 12 }} resizeMode="contain" />}>
+            <Image source={{ uri: src }} accessibilityLabel="Product photo" style={{ height: 180, borderRadius: 12, backgroundColor: color.wash }} resizeMode="cover" />
+          </Grow>
         : <View style={{ height: 120, borderRadius: 12, backgroundColor: color.wash, alignItems: 'center', justifyContent: 'center' }}><Soft>No photo yet</Soft></View>}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <View style={{ flex: 1 }}><Button title={src ? 'Change photo' : 'Add a photo'} kind="quiet" onPress={() => { void send('library'); }} busy={busy} /></View>

@@ -33,8 +33,11 @@ export const HelpButton = () => {
     onPanResponderTerminationRequest: () => false
   })).current;
   if (!ready || !token || !showHelpButton(path)) return null;
+  // Home has its + in that corner: until the person has dragged Help somewhere, it sits above it there
+  const where = at === START && path === '/home' ? { right: 16, bottom: 164 } : at;
+  now.current = where;
   return (
-    <View {...drag.panHandlers} onLayout={(e) => { size.current = e.nativeEvent.layout; }} style={{ position: 'absolute', ...inside(at) }}>
+    <View {...drag.panHandlers} onLayout={(e) => { size.current = e.nativeEvent.layout; }} style={{ position: 'absolute', ...inside(where) }}>
       <Pressable onPress={() => router.push('/help-find')} accessibilityRole="button" accessibilityLabel={t('Help me find')}
         style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, borderRadius: 24, backgroundColor: color.brand, elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }}>
         <Ionicons name="help-buoy-outline" size={20} color={color.onAction} />

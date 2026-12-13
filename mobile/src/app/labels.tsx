@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { tick } from '../lib/haptic';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Switch } from '../lib/motion.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useScope } from '../lib/local.ts';
 import { goBack } from '../lib/nav.ts';
@@ -100,7 +101,7 @@ export default function Labels() {
           {lines.length ? (
             <View style={{ padding: 16, gap: 10 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
-                <Text style={{ color: color.ink }}>{t('Show the MRP')}</Text><Switch value={showMrp} onValueChange={(v) => { tick(); setShowMrp(v); }} />
+                <Text style={{ color: color.ink }}>{t('Show the MRP')}</Text><Switch value={showMrp} onValueChange={(v) => { setShowMrp(v); }} />
               </View>
               <ErrorText>{problem}</ErrorText>
               {note ? <Text accessibilityLiveRegion="polite" style={{ color: color.ok }}>{note}</Text> : null}

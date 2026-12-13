@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { tick } from '../lib/haptic';
-import { ScrollView, Share, Switch, Text, View } from 'react-native';
+import { ScrollView, Share, Text, View } from 'react-native';
+import { Switch } from '../lib/motion.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
 import { useLoad } from '../lib/useLoad.ts';
@@ -9,6 +10,7 @@ import { goBack } from '../lib/nav.ts';
 import { t } from '../lib/i18n.ts';
 import { Page } from '../lib/responsive.tsx';
 import { Button, Chips, Empty, ErrorText, Failed, Loading, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
+import { CopyButton } from '../lib/fx.tsx';
 
 /* Online reservations: the page guests book a table from. Switch it on, choose the address, hours, how long a table is held, and an optional offer. */
 
@@ -59,7 +61,7 @@ export default function ReservationSettings() {
             {f ? (
               <>
                 <View style={[s.card, { gap: 12 }]}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Text style={{ flex: 1, color: color.ink, fontWeight: '600' }}>{t('Let guests book online')}</Text><Switch value={on} onValueChange={(v) => { tick(); setOn(v); }} accessibilityLabel={t('Let guests book online')} /></View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Text style={{ flex: 1, color: color.ink, fontWeight: '600' }}>{t('Let guests book online')}</Text><Switch value={on} onValueChange={(v) => { setOn(v); }} accessibilityLabel={t('Let guests book online')} /></View>
                   <Field label="Your reservation address" hint="Made from your name, change it if you like. It becomes part of the link."><TextInput accessibilityLabel={t('Your reservation address')} style={s.input} value={f.slug} onChangeText={(v) => set('slug')(v.toLowerCase().replace(/[^a-z0-9-]/g, ''))} maxLength={40} autoCapitalize="none" /></Field>
                   <View style={{ flexDirection: 'row', gap: 10 }}>
                     <View style={{ flex: 1 }}><Field label="First table"><TextInput style={s.input} value={f.open_time} onChangeText={set('open_time')} placeholder="12:00" maxLength={5} /></Field></View>
@@ -82,6 +84,7 @@ export default function ReservationSettings() {
                     <Text style={{ color: color.ink, fontWeight: '600' }}>{t('Share this link with guests')}</Text>
                     <Text selectable style={{ color: color.brand }}>{link}</Text>
                     <Button title="Share link" kind="quiet" onPress={() => { void Share.share({ message: link }); }} />
+                    <CopyButton text={link} title="Copy link" />
                   </View>
                 ) : null}
               </>

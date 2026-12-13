@@ -1,7 +1,8 @@
 import CategoryPick, { useCategory } from '../../lib/CategoryPick.tsx';
 import { tick } from '../../lib/haptic';
 import { useEffect, useState } from 'react';
-import { Alert, Image, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Image, ScrollView, Text, View } from 'react-native';
+import { Switch } from '../../lib/motion.tsx';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, newKey } from '../../lib/api.ts';
@@ -107,7 +108,7 @@ export default function NewProduct() {
           {gst !== '0' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48 }}>
               <Text style={{ color: color.ink, flex: 1 }}>{t('Price includes GST')}</Text>
-              <Switch value={inclusive} onValueChange={(v) => { tick(); setInclusive(v); }} accessibilityLabel={t('Price includes GST')} />
+              <Switch value={inclusive} onValueChange={(v) => { setInclusive(v); }} accessibilityLabel={t('Price includes GST')} />
             </View>
           ) : null}
           </> : null}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { tick } from '../lib/haptic';
-import { Alert, Image, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Image, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Switch } from '../lib/motion.tsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { api, currentBusiness, useSession } from '../lib/session.ts';

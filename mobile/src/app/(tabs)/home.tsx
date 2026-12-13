@@ -23,6 +23,7 @@ import { allowed, hasFeature } from '../../lib/access.ts';
 import GarageHome from '../../lib/GarageHome.tsx';
 import { useEffect } from 'react';
 import { Empty, Failed, Loading, SavedNote, SectionTitle, Soft, color, s } from '../../lib/ui.tsx';
+import { PlusMenu, type MenuItem } from '../../lib/fx.tsx';
 import { display, radius, shadow } from '../../lib/theme.ts';
 
 const hour = () => { const h = new Date().getHours(); return t(h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'); };
@@ -175,6 +176,13 @@ function ShopHome() {
     ...(allowed(business, 'customers', 'billing') ? [{ icon: 'people-outline' as IconName, label: 'Customers', go: () => router.push('/customers') }] : []),
     ...(allowed(business, 'reports') ? [{ icon: 'stats-chart-outline' as IconName, label: 'Reports', go: () => router.push('/reports') }] : [])
   ];
+  // the things a person starts, one thumb-reach away
+  const adds: MenuItem[] = [
+    ...(canBill ? [{ icon: 'cart-outline' as IconName, label: 'New bill', go: () => router.push('/sell') }] : []),
+    ...(!pharmacy && !food && allowed(business, 'products') ? [{ icon: 'cube-outline' as IconName, label: 'Add product', go: () => router.push('/product/new') }] : []),
+    ...(allowed(business, 'customers', 'billing') ? [{ icon: 'people-outline' as IconName, label: 'Customers', go: () => router.push('/customers') }] : []),
+    ...(allowed(business, 'payments', 'expenses') ? [{ icon: 'wallet-outline' as IconName, label: 'Expenses', go: () => router.push('/expenses') }] : [])
+  ];
   // the first time, offer the one-minute tour by itself (it can be skipped, and is never shown again once seen or skipped)
   useEffect(() => { if (learning.ready && shouldOfferTour(learning.kept) && session.businessId != null) router.push('/welcome'); }, [learning.ready]);   // eslint-disable-line react-hooks/exhaustive-deps
   const m = data?.metrics ?? null;
@@ -183,7 +191,7 @@ function ShopHome() {
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <Page max={900}>
-        <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void refresh(); }} />} contentContainerStyle={{ paddingBottom: 32, gap: 4 }}>
+        <ScrollView refreshControl={<RefreshControl refreshing={busy} onRefresh={() => { tick(); void refresh(); }} />} contentContainerStyle={{ paddingBottom: 96, gap: 4 }}>
           <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Avatar text={initials(business?.name)} dark />
             <View style={{ flex: 1, gap: 1 }}>
@@ -246,6 +254,7 @@ function ShopHome() {
           {!data && busy ? <Loading what="Loading today's figures" /> : null}
         </ScrollView>
       </Page>
+      <PlusMenu items={adds} />
     </SafeAreaView>
   );
 }

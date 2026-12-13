@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { tick } from '../lib/haptic';
-import { Alert, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
+import { Switch } from '../lib/motion.tsx';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCameraPermissions } from 'expo-camera';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +22,7 @@ import {
 } from '../lib/stockCount.ts';
 import { syncAll } from '../lib/sync.ts';
 import { Button, Chips, Empty, ErrorText, Failed, Line, Loading, Screen, Soft, Stat, Title, color, s, Group, TextInput } from '../lib/ui.tsx';
+import { HoldButton } from '../lib/fx.tsx';
 import ScanView from '../lib/ScanView.tsx';
 import ScanScreen from '../lib/ScanScreen.tsx';
 
@@ -103,9 +105,10 @@ export default function StockCount() {
     setBusy(true); setError('');
     try { await api.post(`/retail/counts/${id}/apply`, { zero_uncounted: zero }, { idempotencyKey: newKey() }); setApplying(false); setNote(t('Count applied')); await load(); } catch (e) { fail(e); } finally { setBusy(false); }
   };
+  const doCancel = () => { void api.post(`/retail/counts/${id}/cancel`, {}).then(() => { setNote(t('Count cancelled')); router.back(); }).catch(fail); };
   const cancel = () => Alert.alert(t('Cancel this count?'), t('Your counts are discarded. Stock is not changed.'), [
     { text: t('Keep it'), style: 'cancel' },
-    { text: t('Cancel this count'), style: 'destructive', onPress: () => { void api.post(`/retail/counts/${id}/cancel`, {}).then(() => { setNote(t('Count cancelled')); router.back(); }).catch(fail); } }
+    { text: t('Cancel this count'), style: 'destructive', onPress: doCancel }
   ]);
 
   if (scanning) {
@@ -159,7 +162,7 @@ export default function StockCount() {
             <ErrorText>{error}</ErrorText>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 16 }}>
-              <Switch value={onlyDiff} onValueChange={(v) => { tick(); setOnlyDiff(v); }} accessibilityLabel={t('Only products with a difference')} /><Text style={{ color: color.ink, flex: 1 }}>{t('Only products with a difference')}</Text>
+              <Switch value={onlyDiff} onValueChange={(v) => { setOnlyDiff(v); }} accessibilityLabel={t('Only products with a difference')} /><Text style={{ color: color.ink, flex: 1 }}>{t('Only products with a difference')}</Text>
             </View>
             {count.items.length === 0 ? <Empty>{onlyDiff ? 'No differences so far.' : 'Nothing counted yet.'}</Empty> : null}
             {count.items.length === 0 && open && !onlyDiff ? <Soft style={{ paddingHorizontal: 16 }}>{t('Press Scan items and scan each product on the shelf, once per unit. Or search above.')}</Soft> : null}
@@ -185,7 +188,7 @@ export default function StockCount() {
                     <Soft>{applyText(count)}</Soft>
                     {count.uncounted > 0 ? (
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                        <Switch value={zero} onValueChange={(v) => { tick(); setZero(v); }} accessibilityLabel={t('Set the {n} products I did not count to zero.', { n: count.uncounted })} />
+                        <Switch value={zero} onValueChange={(v) => { setZero(v); }} accessibilityLabel={t('Set the {n} products I did not count to zero.', { n: count.uncounted })} />
                         <View style={{ flex: 1 }}><Text style={{ color: color.ink, fontWeight: '600' }}>{t('Set the {n} products I did not count to zero.', { n: count.uncounted })}</Text><Soft>{t('Only tick this if the whole store or category was counted and anything not scanned is truly gone.')}</Soft></View>
                       </View>
                     ) : null}
@@ -193,7 +196,7 @@ export default function StockCount() {
                     <Button title="Keep counting" kind="quiet" onPress={() => setApplying(false)} />
                   </View>
                 ) : <Button title="Finish and apply" kind="quiet" onPress={() => setApplying(true)} disabled={!count.totals.lines} />}
-                <Button title="Cancel this count" kind="quiet" onPress={cancel} />
+                <HoldButton title="Hold to cancel this count" onDone={doCancel} ask={cancel} />
               </View>
             ) : null}
           </ScrollView>

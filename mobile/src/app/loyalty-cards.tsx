@@ -10,6 +10,7 @@ import { qrSvg } from '../lib/qr.ts';
 import { withinMs } from '../lib/spot.ts';
 import { Card, Msg, Panel, SetupShell, confirm, useAct, useList } from '../lib/formKit.tsx';
 import { Button, Empty, ErrorText, Failed, Loading, Soft, color } from '../lib/ui.tsx';
+import { CopyButton } from '../lib/fx.tsx';
 import { canDesign, lookOf, type CardLook } from '../lib/cardDesign.ts';
 import type { Saved } from '../lib/cardSetup.ts';
 import CardFace from '../lib/CardFace.tsx';
@@ -49,6 +50,7 @@ export default function LoyaltyCards() {
                   <Soft>Customers scan this QR to join. Print it for the counter or a table.</Soft>
                   <Text selectable style={{ color: color.soft }}>{p.join_url}</Text>
                   <Button title="Send the join link" kind="quiet" onPress={() => { void Share.share({ message: p.join_url! }); }} />
+                  <CopyButton text={p.join_url} title="Copy link" />
                 </View>
               ) : null}
               <CardRewards programme={p} bare />

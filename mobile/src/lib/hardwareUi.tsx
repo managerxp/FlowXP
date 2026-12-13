@@ -3,7 +3,8 @@
  * a choice shown as one bar (Bluetooth, Wi-Fi, USB), and a small badge that says in words how a device is doing.
  */
 import { Children, type ReactNode } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { Switch } from './motion.tsx';
 import { Ionicons, type IconName } from './icons.tsx';
 import { t } from './i18n.ts';
 import { color, display, radius, shadow } from './theme.ts';
