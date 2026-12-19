@@ -1855,3 +1855,7 @@ Flow: the receipt carries the bill's own QR (`/card/bill/<share_token>`). After 
 - `motion.tsx`: Shake (every ErrorText), Switch (replaces React Native's everywhere), Heart (product page; favourites in `favourites.ts`, kept on the phone, shown as a chip on the till).
 - `ui.tsx` Button: `done` (tick, with `useDone`) and `why` (a grey button says what is missing).
 - No new native modules, so it ships as an update. Glass is a frosted card, not real blur; clipboard is React Native's deprecated one until the next APK.
+
+## Duplicate entries (2026-12-15)
+- `idempotentTwin()` (backend/src/middleware/idempotency.js) on customer payments, bill payments, supplier payments, expenses, other income and wholesale receipts: the identical entry by the same person under another key (or none) within 8 s is the first one replayed; within 3 min it is refused with `POSSIBLE_DUPLICATE` until the client resends with `X-Confirm-Duplicate: yes`. Phone (`onDuplicate` in session.ts, an Alert) and web (`api.js`, window.confirm) ask "Save it again?". Offline queues resend with the header (a queued entry is not a second tap). Test: backend/test/twinGuard.test.js. New bills (invoices) are not twin-guarded on purpose: two identical quick sales can be real.
+- Phone can cancel a bill: receipt.tsx "Cancel this bill" sheet (reason chips, manager PIN when the shop asks) -> POST /invoices/:id/cancel. Money paid is not refunded by it.

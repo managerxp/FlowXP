@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireAuth, withBusiness, requirePermission, requirePlanFeature, requireOutlet } from '../middleware/auth.js';
 import * as purchases from '../controllers/purchases.controller.js';
 import * as orders from '../controllers/purchaseOrders.controller.js';
-import { idempotent } from '../middleware/idempotency.js';
+import { idempotent, idempotentTwin } from '../middleware/idempotency.js';
 
 const router = Router();
 const feature = requirePlanFeature('purchases');
@@ -21,6 +21,6 @@ router.post('/:id/receive', ...write, idempotent(), orders.receive);
 router.post('/:id/cancel', ...write, orders.cancel);
 router.post('/:id/close-short', ...write, orders.closeShort);
 router.post('/', ...write, requireOutlet, idempotent(), purchases.create);
-router.post('/:id/payments', ...write, idempotent(), purchases.addPayment);
+router.post('/:id/payments', ...write, idempotentTwin(), purchases.addPayment);
 
 export default router;

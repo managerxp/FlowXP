@@ -24,8 +24,9 @@ export const CATEGORIES = {
   integrations: { label: 'Integrations',       permission: 'settings',  push: true,  description: 'A delivery platform order that could not be received.' },
   credit:       { label: 'WhatsApp credit',    permission: 'settings',  push: true,  description: 'Your WhatsApp credit is running low or has run out.' },
   cheer:        { label: 'Celebrations',       permission: 'reports',   push: true,  description: 'A good moment: a record day, days closed in a row, a round number of bills.' },
+  daystart:     { label: 'Start of day',       permission: 'billing',   push: true,  description: 'A good morning reminder to open the day.' },
   dayclose:     { label: 'End of Day',         permission: 'billing',   push: true,  description: 'The day is not closed yet, at the time you pick under End of Day.' },
-  account:      { label: 'Account',            permission: 'settings',  push: false, description: 'Your trial and subscription.' },
+  account:      { label: 'Account',            permission: 'settings',  push: true,  description: 'Your trial and subscription.' },
   // what happens on the floor, minute to minute: phone only, never kept in the inbox
   orders:       { label: 'New orders',         permission: ['billing', 'kitchen'], push: true, description: 'A guest or a delivery app has sent an order that needs accepting or cooking.' },
   ready:        { label: 'Order ready',        permission: 'billing',   push: true,  description: 'A dish for your table is ready to take out.' },

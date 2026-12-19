@@ -8,7 +8,7 @@
 import { Router } from 'express';
 import { requireAnyPermission, requireAuth, requirePermission, requirePlanFeature, withBusiness } from '../middleware/auth.js';
 import { importLimiter } from '../middleware/limits.js';
-import { idempotent } from '../middleware/idempotency.js';
+import { idempotent, idempotentTwin } from '../middleware/idempotency.js';
 import { wholesaleOnly } from '../modules/wholesale/common.js';
 import catalog from '../controllers/wholesaleCatalog.controller.js';
 import parties from '../controllers/wholesaleParties.controller.js';
@@ -38,6 +38,7 @@ const any = (...p) => requireAnyPermission(...p);
 const can = (p) => requirePermission(p);
 const feature = (f) => requirePlanFeature(f);
 const once = idempotent();
+const twice = idempotentTwin();   // money received: the same entry again is checked
 
 /* ── dashboard and reports ────────────────────────────────────────────────── */
 router.get('/dashboard', ...read, any('reports', 'payments', 'sales_orders', 'fulfilment', 'inventory', 'purchases'), dashboard.dashboard);
@@ -166,7 +167,7 @@ router.get('/grns/:id', ...read, any('purchases', 'inventory'), purchasing.getGR
 
 /* ── customer receipts, advances, refunds ─────────────────────────────────── */
 router.get('/receipts', ...read, any('payments', 'reports', 'collections'), money.list);
-router.post('/receipts', ...write, any('payments', 'collections'), once, money.create);
+router.post('/receipts', ...write, any('payments', 'collections'), twice, money.create);
 router.get('/receipts/:id', ...read, any('payments', 'reports', 'collections'), money.get);
 router.post('/receipts/:id/allocate', ...write, any('payments', 'collections'), once, money.allocateLater);
 router.post('/receipts/:id/reverse', ...write, can('refunds'), once, money.reverse);

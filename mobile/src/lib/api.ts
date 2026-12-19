@@ -17,7 +17,7 @@ export class NetworkError extends TypeError {
 export type Session = { token: string | null; businessId: number | null; branchId: number | null };
 export type Envelope<T> = { success: boolean; data: T; message?: string; code?: string; meta?: Record<string, unknown> };
 
-export type ApiOptions = { baseUrl: string; getSession: () => Session; onToken?: (token: string) => void; onUnauthorized?: () => void; onNetwork?: (reachable: boolean) => void; fetchImpl?: typeof fetch };
+export type ApiOptions = { baseUrl: string; getSession: () => Session; onToken?: (token: string) => void; onUnauthorized?: () => void; onNetwork?: (reachable: boolean) => void; fetchImpl?: typeof fetch; /** the server says this entry was saved a moment ago: true if the person says save it again */ onDuplicate?: (message: string) => Promise<boolean> };
 export type CallOptions = { method?: string; body?: unknown; idempotencyKey?: string; businessId?: number | null; signIn?: boolean; timeoutMs?: number; headers?: Record<string, string>; raw?: { body: Blob; type: string } };
 
 /** A new id for one user action (one sale). Random enough that two phones never collide; the server keeps it per business. */
@@ -26,7 +26,7 @@ export const newKey = (): string => {
   return `m-${Date.now().toString(36)}-${chunk()}${chunk()}${chunk()}`;
 };
 
-export const createApi = ({ baseUrl, getSession, onToken, onUnauthorized, onNetwork, fetchImpl }: ApiOptions) => {
+export const createApi = ({ baseUrl, getSession, onToken, onUnauthorized, onNetwork, fetchImpl, onDuplicate }: ApiOptions) => {
   const send = async <T>(path: string, { method = 'GET', body, idempotencyKey, businessId, signIn = false, timeoutMs = 30000, headers: extra, raw }: CallOptions = {}): Promise<Envelope<T>> => {
     const session = getSession();
     const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Requested-With': 'FlowXP' };
@@ -65,7 +65,13 @@ export const createApi = ({ baseUrl, getSession, onToken, onUnauthorized, onNetw
     const { businessId, branchId } = getSession();
     const id = JSON.stringify([options.method, path, options.body, options.raw?.body.size, options.idempotencyKey, options.headers, options.businessId ?? businessId, branchId]);
     let first = sending.get(id) as Promise<Envelope<T>> | undefined;
-    if (!first) { first = send<T>(path, options).finally(() => sending.delete(id)); sending.set(id, first); }
+    if (!first) {
+      first = send<T>(path, options).catch(async (e: unknown) => {
+        if (!(e instanceof ApiError) || e.code !== 'POSSIBLE_DUPLICATE' || !onDuplicate || !(await onDuplicate(e.message))) throw e;
+        return send<T>(path, { ...options, headers: { ...options.headers, 'X-Confirm-Duplicate': 'yes' } });
+      }).finally(() => sending.delete(id));
+      sending.set(id, first);
+    }
     return first;
   };
 

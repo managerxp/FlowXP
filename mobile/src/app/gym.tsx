@@ -57,7 +57,7 @@ export default function Gym() {
   useEffect(() => { if (focused && captured) { setCaptured(null); scan(captured); } }, [focused, captured]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   const letIn = (m: Member, action: 'IN' | 'OUT' = 'IN') => Alert.alert(`Is this ${m.name}?`, `Look at who is in front of you. ${action === 'IN' ? 'Check them in' : 'Check them out'} as ${m.name} (${m.member_code}) only if it is them.`,
-    [{ text: 'No', style: 'cancel' }, { text: action === 'IN' ? 'Yes, check in' : 'Yes, check out', onPress: () => { void send('/gym/access/manual', manualBody(m.member_id, newKey(), action), m.name); setText(''); } }]);
+    [{ text: 'No', style: 'cancel' }, { text: 'Membership', onPress: () => router.push({ pathname: '/gym-member', params: { id: String(m.member_id) } }) }, { text: action === 'IN' ? 'Yes, check in' : 'Yes, check out', onPress: () => { void send('/gym/access/manual', manualBody(m.member_id, newKey(), action), m.name); setText(''); } }]);
 
   const r = result; const info = r ? reasonOf(r.reason) : null;
   const d = dash.data;

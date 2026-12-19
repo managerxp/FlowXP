@@ -205,6 +205,18 @@ export const scanAccount = async (businessId) => {
   return sent;
 };
 
+/** Once each morning, to whoever bills at each outlet. One dedupe key for the whole business, so someone who covers several outlets hears it once. A lapsed account is left alone. */
+export const scanDayStart = async (businessId) => {
+  const { rows } = await pool.query(`SELECT * FROM businesses WHERE business_id = $1`, [businessId]);
+  if (!rows[0] || subscriptionSummary(rows[0]).status === 'EXPIRED') return 0;
+  const today = await businessToday(businessId);
+  let sent = 0;
+  for (const outlet of await activeOutlets(businessId)) {
+    sent += await notify(businessId, { category: 'daystart', type: 'day_start', title: 'Good morning', body: 'Your day is ready to start. Open FlowXP to begin billing.', branchId: outlet.branch_id, route: '/home', dedupeKey: `daystart:${today}` });
+  }
+  return sent;
+};
+
 /* ── scheduling ───────────────────────────────────────────────────────────── */
 
 const RESTAURANT = ['RESTAURANT', 'CAFE', 'CLOUD_KITCHEN', 'GAMING_CAFE', 'RACING'];
@@ -232,6 +244,8 @@ const SCANS = [
   { name: 'anomalies', every: 360, restaurantOnly: false, run: scanAnomalies, when: (b) => localHour(b.timezone) >= 9 },
   // saved daily reports and the closing-time reminder (so a reminder is at most 10 minutes late)
   { name: 'dayend', every: 10, restaurantOnly: false, run: scanDayEnd },
+  // between 8 and 11 am local (so a server that was down at 8 still says it in the morning); the 20 hour claim keeps it to once a day
+  { name: 'daystart', every: 1200, restaurantOnly: false, run: scanDayStart, when: (b) => localHour(b.timezone) >= 8 && localHour(b.timezone) < 11 },
 ];
 
 export const runScheduledScans = async () => {

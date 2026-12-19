@@ -18,7 +18,7 @@ export const queue = createQueue({
   storage,
   onChange: (items) => { snapshot = items; listeners.forEach((l) => l()); },
   send: async (item) => {
-    const headers = { 'Content-Type': 'application/json', 'Idempotency-Key': item.idempotencyKey, ...APP_HEADER };
+    const headers = { 'Content-Type': 'application/json', 'Idempotency-Key': item.idempotencyKey, 'X-Confirm-Duplicate': 'yes', ...APP_HEADER };
     const token = getToken(); if (token) headers.Authorization = `Bearer ${token}`;
     if (item.scope?.businessId) headers['X-Business-Id'] = String(item.scope.businessId);
     if (item.scope?.branchId) headers['X-Branch-Id'] = String(item.scope.branchId);

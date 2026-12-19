@@ -7,7 +7,8 @@ import { Ionicons } from '../lib/icons.tsx';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, currentBusiness, useSession } from '../lib/session.ts';
-import { newKey } from '../lib/api.ts';
+import { ApiError, newKey } from '../lib/api.ts';
+import { allowed } from '../lib/access.ts';
 import { kvGet, kvSet, useScope } from '../lib/local.ts';
 import { printReceipt, type Paper } from '../lib/print.ts';
 import { canEway } from '../lib/ewayBill.ts';
@@ -26,7 +27,7 @@ import { Page } from '../lib/responsive.tsx';
 import { Pop } from '../lib/motion.tsx';
 import { success } from '../lib/haptic.ts';
 import { Sent } from '../lib/fx.tsx';
-import { Button, ErrorText, Soft, Title, color, s } from '../lib/ui.tsx';
+import { Button, Chips, ErrorText, Soft, Title, color, s, TextInput } from '../lib/ui.tsx';
 
 /* The bill as FlowXP made it (its number, GST and round-off), or, for a sale still waiting to be sent, the provisional receipt, plainly
    marked. When a waiting sale is sent, this screen switches to the real bill by itself. */
@@ -45,6 +46,13 @@ export default function Receipt() {
   const [sentNote, setSentNote] = useState('');
   const [sharing, setSharing] = useState(false);
   const [sending, setSending] = useState(false);
+  // cancelling a bill made twice by mistake: a reason, and a manager's PIN when the shop asks for one
+  const [cancelling, setCancelling] = useState(false);
+  const [reason, setReason] = useState('');
+  const [pinAsk, setPinAsk] = useState('');
+  const [pin, setPin] = useState('');
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const [cancelError, setCancelError] = useState('');
   const [paper, setPaper] = useState<Paper>('58');
   const [paperReady, setPaperReady] = useState(false);
   // the printer is connected and the logo fetched while the bill is on screen, so Print starts at once
@@ -93,6 +101,18 @@ export default function Receipt() {
       } }
     ]);
   };
+  const cancelBill = async () => {
+    if (!invoice) return;
+    setCancelBusy(true); setCancelError('');
+    try {
+      await api.post(`/invoices/${invoice.invoice_id}/cancel`, { ...(reason.trim() ? { reason: reason.trim() } : {}), ...(pinAsk ? { approval: { pin } } : {}) }, { idempotencyKey: newKey() });
+      setCancelling(false); success(); load();
+    } catch (e) {
+      if (e instanceof ApiError && (e.code === 'APPROVAL_REQUIRED' || e.code === 'APPROVAL_WRONG')) { setPinAsk(e.message); setPin(''); }
+      else setCancelError(e instanceof Error ? e.message : t('Could not cancel the bill.'));
+    } finally { setCancelBusy(false); }
+  };
+  const cancelled = invoice?.status === 'CANCELLED';
   const buzzed = useRef(false);
   useEffect(() => { if (fresh && (invoice || pending) && !buzzed.current) { buzzed.current = true; success(); } }, [fresh, invoice, pending]);   // once, when a bill just made is on screen
   const auto = useRef(false);
@@ -111,8 +131,8 @@ export default function Receipt() {
       <Page max={560}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
         <View accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: 4, paddingVertical: 8 }}>
-          <Pop><View style={{ width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: waiting ? color.warnBg : color.okBg, marginBottom: 6 }}><Ionicons name={waiting ? 'cloud-offline-outline' : 'checkmark'} size={44} color={waiting ? color.warn : color.ok} /></View></Pop>
-          <Title>{waiting ? 'Bill saved on this phone' : 'Payment received'}</Title>
+          <Pop><View style={{ width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: cancelled ? color.dangerBg : waiting ? color.warnBg : color.okBg, marginBottom: 6 }}><Ionicons name={cancelled ? 'close' : waiting ? 'cloud-offline-outline' : 'checkmark'} size={44} color={cancelled ? color.danger : waiting ? color.warn : color.ok} /></View></Pop>
+          <Title>{cancelled ? 'Bill cancelled' : waiting ? 'Bill saved on this phone' : 'Payment received'}</Title>
           {invoice ? <Text selectable style={{ fontSize: 38, fontFamily: display.bold, letterSpacing: -1, color: color.ink, fontVariant: ['tabular-nums'] }}>{rupees(Math.round(invoice.total * 100))}</Text> : null}
         </View>
         {invoice?.order_number ? (
@@ -150,7 +170,8 @@ export default function Receipt() {
             <Button style={half} title="Edit invoice details" kind="quiet" onPress={() => router.push({ pathname: '/invoice-details', params: { id: String(invoice.invoice_id) } })} />
           </>
         ) : null}
-          {invoice ? <Button style={half} title="Return items" kind="quiet" onPress={() => router.push(['WHOLESALE', 'DISTRIBUTOR'].includes(business?.business_type ?? '') ? { pathname: '/return-sale', params: { invoice: String(invoiceId) } } : { pathname: '/return', params: { id: String(invoiceId) } })} /> : null}
+          {invoice && !cancelled && allowed(business, 'billing') ? <Button style={half} title="Cancel this bill" kind="quiet" onPress={() => { setReason(''); setPinAsk(''); setPin(''); setCancelError(''); setCancelling(true); }} /> : null}
+          {invoice && !cancelled ? <Button style={half} title="Return items" kind="quiet" onPress={() => router.push(['WHOLESALE', 'DISTRIBUTOR'].includes(business?.business_type ?? '') ? { pathname: '/return-sale', params: { invoice: String(invoiceId) } } : { pathname: '/return', params: { id: String(invoiceId) } })} /> : null}
         </View>
         {sentNote ? <Sent>{sentNote}</Sent> : null}
       </ScrollView>
@@ -163,6 +184,15 @@ export default function Receipt() {
         </View>
         <Button title={printedNote ? t('OK') : invoice?.table_name ? 'Back to the tables' : 'Next customer: new bill'} onPress={() => router.replace(invoice?.table_name ? '/tables' : '/sell')} />
       </View>
+      {cancelling ? (
+        <Sheet title={t('Cancel this bill?')} onClose={() => setCancelling(false)} footer={<Button title="Cancel this bill" kind="danger" busy={cancelBusy} disabled={pinAsk !== '' && pin.length < 4} why="Type the manager's PIN first" onPress={() => { void cancelBill(); }} />}>
+          <Soft>{t('Stock comes back and it stops counting in your sales. Money already paid is not given back by this: record a refund if you return it.')}</Soft>
+          <Chips items={[{ id: 'Duplicate bill', label: 'Duplicate bill' }, { id: 'Wrong items or amount', label: 'Wrong items or amount' }, { id: 'Customer cancelled', label: 'Customer cancelled' }]} value={reason} onChange={setReason} />
+          <TextInput style={s.input} value={reason} onChangeText={setReason} maxLength={200} placeholder={t('Why is it cancelled?')} accessibilityLabel={t('Why is it cancelled?')} />
+          {pinAsk ? <><Soft>{pinAsk}</Soft><TextInput style={s.input} value={pin} onChangeText={(v) => setPin(v.replace(/\D/g, ''))} keyboardType="number-pad" secureTextEntry autoFocus placeholder={t("Manager's PIN")} accessibilityLabel={t("Manager's PIN")} /></> : null}
+          <ErrorText>{cancelError}</ErrorText>
+        </Sheet>
+      ) : null}
       {sharing ? (
         <Sheet title={t('Share the bill')} onClose={() => setSharing(false)}>
           <View style={{ gap: 10 }}>

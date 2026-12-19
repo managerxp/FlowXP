@@ -2,7 +2,9 @@
  * Who is signed in, which business and outlet they are working in, and the api that uses them. The token lives in the phone's keystore
  * (expo-secure-store), never in plain storage. Signing out clears it and the catalogue copy.
  */
+import { Alert } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import { t } from './i18n.ts';
 import { createApi, type Session } from './api.ts';
 import { reportNetwork } from './net.ts';
 import { createStore, useStore } from './store.ts';

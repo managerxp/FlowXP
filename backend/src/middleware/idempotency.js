@@ -7,6 +7,11 @@
  * payment or order. Without the header the request runs as before, so nothing
  * that doesn't send one breaks.
  *
+ * `twin: true` (money entries: payments, expenses, income) also guards against the same entry sent again under another key, or none:
+ *   - the same person sending the identical entry within 8 seconds is the same tap: they get the first answer back, nothing is written twice;
+ *   - the identical entry again within 3 minutes is probably a mistake, but maybe a second real one: it is refused with POSSIBLE_DUPLICATE until the
+ *     client sends `X-Confirm-Duplicate: yes` (the person said "yes, save it again"; a queued entry re-sent later sends it too).
+ *
  * ponytail: the key row is marked DONE after the handler's own COMMIT, not
  * inside it. A crash between the two leaves an IN_PROGRESS row, and a retry
  * gets 409 until cleanup rather than a duplicate write — the safe direction.
@@ -17,19 +22,34 @@ import pool from '../config/database.js';
 
 const defaultScope = (req) => (req.tenant ? `b:${req.tenant.businessId}` : null);
 
-export const idempotent = (scopeOf = defaultScope) => async (req, res, next) => {
-  const key = req.get('Idempotency-Key');
-  if (!key) return next();
-  if (key.length > 128) return res.status(400).json({ success: false, message: 'Idempotency-Key is too long' });
+/** The same guard, plus the twin check above, for entries that record money. */
+export const idempotentTwin = (scopeOf) => idempotent(scopeOf, { twin: true });
+
+export const idempotent = (scopeOf = defaultScope, { twin = false } = {}) => async (req, res, next) => {
+  let key = req.get('Idempotency-Key');
+  if (!key && !twin) return next();
+  if (key && key.length > 128) return res.status(400).json({ success: false, message: 'Idempotency-Key is too long' });
 
   const scope = scopeOf(req);
   if (!scope) return next();
 
   const requestHash = crypto.createHash('sha256')
-    .update(`${req.method} ${req.originalUrl} ${JSON.stringify(req.body ?? null)}`)
+    .update(`${req.method} ${req.originalUrl} ${JSON.stringify(req.body ?? null)}${twin ? ` u${req.auth?.userId ?? ''}` : ''}`)
     .digest('hex');
 
   try {
+    if (twin && req.get('X-Confirm-Duplicate') !== 'yes') {
+      const { rows } = await pool.query(
+        `SELECT status, response_status, response_body, created_at > now() - interval '8 seconds' AS same_tap FROM idempotency_keys
+          WHERE scope = $1 AND request_hash = $2 AND key <> $3 AND created_at > now() - interval '3 minutes'
+            AND (status = 'IN_PROGRESS' OR response_status < 400)
+          ORDER BY created_at DESC LIMIT 1`, [scope, requestHash, key ?? '']);
+      const before = rows[0];
+      if (before?.same_tap && before.status === 'DONE') { res.set('Idempotent-Replay', 'true'); return res.status(before.response_status).json(before.response_body); }
+      if (before?.same_tap) return res.status(409).json({ success: false, message: 'This request is already being processed' });
+      if (before) return res.status(409).json({ success: false, code: 'POSSIBLE_DUPLICATE', message: 'This exact entry was saved a moment ago. Save it again only if it is a second, different one.' });
+    }
+    if (!key) key = `auto-${crypto.randomUUID()}`;
     const inserted = await pool.query(
       `INSERT INTO idempotency_keys (scope, key, method, path, request_hash, status)
        VALUES ($1,$2,$3,$4,$5,'IN_PROGRESS') ON CONFLICT (scope, key) DO NOTHING RETURNING key`,

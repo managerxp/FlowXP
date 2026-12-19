@@ -33,6 +33,21 @@ export const t = (text: string, vars?: Record<string, string | number>): string 
 export const tx = <T,>(v: T): T => (typeof v === 'string' ? (t(v) as unknown as T) : v);
 
 export const HI: Record<string, string> = {
+  'Stock comes back and it stops counting as a sale. Money already paid is not given back by this: record a refund if you return it.': 'स्टॉक वापस आ जाता है और यह बिक्री में नहीं गिना जाता। चुकाया पैसा इससे वापस नहीं होता: लौटाएँ तो रिफ़ंड दर्ज करें।',
+  'Cancel this bill': 'यह बिल रद्द करें',
+  'Cancel this bill?': 'यह बिल रद्द करें?',
+  'Bill cancelled': 'बिल रद्द हुआ',
+  'Duplicate bill': 'दोहरा बिल',
+  'Wrong items or amount': 'गलत आइटम या रकम',
+  'Customer cancelled': 'ग्राहक ने रद्द किया',
+  'Stock comes back and it stops counting in your sales. Money already paid is not given back by this: record a refund if you return it.': 'स्टॉक वापस आ जाता है और यह बिक्री में नहीं गिना जाता। चुकाया पैसा इससे वापस नहीं होता: लौटाएँ तो रिफ़ंड दर्ज करें।',
+  'Could not cancel the bill.': 'बिल रद्द नहीं हो सका।',
+  'Type the manager\'s PIN first': 'पहले मैनेजर का PIN लिखें',
+  'Save it again?': 'क्या फिर से सहेजें?',
+  'Save again': 'फिर से सहेजें',
+  'This exact entry was saved a moment ago. Save it again only if it is a second, different one.': 'यही एंट्री अभी-अभी सहेजी गई थी। इसे फिर से तभी सहेजें जब यह दूसरी, अलग एंट्री हो।',
+  'Start of day': 'दिन की शुरुआत',
+  'A good morning reminder to open the day.': 'दिन शुरू करने के लिए सुबह का रिमाइंडर।',
   'Favourites': 'पसंदीदा',
   'Add to favourites': 'पसंदीदा में जोड़ें',
   'Remove from favourites': 'पसंदीदा से हटाएँ',

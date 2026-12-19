@@ -42,7 +42,7 @@ export const syncAll = (): Promise<void> => {
         try { const got = await api.post<{ code: string; next: number }>('/invoices/offline-series', { device: await scope.outbox.deviceId() }); await scope.outbox.setSeries(got.code, got.next); } catch { /* asked again next time */ }
       }
       // then the price and stock changes made offline (bills first: a bill must see the stock as it was when it was made)
-      const changed = flushed.stopped === null ? await scope.actions.flush(async (a) => { if ((await guard(api, a)) === 'skip') return; await api.call(a.path, { method: a.method, body: split(a.body).clean, idempotencyKey: a.id, ...(/^\/wholesale\/(orders|receipts)/.test(a.path) ? { headers: { 'X-Offline-Sale': '1' } } : /^\/distributor\/vehicles\/\d+\/sell$/.test(a.path) ? { headers: { 'X-Offline-Sale': '1', 'X-Sale-Date': dayOf(a.created_at) } } : {}) }); }) : null;
+      const changed = flushed.stopped === null ? await scope.actions.flush(async (a) => { if ((await guard(api, a)) === 'skip') return; await api.call(a.path, { method: a.method, body: split(a.body).clean, idempotencyKey: a.id, headers: { 'X-Confirm-Duplicate': 'yes', ...(/^\/wholesale\/(orders|receipts)/.test(a.path) ? { 'X-Offline-Sale': '1' } : /^\/distributor\/vehicles\/\d+\/sell$/.test(a.path) ? { 'X-Offline-Sale': '1', 'X-Sale-Date': dayOf(a.created_at) } : {}) } }); }) : null;
       syncStore.set({ stopped: flushed.stopped ?? changed?.stopped ?? null });
       await refreshCounts();
       if (flushed.stopped !== 'offline' && flushed.stopped !== 'auth' && changed?.stopped !== 'offline' && changed?.stopped !== 'auth') {
